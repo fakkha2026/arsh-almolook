@@ -1929,11 +1929,40 @@ function govWin(tab){if(tab)govTab=tab;S.st=S.st||{};const st=S.st,AR=n=>fmt(n),
  <button class="gdet" data-tr="1">⚔ تفاصيل القوات <span>‹</span></button>
  <button class="gdet" data-sk="1">🏰 مظاهر القلعة <span>‹</span></button>
  <button class="gdet" data-rkw="1"><img class="tic" src="ic_cup.webp" alt=""> الترتيب <span>‹</span></button>
+ <button class="gdet" data-acc="1">🔐 حسابي (ربط الحساب) <span>‹</span></button>
  <div class="gsec"><h5>إحصائيات المعارك</h5>${row('أعلى قوة',AR(Math.max(st.hp|0,pw)),1)}${row('الانتصارات',AR(st.win|0))}${row('الهزائم',AR(st.lose|0))}${row('القتلى',AR(st.dead|0),1)}${row('الوحدات المعالجة',AR(st.heal|0))}${row('مرات الاستكشاف',AR(st.scout|0))}</div>
  <div class="gsec" id="gchs"><h5>الشخصيات</h5>${chHtml()}</div>
  </div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
- W.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>troopWin('all'));W.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>skinWin());W.querySelectorAll('[data-rkw]').forEach(b=>b.onclick=()=>rankWin());chBind()}
+ W.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>troopWin('all'));W.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>skinWin());W.querySelectorAll('[data-rkw]').forEach(b=>b.onclick=()=>rankWin());W.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acctWin());chBind()}
+
+/* ===== حسابي: ربط الحساب بقوقل والإيميل ===== */
+let accMode='';
+function acctWin(){const W=$('cwin'),CS=window.CloudSave,I=CS&&CS.info?CS.info():{ok:false};
+ const st=!I.ok?'<p class="accn">جاري الاتصال…</p>':`<div class="accs ${I.anon?'bad':'good'}">${I.anon?'⚠️ حسابك غير مربوط — لو انمسحت بيانات المتصفح أو غيّرت جوالك يضيع. اربطه الحين.':'✅ حسابك مربوط ومحفوظ، تقدر تدخل عليه من أي جهاز.'}</div>`;
+ const row=(ic,t,v,btn)=>`<div class="accr"><span>${ic} ${t}</span>${v?`<b>${escA(v)}</b>`:btn}</div>`;
+ const form=accMode?`<div class="gnew"><b>${accMode==='link'?'ربط بإيميل وكلمة سر':accMode==='login'?'دخول بحساب إيميل':'نسيت كلمة السر'}</b>
+  <input id="accE" type="email" placeholder="الإيميل" autocomplete="email" dir="ltr">${accMode!=='reset'?'<input id="accP" type="password" placeholder="كلمة السر (٦ حروف أو أكثر)" autocomplete="'+(accMode==='link'?'new-password':'current-password')+'" dir="ltr">':''}
+  <div class="gnb"><button class="abt" data-acx="go">${accMode==='link'?'ربط ✓':accMode==='login'?'دخول':'أرسل الرابط'}</button><button class="abt gr" data-acx="no">إلغاء</button></div>
+  ${accMode==='login'?'<button class="accl" data-acm="reset">نسيت كلمة السر؟</button>':''}</div>`:'';
+ W.innerHTML=`<div class="abox gbox" role="dialog" aria-label="حسابي"><div class="ahead"><span class="gsp"></span><b>🔐 حسابي</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
+ ${st}
+ ${I.ok?`<div class="gsec"><h5>ربط الحساب</h5>
+  ${row('<b class="gg">G</b>','قوقل',I.google?(I.gmail||'مربوط ✓'):'','<button class="abt" data-acg="link">ربط</button>')}
+  ${row('✉️','الإيميل',I.email,'<button class="abt" data-acm="link">ربط</button>')}</div>
+ <div class="gsec"><h5>عندك حساب ثاني؟</h5><p class="accn">ادخل على حسابك المحفوظ (من جوال ثاني مثلاً). ${I.anon?'⚠️ الحساب الحالي غير المربوط بيضيع.':''}</p>
+  <div class="gnb"><button class="abt" data-acg="login"><b class="gg">G</b> دخول بقوقل</button><button class="abt" data-acm="login">✉️ دخول بالإيميل</button></div></div>`:''}
+ ${form}
+ </div></div>`;
+ W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
+ const run=async(f,okFn)=>{try{const m=await f();if(m)G.toast(m);accMode='';acctWin()}catch(e){G.toast(e.message||'صار خطأ')}};
+ W.querySelectorAll('[data-acm]').forEach(b=>b.onclick=()=>{accMode=b.dataset.acm;acctWin();const i=$('accE');if(i)i.focus()});
+ W.querySelectorAll('[data-acg]').forEach(b=>b.onclick=()=>{save();if(b.dataset.acg==='link')run(()=>CS.linkGoogle());else{if(I.anon&&!confirm('الحساب الحالي غير مربوط وبيضيع. متأكد؟'))return;run(()=>CS.loginGoogle())}});
+ W.querySelectorAll('[data-acx]').forEach(b=>b.onclick=()=>{if(b.dataset.acx==='no'){accMode='';acctWin();return}
+  const e=($('accE')||{}).value||'',p=($('accP')||{}).value||'';if(!e.trim()){G.toast('اكتب الإيميل');return}
+  if(accMode==='reset'){run(()=>CS.resetPw(e));return}
+  if(p.length<6){G.toast('كلمة السر لازم ٦ حروف أو أكثر');return}
+  save();if(accMode==='link')run(()=>CS.linkEmail(e,p));else{if(I.anon&&!confirm('الحساب الحالي غير مربوط وبيضيع. متأكد؟'))return;run(()=>CS.loginEmail(e,p))}})}
 /* ===== الشخصيات (أكثر من مدينة) ===== */
 const CHR_MAX=3;let chNew=0;
 function chMeta(){let m;try{m=JSON.parse(localStorage.getItem('sahra_ch')||'null')}catch(e){}if(!m||!m.list)m={act:0,list:[],t:0};

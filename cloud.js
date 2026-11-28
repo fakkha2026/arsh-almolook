@@ -28,12 +28,16 @@ window.CloudSave=(function(){
  Storage.prototype.setItem=function(k,v){raw.call(this,k,v);if(this===ls&&ALL.includes(k))push(false)};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push(true)});
  window.addEventListener('pagehide',()=>push(true));
- let user=null;
+ let user=null,A=null;
+ const wipe=()=>{try{for(const k of Object.keys(ls))if(/^sahra_(civ|city|map|ch|x\d)/.test(k))ls.removeItem(k)}catch(e){}};
  const ready=(async()=>{
   try{
    if(!window.firebase||!window.FB_CONFIG)return;
    if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
    const auth=firebase.auth(),db=firebase.firestore();
+   A=auth;
+   try{const rr=await auth.getRedirectResult();if(rr&&rr.user&&sessionStorage.getItem('fb_sw')){sessionStorage.removeItem('fb_sw');wipe();}}
+   catch(e){if(e&&e.credential&&(e.code==='auth/credential-already-in-use'||e.code==='auth/email-already-in-use')){try{await auth.signInWithCredential(e.credential);wipe()}catch(_){}}}
    user=await new Promise(res=>{const u=auth.onAuthStateChanged(x=>{u();res(x)})});
    for(let tr=0;!user&&tr<20;tr++){try{user=(await auth.signInAnonymously()).user}catch(e){await sleep(Math.min(15000,2000*(tr+1)))}}
    if(!user)return;
@@ -71,5 +75,24 @@ window.CloudSave=(function(){
   if(ref){try{await ref.set({sahra_ch:get('sahra_ch'),_t:Date.now()},{merge:true});sent['sahra_ch']=get('sahra_ch')}catch(e){}}
   location.reload();
  }
- return {wait,push:()=>push(true),switchTo,meta,uid:()=>user&&user.uid};
+
+ /* ===== ربط الحساب: قوقل + إيميل ===== */
+ const ERR={'auth/invalid-email':'الإيميل غلط','auth/weak-password':'كلمة السر لازم ٦ حروف أو أكثر','auth/email-already-in-use':'هالإيميل مستخدم بحساب ثاني — استخدم «دخول»','auth/credential-already-in-use':'هالحساب مربوط بحساب ثاني','auth/wrong-password':'كلمة السر غلط','auth/invalid-credential':'الإيميل أو كلمة السر غلط','auth/invalid-login-credentials':'الإيميل أو كلمة السر غلط','auth/user-not-found':'ما فيه حساب بهالإيميل','auth/too-many-requests':'محاولات كثيرة، جرّب بعد شوي','auth/network-request-failed':'ما فيه اتصال بالإنترنت','auth/popup-closed-by-user':'انسكرت نافذة قوقل','auth/unauthorized-domain':'رابط اللعبة مو مسموح في Firebase للحين','auth/provider-already-linked':'الحساب مربوط من قبل'};
+ const msg=e=>ERR[e&&e.code]||('صار خطأ: '+((e&&e.code)||e));
+ function info(){const u=A&&A.currentUser;if(!u)return {ok:false};const pr=u.providerData.map(p=>p.providerId);
+  return {ok:true,anon:u.isAnonymous,google:pr.includes('google.com'),email:pr.includes('password')?(u.email||''):'',gmail:(u.providerData.find(p=>p.providerId==='google.com')||{}).email||''}}
+ async function save1(){clearTimeout(timer);if(ref){for(let i=0;i<40&&busy;i++)await sleep(100);await flush()}}
+ async function afterSwitch(){wipe();location.reload()}
+ async function linkGoogle(){const p=new firebase.auth.GoogleAuthProvider();await save1();
+  try{await A.currentUser.linkWithPopup(p);return 'تم ربط حسابك بقوقل ✓'}
+  catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){await A.currentUser.linkWithRedirect(p);return ''}
+   if(e.code==='auth/credential-already-in-use'&&e.credential){if(!confirm('حساب قوقل هذا مربوط بحساب ثاني باللعبة. تبي تدخل عليه؟ (الحساب الحالي غير المربوط بيضيع)'))return '';await A.signInWithCredential(e.credential);await afterSwitch();return ''}
+   throw new Error(msg(e))}}
+ async function loginGoogle(){const p=new firebase.auth.GoogleAuthProvider();
+  try{await A.signInWithPopup(p);await afterSwitch();return ''}
+  catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){sessionStorage.setItem('fb_sw','1');await A.signInWithRedirect(p);return ''}throw new Error(msg(e))}}
+ async function linkEmail(em,pw){await save1();try{await A.currentUser.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em.trim(),pw));return 'تم ربط حسابك بالإيميل ✓'}catch(e){throw new Error(msg(e))}}
+ async function loginEmail(em,pw){try{await A.signInWithEmailAndPassword(em.trim(),pw);await afterSwitch();return ''}catch(e){throw new Error(msg(e))}}
+ async function resetPw(em){try{await A.sendPasswordResetEmail(em.trim());return 'أرسلنا رابط تغيير كلمة السر لإيميلك ✓'}catch(e){throw new Error(msg(e))}}
+ return {wait,push:()=>push(true),switchTo,meta,uid:()=>user&&user.uid,info,linkGoogle,loginGoogle,linkEmail,loginEmail,resetPw};
 })();

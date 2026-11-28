@@ -108,7 +108,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
  background:linear-gradient(#ffd54a,#f2a516);box-shadow:0 5px 0 #b06a08,0 8px 16px rgba(0,0,0,.3)}
 .ok:active{transform:translateY(3px);box-shadow:0 2px 0 #b06a08}
 .note{font-size:12px;opacity:.7;margin:0}
-.toast{position:fixed;top:18%;left:50%;transform:translate(-50%,-10px);z-index:20;padding:10px 22px;border-radius:12px;background:rgba(0,0,0,.8);font-weight:700;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
+.toast{position:fixed;top:18%;left:50%;transform:translate(-50%,-10px);z-index:9500;padding:10px 22px;border-radius:12px;background:rgba(0,0,0,.8);font-weight:700;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ===== التأكيد ===== */
@@ -135,7 +135,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="city.css?v=1795817600">
+<link rel="stylesheet" href="city.css?v=1795881000">
 <link rel="stylesheet" href="map.css?v=1795802500">
 <script>(function(){/* تثبيت الشاشة: ما تقرّب لما تكتب، وترجع مكانها بعد الكيبورد */
 var fix=function(){setTimeout(function(){window.scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0},60)};
@@ -176,6 +176,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
 
 <!-- ===== شاشة الترحيب ===== -->
 <section id="welcome" class="screen mapbg" aria-label="الترحيب">
+ <button class="acct" id="wacc">🔐 عندك حساب؟ سجّل دخول</button>
  <div class="stage">
   <div class="panel">
    <div class="ribbon">مرحباً بك في عرش الملوك</div>
@@ -213,6 +214,12 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
 <div class="pick" id="pick"><h3>اختر حضارتك</h3><div class="rail" id="rail" role="listbox" aria-label="الحضارات"></div></div>
 <section id="city" class="screen" aria-label="المدينة"></section>
 <section id="map" class="screen" aria-label="الخريطة"></section>
+<div class="accov" id="accov"><div class="gnew"><b>دخول لحسابك</b>
+  <button class="abt" id="wgG"><b class="gg">G</b> دخول بقوقل</button>
+  <input id="wE" type="email" placeholder="الإيميل" autocomplete="email" dir="ltr">
+  <input id="wP" type="password" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
+  <div class="gnb"><button class="abt" id="wGo">✉️ دخول بالإيميل</button><button class="abt gr" id="wNo">إلغاء</button></div>
+  <button class="accl" id="wRs">نسيت كلمة السر؟</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="ralert" id="ralert" role="button" aria-label="تنبيه الحشد"></div>
 
@@ -229,7 +236,7 @@ addEventListener('load',()=>setTimeout(()=>{const H=['fr','es','mn','ar','vk','j
 </script>
 <script src="fb.js?v=10125"></script>
 <script src="fbconfig.js?v=1"></script>
-<script src="cloud.js?v=1795880000"></script>
+<script src="cloud.js?v=1795881000"></script>
 <script>
 {
 /* صورك: حط هنا رابط data: لأي صورة تصممها وتنركّب مكان الرسم المؤقت */
@@ -368,10 +375,15 @@ function step(ts){
 }
 requestAnimationFrame(step);
 $('load').addEventListener('click',()=>{if(t0&&performance.now()-t0>800)finish()});
+{const ov=$('accov'),cs=()=>window.CloudSave,go=async f=>{try{const m=await f();if(m)toast(m)}catch(e){toast(e.message||'صار خطأ')}};
+$('wacc').onclick=()=>ov.classList.add('on');$('wNo').onclick=()=>ov.classList.remove('on');
+$('wgG').onclick=()=>{if(cs())go(()=>cs().loginGoogle())};
+$('wGo').onclick=()=>{const e=$('wE').value,p=$('wP').value;if(!e.trim())return toast('اكتب الإيميل');if(p.length<6)return toast('كلمة السر لازم ٦ حروف أو أكثر');if(cs())go(()=>cs().loginEmail(e,p))};
+$('wRs').onclick=()=>{const e=$('wE').value;if(!e.trim())return toast('اكتب الإيميل أول');if(cs())go(()=>cs().resetPw(e))};}
 window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of document.querySelectorAll('.ban'))b.classList.remove('sel');show('welcome')}};
 }
 </script>
-<script src="city.js?v=1795820500"></script>
+<script src="city.js?v=1795881000"></script>
 <script src="map.js?v=1795820000"></script>
 </body>
 </html>
