@@ -1,0 +1,1 @@
+window.FB_CONFIG={apiKey:"AIzaSyATmRv5zLXI1j1-Eb1xWyuT5RhQSYxmpCE",authDomain:"arsh-almolook.firebaseapp.com",projectId:"arsh-almolook",storageBucket:"arsh-almolook.firebasestorage.app",messagingSenderId:"464803606544",appId:"1:464803606544:web:6f688619510f682efeda95"};
