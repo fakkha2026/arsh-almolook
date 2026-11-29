@@ -16,6 +16,21 @@ const AR=n=>String(n);
 function loadMap(){try{return JSON.parse(localStorage.getItem('sahra_map')||'null')}catch(e){return null}}
 function saveMap(){try{localStorage.setItem('sahra_map',JSON.stringify(P))}catch(e){}}
 
+/* ---------- اللاعبين الحقيقيين (مكان كل لاعب يحجزه السيرفر الحارس) ---------- */
+const SRV='https://arsh-server.fakkha2026.workers.dev';
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let REAL=[],realAt=0,realKey='',homeOk=false,realBusy=false;
+async function srv(path,body){const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u)throw new Error('ما فيه اتصال');const t=await u.getIdToken();
+ const r=await fetch(SRV+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
+function setHome(x,y){if(!P||(P.home[0]===x&&P.home[1]===y))return false;P.home=[x,y];P.exp=P.exp||[];P.exp.push([x-30,y-22,x+30,y+18]);saveMap();return true}
+async function realSync(force){if(realBusy||!P)return false;if(!force&&Date.now()-realAt<60e3&&homeOk)return false;realBusy=true;let changed=false;
+ try{const me=window.CloudSave&&CloudSave.uid&&CloudSave.uid();if(!me)return false;
+  if(!homeOk){const j=await srv('/home',{x:P.home[0],y:P.home[1]});if(setHome(j.x,j.y))changed=true;homeOk=true}
+  const q=await firebase.firestore().collection('pub').where('x','>',0).limit(400).get(),now=Date.now();
+  const L=[];q.forEach(d=>{const p=d.data();if(d.id===me||!(p.x>0&&p.y>0))return;L.push({uid:d.id,x:p.x,y:p.y,nm:String(p.nm||'حاكم').slice(0,20),civ:G.CIVS.some(c=>c.id===p.civ)?p.civ:'ar',lv:Math.max(1,Math.min(25,p.th|0||1)),pw:p.pw|0,sh:(p.sh|0)>now,al:p.al||'',an:p.an||'',vip:p.vip|0})});
+  L.sort((a,b)=>a.uid<b.uid?-1:1);const k=L.map(p=>p.uid+p.x+'_'+p.y+(p.sh?1:0)).join('|');if(k!==realKey){realKey=k;REAL=L;changed=true}realAt=now}
+ catch(e){}finally{realBusy=false}return changed}
+
 /* ---------- بناء العالم ---------- */
 let WD=null;
 function build(){
@@ -25,11 +40,14 @@ function build(){
  const free=(x,y,d)=>{if(x<4||y<4||x>MS-4||y>MS-4)return false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.hypot(o.x-x,o.y-y)<d)return false}
   if(Math.abs(x%REG)<3||Math.abs(x%REG)>REG-3||Math.abs(y%REG)<3||Math.abs(y%REG)>REG-3)return false;return true};
  const H=P.home;const me={k:'me',x:H[0],y:H[1]};put(me);
+ const reals=[];for(const p of REAL){if(Math.hypot(p.x-H[0],p.y-H[1])<4)continue;const o={k:'city',real:1,uid:p.uid,x:p.x,y:p.y,lv:p.lv,civ:p.civ,nm:p.nm,sh:p.sh,pw:p.pw,al:p.al,an:p.an};cities.push(o);put(o);reals.push(o)}
  const civs=['fr','es','mn','ar','vk'];
  const nm=()=>{const n=238400000+Math.floor(r()*99999);const t=r();return t<.45?'الحاكم'+n:t<.6?'حاكم'+n:t<.75?'Governor'+n:t<.88?'Vali'+n:'Gobernador'+n};
  const city=(x,y)=>{if(Math.hypot(x-H[0],y-H[1])<11)return;const lvv=2+Math.floor(r()*r()*9);const o={k:'city',x,y,lv:lvv,civ:civs[Math.floor(r()*5)],nm:nm(),sh:lvv<=6||r()<.4,pw:lvv*900+Math.floor(r()*2000)};cities.push(o);put(o)};
  for(let k=0;k<14;k++){for(let t=0;t<40;t++){const a=r()*6.283,d=7+r()*26,x=Math.round(H[0]+Math.cos(a)*d),y=Math.round(H[1]+Math.sin(a)*d*.8);if(free(x,y,6.5)){city(x,y);break}}}
  for(let k=0;k<420;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(free(x,y,7))city(x,y)}
+ if(reals.length){const kill=new Set();for(const rp of reals){let best=null,bd=1e9;for(const c of cities){if(c.real||kill.has(c))continue;const d=Math.hypot(c.x-rp.x,c.y-rp.y);if(d<bd){bd=d;best=c}}if(best)kill.add(best)}
+  cities.splice(0,cities.length,...cities.filter(c=>!kill.has(c)));for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!kill.has(o)))}
  for(let k=0;k<2600;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(!free(x,y,3.2)||Math.hypot(x-H[0],y-H[1])<7)continue;
   if(r()<.5){const d=Math.hypot(x-H[0],y-H[1]);const l=Math.max(1,Math.min(25,Math.round(1+d/14+r()*3)));const o={k:'bar',x,y,lv:l};if(((x*73856093^y*19349663)>>>0)%8===0)o.f=1;bars.push(o);put(o)}
   else{const t=['food','wood','stone','gold'][Math.floor(r()*r()*4)];const l=1+Math.floor(r()*r()*4);const o={k:'res',x,y,t,lv:l,amt:(l*20000+Math.floor(r()*8000))};res.push(o);put(o)}}
@@ -225,7 +243,7 @@ function splitT(sel,hs){const caps=hs.map(hCap),C=caps.reduce((a,b)=>a+b,0)||1,o
   for(let i=0;left>0&&i<hs.length;i++){const v=Math.min(room[i],left);if(v){out[i][u]=(out[i][u]||0)+v;room[i]-=v;left-=v}}}
  return hs.map((k,i)=>[k,out[i]]).filter(([k,t])=>Object.values(t).some(v=>v>0))}
 function armyPow(T){const F=u=>window.City&&City.tierF?City.tierF(u):1;return Math.round((T.inf||0)*F('inf')+(T.arc||0)*F('arc')+(T.cav||0)*2*F('cav')+(T.sie||0)*3*F('sie'))}
-function attackWin(o){if(o.k==='city'&&o.sh){G.toast('🛡️ هذي المدينة محمية بدرع السلام، ما تقدر تهاجمها');return}troopWin(o,'att')}
+function attackWin(o){if(o.real){G.toast('الهجوم على اللاعبين الحقيقيين ينفتح قريب ⚔️');return}if(o.k==='city'&&o.sh){G.toast('🛡️ هذي المدينة محمية بدرع السلام، ما تقدر تهاجمها');return}troopWin(o,'att')}
 /* نقطة وقوف الجيش: قبل الهدف بمسافة حجمه، من نفس الجهة اللي جاي منها (ما يدخل جوا القلعة) */
 function tgR(o){if(o.k==='city'){const l=o.lv||1;return .5*(3.4+Math.min(30,l)*.14)*1.4+1.4}if(o.k==='bar'&&o.f)return .5*(3.6+fortSt(o)*.9)+1.3;if(o.k==='bar')return 2.4;return 1.6}
 function stopPt(o,a,GO){const tx=o.x+(GO?GO[0]:0),ty=o.y+(GO?GO[1]:0),dx=tx-a[0],dy=ty-a[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.8,tgR(o)+1.7);return [tx-dx/L*R,ty-dy/L*R]}
@@ -751,7 +769,8 @@ const RN={food:'حقل قمح',wood:'غابة خشب',stone:'محجر حجر',go
 function pop(o,x,y){
  if(o.k==='afort'||o.k==='aflag'){const f=o.ref,now=Date.now(),el=$('mpop');el.style.width='min(260px,calc(90*var(--vw)))';el.oninput=null;el.innerHTML=`<div class="mpt"><div><b>${o.k==='afort'?'🏰 حصن التحالف':'🚩 راية التحالف'}</b><small>X:${Math.round(f.x)} Y:${Math.round(f.y)}</small></div></div><div class="mpr"><span>الحالة</span><b>${f.st==='done'?'مكتمل':'ينبني · باقي '+mmss(f.end-now)}</b></div><div class="mpr"><span>الأرض</span><b>نصف قطر ${o.k==='afort'?TR_F:TR_G}</b></div>`;el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';el.onclick=null;return}
  const C=o.k==='city'?G.CIVS.find(c=>c.id===o.civ):null;let h='';
- if(o.k==='city')h=`<div class="mpt"><img src="ban_${o.civ}.webp" alt=""><div><b>${o.nm}</b><small>${C.nm} · مستوى ${o.lv}</small></div></div><div class="mpr"><span>القوة</span><b>${o.pw.toLocaleString('en')}</b></div>${o.sh?'<div class="mpr"><span>🛡️ درع السلام</span><b>محمية، ما تنهاجم</b></div>':'<div class="mbb"><button class="bt blue" data-x="att">هجوم</button>'+ralBtn()+'</div>'}`;
+ if(o.k==='city'&&o.real)h=`<div class="mpt"><img src="ban_${o.civ}.webp" alt=""><div><b>👤 ${esc(o.nm)}</b><small>${esc(C.nm)} · قاعة ${o.lv}</small></div></div>${o.al?`<div class="mpr"><span>التحالف</span><b>[${esc(o.al)}] ${esc(o.an)}</b></div>`:''}<div class="mpr"><span>القوة</span><b>${(o.pw|0).toLocaleString('en')}</b></div>${o.sh?'<div class="mpr"><span>🛡️ درع السلام</span><b>محمية</b></div>':''}<div class="mpr"><span>⚔️ الهجوم على اللاعبين</span><b>ينفتح قريب</b></div>`;
+ else if(o.k==='city')h=`<div class="mpt"><img src="ban_${o.civ}.webp" alt=""><div><b>${o.nm}</b><small>${C.nm} · مستوى ${o.lv}</small></div></div><div class="mpr"><span>القوة</span><b>${o.pw.toLocaleString('en')}</b></div>${o.sh?'<div class="mpr"><span>🛡️ درع السلام</span><b>محمية، ما تنهاجم</b></div>':'<div class="mbb"><button class="bt blue" data-x="att">هجوم</button>'+ralBtn()+'</div>'}`;
  else if(o.k==='bar')h=`<div class="mpt"><img src="${o.f?'bf'+fortSt(o)+'.webp':'barb.webp'}" alt=""><div><b>${o.f?'حصن برابرة':'برابرة'}</b><small>مستوى ${o.lv}${o.f?' · غنائم أكبر':''}</small></div></div><div class="mpr"><span>القوة</span><b>${((o.lv*o.lv*120+800)*(o.f?3:1)).toLocaleString('en')}</b></div><div class="mbb"><button class="bt blue" data-x="att">هجوم</button>${o.f?ralBtn():''}</div>`;
  else h=`<div class="mpt"><img src="rs_${o.t}.webp" alt=""><div><b>${RN[o.t]}</b><small>مستوى ${o.lv}</small></div></div><div class="mpr"><span>الكمية</span><b>${o.amt.toLocaleString('en')}</b></div><button class="bt blue" data-x="gat">جمع</button>`;
  const el=$('mpop');el.style.width='';el.oninput=null;el.innerHTML=h+`<div class="mpc">X:${o.x} Y:${o.y}</div>`;el.classList.add('on');
@@ -801,11 +820,14 @@ function open(c,level,ringPx){
  if(!P){P=loadMap();if(!P){const r=rng(Date.now()&0xffff);const hx=205+Math.floor(r()*60),hy=320+Math.floor(r()*60);P={home:[hx,hy],name:'الحاكم'+(238480000+Math.floor(r()*9999)),exp:[[hx-34,hy-24,hx+30,hy+16],[hx-6,hy+16,hx+30,hy+30],[hx-34,hy-34,hx-10,hy-24]]};saveMap()}}
  if(window.City&&City.name){P.name=City.name();saveMap()}
  if(!WD){build()}
+ realSync().then(ch=>{if(ch&&on&&!MARCHES.length){WD=null;build();cam.x=WD.me.x;cam.y=WD.me.y;need=true}else if(ch)WD=null});
  if(!cv){fpOpen=innerHeight>=560;ui();$('mfb').style.display=fpOpen?'':'none';$('mfa').textContent=fpOpen?'▲':'▼'}
  G.show('map');resize();rallyRestore();rallyTick();
  cam.x=WD.me.x;cam.y=WD.me.y;cam.s=58;need=true;flyTo(WD.me.x,WD.me.y,Math.max(30,Math.min(44,W/10)),700);on=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
  ['ground3.webp','b_th.webp','barb.webp','rs_food.webp','rs_wood.webp','rs_stone.webp','rs_gold.webp','rdg1.webp','rdg2.webp','rdg3.webp','msa1.webp','msa2.webp','msa3.webp','msa4.webp','bush1.webp','bush2.webp','bush3.webp','rook.webp','rook_g.webp','t3_big.webp','t3_tall.webp','t3_mul.webp','rk_col.webp'].forEach(img);
 }
-function tele(tx,ty){if(!P)P=loadMap();if(!P)return false;const r=Math.random;let hx,hy,k=0;if(tx>0&&ty>0){hx=Math.min(320,Math.max(150,Math.round(tx)));hy=Math.min(430,Math.max(260,Math.round(ty)))}else do{hx=150+Math.floor(r()*170);hy=260+Math.floor(r()*170);k++}while(k<30&&Math.hypot(hx-P.home[0],hy-P.home[1])<40);P.home=[hx,hy];P.exp=P.exp||[];P.exp.push([hx-30,hy-22,hx+30,hy+18]);saveMap();WD=null;return true}
+async function tele(tx,ty){if(!P)P=loadMap();if(!P)return false;
+ try{const j=await srv('/move',tx>0&&ty>0?{x:Math.round(tx),y:Math.round(ty)}:{});setHome(j.x,j.y);homeOk=true;realAt=0;WD=null;return true}
+ catch(e){G.toast('ما قدرت أنقل المدينة: '+e.message);return false}}
 window.WMap={tele,open,__t:{WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
 }

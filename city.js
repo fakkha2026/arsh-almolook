@@ -976,7 +976,7 @@ function shopWin(tab){if(tab)shTab=tab;const W=$('cwin'),sc=W.querySelector('.ai
  const skB=(id,perm)=>{const k=SKINS.find(x=>x.id===id),K=skinS(),pr=perm?k.pp:k.p30;if(!shGo({g:pr}))return;const cur=K.own[id];K.own[id]=perm?'p':Math.max(Date.now(),typeof cur==='number'?cur:0)+30*864e5;save();hud();G.toast(`اشتريت ${k.nm} 🎉 استخدمها من مظاهر القلعة`);shopWin()};
  Q('[data-sk30]',b=>skB(b.dataset.sk30,0));Q('[data-skp]',b=>skB(b.dataset.skp,1));
  Q('[data-rn]',async()=>{const v=($('shNm').value||'').trim().slice(0,16);if(v.length<2)return G.toast('اكتب اسم من حرفين أو أكثر');if(S.gems<500){shGo({g:500});return}if(CloudSave&&CloudSave.norm&&CloudSave.norm(v)===CloudSave.norm(S.name))return G.toast('هذا اسمك الحين');if(!await nameOk('names',v,S.name))return;if(!shGo({g:500}))return;S.name=v;save();hud();G.toast('صار اسمك '+S.name);shopWin()});
- Q('[data-tp]',()=>{if(S.away&&Object.values(S.away).some(v=>v>0))return G.toast('رجّع جيوشك للمدينة أول');if(!(window.WMap&&WMap.tele))return;if(!shGo({g:1000}))return;if(!WMap.tele()){S.gems+=1000;return G.toast('افتح الخريطة مرة وحدة أول')}save();hud();G.toast('انتقلت مدينتك لمكان جديد 🗺️');shopWin()});
+ Q('[data-tp]',()=>{if(S.away&&Object.values(S.away).some(v=>v>0))return G.toast('رجّع جيوشك للمدينة أول');if(!(window.WMap&&WMap.tele))return;if(!shGo({g:1000}))return;WMap.tele().then(ok=>{if(!ok){S.gems+=1000;save();hud();return}save();hud();G.toast('انتقلت مدينتك لمكان جديد 🗺️');shopWin()})});
  if(tab==='cas'&&shopWin.sk){const e=W.querySelector('#shs_'+shopWin.sk);if(e)e.scrollIntoView({block:'center'});shopWin.sk=null}}
 
 /* ===== الحلقة ===== */
@@ -2042,7 +2042,7 @@ function tickUI(){let e=$('dvtick');const t=GCFG.tick;const on=t&&t.msg&&(!t.unt
 setInterval(()=>{try{tickUI()}catch(e){}},60e3);
 /* الملف العام اللي يشوفه المطوّر */
 function dvPub(){if(!S)return null;const away=S.away||{};let tr=0;for(const u in S.troops)tr+=(S.troops[u]|0)+(away[u]|0);
- return {nm:S.name,civ:civ.id,pw:power(),th:th(),gm:Math.round(S.gems),tr,rs:Math.round(['food','wood','stone','gold'].reduce((a,r)=>a+(S.res[r]||0),0)),al:S.ally?(S.ally.tg||''):'',an:S.ally?(S.ally.nm||''):'',vip:vipLv(),kp:(S.st&&S.st.kp)|0,ttl:ttlAct()?S.ttl.k:''}}
+ return {nm:S.name,civ:civ.id,pw:power(),th:th(),gm:Math.round(S.gems),tr,rs:Math.round(['food','wood','stone','gold'].reduce((a,r)=>a+(S.res[r]||0),0)),al:S.ally?(S.ally.tg||''):'',an:S.ally?(S.ally.nm||''):'',vip:vipLv(),kp:(S.st&&S.st.kp)|0,ttl:ttlAct()?S.ttl.k:'',sh:S.shield>Date.now()?Math.round(S.shield):0}}
 /* فحص الأسماء قبل الحفظ (الاسم ما يتكرر) */
 async function nameOk(coll,v,old){if(!window.CloudSave||!CloudSave.claim)return true;G.toast('جاري التأكد من الاسم…');const ok=await CloudSave.claim(coll,v,old);if(!ok)G.toast('❌ «'+v+'» مستخدم، اختر غيره');return ok}
 function nameLive(inp,coll){if(!inp||!window.CloudSave)return;let tm=0,lab=document.createElement('small');lab.className='nmchk';inp.after(lab);
@@ -2144,7 +2144,7 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
  if(a==='vip'){const l=+V('dvV');vipS().pts=VIPT[l];save();hud();return done('صار VIP '+l)}
  if(a==='nm'){const v=(V('dvNm')||'').trim().slice(0,16);if(v.length<2)return G.toast('اكتب اسم من حرفين أو أكثر');if(!await nameOk('names',v,S.name))return;const o=S.name;S.name=v;save();hud();devWin();return done('غيّرت اسمك','من '+o+' إلى '+v)}
  if(a==='civ'){const c=V('dvC');if(c===civ.id)return G.toast('هذي حضارتك الحين');if(!confirm('تغيير الحضارة يعيد تحميل اللعبة. متأكد؟'))return;S.civ=c;if(!S.heroes.includes(c))S.heroes.push(c);save();try{localStorage.setItem('sahra_civ',c)}catch(e){}dvLog('غيّرت حضارتك',c);setTimeout(()=>location.reload(),600);return G.toast('جاري التغيير…')}
- if(a==='tp'){const x=+V('dvX'),y=+V('dvY');if(S.away&&Object.values(S.away).some(v=>v>0))return G.toast('رجّع جيوشك للمدينة أول');const ok=window.WMap&&WMap.tele(x||null,y||null);return ok?done('انتقلت مدينتك 🗺️',x&&y?x+','+y:'عشوائي'):G.toast('افتح الخريطة مرة وحدة أول')}
+ if(a==='tp'){const x=+V('dvX'),y=+V('dvY');if(S.away&&Object.values(S.away).some(v=>v>0))return G.toast('رجّع جيوشك للمدينة أول');if(!window.WMap)return;const ok=await WMap.tele(x||null,y||null);if(ok)done('انتقلت مدينتك 🗺️',x&&y?x+','+y:'عشوائي');return}
  if(a==='tst'){S.dvT=S.dvT!==0?0:1;save();devWin();return G.toast(S.dvT?'وضع الاختبار شغّال 🧪':'وضع الاختبار طافي')}
  if(a==='bdg'){S.dvB=S.dvB!==0?0:1;save();hud();devWin();return}
  /* اللاعبين */

@@ -19,9 +19,16 @@ service cloud.firestore {
       }
     }
     // الملف العام (الاسم والقوة…): الكل يقرأ، واللاعب يكتب ملفه بس
+    // الملف العام: اللاعب يكتب ملفه، بس مكان مدينته (x,y) ما يغيّره إلا السيرفر الحارس
     match /pub/{uid} {
       allow read: if signed();
-      allow write: if me(uid) || dev();
+      allow create: if dev() || (me(uid) && !request.resource.data.keys().hasAny(['x','y']));
+      allow update: if dev() || (me(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['x','y']));
+      allow delete: if dev();
+    }
+    // أماكن المدن: يحجزها السيرفر الحارس بس
+    match /cells/{k} {
+      allow read: if signed();
     }
     // الأسماء الفريدة: أسماء الحكام، أسماء التحالفات، رموز التحالفات
     match /names/{k} {
