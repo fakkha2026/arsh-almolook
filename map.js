@@ -22,6 +22,17 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 let REAL=[],realAt=0,realKey='',homeOk=false,realBusy=false,INV={tpA:0,tpR:0},TPG=null;
 const TP_PRICE={adv:1500,rnd:500};
 let TPFX=null,ME_A=1;
+/* النقل المتقدم: دايرة تسحبها بيدك، خضرا = متاح، حمرا = مو متاح */
+const snap=v=>Math.floor(v/10)*10+5;
+function tpOk(x,y){if(x<10||y<10||x>MS-10||y>MS-10)return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;
+ if(WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<6.5))return false;if(WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3.5))return false;if(WD.res.some(c=>Math.hypot(x-c.x,y-c.y)<3.5))return false;
+ if(WD.lines.some(L=>L.some(([px,py])=>Math.abs(px-x)<4&&Math.abs(py-y)<4)))return false;return explored(x,y)>=.4}
+function tpSet(x,y){TPG={x:snap(Math.max(5,Math.min(MS-5,x))),y:snap(Math.max(5,Math.min(MS-5,y)))};TPG.ok=tpOk(TPG.x,TPG.y);tpBar();need=true}
+function tpBar(){let b=$('tpbar');if(!TPG){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='tpbar';$('map').appendChild(b);b.onclick=async e=>{const t=e.target.closest('[data-tb]');if(!t)return;
+  if(t.dataset.tb==='no'){TPG=null;tpBar();need=true;return}if(!TPG||!TPG.ok)return;t.disabled=true;const g={...TPG};const ok=await tele('adv',g.x,g.y);if(ok){TPG=null;tpBar()}else t.disabled=false;need=true}}
+ const n=INV.tpA|0;b.innerHTML=`<div class="tpi"><b>📍 X:${TPG.x} Y:${TPG.y}</b><small class="${TPG.ok?'g':'r'}">${TPG.ok?'✅ مكان متاح — اسحب الدايرة لو تبي تغيّر':'⛔ مو متاح — اسحب الدايرة لمكان ثاني'}</small></div>
+  <button class="bt blue" data-tb="go" ${TPG.ok?'':'disabled'}>انقل ${n>0?`<small>(عندك ${n})</small>`:`<small>${TP_PRICE.adv.toLocaleString('en')} 💎</small>`}</button><button class="bt" data-tb="no">✕</button>`}
 async function srv(path,body){const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u)throw new Error('ما فيه اتصال');const t=await u.getIdToken();
  const r=await fetch(SRV+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
 function setHome(x,y){if(!P||(P.home[0]===x&&P.home[1]===y))return false;P.home=[x,y];P.exp=P.exp||[];P.exp.push([x-30,y-22,x+30,y+18]);saveMap();return true}
@@ -133,7 +144,8 @@ function draw(){
  if(s>=MID)for(const f of labels)f();labels.length=0;
  homeArrow();
  tpFxStep();tpFxDraw();
- if(TPG){const [X,Y,k]=PJ(TPG.x,TPG.y);if(k>0){const r=Math.max(18,cam.s*5*k),t=performance.now()/400;ctx.save();ctx.globalAlpha=.35+.15*Math.sin(t);ctx.fillStyle='#2fdc6a';ctx.beginPath();ctx.ellipse(X,Y,r,r*.55,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#2fdc6a';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.stroke();ctx.restore();pin(X,Y-r*.4,1.2);need=true}}
+ if(TPG&&!TPFX){const [X,Y,k]=PJ(TPG.x,TPG.y);if(k>0){const r=Math.max(22,cam.s*5.5*k),t=performance.now()/450,col=TPG.ok?'47,220,106':'235,64,52';ctx.save();ctx.globalAlpha=.32+.1*Math.sin(t);ctx.fillStyle=`rgb(${col})`;ctx.beginPath();ctx.ellipse(X,Y,r,r*.55,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=3;ctx.setLineDash([9,6]);ctx.lineDashOffset=-t*8;ctx.stroke();ctx.restore();
+  ctx.save();ctx.fillStyle='#fff';ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=3;for(const [ax,ay,rot] of [[r+14,0,0],[-r-14,0,Math.PI],[0,-r*.55-12,-Math.PI/2],[0,r*.55+12,Math.PI/2]]){ctx.save();ctx.translate(X+ax,Y+ay);ctx.rotate(rot);ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-7);ctx.lineTo(-5,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}ctx.restore();need=true}}
  if(s<MID){const [X,Y]=PJ(WD.me.x,WD.me.y);ctx.fillStyle='#2fdc6a';ctx.beginPath();ctx.arc(X,Y,4,0,7);ctx.fill();pin(X,Y-6,.8);hits.push({o:WD.me,x:X,y:Y-20,r:26})}
  hud();mini();
 }
@@ -260,10 +272,17 @@ const TR_F=20,TR_G=9;
 const terr=()=>window.City&&City.terr?City.terr():null;
 function terrCircles(all){const t=terr();if(!t||!t.fort)return [];const C=[];if(all||t.fort.st==='done')C.push([t.fort.x,t.fort.y,TR_F]);for(const f of t.flags||[])if(all||f.st==='done')C.push([f.x,f.y,TR_G]);return C}
 function inTerr(x,y){return terrCircles().some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<=r)}
-function terrDraw(){const C=terrCircles();if(!C.length)return;const N=64,polys=C.map(([cx,cy,r])=>{const P=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;P.push([x,y,PJ(x,y)])}return P});
- ctx.save();ctx.beginPath();for(const P of polys){P.forEach((p,i)=>{const [X,Y]=p[2];i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.closePath()}ctx.fillStyle='rgba(47,134,232,.16)';ctx.fill('nonzero');
- ctx.strokeStyle='#2f86e8';ctx.lineWidth=Math.max(2,cam.s*.12);ctx.setLineDash([]);ctx.lineCap='round';
- polys.forEach((P,k)=>{const out=P.map(([x,y])=>!C.some(([cx,cy,r],j)=>j!==k&&Math.hypot(x-cx,y-cy)<r-.05));ctx.beginPath();for(let i=0;i<N;i++){const j=(i+1)%N;if(out[i]&&out[j]){ctx.moveTo(P[i][2][0],P[i][2][1]);ctx.lineTo(P[j][2][0],P[j][2][1])}}ctx.stroke()});ctx.restore()}
+let TBC=null;
+function terrDraw(){const C=terrCircles();if(!C.length)return;const N=160,poly=(cx,cy,r)=>{const P=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2;P.push(PJ(cx+Math.cos(a)*r,cy+Math.sin(a)*r))}return P};
+ const path=(c,P)=>{c.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)c.lineTo(P[i][0],P[i][1]);c.closePath()};
+ /* التعبئة الزرقا الخفيفة */
+ ctx.save();ctx.beginPath();for(const [cx,cy,r] of C)path(ctx,poly(cx,cy,r));ctx.fillStyle='rgba(47,134,232,.16)';ctx.fill('nonzero');ctx.restore();
+ /* الخط: نرسم كل الدواير على طبقة لحالها ونمسح داخلها، فيطلع خط واحد متصل حول الأرض كلها */
+ const lw=Math.max(2,cam.s*.12),cw=cv.width,ch=cv.height;if(!TBC)TBC=document.createElement('canvas');if(TBC.width!==cw||TBC.height!==ch){TBC.width=cw;TBC.height=ch}
+ const c=TBC.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cw,ch);c.setTransform(ctx.getTransform());
+ c.strokeStyle='#2f86e8';c.lineWidth=lw;c.lineJoin='round';c.beginPath();for(const [cx,cy,r] of C)path(c,poly(cx,cy,r));c.stroke();
+ const sh=lw*.5/Math.max(.1,cam.s);c.globalCompositeOperation='destination-out';c.beginPath();for(const [cx,cy,r] of C)path(c,poly(cx,cy,Math.max(.1,r-sh)));c.fill('nonzero');c.globalCompositeOperation='source-over';
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(TBC,0,0);ctx.restore()}
 function terrObjs(L){const t=terr();if(!t||!t.fort)return;const s=cam.s,now=Date.now();
  const one=(o,kind)=>L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y);const im=img(kind==='fort'?'al_fort.webp':'al_flagb.webp'),h=(kind==='fort'?13.5:3)*s*k,bld=o.st!=='done';
   if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(bld)ctx.globalAlpha=.55;if(!(window.flagCanvas&&flagCanvas(ctx,kind==='fort'?'al_fort.webp':'al_flagb.webp',X-w/2,Y-h*.85,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.85,w,h);else FXON=1;ctx.restore()}
@@ -279,12 +298,10 @@ function landPop(wx,wy,sx,sy){const x=Math.round(wx),y=Math.round(wy),ally=!!(Ci
   else if(t.fort.st!=='done')h+=`<p class="mrp">الحصن ينبني، الرايات تنفتح لما يكتمل</p>`;
   else{const c=City.flagInfo();h+=`<div class="mpr"><span>الرايات</span><b>${c.n}/${c.cap}</b></div><div class="mpr"><span>موارد التحالف</span><b>${c.ar.toLocaleString('en')} / ${c.cost.toLocaleString('en')}</b></div>`+(tooClose?`<p class="mrp">قريب مرة من مدينة أو برابرة، اختار مكان ثاني</p>`:c.near(x,y)?`<button class="bt blue" data-x="bg">🚩 ابنِ راية هنا</button>`:`<p class="mrp">الراية لازم تكون لاصقة بأرض التحالف</p>`)}}
  const n=INV.tpA|0;
- h+=near?`<p class="mrp">📍 قريب مرة من مدينة أو برابرة، ما ينفع تنقل مدينتك هنا</p>`:`<button class="bt blue" data-x="tpa">📍 نقل متقدم هنا ${n>0?`(عندك ${n})`:`(${TP_PRICE.adv.toLocaleString('en')} 💎)`}</button>`;
+ h+=`<button class="bt blue" data-x="tpa">📍 نقل متقدم ${n>0?`(عندك ${n})`:`(${TP_PRICE.adv.toLocaleString('en')} 💎)`}</button>`;
  const el=$('mpop');el.style.width='min(280px,calc(90*var(--vw)))';el.oninput=null;el.innerHTML=h;el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,sx-w/2))+'px';el.style.top=Math.max(60,sy-hh-10)+'px';
  el.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;
-  if(a==='tpa'){TPG={x:gx,y:gy};need=true;el.innerHTML=`<div class="mpt"><div><b>📍 تنقل مدينتك هنا؟</b><small>X:${gx} Y:${gy}</small></div></div><p class="mrp">${n>0?`يستهلك نقل متقدم واحد (باقي عندك ${n})`:`ما عندك نقل متقدم، بينخصم ${TP_PRICE.adv.toLocaleString('en')} 💎`}</p><div class="mbb"><button class="bt blue" data-x="tpgo">✅ انقل</button><button class="bt" data-x="tpno">إلغاء</button></div>`;return}
-  if(a==='tpno'){TPG=null;need=true;closePop();return}
-  if(a==='tpgo'){b.disabled=true;await tele('adv',gx,gy);TPG=null;need=true;closePop();return}
+  if(a==='tpa'){closePop();tpSet(gx,gy);return}
   const r=City.terrBuild(a==='bf'?'fort':'flag',x,y);G.toast(r);closePop();need=true}}
 /* ===== الحشد (حرب التحالف): تجمّع وقت، الأعضاء ينضمون، بعدها الكل يمشي مع بعض ===== */
 let RL=null,RLW=5;
@@ -759,10 +776,12 @@ function loop(t){if(!on)return;if(fly)fly(t);const fx=FXON;FXON=0;if(need||MARCH
 function bind(){
  const pts=new Map();let st=null,moved=false,pinch=null;
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});fly=null;
-  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:cam.s};return}st={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};moved=false});
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:cam.s};return}st={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};moved=false;
+  if(TPG&&!TPFX){const r=cv.getBoundingClientRect(),[X,Y,k]=PJ(TPG.x,TPG.y),R=Math.max(40,cam.s*6*k);if(Math.hypot(e.clientX-r.left-X,(e.clientY-r.top-Y)*1.6)<R)st.g=1}});
  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=cv.getBoundingClientRect();zoomAt(pinch.s*d/pinch.d/cam.s,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);return}
-  if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!moved&&Math.hypot(dx,dy)<7)return;moved=true;closePop();cam.x=st.cx-dx/cam.s;cam.y=st.cy-dy/(cam.s*CT);clampCam();need=true});
+  if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!moved&&Math.hypot(dx,dy)<7)return;moved=true;closePop();
+  if(st.g){const r=cv.getBoundingClientRect(),[wx,wy]=unPJ(e.clientX-r.left,e.clientY-r.top);const nx=snap(wx),ny=snap(wy);if(nx!==TPG.x||ny!==TPG.y)tpSet(wx,wy);return}cam.x=st.cx-dx/cam.s;cam.y=st.cy-dy/(cam.s*CT);clampCam();need=true});
  const up=e=>{pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;st=null;return}if(st&&!moved)tap(e);st=null};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=null;st=null});
  cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
@@ -771,6 +790,7 @@ function bind(){
 function tap(e){
  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;
  for(const h of hits){const d=Math.hypot(h.x-x,h.y-y);if(d<h.r&&d<bd){bd=d;best=h}}
+ if(TPG&&!TPFX){const [wx,wy]=unPJ(x,y);tpSet(wx,wy);return}
  closePop();if(!best){const [wx,wy]=unPJ(x,y);if(wx>2&&wy>2&&wx<MS-2&&wy<MS-2&&explored(wx,wy)<.4)scoutWin(wx,wy,x,y);else if(wx>2&&wy>2&&wx<MS-2&&wy<MS-2)landPop(wx,wy,x,y);return}const o=best.o;
  if(o.k==='home'){flyTo(WD.me.x,WD.me.y,Math.max(cam.s,30),900);return}
  if(o.k==='me'){leave();return}
@@ -797,7 +817,7 @@ function mailWin(){const R=City.reports?City.reports():[],NM={inf:'المشاة'
   <div class="mrg"><span>جيشك</span><b>${f(sum(r.sent))}</b><span>قوتك</span><b>${f(r.ap)}</b><span>قوتهم</span><b>${f(r.bp)}</b><span>قتلت</span><b>${f(r.e0!=null?r.e0-r.e1:r.kills)} ${r.kind==='city'?'جندي':'برابرة'}</b><span>جرحى للمستشفى</span><b>${f(sum(r.wounded)-sum(r.dead))}</b><span>ماتوا (المستشفى مليان)</span><b>${f(sum(r.dead))}</b>${r.win?`<span>الغنائم</span><b>🌾 ${f(r.loot.food)} · 🪵 ${f(r.loot.wood)}${r.loot.stone?` · 🪨 ${f(r.loot.stone)} · 🪙 ${f(r.loot.gold)}`:''}</b>`:''}</div>
   <div class="mrs">${Object.keys(r.sent).map(u=>`${NM[u]} ${f(r.sent[u])}${r.wounded[u]?` <i>(-${f(r.wounded[u])})</i>`:''}`).join(' · ')}</div></div>`).join(''):'<div class="mpr"><span>ما فيه تقارير للحين</span></div>')+`</div>`;
  el.classList.add('on');el.style.left=Math.max(8,(W-el.offsetWidth)/2)+'px';el.style.top='70px';el.onclick=null;el.oninput=null;if(City.markRead)City.markRead();mailBadge()}
-function closePop(){if(TPG){TPG=null;need=true}const el=$('mpop');if(el)el.classList.remove('on')}
+function closePop(){const el=$('mpop');if(el)el.classList.remove('on')}
 
 function ui(){
  const root=$('map');
@@ -823,7 +843,7 @@ function ui(){
  addEventListener('resize',()=>{if(on)resize()});
  bind();
 }
-function leave(){if(!on)return;closePop();on=false;cancelAnimationFrame(raf);G.show('city');window.City.back&&window.City.back()}
+function leave(){if(!on)return;closePop();TPG=null;tpBar();on=false;cancelAnimationFrame(raf);G.show('city');window.City.back&&window.City.back()}
 
 let SNAP=null;
 function open(c,level,ringPx){
@@ -860,5 +880,5 @@ async function tele(mode,tx,ty){if(!P)P=loadMap();if(!P)return false;mode=mode==
   if(on&&!MARCHES.length&&WD){tpFx(j.x,j.y)}else{setHome(j.x,j.y);WD=null}
   G.toast(mode==='adv'?'📍 انتقلت مدينتك للمكان اللي اخترته':'🎲 انتقلت مدينتك لمكان عشوائي');return true}
  catch(e){if(pay&&window.City&&City.refund)City.refund(cost);const m={taken:'المكان محجوز للاعب ثاني، اختر مكان ثاني',no_item:'ما عندك أداة نقل',same:'هذا مكانك الحين',bad_target:'ما ينفع تنتقل هنا',full:'ما لقيت مكان فاضي'}[e.message];G.toast(m||('ما قدرت أنقل المدينة: '+e.message));return false}}
-window.WMap={tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{tp:(x,y)=>tpFx(x,y),WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
+window.WMap={tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
 }

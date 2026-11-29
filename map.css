@@ -123,3 +123,9 @@ input,textarea,select{font-size:16px!important}
 #map .mmini{right:calc(8px + var(--sr))}
 #map .mfilter{left:calc(10px + var(--sl));top:calc(10px + var(--st))}
 @media (orientation:landscape) and (max-height:480px){#map .mfh{min-height:36px;font-size:15px}#map .mfc{min-height:32px;font-size:13px}#map .mleg{display:none}}
+
+/* شريط النقل المتقدم */
+#tpbar{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:linear-gradient(#1d3a63,#0f2442);border:2px solid #c9a24a;box-shadow:0 6px 18px #0009;width:min(420px,calc(100% - 24px));box-sizing:border-box;direction:rtl}
+#tpbar .tpi{flex:1;display:flex;flex-direction:column;gap:2px;color:#fff;font:700 14px Cairo,sans-serif;min-width:0}
+#tpbar .tpi small{font-size:11.5px}#tpbar .tpi small.g{color:#7dff9d}#tpbar .tpi small.r{color:#ff8a80}
+#tpbar .bt{flex:0 0 auto;width:auto;min-width:0;margin:0;padding:8px 14px;font-size:14px}#tpbar .bt small{display:block;font-size:10px}#tpbar .bt[disabled]{opacity:.45;filter:grayscale(1)}
