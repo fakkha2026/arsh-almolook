@@ -1408,6 +1408,9 @@ function terrTick(){const A=S&&S.ally;if(!A||!A.terr)return;const T=A.terr,now=D
  if(ch)save()}
 setInterval(()=>{try{terrTick()}catch(e){}},2000);
 const flagCap=()=>FLAG_BASE+bon('flags');
+/* حصن التحالف والرايات: وقت البناء بالثواني، عدد الرايات الأساسي، وسعر الراية من موارد التحالف */
+const FORT_T=1800,FLAG_T=600,FLAG_BASE=5,FLAG_COST=10000;
+const tAt2=()=>S&&S.ally?S.ally.terr||null:null;
 function flagNear(x,y){const T=tAt2();if(!T||!T.fort)return false;const C=[[T.fort.x,T.fort.y,20],...(T.flags||[]).map(f=>[f.x,f.y,9])];
  if(Math.hypot(x-T.fort.x,y-T.fort.y)<9||(T.flags||[]).some(f=>Math.hypot(x-f.x,y-f.y)<4))return false;return C.some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<=r+4)}
 function terrBuild(k,x,y){const A=S&&S.ally;if(!A)return 'لازم يكون عندك تحالف';A.terr=A.terr||{flags:[],ar:0};const T=A.terr,now=Date.now(),sp=1-Math.min(.6,bon('tbuild'));
