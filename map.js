@@ -122,13 +122,12 @@ function draw(){
  need=false;hits=[];const s=cam.s;
  /* الأرض */
  /* الأداء: الأرض والضباب ما تنعاد إلا لو الكاميرا تحركت أو انكشفت منطقة */
- const g=img('ground3.webp'),tl=img('tile_test.webp'),gk=cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0)+(ready(tl)?1:0);
+ const g=img('ground4.webp'),tl={},gk=cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0);
  if(gk!==GK||GM!==mask){GK=gk;GM=mask;
  const c=gctx;c.setTransform(gd,0,0,gd,0,0);c.fillStyle='#d9e6f2';c.fillRect(0,0,GW,GH);
  const x0=SX(0),y0=SY(0),x1=SX(MS),y1=SY(MS);
  c.save();c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.clip();
- if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#bfd27a';c.fillRect(0,0,GW,GH);
- if(ready(tl)){const T=tileAt();c.drawImage(tl,SX(T.x0),SY(T.y0),T.n*s,T.n*s)}
+ if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*60,1024)}else c.fillStyle='#b99e53';c.fillRect(0,0,GW,GH);
  c.restore();
  c.save();c.setLineDash([10,8]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.strokeRect(x0-4,y0-4,x1-x0+8,y1-y0+8);c.restore();
  fog(s);}
@@ -214,7 +213,7 @@ const TLG='000000000000000000000000000000000000000000000000000000000000000000000
 function tileAt(){const H=P?P.home:[300,300];return {x0:Math.max(0,Math.min(MS-100,H[0]+12)),y0:Math.max(0,Math.min(MS-100,H[1]-50)),n:100}}
 function tileHit(x,y,d){const T=tileAt(),c=T.n/50;const i0=Math.floor((x-d-T.x0)/c),i1=Math.floor((x+d-T.x0)/c),j0=Math.floor((y-d-T.y0)/c),j1=Math.floor((y+d-T.y0)/c);
  for(let j=Math.max(0,j0);j<=Math.min(49,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(49,i1);i++)if(TLG.charCodeAt(j*50+i)===49)return true;return false}
-function mtHit(x,y,d){if(tileHit(x,y,d))return true;for(const o of mtList()){const b=o.bb;if(x<b[0]-d||x>b[1]+d||y<b[2]-d||y>b[3]+d)continue;for(const [a,c] of o.pts)if(Math.abs(a-x)<d+1&&Math.abs(c-y)<d+1)return true}return false}
+function mtHit(x,y,d){for(const o of mtList()){const b=o.bb;if(x<b[0]-d||x>b[1]+d||y<b[2]-d||y>b[3]+d)continue;for(const [a,c] of o.pts)if(Math.abs(a-x)<d+1&&Math.abs(c-y)<d+1)return true}return false}
 let MWC=null;
 function mtDraw(o){const im=img('mt_'+o.ty+'.webp');if(!ready(im))return;const [X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w=o.w*cam.s*k,h=w*im.naturalHeight/im.naturalWidth,x0=X-w/2,y0=Y-h*o.ay;
  ctx.save();if(o.f){ctx.translate(X,0);ctx.scale(-1,1);ctx.translate(-X,0)}ctx.drawImage(im,x0,y0,w,h);
@@ -923,7 +922,7 @@ function open(c,level,ringPx){
  if(!cv){fpOpen=innerHeight>=560;ui();$('mfb').style.display=fpOpen?'':'none';$('mfa').textContent=fpOpen?'▲':'▼'}
  G.show('map');resize();rallyRestore();rallyTick();
  cam.x=WD.me.x;cam.y=WD.me.y;cam.s=58;need=true;flyTo(WD.me.x,WD.me.y,Math.max(30,Math.min(44,W/10)),700);on=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
- ['ground3.webp','b_th.webp','barb.webp','rs_food.webp','rs_wood.webp','rs_stone.webp','rs_gold.webp','rdg1.webp','rdg2.webp','rdg3.webp','msa1.webp','msa2.webp','msa3.webp','msa4.webp','bush1.webp','bush2.webp','bush3.webp','rook.webp','rook_g.webp','t3_big.webp','t3_tall.webp','t3_mul.webp','rk_col.webp'].forEach(img);
+ ['ground4.webp','b_th.webp','barb.webp','rs_food.webp','rs_wood.webp','rs_stone.webp','rs_gold.webp','rdg1.webp','rdg2.webp','rdg3.webp','msa1.webp','msa2.webp','msa3.webp','msa4.webp','bush1.webp','bush2.webp','bush3.webp','rook.webp','rook_g.webp','t3_big.webp','t3_tall.webp','t3_mul.webp','rk_col.webp'].forEach(img);
 }
 /* النقل: adv متقدم (تختار المكان) أو rnd عشوائي — يستهلك أداة، ولو ما عندك يندفع بالجواهر */
 /* مؤثرات النقل (كلها من تصميمه): دوامة تبلع القلعة، الكاميرا تنتقل، عمود نور ينزل والقلعة تطلع، وحلقة غبار */
