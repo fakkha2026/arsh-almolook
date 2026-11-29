@@ -162,13 +162,13 @@ function nearLake(x,y,d){for(const o of lakeList())if(Math.abs(o.x-x)<d*o.z*1.3&
 const LKP=[0.573,0.248,0.326,0.448,0.762,0.478,0.496,0.770,0.772,0.520,0.755,0.561,0.445,0.626,0.457,0.441,0.595,0.537,0.568,0.676,0.558,0.413,0.482,0.646,0.573,0.567,0.650,0.417,0.585,0.487,0.455,0.391,0.404,0.483,0.522,0.326,0.515,0.496,0.673,0.554,0.649,0.400,0.558,0.380,0.591,0.315,0.531,0.741,0.542,0.624,0.435,0.507,0.520,0.554,0.524,0.446,0.604,0.448,0.459,0.737,0.568,0.320,0.327,0.622,0.591,0.287,0.476,0.598,0.704,0.513,0.368,0.433];
 let LWC=null;
 function lakeWater(x0,y0,w,h,q){const wi=img('lake_w.webp');if(!ready(wi))return;FXON=1;const t=performance.now()/1000,iw=wi.naturalWidth,ih=wi.naturalHeight;
- const N=46,sh=ih/N,dh=h/N,amp=w*.0035;
- for(let r=0;r<N;r++){const dx=Math.sin(r*.45+t*1.8+q)*amp+Math.sin(r*.17-t*1.1)*amp*.6;ctx.drawImage(wi,0,r*sh,iw,sh+.6,x0+dx,y0+r*dh,w,dh+.6)}
+ const N=46,sh=ih/N,dh=h/N,amp=w*.0025;
+ for(let r=0;r<N;r++){const dx=Math.sin(r*.3+t*.35+q)*amp+Math.sin(r*.12-t*.22)*amp*.6;ctx.drawImage(wi,0,r*sh,iw,sh+.6,x0+dx,y0+r*dh,w,dh+.6)}
  if(!LWC)LWC=document.createElement('canvas');const cw=Math.max(1,Math.ceil(w)),ch=Math.max(1,Math.ceil(h));if(LWC.width!==cw||LWC.height!==ch){LWC.width=cw;LWC.height=ch}
  const g=LWC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,cw,ch);g.drawImage(wi,0,0,cw,ch);g.globalCompositeOperation='source-in';
- const ph=((t*.12+q)%1)*1.8-.4,gx=ph*cw,gr=g.createLinearGradient(gx-cw*.25,ch*.1,gx+cw*.25,ch*.9);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(235,250,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,cw,ch);
- ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35;ctx.drawImage(LWC,x0,y0,w,h);
- const gl=img('fx_glint.webp');if(ready(gl))for(let k=0;k<LKP.length/2;k++){const p=(t*.45+((k*0.618+q)%1))%1;if(p>.3)continue;const al=Math.sin(p/.3*Math.PI),sz=w*.05*al;ctx.globalAlpha=al*.9;ctx.drawImage(gl,x0+LKP[k*2]*w-sz/2,y0+LKP[k*2+1]*h-sz/2,sz,sz)}
+ const ph=((t*.025+q)%1)*1.8-.4,gx=ph*cw,gr=g.createLinearGradient(gx-cw*.25,ch*.1,gx+cw*.25,ch*.9);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(235,250,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,cw,ch);
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22;ctx.drawImage(LWC,x0,y0,w,h);
+ if(0)for(let k=0;k<LKP.length/2;k++){const p=(t*.45+((k*0.618+q)%1))%1;if(p>.3)continue;const al=Math.sin(p/.3*Math.PI),sz=w*.05*al;ctx.globalAlpha=al*.9;ctx.drawImage(gl,x0+LKP[k*2]*w-sz/2,y0+LKP[k*2+1]*h-sz/2,sz,sz)}
  ctx.restore()}
 function lakes(L){const [xa,xb,ya,yb]=view(14);
  for(const o of lakeList()){if(o.x<xa||o.x>xb||o.y<ya||o.y>yb||explored(o.x,o.y)<.5)continue;
