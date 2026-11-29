@@ -206,7 +206,7 @@ function mtBase(){if(MTB)return MTB;MTB=[];const r=rng(9191);
   MTB.push({x,y,ty,f,w:D[0],ay:D[1],pts,bb:[x0,x1,y0,y1]})}
  return MTB}
 /* نشيل أي جبل فوق مدينتك أو مدينة لاعب حقيقي */
-function mtList(){if(MTL)return MTL;const H=P?P.home:[0,0],C=[[H[0],H[1]],...REAL.map(p=>[p.x,p.y])];
+function mtList(){if(MTL)return MTL;MTL=[];return MTL;/* انشالت (طلبه) */const H=P?P.home:[0,0],C=[[H[0],H[1]],...REAL.map(p=>[p.x,p.y])];
  MTL=mtBase().filter(o=>!C.some(([cx,cy])=>cx>o.bb[0]-9&&cx<o.bb[1]+9&&cy>o.bb[2]-9&&cy<o.bb[3]+9&&o.pts.some(([a,b])=>Math.hypot(a-cx,b-cy)<9)));return MTL}
 function mtHit(x,y,d){for(const o of mtList()){const b=o.bb;if(x<b[0]-d||x>b[1]+d||y<b[2]-d||y>b[3]+d)continue;for(const [a,c] of o.pts)if(Math.abs(a-x)<d+1&&Math.abs(c-y)<d+1)return true}return false}
 let MWC=null;
