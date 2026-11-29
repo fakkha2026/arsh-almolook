@@ -24,7 +24,7 @@ const TP_PRICE={adv:1500,rnd:500};
 let TPFX=null,ME_A=1;
 /* النقل المتقدم: دايرة تسحبها بيدك، خضرا = متاح، حمرا = مو متاح */
 const snap=v=>Math.floor(v/10)*10+5;
-function tpOk(x,y){if(x<10||y<10||x>MS-10||y>MS-10)return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;
+function tpOk(x,y){if(x<10||y<10||x>MS-10||y>MS-10)return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(nearWf(x,y,7)||nearLake(x,y,6))return false;
  if(WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<6.5))return false;if(WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3.5))return false;if(WD.res.some(c=>Math.hypot(x-c.x,y-c.y)<3.5))return false;
  if(WD.lines.some(L=>L.some(([px,py])=>Math.abs(px-x)<4&&Math.abs(py-y)<4)))return false;return explored(x,y)>=.4}
 function tpSet(x,y){TPG={x:snap(Math.max(5,Math.min(MS-5,x))),y:snap(Math.max(5,Math.min(MS-5,y)))};TPG.ok=tpOk(TPG.x,TPG.y);tpBar();need=true}
@@ -135,6 +135,7 @@ function draw(){
  terrDraw();
  const L=[];
  if(s>=MID)lakes(L);
+ if(s>=MID)falls(L);
  if(s>=MID)scenery(L);
  cliffSprites(L);
  if(s>=MID)objects(L);
@@ -170,6 +171,30 @@ function lakeWater(x0,y0,w,h,q){const wi=img('lake_w.webp');if(!ready(wi))return
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22;ctx.drawImage(LWC,x0,y0,w,h);
  if(0)for(let k=0;k<LKP.length/2;k++){const p=(t*.45+((k*0.618+q)%1))%1;if(p>.3)continue;const al=Math.sin(p/.3*Math.PI),sz=w*.05*al;ctx.globalAlpha=al*.9;ctx.drawImage(gl,x0+LKP[k*2]*w-sz/2,y0+LKP[k*2+1]*h-sz/2,sz,sz)}
  ctx.restore()}
+/* الشلالات (من تصميمك): جنب الجبال من قدّام، بعيد عن المدن والبحيرات والممرات */
+let WFL=null;
+function wfList(){if(WFL)return WFL;WFL=[];const r=rng(7373),C=[];
+ for(const Ln of WD.lines)for(let i=2;i<Ln.length-2;i+=3){const [x,y]=Ln[i],[ax,ay]=Ln[i-2],[bx,by]=Ln[i+2];if(Math.abs(bx-ax)<Math.abs(by-ay)*1.5)continue;C.push([x,y+10])}
+ C.sort(()=>r()-.5);
+ for(const [x,y] of C){if(WFL.length>=26)break;if(x<16||x>MS-16||y<16||y>MS-16)continue;
+  if(Math.hypot(x-WD.me.x,y-WD.me.y)<18)continue;if(near(x,y,9).length)continue;if(WFL.some(o=>Math.hypot(o.x-x,o.y-y)<36))continue;if(lakeList().some(o=>Math.hypot(o.x-x,o.y-y)<22))continue;
+  let bad=false;for(const Ln of WD.lines){for(const [a,b] of Ln)if(Math.abs(a-x)<8&&b>y-6&&b<y+9){bad=true;break}if(bad)break}if(bad)continue;
+  WFL.push({x,y,z:.9+r()*.25,f:r()<.5})}
+ return WFL}
+function nearWf(x,y,d){for(const o of wfList())if(Math.abs(o.x-x)<d*o.z*1.2&&Math.abs(o.y-y-3)<d*o.z)return true;return false}
+let WFC=null;
+function wfDraw(o){const im=img('wf_base.webp');if(!ready(im))return;const [X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w=19*o.z*cam.s*k,h=w*712/839,x0=X-w/2,y0=Y-h*.78;
+ ctx.save();if(o.f){ctx.translate(X,0);ctx.scale(-1,1);ctx.translate(-X,0)}ctx.drawImage(im,x0,y0,w,h);
+ if(cam.s>=CDET){const t=performance.now()/1000+o.x*.13,u=w/300;FXON=1;
+  /* البحيرة: تموّج هادي */
+  const pi=img('wf_pool.webp');if(ready(pi)){const PX=x0+.2741*w,PY=y0+.6004*h,PW=.4678*w,PH=.2633*h,N=24,iw=pi.naturalWidth,ih=pi.naturalHeight,sh=ih/N,dh=PH/N,amp=w*.0025;
+   for(let r2=0;r2<N;r2++){const dx=Math.sin(r2*.3+t*.35)*amp+Math.sin(r2*.12-t*.22)*amp*.6;ctx.drawImage(pi,0,r2*sh,iw,sh+.6,PX+dx,PY+r2*dh,PW,dh+.6)}}
+  /* الشلال: نفس حركة مويّة قلعتك (تنزل لتحت) */
+  const fi=img('wf_fall.webp');if(ready(fi)){const FX=x0+.4398*w,FY=y0+.0309*h,FW=.1609*w,FH=.6103*h;if(!WFC)WFC=document.createElement('canvas');const cw=Math.max(1,Math.ceil(FW)),ch=Math.max(1,Math.ceil(FH));if(WFC.width!==cw||WFC.height!==ch){WFC.width=cw;WFC.height=ch}
+   const g=WFC.getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,cw,ch);const sh=(t*28*u)%ch;g.drawImage(fi,0,sh,cw,ch);g.drawImage(fi,0,sh-ch,cw,ch);g.globalCompositeOperation='destination-in';g.drawImage(fi,0,0,cw,ch);
+   ctx.globalAlpha=.85;ctx.drawImage(WFC,FX,FY,FW,FH);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25+.15*Math.sin(t*3);ctx.drawImage(WFC,FX,FY,FW,FH)}}
+ ctx.restore()}
+function falls(L){const [xa,xb,ya,yb]=view(16);for(const o of wfList()){if(o.x<xa||o.x>xb||o.y<ya-6||o.y>yb+6||explored(o.x,o.y)<.5)continue;L.push({y:o.y,f(){wfDraw(o)}})}}
 function lakes(L){const [xa,xb,ya,yb]=view(14);
  for(const o of lakeList()){if(o.x<xa||o.x>xb||o.y<ya||o.y>yb||explored(o.x,o.y)<.5)continue;
   L.push({y:o.y-8,f(){const im=img('lake3.webp');if(!ready(im))return;const [X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w=17*o.z*cam.s*k,h=w*460/740;
@@ -581,7 +606,7 @@ function scenery(L){
  for(let a=Math.floor(xa/C);a<=Math.ceil(xb/C);a++)for(let b=Math.floor(ya/C);b<=Math.ceil(yb/C);b++){const h=hsh(a,b,1);
   let n=h<.035?3+Math.floor(hsh(a,b,2)*4):h<.08?1:h<.1?2:0;if(!n)continue;const rock=h>=.08&&h<.1;
   for(let k=0;k<n;k++){const x=a*C+hsh(a,b,10+k)*C,y=b*C+hsh(a,b,30+k)*C;if(x<1||y<1||x>MS-1||y>MS-1)continue;const ex=explored(x,y),fa=1,fz=ex<.5;if(fz&&(rock||hsh(a,b,90+k)>.6))continue;
-   if(near(x,y,3).length||nearLake(x,y,7))continue;const q=hsh(a,b,50+k),t=rock?3+Math.floor(q*3):(q<.68?0:q<.88?1:2),z=.8+hsh(a,b,70+k)*.45;
+   if(near(x,y,3).length||nearLake(x,y,7)||nearWf(x,y,8))continue;const q=hsh(a,b,50+k),t=rock?3+Math.floor(q*3):(q<.68?0:q<.88?1:2),z=.8+hsh(a,b,70+k)*.45;
    L.push({y,f(){const [src,ar,hh]=TREES[t],im=img(src);if(!ready(im))return;const [X,Y,kk]=PJ(x,y),hgt=hh*z*s*kk,w=hgt*ar;
     if(fz){/* رأس الشجرة طالع من السحاب وأسفلها يذوب فيه */ctx.drawImage(fimg(im),X-w/2,Y-hgt,w,hgt)}else{ctx.fillStyle='rgba(30,50,10,.2)';ctx.beginPath();ctx.ellipse(X+w*.15,Y,w*.45,w*.16,0,0,7);ctx.fill();ctx.drawImage(im,X-w/2,Y-hgt,w,hgt)}}})}}
 function fimg(im){if(!im._f){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#000');g.addColorStop(.42,'#000');g.addColorStop(.78,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);im._f=c}return im._f}
@@ -892,5 +917,5 @@ async function tele(mode,tx,ty){if(!P)P=loadMap();if(!P)return false;mode=mode==
   if(on&&!MARCHES.length&&WD){tpFx(j.x,j.y)}else{setHome(j.x,j.y);WD=null}
   G.toast(mode==='adv'?'📍 انتقلت مدينتك للمكان اللي اخترته':'🎲 انتقلت مدينتك لمكان عشوائي');return true}
  catch(e){if(pay&&window.City&&City.refund)City.refund(cost);const m={taken:'المكان محجوز للاعب ثاني، اختر مكان ثاني',no_item:'ما عندك أداة نقل',same:'هذا مكانك الحين',bad_target:'ما ينفع تنتقل هنا',full:'ما لقيت مكان فاضي'}[e.message];G.toast(m||('ما قدرت أنقل المدينة: '+e.message));return false}}
-window.WMap={tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
+window.WMap={tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{fogOff:()=>{maskD.fill(255);GK=null;need=true},wf:()=>wfList(),tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
 }
