@@ -24,7 +24,7 @@ const TP_PRICE={adv:1500,rnd:500};
 let TPFX=null,ME_A=1;
 /* النقل المتقدم: دايرة تسحبها بيدك، خضرا = متاح، حمرا = مو متاح */
 const snap=v=>Math.floor(v/10)*10+5;
-function tpOk(x,y){if(x<10||y<10||x>MS-10||y>MS-10)return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(nearWf(x,y,7)||nearLake(x,y,6))return false;
+function tpOk(x,y){if(x<10||y<10||x>MS-10||y>MS-10)return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(mtHit(x,y,4))return false;
  if(WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<6.5))return false;if(WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3.5))return false;if(WD.res.some(c=>Math.hypot(x-c.x,y-c.y)<3.5))return false;
  return explored(x,y)>=.4}
 function tpSet(x,y){TPG={x:snap(Math.max(5,Math.min(MS-5,x))),y:snap(Math.max(5,Math.min(MS-5,y)))};TPG.ok=tpOk(TPG.x,TPG.y);tpBar();need=true}
@@ -47,11 +47,12 @@ async function realSync(force){if(!P)P=loadMap();if(realBusy||!P)return false;if
 /* ---------- بناء العالم ---------- */
 let WD=null;
 function build(){
+ MTL=null;
  const r=rng(4231),cities=[],bars=[],res=[],B=new Map();
  const key=(x,y)=>((x/20)|0)+','+((y/20)|0);
  const put=o=>{const k=key(o.x,o.y);if(!B.has(k))B.set(k,[]);B.get(k).push(o)};
  const free=(x,y,d)=>{if(x<4||y<4||x>MS-4||y>MS-4)return false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.hypot(o.x-x,o.y-y)<d)return false}
-  if(Math.abs(x%REG)<3||Math.abs(x%REG)>REG-3||Math.abs(y%REG)<3||Math.abs(y%REG)>REG-3)return false;return true};
+  if(Math.abs(x%REG)<3||Math.abs(x%REG)>REG-3||Math.abs(y%REG)<3||Math.abs(y%REG)>REG-3)return false;if(mtHit(x,y,d*.5+1.5))return false;return true};
  const H=P.home;const me={k:'me',x:H[0],y:H[1]};put(me);
  const reals=[];for(const p of REAL){if(Math.hypot(p.x-H[0],p.y-H[1])<4)continue;const o={k:'city',real:1,uid:p.uid,x:p.x,y:p.y,lv:p.lv,civ:p.civ,nm:p.nm,sh:p.sh,pw:p.pw,al:p.al,an:p.an};cities.push(o);put(o);reals.push(o)}
  const civs=['fr','es','mn','ar','vk'];
@@ -134,7 +135,7 @@ function draw(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  terrDraw();
  const L=[];
- /* الجبال والمويّة القديمة انشالت (طلبه) — بنركّب تصاميمه الجديدة */
+ mountains(L);
  if(s>=MID)scenery(L);
  if(s>=MID)objects(L);
  terrObjs(L);
@@ -193,6 +194,32 @@ function wfDraw(o){const im=img('wf_base.webp');if(!ready(im))return;const [X,Y,
    ctx.globalAlpha=.85;ctx.drawImage(WFC,FX,FY,FW,FH);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25+.15*Math.sin(t*3);ctx.drawImage(WFC,FX,FY,FW,FH)}}
  ctx.restore()}
 function falls(L){const [xa,xb,ya,yb]=view(16);for(const o of wfList()){if(o.x<xa||o.x>xb||o.y<ya-6||o.y>yb+6||explored(o.x,o.y)<.5)continue;L.push({y:o.y,f(){wfDraw(o)}})}}
+/* ===== الجبال الجديدة (من تصميمه): قطع كاملة تنحط بشكلها ===== */
+const MTD={"wf":[24,0.692,[[0.0,-16.8],[2.0,-16.8],[-4.0,-14.8],[-2.0,-14.8],[0.0,-14.8],[2.0,-14.8],[4.0,-14.8],[-4.0,-12.8],[-2.0,-12.8],[0.0,-12.8],[2.0,-12.8],[4.0,-12.8],[-6.0,-10.8],[-4.0,-10.8],[-2.0,-10.8],[0.0,-10.8],[2.0,-10.8],[4.0,-10.8],[6.0,-10.8],[-8.0,-8.8],[-6.0,-8.8],[-4.0,-8.8],[-2.0,-8.8],[0.0,-8.8],[2.0,-8.8],[4.0,-8.8],[6.0,-8.8],[-8.0,-6.8],[-6.0,-6.8],[-4.0,-6.8],[-2.0,-6.8],[0.0,-6.8],[2.0,-6.8],[4.0,-6.8],[6.0,-6.8],[8.0,-6.8],[-10.0,-4.8],[-8.0,-4.8],[-6.0,-4.8],[-4.0,-4.8],[-2.0,-4.8],[0.0,-4.8],[2.0,-4.8],[4.0,-4.8],[6.0,-4.8],[8.0,-4.8],[10.0,-4.8],[-12.0,-2.8],[-10.0,-2.8],[-8.0,-2.8],[-6.0,-2.8],[-4.0,-2.8],[-2.0,-2.8],[0.0,-2.8],[2.0,-2.8],[4.0,-2.8],[6.0,-2.8],[8.0,-2.8],[10.0,-2.8],[-10.0,-0.8],[-8.0,-0.8],[-6.0,-0.8],[-4.0,-0.8],[-2.0,-0.8],[0.0,-0.8],[2.0,-0.8],[4.0,-0.8],[6.0,-0.8],[8.0,-0.8],[10.0,-0.8],[-10.0,1.2],[-8.0,1.2],[-6.0,1.2],[-4.0,1.2],[-2.0,1.2],[0.0,1.2],[2.0,1.2],[4.0,1.2],[6.0,1.2],[8.0,1.2],[-6.0,3.2],[-4.0,3.2],[-2.0,3.2],[0.0,3.2],[2.0,3.2],[4.0,3.2],[6.0,3.2],[-4.0,5.2],[-2.0,5.2],[0.0,5.2],[2.0,5.2],[4.0,5.2],[-2.0,7.2],[0.0,7.2],[2.0,7.2]]],"mass":[32,0.725,[[0.0,-19.5],[2.0,-19.5],[-2.0,-17.5],[0.0,-17.5],[2.0,-17.5],[-2.0,-15.5],[0.0,-15.5],[2.0,-15.5],[4.0,-15.5],[-4.0,-13.5],[-2.0,-13.5],[0.0,-13.5],[2.0,-13.5],[4.0,-13.5],[6.0,-13.5],[-10.0,-11.5],[-8.0,-11.5],[-6.0,-11.5],[-4.0,-11.5],[-2.0,-11.5],[0.0,-11.5],[2.0,-11.5],[4.0,-11.5],[6.0,-11.5],[8.0,-11.5],[-12.0,-9.5],[-10.0,-9.5],[-8.0,-9.5],[-6.0,-9.5],[-4.0,-9.5],[-2.0,-9.5],[0.0,-9.5],[2.0,-9.5],[4.0,-9.5],[6.0,-9.5],[8.0,-9.5],[-14.0,-7.5],[-12.0,-7.5],[-10.0,-7.5],[-8.0,-7.5],[-6.0,-7.5],[-4.0,-7.5],[-2.0,-7.5],[0.0,-7.5],[2.0,-7.5],[4.0,-7.5],[6.0,-7.5],[8.0,-7.5],[10.0,-7.5],[12.0,-7.5],[-14.0,-5.5],[-12.0,-5.5],[-10.0,-5.5],[-8.0,-5.5],[-6.0,-5.5],[-4.0,-5.5],[-2.0,-5.5],[0.0,-5.5],[2.0,-5.5],[4.0,-5.5],[6.0,-5.5],[8.0,-5.5],[10.0,-5.5],[12.0,-5.5],[14.0,-5.5],[-16.0,-3.5],[-14.0,-3.5],[-12.0,-3.5],[-10.0,-3.5],[-8.0,-3.5],[-6.0,-3.5],[-4.0,-3.5],[-2.0,-3.5],[0.0,-3.5],[2.0,-3.5],[4.0,-3.5],[6.0,-3.5],[8.0,-3.5],[10.0,-3.5],[12.0,-3.5],[14.0,-3.5],[-14.0,-1.5],[-12.0,-1.5],[-10.0,-1.5],[-8.0,-1.5],[-6.0,-1.5],[-4.0,-1.5],[-2.0,-1.5],[0.0,-1.5],[2.0,-1.5],[4.0,-1.5],[6.0,-1.5],[8.0,-1.5],[10.0,-1.5],[12.0,-1.5],[14.0,-1.5],[-12.0,0.5],[-10.0,0.5],[-8.0,0.5],[-6.0,0.5],[-4.0,0.5],[-2.0,0.5],[0.0,0.5],[2.0,0.5],[4.0,0.5],[6.0,0.5],[8.0,0.5],[10.0,0.5],[12.0,0.5],[14.0,0.5],[-8.0,2.5],[-6.0,2.5],[-4.0,2.5],[-2.0,2.5],[0.0,2.5],[2.0,2.5],[4.0,2.5],[6.0,2.5],[8.0,2.5],[10.0,2.5],[12.0,2.5],[-6.0,4.5],[-4.0,4.5],[-2.0,4.5],[0.0,4.5],[2.0,4.5],[4.0,4.5],[10.0,4.5],[-2.0,6.5],[0.0,6.5],[2.0,6.5],[4.0,6.5]]],"big":[32,0.707,[[-2.0,-20.7],[0.0,-20.7],[2.0,-20.7],[-2.0,-18.7],[0.0,-18.7],[2.0,-18.7],[-4.0,-16.7],[-2.0,-16.7],[0.0,-16.7],[2.0,-16.7],[4.0,-16.7],[-6.0,-14.7],[-4.0,-14.7],[-2.0,-14.7],[0.0,-14.7],[2.0,-14.7],[4.0,-14.7],[6.0,-14.7],[-6.0,-12.7],[-4.0,-12.7],[-2.0,-12.7],[0.0,-12.7],[2.0,-12.7],[4.0,-12.7],[6.0,-12.7],[-8.0,-10.7],[-6.0,-10.7],[-4.0,-10.7],[-2.0,-10.7],[0.0,-10.7],[2.0,-10.7],[4.0,-10.7],[6.0,-10.7],[8.0,-10.7],[-12.0,-8.7],[-10.0,-8.7],[-8.0,-8.7],[-6.0,-8.7],[-4.0,-8.7],[-2.0,-8.7],[0.0,-8.7],[2.0,-8.7],[4.0,-8.7],[6.0,-8.7],[8.0,-8.7],[10.0,-8.7],[12.0,-8.7],[-12.0,-6.7],[-10.0,-6.7],[-8.0,-6.7],[-6.0,-6.7],[-4.0,-6.7],[-2.0,-6.7],[0.0,-6.7],[2.0,-6.7],[4.0,-6.7],[6.0,-6.7],[8.0,-6.7],[10.0,-6.7],[12.0,-6.7],[-14.0,-4.7],[-12.0,-4.7],[-10.0,-4.7],[-8.0,-4.7],[-6.0,-4.7],[-4.0,-4.7],[-2.0,-4.7],[0.0,-4.7],[2.0,-4.7],[4.0,-4.7],[6.0,-4.7],[8.0,-4.7],[10.0,-4.7],[12.0,-4.7],[14.0,-4.7],[-14.0,-2.7],[-12.0,-2.7],[-10.0,-2.7],[-8.0,-2.7],[-6.0,-2.7],[-4.0,-2.7],[-2.0,-2.7],[0.0,-2.7],[2.0,-2.7],[4.0,-2.7],[6.0,-2.7],[8.0,-2.7],[10.0,-2.7],[12.0,-2.7],[14.0,-2.7],[-12.0,-0.7],[-10.0,-0.7],[-8.0,-0.7],[-6.0,-0.7],[-4.0,-0.7],[-2.0,-0.7],[0.0,-0.7],[2.0,-0.7],[4.0,-0.7],[6.0,-0.7],[8.0,-0.7],[10.0,-0.7],[12.0,-0.7],[-12.0,1.3],[-10.0,1.3],[-8.0,1.3],[-6.0,1.3],[-4.0,1.3],[-2.0,1.3],[0.0,1.3],[2.0,1.3],[4.0,1.3],[6.0,1.3],[8.0,1.3],[10.0,1.3],[-10.0,3.3],[-8.0,3.3],[-6.0,3.3],[-4.0,3.3],[-2.0,3.3],[0.0,3.3],[2.0,3.3],[4.0,3.3],[6.0,3.3],[8.0,3.3],[10.0,3.3],[-8.0,5.3],[-6.0,5.3],[-4.0,5.3],[-2.0,5.3],[0.0,5.3],[2.0,5.3],[4.0,5.3],[-4.0,7.3],[-2.0,7.3],[0.0,7.3],[2.0,7.3],[4.0,7.3],[0.0,9.3]]],"long":[56,0.698,[[6.0,-10.9],[8.0,-10.9],[14.0,-10.9],[-4.0,-8.9],[4.0,-8.9],[6.0,-8.9],[8.0,-8.9],[10.0,-8.9],[12.0,-8.9],[14.0,-8.9],[16.0,-8.9],[18.0,-8.9],[-4.0,-6.9],[-2.0,-6.9],[0.0,-6.9],[2.0,-6.9],[4.0,-6.9],[6.0,-6.9],[8.0,-6.9],[10.0,-6.9],[12.0,-6.9],[14.0,-6.9],[16.0,-6.9],[18.0,-6.9],[20.0,-6.9],[-18.0,-4.9],[-16.0,-4.9],[-6.0,-4.9],[-4.0,-4.9],[-2.0,-4.9],[0.0,-4.9],[2.0,-4.9],[4.0,-4.9],[6.0,-4.9],[8.0,-4.9],[10.0,-4.9],[12.0,-4.9],[14.0,-4.9],[16.0,-4.9],[18.0,-4.9],[20.0,-4.9],[22.0,-4.9],[-22.0,-2.9],[-20.0,-2.9],[-18.0,-2.9],[-16.0,-2.9],[-14.0,-2.9],[-12.0,-2.9],[-10.0,-2.9],[-8.0,-2.9],[-6.0,-2.9],[-4.0,-2.9],[-2.0,-2.9],[0.0,-2.9],[2.0,-2.9],[4.0,-2.9],[6.0,-2.9],[8.0,-2.9],[16.0,-2.9],[18.0,-2.9],[20.0,-2.9],[22.0,-2.9],[24.0,-2.9],[-24.0,-0.9],[-22.0,-0.9],[-20.0,-0.9],[-18.0,-0.9],[-16.0,-0.9],[-14.0,-0.9],[-12.0,-0.9],[-10.0,-0.9],[-8.0,-0.9],[-6.0,-0.9],[-4.0,-0.9],[-2.0,-0.9],[0.0,-0.9],[2.0,-0.9],[4.0,-0.9],[18.0,-0.9],[20.0,-0.9],[22.0,-0.9],[24.0,-0.9],[-24.0,1.1],[-22.0,1.1],[-20.0,1.1],[-18.0,1.1],[-16.0,1.1],[-14.0,1.1],[-12.0,1.1],[-10.0,1.1],[-8.0,1.1],[-6.0,1.1],[-4.0,1.1],[-2.0,1.1],[22.0,1.1],[24.0,1.1],[26.0,1.1],[-26.0,3.1],[-24.0,3.1],[-22.0,3.1],[-14.0,3.1],[-12.0,3.1],[-10.0,3.1],[-8.0,3.1],[-6.0,3.1],[-4.0,3.1],[-24.0,5.1],[-10.0,5.1],[-8.0,5.1]]],"arc":[56,0.5,[[0.0,-10.8],[2.0,-10.8],[4.0,-10.8],[-8.0,-8.8],[-6.0,-8.8],[-4.0,-8.8],[-2.0,-8.8],[0.0,-8.8],[2.0,-8.8],[4.0,-8.8],[6.0,-8.8],[12.0,-8.8],[-10.0,-6.8],[-8.0,-6.8],[-6.0,-6.8],[-4.0,-6.8],[-2.0,-6.8],[0.0,-6.8],[2.0,-6.8],[4.0,-6.8],[6.0,-6.8],[8.0,-6.8],[10.0,-6.8],[12.0,-6.8],[14.0,-6.8],[-12.0,-4.8],[-10.0,-4.8],[-8.0,-4.8],[-6.0,-4.8],[-4.0,-4.8],[-2.0,-4.8],[0.0,-4.8],[2.0,-4.8],[4.0,-4.8],[6.0,-4.8],[8.0,-4.8],[10.0,-4.8],[12.0,-4.8],[14.0,-4.8],[16.0,-4.8],[18.0,-4.8],[-18.0,-2.8],[-16.0,-2.8],[-14.0,-2.8],[-12.0,-2.8],[-10.0,-2.8],[-8.0,-2.8],[-6.0,-2.8],[-4.0,-2.8],[-2.0,-2.8],[0.0,-2.8],[4.0,-2.8],[6.0,-2.8],[8.0,-2.8],[10.0,-2.8],[12.0,-2.8],[14.0,-2.8],[16.0,-2.8],[18.0,-2.8],[20.0,-2.8],[-20.0,-0.8],[-18.0,-0.8],[-16.0,-0.8],[-14.0,-0.8],[-12.0,-0.8],[-10.0,-0.8],[-8.0,-0.8],[12.0,-0.8],[14.0,-0.8],[16.0,-0.8],[18.0,-0.8],[20.0,-0.8],[22.0,-0.8],[-22.0,1.2],[-20.0,1.2],[-18.0,1.2],[-16.0,1.2],[-14.0,1.2],[-12.0,1.2],[14.0,1.2],[16.0,1.2],[18.0,1.2],[20.0,1.2],[22.0,1.2],[24.0,1.2],[-22.0,3.2],[-20.0,3.2],[-18.0,3.2],[-16.0,3.2],[-14.0,3.2],[16.0,3.2],[18.0,3.2],[20.0,3.2],[22.0,3.2],[24.0,3.2],[-24.0,5.2],[-22.0,5.2],[-20.0,5.2],[-18.0,5.2],[18.0,5.2],[20.0,5.2],[22.0,5.2],[24.0,5.2],[26.0,5.2],[-24.0,7.2],[-22.0,7.2],[-20.0,7.2],[-18.0,7.2],[20.0,7.2],[22.0,7.2],[24.0,7.2],[26.0,7.2],[-26.0,9.2],[-24.0,9.2],[-22.0,9.2],[-20.0,9.2],[20.0,9.2],[22.0,9.2],[24.0,9.2],[26.0,9.2],[-26.0,11.2],[-24.0,11.2],[22.0,11.2],[24.0,11.2],[26.0,11.2]]]},MTK=['long','arc','big','mass','wf'],MTW=[.24,.2,.16,.2,.2];
+let MTB=null,MTL=null;
+/* أماكن ثابتة لكل اللاعبين (ما تعتمد على مكانك) */
+function mtBase(){if(MTB)return MTB;MTB=[];const r=rng(9191);
+ for(let k=0;k<1500&&MTB.length<62;k++){const x=24+r()*(MS-48),y=24+r()*(MS-48);let q=r(),t=0;while(t<MTK.length-1&&q>MTW[t]){q-=MTW[t];t++}const ty=MTK[t],D=MTD[ty],f=r()<.5,pts=D[2].map(([dx,dy])=>[x+(f?-dx:dx),y+dy]);
+  if(pts.some(([a,b])=>a<6||b<6||a>MS-6||b>MS-6))continue;
+  if(MTB.some(o=>Math.hypot(o.x-x,o.y-y)<(o.w+D[0])*.5+10))continue;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const [a,b] of pts){x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)}
+  MTB.push({x,y,ty,f,w:D[0],ay:D[1],pts,bb:[x0,x1,y0,y1]})}
+ return MTB}
+/* نشيل أي جبل فوق مدينتك أو مدينة لاعب حقيقي */
+function mtList(){if(MTL)return MTL;const H=P?P.home:[0,0],C=[[H[0],H[1]],...REAL.map(p=>[p.x,p.y])];
+ MTL=mtBase().filter(o=>!C.some(([cx,cy])=>cx>o.bb[0]-9&&cx<o.bb[1]+9&&cy>o.bb[2]-9&&cy<o.bb[3]+9&&o.pts.some(([a,b])=>Math.hypot(a-cx,b-cy)<9)));return MTL}
+function mtHit(x,y,d){for(const o of mtList()){const b=o.bb;if(x<b[0]-d||x>b[1]+d||y<b[2]-d||y>b[3]+d)continue;for(const [a,c] of o.pts)if(Math.abs(a-x)<d+1&&Math.abs(c-y)<d+1)return true}return false}
+let MWC=null;
+function mtDraw(o){const im=img('mt_'+o.ty+'.webp');if(!ready(im))return;const [X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w=o.w*cam.s*k,h=w*im.naturalHeight/im.naturalWidth,x0=X-w/2,y0=Y-h*o.ay;
+ ctx.save();if(o.f){ctx.translate(X,0);ctx.scale(-1,1);ctx.translate(-X,0)}ctx.drawImage(im,x0,y0,w,h);
+ if(o.ty==='wf'&&cam.s>=CDET){const t=performance.now()/1000+o.x*.13,u=w/300;FXON=1;
+  const pi=img('mt_wf_pool.webp');if(ready(pi)){const PX=x0+.2803*w,PY=y0+.7091*h,PW=.4684*w,PH=.2545*h,N=24,iw=pi.naturalWidth,ih=pi.naturalHeight,sh=ih/N,dh=PH/N,amp=w*.0025;
+   for(let r2=0;r2<N;r2++){const dx=Math.sin(r2*.3+t*.35)*amp+Math.sin(r2*.12-t*.22)*amp*.6;ctx.drawImage(pi,0,r2*sh,iw,sh+.6,PX+dx,PY+r2*dh,PW,dh+.6)}}
+  const fi=img('mt_wf_fall.webp');if(ready(fi)){const FX=x0+.45*w,FY=y0+.2811*h,FW=.1224*w,FH=.4406*h;if(!MWC)MWC=document.createElement('canvas');const cw=Math.max(1,Math.ceil(FW)),ch=Math.max(1,Math.ceil(FH));if(MWC.width!==cw||MWC.height!==ch){MWC.width=cw;MWC.height=ch}
+   const g=MWC.getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,cw,ch);const sh=(t*28*u)%ch;g.drawImage(fi,0,sh,cw,ch);g.drawImage(fi,0,sh-ch,cw,ch);g.globalCompositeOperation='destination-in';g.drawImage(fi,0,0,cw,ch);
+   ctx.globalAlpha=.85;ctx.drawImage(MWC,FX,FY,FW,FH);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25+.15*Math.sin(t*3);ctx.drawImage(MWC,FX,FY,FW,FH)}}
+ ctx.restore()}
+function mountains(L){const [xa,xb,ya,yb]=view(34);for(const o of mtList()){if(o.x<xa||o.x>xb||o.y<ya||o.y>yb||explored(o.x,o.y)<.4)continue;L.push({y:o.y,f(){mtDraw(o)}})}}
 function lakes(L){const [xa,xb,ya,yb]=view(14);
  for(const o of lakeList()){if(o.x<xa||o.x>xb||o.y<ya||o.y>yb||explored(o.x,o.y)<.5)continue;
   L.push({y:o.y-8,f(){const im=img('lake3.webp');if(!ready(im))return;const [X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w=17*o.z*cam.s*k,h=w*460/740;
@@ -604,7 +631,7 @@ function scenery(L){
  for(let a=Math.floor(xa/C);a<=Math.ceil(xb/C);a++)for(let b=Math.floor(ya/C);b<=Math.ceil(yb/C);b++){const h=hsh(a,b,1);
   let n=h<.035?3+Math.floor(hsh(a,b,2)*4):h<.08?1:h<.1?2:0;if(!n)continue;const rock=h>=.08&&h<.1;
   for(let k=0;k<n;k++){const x=a*C+hsh(a,b,10+k)*C,y=b*C+hsh(a,b,30+k)*C;if(x<1||y<1||x>MS-1||y>MS-1)continue;const ex=explored(x,y),fa=1,fz=ex<.5;if(fz&&(rock||hsh(a,b,90+k)>.6))continue;
-   if(near(x,y,3).length||nearLake(x,y,7)||nearWf(x,y,8))continue;const q=hsh(a,b,50+k),t=rock?3+Math.floor(q*3):(q<.68?0:q<.88?1:2),z=.8+hsh(a,b,70+k)*.45;
+   if(near(x,y,3).length||mtHit(x,y,3))continue;const q=hsh(a,b,50+k),t=rock?3+Math.floor(q*3):(q<.68?0:q<.88?1:2),z=.8+hsh(a,b,70+k)*.45;
    L.push({y,f(){const [src,ar,hh]=TREES[t],im=img(src);if(!ready(im))return;const [X,Y,kk]=PJ(x,y),hgt=hh*z*s*kk,w=hgt*ar;
     if(fz){/* رأس الشجرة طالع من السحاب وأسفلها يذوب فيه */ctx.drawImage(fimg(im),X-w/2,Y-hgt,w,hgt)}else{ctx.fillStyle='rgba(30,50,10,.2)';ctx.beginPath();ctx.ellipse(X+w*.15,Y,w*.45,w*.16,0,0,7);ctx.fill();ctx.drawImage(im,X-w/2,Y-hgt,w,hgt)}}})}}
 function fimg(im){if(!im._f){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#000');g.addColorStop(.42,'#000');g.addColorStop(.78,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);im._f=c}return im._f}
@@ -915,5 +942,5 @@ async function tele(mode,tx,ty){if(!P)P=loadMap();if(!P)return false;mode=mode==
   if(on&&!MARCHES.length&&WD){tpFx(j.x,j.y)}else{setHome(j.x,j.y);WD=null}
   G.toast(mode==='adv'?'📍 انتقلت مدينتك للمكان اللي اخترته':'🎲 انتقلت مدينتك لمكان عشوائي');return true}
  catch(e){if(pay&&window.City&&City.refund)City.refund(cost);const m={taken:'المكان محجوز للاعب ثاني، اختر مكان ثاني',no_item:'ما عندك أداة نقل',same:'هذا مكانك الحين',bad_target:'ما ينفع تنتقل هنا',full:'ما لقيت مكان فاضي'}[e.message];G.toast(m||('ما قدرت أنقل المدينة: '+e.message));return false}}
-window.WMap={tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{fogOff:()=>{maskD.fill(255);GK=null;need=true},wf:()=>wfList(),tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
+window.WMap={tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{fogOff:()=>{maskD.fill(255);GK=null;need=true},wf:()=>wfList(),mt:()=>mtList(),tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
 }
