@@ -26,7 +26,7 @@ let TPFX=null,ME_A=1;
 const snap=v=>Math.floor(v/10)*10+5;
 function tpOk(x,y){if(x<10||y<10||x>MS-10||y>MS-10)return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(nearWf(x,y,7)||nearLake(x,y,6))return false;
  if(WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<6.5))return false;if(WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3.5))return false;if(WD.res.some(c=>Math.hypot(x-c.x,y-c.y)<3.5))return false;
- if(WD.lines.some(L=>L.some(([px,py])=>Math.abs(px-x)<4&&Math.abs(py-y)<4)))return false;return explored(x,y)>=.4}
+ return explored(x,y)>=.4}
 function tpSet(x,y){TPG={x:snap(Math.max(5,Math.min(MS-5,x))),y:snap(Math.max(5,Math.min(MS-5,y)))};TPG.ok=tpOk(TPG.x,TPG.y);tpBar();need=true}
 function tpBar(){let b=$('tpbar');if(!TPG){if(b)b.remove();return}
  if(!b){b=document.createElement('div');b.id='tpbar';$('map').appendChild(b);b.onclick=async e=>{const t=e.target.closest('[data-tb]');if(!t)return;
@@ -105,7 +105,7 @@ function buildMini(){
  mmBg=document.createElement('canvas');mmBg.width=mmBg.height=150;const m=mmBg.getContext('2d'),k=150/MS;
  m.globalAlpha=.9;m.drawImage(mask,0,0,150,150);m.globalCompositeOperation='source-in';m.fillStyle='#6f9a4a';m.fillRect(0,0,150,150);
  m.globalCompositeOperation='destination-over';m.fillStyle='#2f3238';m.fillRect(0,0,150,150);m.globalCompositeOperation='source-over';m.globalAlpha=1;
- m.strokeStyle='rgba(210,170,120,.45)';m.lineWidth=1;for(const L of WD.lines){m.beginPath();L.forEach(([x,y],i)=>i?m.lineTo(x*k,y*k):m.moveTo(x*k,y*k));m.stroke()}
+ m.strokeStyle='rgba(210,170,120,.45)';m.lineWidth=1;for(const L of []){m.beginPath();L.forEach(([x,y],i)=>i?m.lineTo(x*k,y*k):m.moveTo(x*k,y*k));m.stroke()}
 }
 
 /* ---------- الرسم ---------- */
@@ -134,10 +134,8 @@ function draw(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  terrDraw();
  const L=[];
- if(s>=MID)lakes(L);
- if(s>=MID)falls(L);
+ /* الجبال والمويّة القديمة انشالت (طلبه) — بنركّب تصاميمه الجديدة */
  if(s>=MID)scenery(L);
- cliffSprites(L);
  if(s>=MID)objects(L);
  terrObjs(L);
  marches(L);scoutDraw(L);
@@ -152,7 +150,7 @@ function draw(){
 }
 /* البحيرات والجسور (من تصميمك) */
 let LK=null;
-function lakeList(){if(LK)return LK;LK=[];const r=rng(4242);
+function lakeList(){if(LK)return LK;LK=[];return LK;const r=rng(4242);
  for(let k=0;k<260&&LK.length<55;k++){const x=20+r()*(MS-40),y=20+r()*(MS-40);
   if(Math.hypot(x-WD.me.x,y-WD.me.y)<16)continue;if(near(x,y,9).length)continue;if(LK.some(o=>Math.hypot(o.x-x,o.y-y)<40))continue;
   let bad=false;for(const Ln of WD.lines){for(const [a,b] of Ln)if(Math.abs(a-x)<10&&Math.abs(b-y)<8){bad=true;break}if(bad)break}if(bad)continue;
@@ -173,7 +171,7 @@ function lakeWater(x0,y0,w,h,q){const wi=img('lake_w.webp');if(!ready(wi))return
  ctx.restore()}
 /* الشلالات (من تصميمك): جنب الجبال من قدّام، بعيد عن المدن والبحيرات والممرات */
 let WFL=null;
-function wfList(){if(WFL)return WFL;WFL=[];const r=rng(7373),C=[];
+function wfList(){if(WFL)return WFL;WFL=[];return WFL;const r=rng(7373),C=[];
  for(const Ln of WD.lines)for(let i=2;i<Ln.length-2;i+=3){const [x,y]=Ln[i],[ax,ay]=Ln[i-2],[bx,by]=Ln[i+2];if(Math.abs(bx-ax)<Math.abs(by-ay)*1.5)continue;C.push([x,y+10])}
  C.sort(()=>r()-.5);
  for(const [x,y] of C){if(WFL.length>=26)break;if(x<16||x>MS-16||y<16||y>MS-16)continue;
