@@ -80,7 +80,7 @@ window.CloudSave=(function(){
  const ERR={'auth/invalid-email':'الإيميل غلط','auth/weak-password':'كلمة السر لازم ٦ حروف أو أكثر','auth/email-already-in-use':'هالإيميل مستخدم بحساب ثاني — استخدم «دخول»','auth/credential-already-in-use':'هالحساب مربوط بحساب ثاني','auth/wrong-password':'كلمة السر غلط','auth/invalid-credential':'الإيميل أو كلمة السر غلط','auth/invalid-login-credentials':'الإيميل أو كلمة السر غلط','auth/user-not-found':'ما فيه حساب بهالإيميل','auth/too-many-requests':'محاولات كثيرة، جرّب بعد شوي','auth/network-request-failed':'ما فيه اتصال بالإنترنت','auth/popup-closed-by-user':'انسكرت نافذة قوقل','auth/unauthorized-domain':'رابط اللعبة مو مسموح في Firebase للحين','auth/provider-already-linked':'الحساب مربوط من قبل'};
  const msg=e=>ERR[e&&e.code]||('صار خطأ: '+((e&&e.code)||e));
  function info(){const u=A&&A.currentUser;if(!u)return {ok:false};const pr=u.providerData.map(p=>p.providerId);
-  return {ok:true,anon:u.isAnonymous,google:pr.includes('google.com'),email:pr.includes('password')?(u.email||''):'',gmail:(u.providerData.find(p=>p.providerId==='google.com')||{}).email||''}}
+  return {ok:true,uid:u.uid,anon:u.isAnonymous,google:pr.includes('google.com'),email:pr.includes('password')?(u.email||''):'',gmail:(u.providerData.find(p=>p.providerId==='google.com')||{}).email||''}}
  async function save1(){clearTimeout(timer);if(ref){for(let i=0;i<40&&busy;i++)await sleep(100);await flush()}}
  async function afterSwitch(){wipe();location.reload()}
  async function linkGoogle(){const p=new firebase.auth.GoogleAuthProvider();await save1();
