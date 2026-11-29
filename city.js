@@ -924,6 +924,7 @@ function bnCard(B,tiers,cur,opt){const [k,val,R]=tiers[cur],lim=opt.lim||B.lim||
  ${tiers.length>1?`<div class="bntiers">${tiers.map((t,i)=>`<button class="${i===cur?'on':''} ${opt.lock&&opt.lock(i)?'lkd':''}" data-bt="${B.id}:${i}">${BP[t[0]]} ريال</button>`).join('')}</div>`:''}
  ${evRw(R)}<div class="bnft"><small>${opt.note||`باقي ${lim-got}/${lim}`}</small><button class="abt big gr ${done||opt.blocked?'off':''}" data-bb="${B.id}:${cur}" ${done||opt.blocked?'disabled':''}>${done?'✓ اشتريتها':opt.blocked?opt.blocked:BP[k]+' ريال'}</button></div></div>`}
 function bnHtml(){const P=bnS(),now=Date.now();let h='<p class="anote">حزم بقيمة أكبر بواجد من سعرها، وكل حزمة تعطيك نقاط VIP. الدفع الحقيقي يشتغل بعد الإطلاق.</p>';
+ for(const o of ((GCFG&&GCFG.offers)||[])){if(o.off||!(o.until>now)||!BP[o.p])continue;const lim=o.lim||9999;h+=bnCard({id:'of_'+o.id,lim},[[o.p,o.val||500,o.att||{}]],0,{nm:'🔥 '+o.nm,img:o.img||'king',tm:bnLeft(o.until-now),got:bnGot({id:'of_'+o.id},'0'),note:o.lim?undefined:'عرض محدود بوقت'})}
  for(const m of RISE){const u=P.rs[m];if(u&&u>now)h+=bnCard({id:'rise'+m,lim:1},RISE_T,0,{nm:`حزمة الصعود · القاعة ${m}`,img:'rise',tm:bnLeft(u-now),got:bnGot({id:'rise'+m},'0')})}
  for(const B of BND){if(B.chain){const st=P.bn.king|0;if(st>=B.T.length){h+=`<div class="vsec bnc dn"><div class="bnban" style="background-image:url(bn_king.webp)"><b>${B.nm}</b></div><p class="anote">✓ خلصت السلسلة كاملة</p></div>`;continue}
    {const c=bnSel[B.id]!=null?Math.min(bnSel[B.id],B.T.length-1):st;h+=bnCard(B,B.T,c,{got:c<st?99:0,lock:i=>i>st,blocked:c>st?'اشترِ اللي قبلها أول':null,nm:`${B.nm} · ${c+1}/${B.T.length}`,note:c>st?'تنفتح بعد ما تشتري الحزمة اللي قبلها':c<st?'اشتريتها ✓':st+1<B.T.length?'اشترِ هذي عشان تنفتح اللي بعدها بقيمة أكبر':'آخر حزمة بالسلسلة'})}continue}
@@ -2050,7 +2051,7 @@ function nameLive(inp,coll){if(!inp||!window.CloudSave)return;let tm=0,lab=docum
 
 /* ===== النافذة ===== */
 let dvTab='me',dvP=null,dvList=null,dvQ='';
-const DVT=[['me','حسابي'],['pl','اللاعبين'],['gm','اللعبة'],['cm','التواصل'],['lg','السجل']];
+const DVT=[['me','حسابي'],['pl','اللاعبين'],['gm','اللعبة'],['of','العروض'],['cm','التواصل'],['lg','السجل']];
 const dvItems=()=>{const L=['gkey','skey','book'];for(const [k] of SPKD)for(const m of [1,5,15,60,180,480,1440,4320,10080])if(itInfo('sp_'+k+m))L.push('sp_'+k+m);for(const r in RPA)RPA[r].forEach((_,i)=>L.push('rp_'+r+i));for(const k in BST)L.push(k);return L};
 const opt=(L,sel)=>L.map(([v,t])=>`<option value="${v}" ${v==sel?'selected':''}>${t}</option>`).join('');
 const dvLog=(a,x)=>{try{CloudSave.adm.log(a,x)}catch(e){}};
@@ -2115,7 +2116,13 @@ async function devWin(tab){if(!isDev())return;if(tab)dvTab=tab;const W=$('cwin')
  else if(dvTab==='cm'){const C=CloudSave.cfg()||{},tk=C.tick||{},now=Date.now();
   body=`<div class="gsec"><h5>📢 شريط إعلان فوق الشاشة</h5>${tk.msg&&(!tk.until||tk.until>now)?`<div class="accs good">شغّال: ${escA(tk.msg)}</div>`:''}<input id="dvTk" class="shin" maxlength="140" placeholder="مثلاً: تحديث جديد الليلة الساعة ١٠ 🔥" value="${escA(tk.msg||'')}"><div class="dvrow"><select id="dvTh">${opt([[1,'ساعة'],[6,'٦ ساعات'],[24,'يوم'],[72,'٣ أيام'],[0,'لين أوقفه']],24)}</select><button class="abt gr" data-dv="tk">انشر</button>${tk.msg?'<button class="abt rd" data-dv="tkOff">وقّف</button>':''}</div></div>
   <div class="gsec"><h5>✉️ بريد لكل اللاعبين (مع جوائز)</h5><input id="dvBt" class="shin" maxlength="60" placeholder="العنوان" value="هدية للجميع 🎁"><textarea id="dvBb" class="shin" rows="3" maxlength="500" placeholder="نص الرسالة"></textarea>${dvAttHtml()}<button class="abt big gr" data-dv="bc">أرسل للكل</button><small class="anote">توصل لكل لاعب أول ما يفتح اللعبة (خلال أسبوعين).</small></div>
-  <div class="gsec"><h5>⏳ بالخطوة الجاية</h5><p class="anote">عروض المتجر المحدودة</p></div>`}
+  `}
+ else if(dvTab==='of'){const C=CloudSave.cfg()||{},O=(C.offers||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0)),now=Date.now();
+  body=`<div class="gsec"><h5>🛒 عرض جديد بالمتجر (بفلوس حقيقية)</h5><input id="dvOn" class="shin" maxlength="40" placeholder="اسم العرض مثلاً: عرض العيد 🔥">
+   <div class="dvrow"><label>السعر<select id="dvOp">${opt(Object.entries(BP).map(([k,v])=>[k,v+' ريال']),'a')}</select></label><label>قيمة العرض<select id="dvOv">${opt([200,300,500,800,1000,1500,2000].map(v=>[v,v+'٪']),500)}</select></label></div>
+   <div class="dvrow"><label>المدة<select id="dvOd">${opt([[1,'ساعة'],[6,'٦ ساعات'],[24,'يوم'],[72,'٣ أيام'],[168,'أسبوع']],24)}</select></label><label>كم مرة لكل لاعب<select id="dvOl">${opt([[1,'مرة وحدة'],[3,'٣ مرات'],[0,'بلا حد']],1)}</select></label><label>الصورة<select id="dvOi">${opt([['rise','الصعود'],['king','الملك'],['war','الحرب'],['hero','القادة'],['build','البناء'],['daily','اليومي']],'king')}</select></label></div>
+   <small class="anote">وش فيه العرض:</small>${dvAttHtml()}<button class="abt big gr" data-dv="oMk">انشر العرض</button><small class="anote">يطلع لكل اللاعبين فوق بالمتجر ← الباقات، بعدّاد تنازلي، ويختفي لحاله لما يخلص الوقت. الدفع الحقيقي يشتغل بعد الإطلاق على آبل.</small></div>
+   <div class="gsec"><h5>عروضك</h5>${O.length?O.map(o=>{const on=!o.off&&o.until>now;return `<div class="accr"><span><b>${escA(o.nm)}</b> · ${BP[o.p]} ريال<br><small>${escA(attTxt(o.att))}</small><br><small>${on?'✅ شغّال · باقي '+bnLeft(o.until-now):o.off?'⏸️ موقّف':'⌛ خلص وقته'}</small></span><span style="display:flex;gap:4px">${on?`<button class="abt" data-dv="oOff" data-k="${escA(o.id)}">وقّف</button>`:''}<button class="abt rd" data-dv="oDel" data-k="${escA(o.id)}">حذف</button></span></div>`}).join(''):'<p class="anote">ما فيه عروض للحين</p>'}</div>`}
  else if(dvTab==='lg'){let L=[];try{L=await CloudSave.adm.logs()}catch(e){}
   body=`<div class="gsec"><h5>📜 سجل المطوّر</h5>${L.length?L.map(x=>`<div class="dvlg"><b>${escA(x.a)}</b><span>${escA(x.x||'')}</span><small>${new Date(x.at).toLocaleString('ar-SA')}</small></div>`).join(''):'<p class="anote">ما فيه شي للحين</p>'}</div>`}
  W.innerHTML=`<div class="abox gbox dvbox" role="dialog" aria-label="لوحة المطوّر"><div class="ahead"><span class="gsp"></span><b>👑 لوحة المطوّر</b><button class="ax" aria-label="إغلاق">✕</button></div>
@@ -2145,7 +2152,7 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
  if(a==='rl'){await dvLoadList(1);return devWin()}
  if(a==='pl'){const L=await dvLoadList();dvP=L.find(x=>x.uid===b.dataset.u)||null;dvAtt={};return devWin()}
  if(a==='plBack'){dvP=null;dvAtt={};return devWin()}
- if(a==='attAdd'){const k=V('dvAk'),n=Math.max(1,+V('dvAn')||0);dvAtt[k]=(dvAtt[k]||0)+n;const cc=V('dvCc'),cm=V('dvCm'),cd=V('dvCd');const box=b.closest('.gsec');const t=$('dvMt')&&$('dvMt').value,bb=$('dvMb')&&$('dvMb').value,bt=$('dvBt')&&$('dvBt').value,bb2=$('dvBb')&&$('dvBb').value;await devWin();if($('dvMt')&&t!=null)$('dvMt').value=t;if($('dvMb')&&bb!=null)$('dvMb').value=bb;if($('dvBt')&&bt!=null)$('dvBt').value=bt;if($('dvBb')&&bb2!=null)$('dvBb').value=bb2;if($('dvCc')&&cc!=null){$('dvCc').value=cc;$('dvCm').value=cm;$('dvCd').value=cd}return}
+ if(a==='attAdd'){const k=V('dvAk'),n=Math.max(1,+V('dvAn')||0);dvAtt[k]=(dvAtt[k]||0)+n;const cc=V('dvCc'),cm=V('dvCm'),cd=V('dvCd'),OF=['dvOn','dvOp','dvOv','dvOd','dvOl','dvOi'].map(V);const box=b.closest('.gsec');const t=$('dvMt')&&$('dvMt').value,bb=$('dvMb')&&$('dvMb').value,bt=$('dvBt')&&$('dvBt').value,bb2=$('dvBb')&&$('dvBb').value;await devWin();if($('dvMt')&&t!=null)$('dvMt').value=t;if($('dvMb')&&bb!=null)$('dvMb').value=bb;if($('dvBt')&&bt!=null)$('dvBt').value=bt;if($('dvBb')&&bb2!=null)$('dvBb').value=bb2;if($('dvCc')&&cc!=null){$('dvCc').value=cc;$('dvCm').value=cm;$('dvCd').value=cd}if($('dvOn')&&OF[0]!=null)['dvOn','dvOp','dvOv','dvOd','dvOl','dvOi'].forEach((id,i)=>$(id).value=OF[i]);return}
  if(a==='attDel'){delete dvAtt[b.dataset.k];return devWin()}
  if(a==='gq'){const nm=(V('dvGn')||'').trim(),n=Math.max(1,+V('dvGa')||0);if(nm.length<2)return G.toast('اكتب اسم اللاعب');const L=await dvLoadList(1),k=CloudSave.norm(nm),M=L.filter(x=>CloudSave.norm(x.nm)===k);const R=$('dvGres');
   if(!M.length){R.innerHTML='<p class="anote">❌ ما فيه لاعب بهالاسم</p>';return}
@@ -2176,6 +2183,11 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
  if(a==='mt'){const C=CloudSave.cfg()||{},on=!(C.maint&&C.maint.on);await A.cfg({maint:{on,msg:(V('dvMm')||'').trim()}});setTimeout(()=>devWin(),600);return done(on?'قفلت اللعبة للصيانة 🛠️':'فتحت اللعبة ✅')}
  if(a==='mul'){const g=+V('dvMg'),bl=+V('dvMb2'),t=+V('dvMt2'),h=+V('dvMh');if(g<2&&bl<2&&t<2)return G.toast('اختر مضاعفة وحدة على الأقل');await A.cfg({mul:{gat:g,bld:bl,trn:t,until:now+h*36e5}});setTimeout(()=>devWin(),600);return done('شغّلت المضاعفة للكل','جمع×'+g+' بناء×'+bl+' تدريب×'+t+' لمدة '+h+' ساعة')}
  if(a==='mulOff'){await A.cfg({mul:{until:0}});setTimeout(()=>devWin(),600);return done('وقّفت المضاعفة')}
+ if(a==='oMk'){const nm=(V('dvOn')||'').trim();if(nm.length<2)return G.toast('اكتب اسم العرض');if(!Object.keys(dvAtt).length)return G.toast('أضف وش فيه العرض');
+  const C=CloudSave.cfg()||{},L=(C.offers||[]).filter(o=>o.until>now-30*864e5).slice(-19),h=+V('dvOd'),att={...dvAtt};
+  L.push({id:'o'+now,nm,att,p:V('dvOp'),val:+V('dvOv'),lim:+V('dvOl'),img:V('dvOi'),until:now+h*36e5,at:now});await A.cfg({offers:L});dvAtt={};setTimeout(()=>devWin(),600);return done('نشرت عرض '+nm,BP[V('dvOp')]+' ريال · '+attTxt(att))}
+ if(a==='oOff'||a==='oDel'){const k=b.dataset.k,C=CloudSave.cfg()||{};let L=(C.offers||[]).slice();const o=L.find(x=>x.id===k);if(!o)return;
+  if(a==='oDel'){if(!confirm('تحذف العرض «'+o.nm+'»؟'))return;L=L.filter(x=>x.id!==k)}else o.off=1;await A.cfg({offers:L});setTimeout(()=>devWin(),600);return done((a==='oDel'?'حذفت عرض ':'وقّفت عرض ')+o.nm)}
  if(a==='cRnd'){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let k='';for(let i=0;i<8;i++)k+=ch[Math.floor(Math.random()*ch.length)];$('dvCc').value=k;return}
  if(a==='cMk'){const k=CloudSave.codeK(V('dvCc'));if(k.length<3)return G.toast('اكتب كود من ٣ حروف أو أكثر');if(!Object.keys(dvAtt).length)return G.toast('أضف جايزة للكود');
   const ex=(await A.codes()).find(c=>c.k===k);if(ex&&!confirm('الكود «'+k+'» موجود. تبي تبدله بالجديد؟ (اللي استخدموه قبل ما يقدرون يستخدمونه مرة ثانية)'))return;
