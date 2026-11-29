@@ -372,8 +372,7 @@ function upFx(b,dp){try{const L=$('blds');if(!L||!b)return;const A=anchor(b),ful
  const e=b!=='wall'&&L.querySelector(`.bld[data-id="${b.id}"]`);if(e){e.classList.remove('upb');void e.offsetWidth;e.classList.add('upb');setTimeout(()=>e.classList.remove('upb'),800)}
  let h='<img class="ug" src="fx_up_glow.webp" alt="">';
  for(let i=0;i<7;i++){const a=Math.random()*6.283,r=.25+Math.random()*.45;h+=`<img class="us" src="fx_up_star.webp" alt="" style="left:${(Math.cos(a)*r*hh).toFixed(0)}px;top:${(Math.sin(a)*r*hh*.75).toFixed(0)}px;animation-delay:${(.1+i*.11).toFixed(2)}s;--s:${(.55+Math.random()*.6).toFixed(2)}">`}
- for(const dx of [-.42,0,.42])h+=`<img class="ud" src="fx_up_dust.webp" alt="" style="left:${(dx*hh).toFixed(0)}px;top:${(full*.5).toFixed(0)}px">`;
- if(dp>0)h+=`<div class="upw" style="top:${(-full*.5-hh*.1).toFixed(0)}px"><img class="pl" src="ui_pw_plate.webp" alt=""><span><img src="ic_power.webp" alt="">+${fmt(Math.round(dp))}</span></div>`;
+  if(dp>0)h+=`<div class="upw" style="top:${(-full*.5-hh*.1).toFixed(0)}px"><img class="pl" src="ui_pw_plate.webp" alt=""><span><img src="ic_power.webp" alt="">+${fmt(Math.round(dp))}</span></div>`;
  const box=document.createElement('div');box.className='upfx';box.style.cssText=`left:${A.x}px;top:${cy}px;--h:${hh}px`;box.innerHTML=h;L.appendChild(box);setTimeout(()=>box.remove(),2600)}catch(er){}}
 function drawBlds(){ringSync();
  const L=$('blds');if(!L)return;L.innerHTML='';

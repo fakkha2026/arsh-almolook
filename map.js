@@ -839,7 +839,7 @@ function open(c,level,ringPx){
 }
 /* النقل: adv متقدم (تختار المكان) أو rnd عشوائي — يستهلك أداة، ولو ما عندك يندفع بالجواهر */
 /* مؤثرات النقل (كلها من تصميمه): دوامة تبلع القلعة، الكاميرا تنتقل، عمود نور ينزل والقلعة تطلع، وحلقة غبار */
-function tpFx(nx,ny){const o={x:WD.me.x,y:WD.me.y};TPFX={t0:performance.now(),o,n:{x:nx,y:ny},moved:0};need=true;['fx_tp_swirl.webp','fx_tp_beam.webp','fx_tp_ring.webp'].forEach(img);flyTo(o.x,o.y,Math.max(cam.s,30),400)}
+function tpFx(nx,ny){const o={x:WD.me.x,y:WD.me.y};TPFX={t0:performance.now(),o,n:{x:nx,y:ny},moved:0};need=true;['fx_tp_swirl.webp','fx_tp_beam.webp'].forEach(img);flyTo(o.x,o.y,Math.max(cam.s,30),400)}
 function tpFxStep(){const F=TPFX;if(!F)return;const t=performance.now()-F.t0;need=true;
  if(t<1100)ME_A=Math.max(0,1-Math.max(0,t-300)/700);
  if(!F.moved&&t>=1100){F.moved=1;ME_A=0;setHome(F.n.x,F.n.y);WD=null;build();flyTo(WD.me.x,WD.me.y,Math.max(cam.s,30),700)}
@@ -849,8 +849,7 @@ function tpFxDraw(){const F=TPFX;if(!F)return;const t=performance.now()-F.t0,sz=
  if(t<1300){const im=img('fx_tp_swirl.webp');if(ready(im)){const [X,Y,k]=PJ(F.o.x,F.o.y),q=t/1300,a=q<.2?q/.2:q>.75?(1-q)/.25:1,r=sz*k*(.4+q*.9);ctx.globalAlpha=a;ctx.translate(X,Y-r*.15);ctx.scale(1,.6);ctx.rotate(t/180);ctx.drawImage(im,-r,-r,r*2,r*2)}}
  ctx.restore();ctx.save();ctx.globalCompositeOperation='lighter';
  if(F.moved&&t>1800&&t<3200){const im=img('fx_tp_beam.webp');if(ready(im)){const [X,Y,k]=PJ(F.n.x,F.n.y),q=(t-1800)/1400,a=q<.2?q/.2:q>.6?Math.max(0,(1-q)/.4):1,w=sz*k*.8,h=Math.min(Y+w*.2,H*.9),drop=Math.min(1,q/.25);ctx.globalAlpha=a;ctx.drawImage(im,X-w/2,Y+w*.12-h*drop,w,h*drop)}}
- ctx.restore();
- if(F.moved&&t>2200){const im=img('fx_tp_ring.webp');if(ready(im)){const [X,Y,k]=PJ(F.n.x,F.n.y),q=Math.min(1,(t-2200)/1400),w=sz*k*(.7+q*1.1);ctx.save();ctx.globalAlpha=(1-q)*.9;ctx.drawImage(im,X-w/2,Y-w*.3,w,w*.6);ctx.restore()}}}
+ ctx.restore();}
 const awayAny=()=>MARCHES.length>0||(window.City&&City.busy&&City.busy());
 async function tele(mode,tx,ty){if(!P)P=loadMap();if(!P)return false;mode=mode==='adv'?'adv':'rnd';
  if(awayAny()){G.toast('رجّع جيوشك للمدينة أول');return false}
