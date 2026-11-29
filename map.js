@@ -644,8 +644,8 @@ function ridge(L,pc,my,wf,sd0){const s=cam.s;L.push({y:my,f(){const P=pc.map(([x
   ctx.globalAlpha=1;ctx.shadowBlur=0}
  ctx.restore()}})}
 /* قطع الجروف من تصميمك: الصورة، [العرض، الطول، طرف يسار x,y، طرف يمين x,y، السماكة] — كل قطعة تبدأ من نهاية اللي قبلها */
-const CLS=[['cl_wave.webp',[900,474,17,342,881,93,212]],['cl_s.webp',[900,611,17,75,881,456,255]],['cl_bump.webp',[900,340,17,197,881,92,198]],['cl_front.webp',[900,207,17,121,881,122,175]]];
-const CLE={start:['end_b.webp',[900,458,17,319,878,139,280]],end:['end_b.webp',[900,458,17,319,878,139,280]]};
+const CLS=[['cl_wave.webp?v=2',[900,392,18,329,882,44,115]],['cl_s.webp?v=2',[900,577,18,44,882,517,125]],['cl_bump.webp?v=2',[900,285,18,192,882,193,199]],['cl_front.webp?v=2',[900,165,18,76,882,78,191]]];
+const CLE={start:['end_b.webp?v=2',[900,288,18,163,882,133,269]],end:['end_b.webp?v=2',[900,288,18,163,882,133,269]]};
 const CKS=[['ck_flat.webp',520/399,25],['ck_round.webp',140/135,0],['ck_two.webp',520/464,0],['ck_tall.webp',95/155,0]];
 function puffs(){}
 function sprAt(L,src,ar,x,y,Wd,ang,flip,sd,ay){const fade=explored(x,y)<.45,sr=fade?src.replace('.webp','_f.webp'):src;L.push({y,f(){const im=img(sr);if(!ready(im))return;const [X,Y,kq]=PJ(x,y),w=Wd(),h=w/ar;if(!(kq>0)||!(w>1)||w>W*3||!isFinite(X+Y))return;
