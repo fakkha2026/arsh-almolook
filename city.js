@@ -367,6 +367,14 @@ function scafSync(){const L=$('blds');if(!L)return;const want=new Set();
   const gi=b.i+n*.18,gj=b.j+n-.15,x=X(gi,gj),y=Y(gi,gj);
   e.style.cssText=`position:absolute;pointer-events:none;left:${x-w*.5}px;top:${y-h*.97}px;width:${w}px;height:${h}px;z-index:${Math.round((b.i+b.j+2*n)*10)+1};filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))`}
  L.querySelectorAll('.scf').forEach(e=>{if(!want.has(e.id))e.remove()})}
+/* مؤثرات اكتمال التطوير (كلها من تصميمه): وهج، لمعات، غبار، المبنى ينط، ورقم القوة يطير */
+function upFx(b,dp){try{const L=$('blds');if(!L||!b)return;const A=anchor(b),full=Math.max(60,A.y-A.top),hh=Math.max(140,Math.min(520,full)),cy=A.y-full*.5;
+ const e=b!=='wall'&&L.querySelector(`.bld[data-id="${b.id}"]`);if(e){e.classList.remove('upb');void e.offsetWidth;e.classList.add('upb');setTimeout(()=>e.classList.remove('upb'),800)}
+ let h='<img class="ug" src="fx_up_glow.webp" alt="">';
+ for(let i=0;i<7;i++){const a=Math.random()*6.283,r=.25+Math.random()*.45;h+=`<img class="us" src="fx_up_star.webp" alt="" style="left:${(Math.cos(a)*r*hh).toFixed(0)}px;top:${(Math.sin(a)*r*hh*.75).toFixed(0)}px;animation-delay:${(.1+i*.11).toFixed(2)}s;--s:${(.55+Math.random()*.6).toFixed(2)}">`}
+ for(const dx of [-.42,0,.42])h+=`<img class="ud" src="fx_up_dust.webp" alt="" style="left:${(dx*hh).toFixed(0)}px;top:${(full*.5).toFixed(0)}px">`;
+ if(dp>0)h+=`<div class="upw" style="top:${(-full*.5-hh*.1).toFixed(0)}px"><img class="pl" src="ui_pw_plate.webp" alt=""><span><img src="ic_power.webp" alt="">+${fmt(Math.round(dp))}</span></div>`;
+ const box=document.createElement('div');box.className='upfx';box.style.cssText=`left:${A.x}px;top:${cy}px;--h:${hh}px`;box.innerHTML=h;L.appendChild(box);setTimeout(()=>box.remove(),2600)}catch(er){}}
 function drawBlds(){ringSync();
  const L=$('blds');if(!L)return;L.innerHTML='';
  for(const b of S.blds){if(place&&place.mv===b)continue;const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
@@ -525,7 +533,7 @@ function upWin(){
  tev('upwin',k);
  $('uNow').onclick=()=>{const gg=g+Math.ceil(Object.values(c).reduce((a,b)=>a+b,0)/2000),miss=Object.entries(c).some(([r,v])=>S.res[r]<v);
   if(S.gems<gg)return G.toast('ما عندك جواهر كافية');if(miss)return G.toast('مواردك ما تكفي');
-  S.gems-=gg;pay(c);if(sel==='wall')S.wall++;else sel.lv++;closeWin();G.toast(`${T[k].nm} صار مستوى ${nx}`);refresh();tev('upgraded',k);tev('built',k)};
+  S.gems-=gg;pay(c);const pw0=power(),ub=sel;if(sel==='wall')S.wall++;else sel.lv++;closeWin();G.toast(`${T[k].nm} صار مستوى ${nx}`);refresh();upFx(ub,Math.max(0,power()-pw0));tev('upgraded',k);tev('built',k)};
 }
 function startBuild(b,t){const bid=b==='wall'?'wall':b.id;S.jobs.push({key:'b:'+bid,kind:'build',bid,end:Date.now()+t*1000,dur:t});refresh()}
 function trainWin(){
@@ -1058,16 +1066,16 @@ function tick(){shUI();
  if(devOn()){for(const r of ['food','wood','stone','gold'])S.res[r]=999999999;S.gems=999999999}
  /* الإنتاج يتجمّع في المبنى لين تجمعه من الفقاعة (حده ٨ ساعات) */
  for(const b of S.blds){const d=T[b.t];if(d.prod&&b.lv>0){const rt=d.rate(b.lv)*(1+bon('prod_'+d.prod));b.st=Math.min(rt*8,(b.st||0)+rt*dt/3600)}}
- let ch=false;
+ let ch=false;const upd=[],pw0=power();
  for(const j of [...S.jobs]){if(j.end<=now){
   S.jobs.splice(S.jobs.indexOf(j),1);ch=true;
   if(j.kind==='heal'){for(const u in j.T)S.troops[u]=(S.troops[u]||0)+j.T[u];stA('heal',Object.values(j.T).reduce((a,b)=>a+b,0));G.toast(`تعالج ${Object.values(j.T).reduce((a,b)=>a+b,0)} جندي ورجعوا للجيش`)}
   else if(j.kind==='res'){S.acad=S.acad||{};S.acad[j.rid]=(S.acad[j.rid]|0)+1;const x=AK[j.rid];G.toast(x.mx===1?`انفتح ${x.nm} ⚔️`:`خلص بحث ${x.nm} — مستوى ${S.acad[j.rid]} 📜`);acadRe()}
   else if(j.kind==='train'){syncTiers();S.troops[j.u]+=j.n;S.tiers[j.u][j.ti||0]+=j.n;try{evAdd('war',j.n/10)}catch(e){}G.toast(`خلص تدريب ${j.n} من ${UNITS[j.u].nm}`)}
-  else if(j.bid==='wall'){S.wall++;G.toast(`الجدار صار مستوى ${S.wall}`);tev('built','wall')}
-  else{const b=S.blds.find(x=>x.id===j.bid);if(b){b.lv++;G.toast(j.isNew?`تم بناء ${T[b.t].nm}`:`${T[b.t].nm} صار مستوى ${b.lv}`);tev('built',b.t)}}
+  else if(j.bid==='wall'){S.wall++;G.toast(`الجدار صار مستوى ${S.wall}`);tev('built','wall');upd.push('wall')}
+  else{const b=S.blds.find(x=>x.id===j.bid);if(b){b.lv++;G.toast(j.isNew?`تم بناء ${T[b.t].nm}`:`${T[b.t].nm} صار مستوى ${b.lv}`);tev('built',b.t);upd.push(b)}}
  }}
- const bk=bubKey();if(ch)drawBlds();else if(S.jobs.length||bk!==S._bk){scafSync();overlay()}S._bk=bk;
+ const bk=bubKey();if(ch)drawBlds();if(upd.length){const dp=Math.max(0,power()-pw0);upd.forEach((b,i)=>upFx(b,i?0:dp))}else if(S.jobs.length||bk!==S._bk){scafSync();overlay()}S._bk=bk;
  hud();if(++S._n%8===0)save();
 }
 function refresh(){drawBlds();hud();save()}
@@ -2206,5 +2214,5 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
 }
 
 function dvInfo(r){let m;if((m=/^tr_(\w+)_(\d)$/.exec(r)))return {nm:DVNM(r),rar:+m[2]+1,img:'p_'+m[1]+(+m[2]?(+m[2]+1):'')+'.webp'};if((m=/^hs_(\w+)$/.exec(r)))return {nm:DVNM(r),rar:4,img:'lead_'+m[1]+'.webp'};return {nm:r,rar:1,img:''}}
-window.City={pay:n=>{const ok=shGo({g:n});if(ok){save();hud()}return ok},refund:n=>{S.gems+=n;save();hud()},busy:()=>!!(S&&S.away&&Object.values(S.away).some(v=>v>0)),pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
+window.City={__up:()=>{const b=S.blds.find(x=>x.t==='th')||S.blds[0];upFx(b,1234);return b.t},pay:n=>{const ok=shGo({g:n});if(ok){save();hud()}return ok},refund:n=>{S.gems+=n;save();hud()},busy:()=>!!(S&&S.away&&Object.values(S.away).some(v=>v>0)),pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
 }

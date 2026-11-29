@@ -1052,3 +1052,20 @@ img.ph{filter:grayscale(1) brightness(.75) sepia(.3)}
 #dvtick{position:fixed;top:calc(var(--st,0px) + 2px);left:50%;transform:translateX(-50%);width:min(70vw,560px);z-index:9000;overflow:hidden;background:rgba(40,12,4,.82);border:1px solid #e0b24a;border-radius:14px;pointer-events:none;height:22px}
 #dvtick span{position:absolute;left:0;top:0;white-space:nowrap;direction:rtl;color:#ffe39a;font:700 13px/22px system-ui,Tahoma;animation:dvtk 20s linear infinite}
 @keyframes dvtk{from{transform:translateX(-100%)}to{transform:translateX(min(70vw,560px))}}
+
+/* مؤثرات اكتمال التطوير */
+.bld.upb{animation:upbA .7s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 100%}
+@keyframes upbA{0%{transform:none}25%{transform:scale(1.07,.9)}55%{transform:scale(.96,1.07) translateY(-5%)}100%{transform:none}}
+.upfx{position:absolute;width:0;height:0;pointer-events:none;z-index:99990}
+.upfx>img{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none}
+.upfx .ug{width:calc(var(--h)*2.2);opacity:0;animation:ugA 1.5s ease-out forwards}
+@keyframes ugA{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}25%{opacity:.85;transform:translate(-50%,-50%) scale(.8)}55%{opacity:.7}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
+.upfx .us{width:calc(var(--h)*.32*var(--s));opacity:0;animation:usA .95s ease-out forwards}
+@keyframes usA{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}40%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(25deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(70deg)}}
+.upfx .ud{width:calc(var(--h)*.85);opacity:0;animation:udA 1.4s ease-out .12s forwards}
+@keyframes udA{0%{opacity:0;transform:translate(-50%,-75%) scale(.35)}30%{opacity:.85}100%{opacity:0;transform:translate(-50%,-95%) scale(1.15)}}
+.upfx .upw{position:absolute;left:0;transform:translate(-50%,-50%);opacity:0;animation:upwA 2.3s ease-out .25s forwards}
+.upfx .upw .pl{display:block;width:calc(var(--h)*1.05);height:auto}
+.upfx .upw span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4%;color:#ffe9a8;font:900 calc(var(--h)*.2)/1 Cairo,sans-serif;text-shadow:0 2px 4px #000c;direction:ltr}
+.upfx .upw span img{height:75%;width:auto}
+@keyframes upwA{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-110%)}100%{opacity:0;transform:translate(-50%,-160%)}}
