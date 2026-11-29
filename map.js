@@ -839,10 +839,10 @@ function open(c,level,ringPx){
 }
 /* النقل: adv متقدم (تختار المكان) أو rnd عشوائي — يستهلك أداة، ولو ما عندك يندفع بالجواهر */
 /* مؤثرات النقل (كلها من تصميمه): دوامة تبلع القلعة، الكاميرا تنتقل، عمود نور ينزل والقلعة تطلع، وحلقة غبار */
-function tpFx(nx,ny){const o={x:WD.me.x,y:WD.me.y};TPFX={t0:performance.now(),o,n:{x:nx,y:ny},moved:0};need=true;['fx_tp_swirl.webp','fx_tp_beam.webp'].forEach(img);flyTo(o.x,o.y,Math.max(cam.s,30),400)}
+function tpFx(nx,ny){const o={x:WD.me.x,y:WD.me.y};TPFX={t0:performance.now(),o,n:{x:nx,y:ny},moved:0};need=true;['fx_tp_swirl.webp','fx_tp_beam.webp'].forEach(img);flyTo(nx,ny,cam.s,900)}
 function tpFxStep(){const F=TPFX;if(!F)return;const t=performance.now()-F.t0;need=true;
  if(t<1100)ME_A=Math.max(0,1-Math.max(0,t-300)/700);
- if(!F.moved&&t>=1100){F.moved=1;ME_A=0;setHome(F.n.x,F.n.y);WD=null;build();flyTo(WD.me.x,WD.me.y,Math.max(cam.s,30),700)}
+ if(!F.moved&&t>=1100){F.moved=1;ME_A=0;setHome(F.n.x,F.n.y);WD=null;build()}
  if(F.moved)ME_A=Math.min(1,Math.max(0,(t-2300)/500));
  if(t>3600){TPFX=null;ME_A=1}}
 function tpFxDraw(){const F=TPFX;if(!F)return;const t=performance.now()-F.t0,sz=Math.max(40,cam.s*9);ctx.save();ctx.globalCompositeOperation='lighter';
