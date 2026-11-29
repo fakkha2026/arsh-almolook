@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me(uid) { return signed() && request.auth.uid == uid; }
+    function dev() { return signed() && request.auth.uid == 'o5js8T8pWJPMcrik4ny4H00LjZK2'; }
+    function notBanned() { return !('ban' in resource.data) || resource.data.ban == 0 || (resource.data.ban > 0 && resource.data.ban < request.time.toMillis()); }
+
+    // حساب كل لاعب: يقرأه ويعدّله هو بس (والمطوّر)، وما يقدر يلمس الحظر
+    match /users/{uid} {
+      allow read: if me(uid) || dev();
+      allow create: if (me(uid) && !('ban' in request.resource.data) && !('banR' in request.resource.data)) || dev();
+      allow update: if dev() || (me(uid) && notBanned() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ban','banR']));
+      allow delete: if dev();
+      // البريد الخاص: المطوّر بس يرسل، واللاعب يقرأ ويمسح بريده
+      match /inbox/{id} {
+        allow read, delete: if me(uid) || dev();
+        allow create, update: if dev();
+      }
+    }
+    // الملف العام (الاسم والقوة…): الكل يقرأ، واللاعب يكتب ملفه بس
+    match /pub/{uid} {
+      allow read: if signed();
+      allow write: if me(uid) || dev();
+    }
+    // الأسماء الفريدة: أسماء الحكام، أسماء التحالفات، رموز التحالفات
+    match /names/{k} {
+      allow read: if signed();
+      allow create: if signed() && (request.resource.data.uid == request.auth.uid || dev());
+      allow update: if dev();
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || dev());
+    }
+    match /anames/{k} {
+      allow read: if signed();
+      allow create: if signed() && (request.resource.data.uid == request.auth.uid || dev());
+      allow update: if dev();
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || dev());
+    }
+    match /atags/{k} {
+      allow read: if signed();
+      allow create: if signed() && (request.resource.data.uid == request.auth.uid || dev());
+      allow update: if dev();
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || dev());
+    }
+    // إعدادات اللعبة (الصيانة، الإعلان، المضاعفة، بريد الكل): الكل يقرأ، المطوّر بس يكتب
+    match /config/{id} {
+      allow read: if true;
+      allow write: if dev();
+    }
+    // سجل المطوّر
+    match /logs/{id} {
+      allow read, write: if dev();
+    }
+  }
+}

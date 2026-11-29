@@ -92,7 +92,7 @@ const costUp=(t,l)=>{const o={},k=Math.pow(1.55,l-1);for(const r in T[t].base)o[
 const timeUp=(t,l)=>Math.round((t==='th'?3:2)*Math.pow(1.9,l-1));
 const gemsFor=s=>Math.max(1,Math.ceil(s/60));
 const can=c=>Object.entries(c).every(([r,v])=>S.res[r]>=v);
-const pay=c=>{if(DEV)return;for(const r in c)S.res[r]-=c[r]};
+const pay=c=>{if(devOn())return;for(const r in c)S.res[r]-=c[r]};
 /* مستويات الجنود I-V: كل مستوى يفتح بمستوى مبنى التدريب، أقوى وأغلى */
 const TIER=[{r:'I',lv:1,f:1},{r:'II',lv:5,f:1.5},{r:'III',lv:10,f:2.2},{r:'IV',lv:17,f:3.2},{r:'V',lv:25,f:4.5}];
 function syncTiers(){S.tiers=S.tiers||{};for(const u in S.troops){const a=S.tiers[u]=S.tiers[u]||[0,0,0,0,0],tot=S.troops[u]|0,sum=a.reduce((x,y)=>x+y,0);if(sum===tot)continue;
@@ -261,7 +261,7 @@ function domePlate(){return dome().replace(/<div class="dome"[^]*?<\/div>\s*/,''
 function dome(){
  const cx=X(N/2,N/2),cy=Y(N/2,N/2)-40,R=N*TW*.62,bx=OX,by=Y(N/2,N/2)+(WR[3].h-WR[3].ht-555)*WS+40;
  return `<div class="dome" style="left:${cx-R}px;top:${cy-R}px;width:${2*R}px;height:${2*R}px"><i style="top:38%"></i><i style="top:62%"></i></div>
- <div class="cplate" style="left:${bx}px;top:${by-20}px"><b>${S.name}</b><span>${th()}</span></div>`;
+ <div class="cplate" style="left:${bx}px;top:${by-20}px"><b>${dnm(S.name)}</b><span>${th()}</span></div>`;
 }
 /* السور الثماني: زوايا المربع مقصوصة، فوق وتحت قطعة السور بالعرض (من تصميمك)، ويمين ويسار أبراج */
 const CUT=4,HW={src:'w3_h.webp',ar:900/409};
@@ -787,8 +787,8 @@ function evN(){const E=evS();let n=(evLgOk()?1:0)+(whFree()?1:0);for(const e of 
 function evBadge(){const n=evN();setBdg('ceb',n);const b=$('cevt');if(b)b.classList.toggle('glw',n>0)}
 function chOpen(i,R){const k=['w','s','g'][i]||'g',o=document.createElement('div');o.id='chov';o.innerHTML=`<div class="chbx"><i class="chray"></i><img src="ch_${k}.webp" alt=""></div><div class="chrw">${evRw(R)}</div><small class="chtap">اضغط للمتابعة</small>`;document.body.appendChild(o);const im=o.querySelector('img');let ok=0;
  setTimeout(()=>{im.src=`co_${k}.webp`;o.classList.add('op')},650);setTimeout(()=>ok=1,1200);o.onclick=()=>{if(ok)o.remove()}}
-function evGive(R){for(const r in R){if(r==='gem')S.gems+=R[r];else if(S.res[r]!=null&&/^(food|wood|stone|gold)$/.test(r))S.res[r]+=R[r];else itAdd(r,R[r])}save();hud()}
-function evRw(R){return `<div class="evrw">${Object.entries(R).map(([r,v])=>{if(IC[r])return `<span class="evr">${IC[r]}<b>${/key/.test(r)?'×'+v:fmt(v)}</b></span>`;const x=itInfo(r)||{nm:r,rar:1,img:''};return `<span class="evr it">${itTile(r,x,v)}</span>`}).join('')}</div>`}
+function evGive(R){dvGive(R);save();hud()}
+function evRw(R){return `<div class="evrw">${Object.entries(R).map(([r,v])=>{if(IC[r])return `<span class="evr">${IC[r]}<b>${/key/.test(r)?'×'+v:fmt(v)}</b></span>`;const x=itInfo(r)||dvInfo(r);return `<span class="evr it">${itTile(r,x,v)}</span>`}).join('')}</div>`}
 function evLeft(){const ms=(evPer()+1)*EVLEN-Date.now(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=24?`${Math.floor(h/24)} يوم ${h%24} ساعة`:`${h} ساعة ${m} دقيقة`}
 function evWin(tab){if(tab)evTab=tab;const E=evS(),W=$('cwin');let body='';
  if(evTab==='login'){const L=E.lg,ok=evLgOk(),cur=ok?L.n%7:(L.n-1)%7;
@@ -846,7 +846,7 @@ function rkBase(){if(RKP)return RKP;const r=rkRng(90517),P=[],A=[];const CV=['fr
   const a=r()<.8?A[Math.floor(r()*r()*A.length)]:null;if(a){a.pw+=pw;a.n++}
   P.push({nm:(t<.45?'الحاكم':t<.6?'حاكم':t<.75?'Governor':t<.88?'Vali':'Gobernador')+n,civ:CV[Math.floor(r()*5)],lv,pw,kp:Math.floor(pw*(.2+r()*2.5)),al:a?a.tg:''})}
  return RKP={P,A}}
-function rkList(){const {P,A}=rkBase(),me={nm:S.name,civ:civ.id,lv:th(),pw:power(),kp:(S.st&&S.st.kp)|0,al:S.ally?S.ally.tg||'':'',me:1};
+function rkList(){const {P,A}=rkBase(),me={nm:S.name+(isDev()&&S.dvB!==0?' 👑':''),civ:civ.id,lv:th(),pw:power(),kp:(S.st&&S.st.kp)|0,al:S.ally?S.ally.tg||'':'',me:1};
  let L=[...P];if(S.ally)for(const m of S.ally.mem||[])L.push({nm:m.nm,civ:m.civ||'fr',lv:m.lv||10,pw:m.pw|0,kp:Math.floor((m.pw|0)*.8),al:S.ally.tg||''});L.push(me);
  if(rkTab==='al'){let AL=A.map(a=>({...a}));if(S.ally){const pw=me.pw+(S.ally.mem||[]).reduce((s,m)=>s+(m.pw|0),0);AL.push({nm:S.ally.nm,tg:S.ally.tg||'',pw,n:(S.ally.mem||[]).length+1,me:1})}
   return AL.sort((a,b)=>b.pw-a.pw)}
@@ -974,7 +974,7 @@ function shopWin(tab){if(tab)shTab=tab;const W=$('cwin'),sc=W.querySelector('.ai
  Q('[data-hb]',b=>{if(!shGo({g:HBADGE[1]}))return;const k=b.dataset.hb;S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+HBADGE[0];save();hud();G.toast(`انضافت ${HBADGE[0]} شارات لـ${HEROES[k].nm}`);shopWin()});
  const skB=(id,perm)=>{const k=SKINS.find(x=>x.id===id),K=skinS(),pr=perm?k.pp:k.p30;if(!shGo({g:pr}))return;const cur=K.own[id];K.own[id]=perm?'p':Math.max(Date.now(),typeof cur==='number'?cur:0)+30*864e5;save();hud();G.toast(`اشتريت ${k.nm} 🎉 استخدمها من مظاهر القلعة`);shopWin()};
  Q('[data-sk30]',b=>skB(b.dataset.sk30,0));Q('[data-skp]',b=>skB(b.dataset.skp,1));
- Q('[data-rn]',()=>{const v=($('shNm').value||'').trim();if(v.length<2)return G.toast('اكتب اسم من حرفين أو أكثر');if(!shGo({g:500}))return;S.name=v.slice(0,16);save();hud();G.toast('صار اسمك '+S.name);shopWin()});
+ Q('[data-rn]',async()=>{const v=($('shNm').value||'').trim().slice(0,16);if(v.length<2)return G.toast('اكتب اسم من حرفين أو أكثر');if(S.gems<500){shGo({g:500});return}if(CloudSave&&CloudSave.norm&&CloudSave.norm(v)===CloudSave.norm(S.name))return G.toast('هذا اسمك الحين');if(!await nameOk('names',v,S.name))return;if(!shGo({g:500}))return;S.name=v;save();hud();G.toast('صار اسمك '+S.name);shopWin()});
  Q('[data-tp]',()=>{if(S.away&&Object.values(S.away).some(v=>v>0))return G.toast('رجّع جيوشك للمدينة أول');if(!(window.WMap&&WMap.tele))return;if(!shGo({g:1000}))return;if(!WMap.tele()){S.gems+=1000;return G.toast('افتح الخريطة مرة وحدة أول')}save();hud();G.toast('انتقلت مدينتك لمكان جديد 🗺️');shopWin()});
  if(tab==='cas'&&shopWin.sk){const e=W.querySelector('#shs_'+shopWin.sk);if(e)e.scrollIntoView({block:'center'});shopWin.sk=null}}
 
@@ -1052,7 +1052,7 @@ function shieldWin(){const l=shLeft();
 function breakShield(){if(shLeft()){S.shield=0;save();shUI();G.toast('انكسر درعك')}}
 function tick(){shUI();
  const now=Date.now(),dt=(now-(S.tickAt||now))/1000;S.tickAt=now;
- if(DEV){for(const r of ['food','wood','stone','gold'])S.res[r]=999999999;S.gems=999999999}
+ if(devOn()){for(const r of ['food','wood','stone','gold'])S.res[r]=999999999;S.gems=999999999}
  /* الإنتاج يتجمّع في المبنى لين تجمعه من الفقاعة (حده ٨ ساعات) */
  for(const b of S.blds){const d=T[b.t];if(d.prod&&b.lv>0){const rt=d.rate(b.lv)*(1+bon('prod_'+d.prod));b.st=Math.min(rt*8,(b.st||0)+rt*dt/3600)}}
  let ch=false;
@@ -1091,6 +1091,8 @@ function open(c){
  /* إنتاج وقت الغياب */
  S.items=S.items||{};itMigrate();if(S.ar)delete S.ar;setTimeout(skLoad,1500);if(!S.name){let pn=null;try{pn=localStorage.getItem('sahra_nm');localStorage.removeItem('sahra_nm')}catch(e){}S.name=(pn&&pn.trim())||('الحاكم'+(238480000+Math.floor(Math.random()*9999)))}S.heroes=(S.heroes||[]).filter(k=>HEROES[k]);S.tav=S.tav||{};
  S.tickAt=S.last||Date.now();S._n=0;
+ setTimeout(async()=>{try{if(window.CloudSave&&CloudSave.ensureName){const n=await CloudSave.ensureName(S.name);if(n!==S.name){S.name=n;save();hud();G.toast('اسمك كان مستخدم، صار اسمك '+n)}
+  if(S.ally&&S.ally.nm){CloudSave.claim('anames',S.ally.nm);CloudSave.claim('atags',S.ally.tg)}dvCfg(CloudSave.cfg());CloudSave.pubPush(true)}}catch(e){}},2500);
  root=$('city');
  root.innerHTML=`<div class="vp" id="cvp"><div class="world" id="cworld" style="width:${WW}px;height:${WH}px"></div></div>
  <div class="hud"><div class="me" id="cme" role="button" aria-label="الملف الشخصي"><div class="mav"><div class="mavi"><img src="lf_${civ.id}.webp" alt=""></div><button class="vipb ${VIPIC?'img':''}" id="cvip" aria-label="VIP">${VIPIC?`<img src="${VIPIC}" alt="">`:''}<span>VIP</span><b><small>VIP</small><span id="cviplv">1</span></b><i class="bdg" id="cvb"></i></button></div><div><div class="pw"><span id="cpw"></span></div><div class="shd" id="cshd"></div><div class="bsts" id="cbst" role="button" aria-label="التعزيزات الشغّالة" style="display:none"></div></div></div><div class="res" id="cres"></div></div>
@@ -1241,7 +1243,8 @@ async function cine(){
  root.classList.remove('cine');tst='say';next();
 }
 
-const DEV=true; /* وضع التجربة: موارد ما تنتهي */
+/* وضع التجربة صار للمطوّر بس (من لوحة المطوّر) */
+function devOn(){return isDev()&&!!S&&S.dvT!==0}
 
 /* صورة مصغّرة لمدينتك عشان تبان في الخريطة نفس ما هي (عالم واحد) */
 function snapshot(){const cx=X(N/2,N/2),cy=Y(N/2,N/2),L=[];
@@ -1374,7 +1377,7 @@ function chatTick(){const A=S&&S.ally;if(!A||!A.mem.length)return;const now=Date
  chatBar()}
 setInterval(()=>{try{chatTick()}catch(e){}},4000);
 function chatBar(){const b=$('cchat');if(!b||!S)return;const A=S.ally;{const d=A?'':'none';if(b.style.display!==d)b.style.display=d}if(!A)return;const L=(A.chat||[]).slice(-1)[0];
- setTx($('cchtx'),L?(L.sys?'📢 '+L.txt:`💬 ${L.f==='me'?S.name:L.f}: ${L.txt}`):'💬 دردشة التحالف');setBdg('cchb',chatUnread())}
+ setTx($('cchtx'),L?(L.sys?'📢 '+L.txt:`💬 ${L.f==='me'?S.name+(isDev()&&S.dvB!==0?' 👑':''):L.f}: ${L.txt}`):'💬 دردشة التحالف');setBdg('cchb',chatUnread())}
 function chatRe(){const W=$('cwin');if(!W.classList.contains('on'))return;const bx=W.querySelector('.abox[data-v="chat"]');if(!bx)return;if(bx.querySelector('.chpf'))return;const inp=$('chIn'),v=inp?inp.value:'',f=document.activeElement===inp;allyWin('chat');const i2=$('chIn');if(i2){i2.value=v;if(f)i2.focus()}}
 function chatSend(txt){txt=String(txt||'').trim().slice(0,200);if(!txt||!S.ally)return;chatAdd({f:'me',civ:civ.id,txt,t:Date.now()});
  const A=S.ally;if(!A.mem.length)return;let rep=null;for(const [re,arr] of CH_REP)if(re.test(txt)){rep=arr[Math.floor(Math.random()*arr.length)];break}
@@ -1383,7 +1386,7 @@ const CHAV=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','sub
 function chAv(nm,cv){let h=0;for(const ch of String(nm))h=(h*31+ch.charCodeAt(0))|0;return 'lf_'+CHAV[Math.abs(h)%CHAV.length]+'.webp'}
 function chatHtml(){const A=S.ally,L=A.chat||[],ago=t=>{const d=Math.floor((Date.now()-t)/60e3);return d<1?'الحين':d<60?`${d}د`:d<1440?`${Math.floor(d/60)}س`:`${Math.floor(d/1440)}ي`};
  A.chSeen=Date.now();setTimeout(chatBar,0);const tg=A.tg?`[${escA(A.tg)}]`:'';
- const av=(m)=>{const me=m.f==='me',nm=me?S.name:m.f,cv=me?civ.id:(m.civ||'fr');return `<button class="chav" data-a="chpf" data-n="${me?'':escA(nm)}" aria-label="ملف ${escA(nm)}"><img src="${me?`lf_${cv}.webp`:chAv(nm,cv)}" alt=""></button>`};
+ const av=(m)=>{const me=m.f==='me',nm=me?S.name+(isDev()&&S.dvB!==0?' 👑':''):m.f,cv=me?civ.id:(m.civ||'fr');return `<button class="chav" data-a="chpf" data-n="${me?'':escA(nm)}" aria-label="ملف ${escA(nm)}"><img src="${me?`lf_${cv}.webp`:chAv(nm,cv)}" alt=""></button>`};
  return `<div class="chtop"><span class="chtg">${tg}</span><b>${escA(A.nm)}</b><span class="chon"><img class="tic" src="ic_mem.webp" alt=""> ${A.mem.length+1}</span></div>
  <div class="chlist" id="chList">${L.length?L.map(m=>m.sys?`<div class="chsys"><span>${escA(m.txt)}</span><small>${ago(m.t)}</small></div>`:`<div class="chm ${m.f==='me'?'me':''}">${av(m)}<div class="chc"><div class="chn"><b>${tg} ${escA(m.f==='me'?S.name:m.f)}</b><small>${ago(m.t)}</small></div><div class="chb"><span>${escA(m.txt)}</span></div></div></div>`).join(''):'<p class="anote">ما فيه رسائل للحين، ابدأ السوالف 👋</p>'}</div>
  <div class="chq">${['👍','😂','🔥','يلا حشد! 🚩','شكراً على المساعدة 🤝'].map(q=>`<button data-a="chq" data-v="${q}">${q}</button>`).join('')}</div>
@@ -1391,7 +1394,7 @@ function chatHtml(){const A=S.ally,L=A.chat||[],ago=t=>{const d=Math.floor((Date
 /* ملف اللاعب لما تضغط صورته بالدردشة */
 function chatProfile(n){const A=S.ally,W=$('cwin'),bx=W.querySelector('.abox');if(!A||!bx)return;const me=!n,m=me?null:A.mem.find(x=>x.nm===n);
  const cv=me?civ.id:(m?m.civ:'fr'),C=(G.CIVS||[]).find(c=>c.id===cv)||{nm:''};
- const nm=me?S.name:n,pw=me?power():(m?m.pw:0),lv=me?((S.blds.find(b=>b.t==='th')||{}).lv||1):(m?m.lv:'—'),kp=me?((S.st&&S.st.kp)|0):(m?(m.kp||Math.round(m.pw*.12)):0);
+ const nm=me?S.name+(isDev()&&S.dvB!==0?' 👑':''):n,pw=me?power():(m?m.pw:0),lv=me?((S.blds.find(b=>b.t==='th')||{}).lv||1):(m?m.lv:'—'),kp=me?((S.st&&S.st.kp)|0):(m?(m.kp||Math.round(m.pw*.12)):0);
  const o=document.createElement('div');o.className='chpf';o.innerHTML=`<div class="chpfb" role="dialog" aria-label="ملف ${escA(nm)}"><button class="ax chpx" aria-label="إغلاق">✕</button>
   <div class="chpft"><div class="chpfa"><img src="${me?`lf_${cv}.webp`:chAv(nm,cv)}" alt=""></div><div class="chpfi"><b>${A.tg?'['+escA(A.tg)+'] ':''}${escA(nm)}</b><span><img src="ban_${cv}.webp" alt="">${escA(C.nm||'')}</span><span class="chpfr">${me?'R5 · قائد التحالف':m?'R1 · عضو':'لاعب سابق بالتحالف'}</span></div></div>
   <div class="chpfs"><div><small><img class="tic" src="ic_power.webp" alt=""> القوة</small><b>${fmt(pw)}</b></div><div><small><img class="tic" src="ic_th.webp" alt=""> مستوى القاعة</small><b>${lv}</b></div><div><small><img class="tic" src="ic_kp.webp" alt=""> نقاط القتل</small><b>${fmt(kp)}</b></div></div></div>`;
@@ -1524,7 +1527,7 @@ const acIc=x=>{const m=x.ef==='unl'&&x.id.match(/^t(\d)_(\w+)$/);return m?`<img 
 const ACI=new Set('combined quarry irrig handsaw mason metal writing wheel plough saws chisel coin math carts cutpol tools arch disc blades bows mounted proj march1 fleet steeds axles call lead carto wootz bodkin stirrup ballist scale ashield plate hwheel medic camp'.split(' '));
 const acLv=id=>(S&&S.acad?S.acad[id]|0:0);
 function ac(ef){let s=0;if(!S||!S.acad)return 0;for(const x of ACT)if(x.ef===ef)s+=(S.acad[x.id]|0)*x.v;return s}
-function bon(ef){return ac(ef)+(S&&S.ally?tv(ef):0)+vipB(ef)+skinB(ef)+bstB(ef)}
+function bon(ef){const v=ac(ef)+(S&&S.ally?tv(ef):0)+vipB(ef)+skinB(ef)+bstB(ef)+ttlB(ef)+mulB(ef);return (ef==='build'||ef==='trs'||ef==='res'||ef==='heal')?Math.min(.9,v):v}
 const acDone=(tr,ti)=>ACT.filter(y=>y.tr===tr&&y.t===ti).every(y=>acLv(y.id)>=y.mx);
 const acOpen=x=>x.t===1||acDone(x.tr,x.t-1);
 const acaB=()=>S.blds.find(b=>b.t==='aca'&&b.lv>0);
@@ -1654,6 +1657,7 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
  if(view==='chat'){const L=$('chList');if(L)L.scrollTop=L.scrollHeight;const i=$('chIn');if(i)i.onkeydown=e=>{if(e.key==='Enter'){const v=i.value;i.value='';chatSend(v)}}}
  W.querySelector('.abox').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||b.classList.contains('ax'))return;const a=b.dataset.a;if(!a)return;const inn=W.querySelector('.ain'),sc=inn.scrollTop,A=S.ally,now=Date.now();let go=view;
   if(a==='nav'){if(b.dataset.v==='castle'){closeWin();return}allyWin(b.dataset.v);return}
+  if(a==='new'&&!b._ok&&window.CloudSave&&CloudSave.claim){const v=($('alyNm').value||'').trim().slice(0,16),tg=($('alyTg').value||'').trim().slice(0,4);if(v.length>=2&&tg.length>=2){(async()=>{if(!await nameOk('anames',v))return;if(!await nameOk('atags',tg)){CloudSave.release('anames',v);return}b._ok=1;b.click()})();return}}
   if(a==='new'){const v=($('alyNm').value||'').trim(),tg=($('alyTg').value||'').trim().slice(0,4);if(v.length<2)return G.toast('اكتب اسم للتحالف');if(tg.length<2)return G.toast('اكتب رمز من ٢–٤ حروف');S.ally={nm:v.slice(0,16),tg,mem:[],sup:{},cd:{}};mlAdd('aly','تم إنشاء تحالف ['+tg+'] '+v.slice(0,16)+' 🛡️','مبروك! أنت قائد التحالف الحين. ادعُ الأعضاء، وساعدوا بعض في البناء، وسوّوا حشود على حصون البرابرة.',null,1,'التحالف');G.toast('أنشأت تحالف '+v.slice(0,16)+' 🛡️');go='hub'}
   else if(a==='add'){const c=alyCands()[+b.dataset.i];if(!c||A.mem.length>=alyMax()-1)return;A.mem.push(c);A.cs=A.cs.filter(x=>x.id!==c.id);G.toast(c.nm+' انضم للتحالف 🤝');mlAdd('aly','سلام يا قائد 👋','شكراً على الدعوة! جاهز أساعد في البناء والحشود.',null,1,c.nm);chatSys(c.nm+' انضم للتحالف 🤝')}
   else if(a==='help1'||a==='helpall'){alyAsk(a==='helpall'?'*':b.dataset.k);return}
@@ -1665,7 +1669,7 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
   else if(a==='chq'){chatSend(b.dataset.v);return}
   else if(a==='chs'){const i=$('chIn'),v=i.value;i.value='';chatSend(v);return}
   else if(a==='ttab'){techTab=b.dataset.v;allyWin('tech');return}
-  else if(a==='tdon'){const x=TK[b.dataset.k];if(!x||!tCanDon(x)||tDn()<1)return;const l=tLv(x.id),c=tCost(x,l+1);if(!DEV&&(S.res[c.r]||0)<c.n)return G.toast('مواردك ما تكفي');if(!DEV)S.res[c.r]-=c.n;
+  else if(a==='tdon'){const x=TK[b.dataset.k];if(!x||!tCanDon(x)||tDn()<1)return;const l=tLv(x.id),c=tCost(x,l+1);if(!devOn()&&(S.res[c.r]||0)<c.n)return G.toast('مواردك ما تكفي');if(!devOn())S.res[c.r]-=c.n;
    const r=Math.random(),cr=r<.03?3:r<.13?2:1,t=tAt();t.pts[x.id]=Math.min(tNeed(x,l+1),(t.pts[x.id]|0)+60*x.t*cr);A.cr=(A.cr|0)+100*cr;if(A.dn>=TDN_MAX)A.dnT=now;A.dn--;delete t.rs[x.id];
    G.toast(cr>1?`تبرّع مضاعف ×${cr}! +${100*cr} نقطة لك 🎉`:'تبرّعت، +١٠٠ نقطة لك');if(tFull(x))G.toast('النقاط كاملة — تقدر تبدأ البحث 📜')}
   else if(a==='tstart'){const x=TK[b.dataset.k],t=tAt();if(!x||t.run||!tFull(x))return;const d=120*x.t*(tLv(x.id)+1);t.run={id:x.id,end:now+d*1000,dur:d};G.toast('بدأ بحث '+x.nm)}
@@ -1680,7 +1684,7 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
   else if(a==='res'){if(A.sup.res||(A.cd.res||0)>now||!A.mem.length)return;const L=A.mem.reduce((s,m)=>s+m.lv,0),g={food:L*6000,wood:L*6000,stone:L*3000,gold:L*1500};A.sup.res={at:now+60e3,g};A.cd.res=now+ALY_RES_CD;G.toast('الأعضاء أرسلوا لك موارد، توصل خلال دقيقة')}
   else if(a==='atk'||a==='def'){if(alySup(a)||(A.cd[a]||0)>now||!A.mem.length)return;const pw=Math.round(A.mem.reduce((s,m)=>s+m.pw,0)*.2);A.sup[a]={pw,until:now+ALY_SUP_H*3600e3};A.cd[a]=now+ALY_SUP_H*3600e3+ALY_TR_CD;G.toast((a==='atk'?'دعم هجوم':'دعم دفاع')+` وصل: +${fmt(pw)} قوة`)}
   else if(a==='back'){const k=b.dataset.k;if(A.sup[k]){delete A.sup[k];G.toast('رجّعت الدعم لأصحابه')}}
-  else if(a==='leave'){if(!confirmLeave){confirmLeave=1;G.toast('اضغط غادر مرة ثانية للتأكيد');setTimeout(()=>confirmLeave=0,4000);return}confirmLeave=0;S.ally=null;G.toast('غادرت التحالف');go='new'}
+  else if(a==='leave'){if(!confirmLeave){confirmLeave=1;G.toast('اضغط غادر مرة ثانية للتأكيد');setTimeout(()=>confirmLeave=0,4000);return}confirmLeave=0;try{if(window.CloudSave&&CloudSave.release){CloudSave.release('anames',S.ally.nm);CloudSave.release('atags',S.ally.tg)}}catch(e){}S.ally=null;G.toast('غادرت التحالف');go='new'}
   hud();save();allyWin(go);const q=W.querySelector('.ain');if(q&&go===view)q.scrollTop=sc}}
 let confirmLeave=0;
 
@@ -1857,7 +1861,7 @@ function bstUI(){const e=$('cbst');if(!e)return;const B=S.bst||{},now=Date.now()
 const itNm=id=>(itInfo(id)||{}).nm||id;
 function itAdd(id,n){S.items=S.items||{};S.items[id]=(S.items[id]||0)+n}
 function itMigrate(){const I=S.items;if(I.spd5){I.sp_g5=(I.sp_g5||0)+I.spd5;delete I.spd5}if(I.spd15){I.sp_g15=(I.sp_g15||0)+I.spd15;delete I.spd15}
- if(DEV&&!I.devBag){I.devBag=1;for(const [k] of SPKD)for(const m of [5,15,60,480])itAdd('sp_'+k+m,k==='g'?20:8);itAdd('sp_g1440',3);for(const r in RPA)RPA[r].forEach((_,i)=>itAdd('rp_'+r+i,12-i*3));itAdd('book',30)}}
+ if(devOn()&&!I.devBag){I.devBag=1;for(const [k] of SPKD)for(const m of [5,15,60,480])itAdd('sp_'+k+m,k==='g'?20:8);itAdd('sp_g1440',3);for(const r in RPA)RPA[r].forEach((_,i)=>itAdd('rp_'+r+i,12-i*3));itAdd('book',30)}}
 const itList=cat=>Object.keys(S.items||{}).filter(id=>(S.items[id]|0)>0).map(id=>[id,itInfo(id)]).filter(([,x])=>x&&x.cat===cat).sort((a,b)=>a[1].ord-b[1].ord);
 const itTile=(id,x,n,on)=>`<button class="bit r${x.rar} ${on?'on':''}" data-it="${id}" aria-label="${x.nm}">${x.img?`<img src="${x.img}" alt="">`:`<span class="bem">${x.emo||''}</span>`}${x.mark?`<i class="bmk">${x.mark}</i>`:''}${x.tag?`<em>${x.tag}</em>`:''}${n!=null?`<b>${fmt(n)}</b>`:''}</button>`;
 let bagTab='res',bagSel=null,bagQ=1;
@@ -1923,18 +1927,19 @@ function govWin(tab){if(tab)govTab=tab;S.st=S.st||{};const st=S.st,AR=n=>fmt(n),
  const mq=typeof MARCHES!=='undefined'?MARCHES.length:0,pw=power();
  const row=(k,v,hi)=>`<div class="gsr"><span>${k}</span><b class="${hi?'hi':''}">${v}</b></div>`;
  W.innerHTML=`<div class="abox gbox" data-v="gov" role="dialog" aria-label="الحاكم"><div class="ahead"><span class="gsp"></span><b>الحاكم</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
- <div class="gtop"><div class="ghex"><div class="ghi"><img src="lf_${civ.id}.webp" alt=""></div></div><div class="gid"><b>${escA(S.name)}</b><span><img src="ban_${civ.id}.webp" alt="">${civ.nm}</span><span>🛡️ ${S.ally?(S.ally.tg?'['+escA(S.ally.tg)+'] ':'')+escA(S.ally.nm||''):'بدون تحالف'}</span></div></div>
+ <div class="gtop"><div class="ghex"><div class="ghi"><img src="lf_${civ.id}.webp" alt=""></div></div><div class="gid"><b>${dnm(S.name)}</b>${ttlAct()?`<span class="dvttl ${TTL[S.ttl.k].good?'g':'b'}">${TTL[S.ttl.k].good?'👑':'⚠️'} ${TTL[S.ttl.k].nm} · ${TTL[S.ttl.k].ds}</span>`:''}<span><img src="ban_${civ.id}.webp" alt="">${civ.nm}</span><span>🛡️ ${S.ally?(S.ally.tg?'['+escA(S.ally.tg)+'] ':'')+escA(S.ally.nm||''):'بدون تحالف'}</span></div></div>
  <div class="ggold"><div><small>نقاط القتل</small><b>${AR(st.kp|0)}</b></div><div><small>القوة</small><b>${AR(pw)}</b></div><div><small>أعلى قوة</small><b>${AR(Math.max(st.hp|0,pw))}</b></div><div><small>الانتصارات</small><b>${AR(st.win|0)}</b></div></div>
  <div class="grib"><div><span>عدد الوحدات</span><b>${AR(tot)}</b></div><div><span>قوة القوات</span><b>${AR(Math.round(tpw))}</b></div><div><span>المسيرات</span><b>${mq}/4</b></div><div><span>سعة المستشفى</span><b>${AR(woundTot())}/${AR(hosCap())}</b></div></div>
  <button class="gdet" data-tr="1">⚔ تفاصيل القوات <span>‹</span></button>
  <button class="gdet" data-sk="1">🏰 مظاهر القلعة <span>‹</span></button>
  <button class="gdet" data-rkw="1"><img class="tic" src="ic_cup.webp" alt=""> الترتيب <span>‹</span></button>
+ ${isDev()?'<button class="gdet dvgo" data-dvw="1">👑 لوحة المطوّر <span>‹</span></button>':''}
  <button class="gdet" data-acc="1">🔐 حسابي (ربط الحساب) <span>‹</span></button>
  <div class="gsec"><h5>إحصائيات المعارك</h5>${row('أعلى قوة',AR(Math.max(st.hp|0,pw)),1)}${row('الانتصارات',AR(st.win|0))}${row('الهزائم',AR(st.lose|0))}${row('القتلى',AR(st.dead|0),1)}${row('الوحدات المعالجة',AR(st.heal|0))}${row('مرات الاستكشاف',AR(st.scout|0))}</div>
  <div class="gsec" id="gchs"><h5>الشخصيات</h5>${chHtml()}</div>
  </div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
- W.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>troopWin('all'));W.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>skinWin());W.querySelectorAll('[data-rkw]').forEach(b=>b.onclick=()=>rankWin());W.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acctWin());chBind()}
+ W.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>troopWin('all'));W.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>skinWin());W.querySelectorAll('[data-rkw]').forEach(b=>b.onclick=()=>rankWin());W.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acctWin());W.querySelectorAll('[data-dvw]').forEach(b=>b.onclick=()=>devWin());chBind()}
 
 /* ===== حسابي: ربط الحساب بقوقل والإيميل ===== */
 let accMode='';
@@ -1980,7 +1985,189 @@ function chBind(){const W=$('cwin'),re=()=>{const sc=W.querySelector('.ain').scr
  W.querySelectorAll('[data-cha]').forEach(b=>b.onclick=()=>{const a=b.dataset.cha;
   if(a==='new'){chNew=1;re();const i=$('chNm');if(i)i.focus();return}
   if(a==='no'){chNew=0;re();return}
-  if(a==='ok'){if(!window.CloudSave)return;const v=($('chNm').value||'').trim().slice(0,16);try{if(v)localStorage.setItem('sahra_nm',v)}catch(e){}save();chNew=0;const m=chMeta();G.toast('جاري تجهيز الشخصية الجديدة…');CloudSave.switchTo(m.list.length,{nm:S.name,civ:civ.id,pw:power()})}})}
+  if(a==='ok'){if(!window.CloudSave)return;const v=($('chNm').value||'').trim().slice(0,16);if(v&&!b._ok){if(v.length<2)return G.toast('اكتب اسم من حرفين أو أكثر');nameOk('names',v).then(ok=>{if(ok){b._ok=1;b.click()}});return}try{if(v)localStorage.setItem('sahra_nm',v)}catch(e){}save();chNew=0;const m=chMeta();G.toast('جاري تجهيز الشخصية الجديدة…');CloudSave.switchTo(m.list.length,{nm:S.name,civ:civ.id,pw:power()})}})}
 window.__ct={selB:id=>{sel=id==='wall'?'wall':S.blds.find(x=>x.id==id);drawBlds()},act:a=>act(a),S:()=>S,fns:{govWin,troopWin,healWin,bagWin,heroesWin,vipWin,skinWin,allyWin,acadWin,questWin,chestWin,shieldWin,buildMenu,trainWin,upWin}};
-window.City={skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
+/* ===== لوحة المطوّر 👑 (تطلع لحساب المطوّر بس، والسيرفر يرفض أوامرها من أي حساب ثاني) ===== */
+const isDev=()=>!!(window.CloudSave&&CloudSave.isAdm&&CloudSave.isAdm());
+const dnm=n=>escA(n)+(isDev()&&S&&S.dvB!==0?' 👑':'');
+let GCFG={};
+/* الألقاب (مثل رايز): تعزيز أو عقوبة يحطها المطوّر على أي لاعب */
+const TTL={
+ vz:{nm:'الوزير',good:1,ef:{g_food:.1,g_wood:.1,g_stone:.1,g_gold:.1,prod_food:.1,prod_wood:.1,prod_stone:.1,prod_gold:.1},ds:'الجمع والإنتاج +١٠٪'},
+ qa:{nm:'قائد الجيش',good:1,ef:{all:.05,army:.1},ds:'قوة الجيش +٥٪ · سعة التدريب +١٠٪'},
+ mh:{nm:'المهندس',good:1,ef:{build:.1,res:.1},ds:'سرعة البناء والبحث +١٠٪'},
+ tb:{nm:'الطبيب',good:1,ef:{heal:.2,trs:.1},ds:'سرعة العلاج +٢٠٪ · التدريب +١٠٪'},
+ kh:{nm:'الخائن',good:0,ef:{all:-.1,g_food:-.2,g_wood:-.2,g_stone:-.2,g_gold:-.2},ds:'قوة الجيش −١٠٪ · الجمع −٢٠٪'},
+ mt:{nm:'المتسوّل',good:0,ef:{prod_food:-.2,prod_wood:-.2,prod_stone:-.2,prod_gold:-.2,build:-.1},ds:'الإنتاج −٢٠٪ · البناء أبطأ ١٠٪'}};
+function ttlAct(){const t=S&&S.ttl;return t&&TTL[t.k]&&(!t.until||t.until>Date.now())?t:null}
+function ttlB(ef){const t=ttlAct();return t?(TTL[t.k].ef[ef]||0):0}
+function mulB(ef){const m=GCFG.mul;if(!m||!(m.until>Date.now()))return 0;
+ if(/^g_/.test(ef)&&m.gat>1)return m.gat-1;if(ef==='build'&&m.bld>1)return 1-1/m.bld;if(ef==='trs'&&m.trn>1)return 1-1/m.trn;return 0}
+/* الأشياء اللي تنرسل بالبريد: جواهر، موارد، عناصر، جنود (tr_نوع_مستوى)، شارات قادة (hs_قائد) */
+function dvGive(R){for(const r in R){const v=+R[r]||0;if(!v)continue;let m;
+  if((m=/^tr_(inf|arc|cav|sie)_(\d)$/.exec(r))){syncTiers();S.troops[m[1]]=(S.troops[m[1]]||0)+v;S.tiers[m[1]][+m[2]]+=v}
+  else if((m=/^hs_(\w+)$/.exec(r))){S.hsh=S.hsh||{};S.hsh[m[1]]=(S.hsh[m[1]]||0)+v}
+  else if(r==='gem')S.gems+=v;else if(/^(food|wood|stone|gold)$/.test(r))S.res[r]=(S.res[r]||0)+v;else itAdd(r,v)}}
+const DVNM=r=>{let m;if(r==='gem')return 'جواهر';if(RNM[r])return RNM[r];if((m=/^tr_(\w+)_(\d)$/.exec(r)))return UNITS[m[1]].nm+' '+RMN[+m[2]];if((m=/^hs_(\w+)$/.exec(r)))return 'شارات '+(HEROES[m[1]]||{}).nm;return itNm(r)};
+const attTxt=R=>Object.entries(R||{}).map(([r,v])=>DVNM(r)+' ×'+fmt(v)).join('، ');
+/* البريد اللي يوصل من السيرفر (رسائل المطوّر وأوامره) */
+function dvInbox(d){if(!S||!d)return false;
+ if(d.cmd==='reset'){try{for(const k of Object.keys(localStorage))if(/^sahra_(civ|city|map|ch|x\d)/.test(k))localStorage.removeItem(k)}catch(e){}setTimeout(()=>location.reload(),400);return true}
+ if(d.cmd==='shield'){S.shield=d.h>0?Date.now()+d.h*36e5:0;try{shUI()}catch(e){}mlAdd('sys',d.h>0?'🛡️ وصلك درع سلام':'🛡️ انشال درعك',d.h>0?`حطّ لك المطوّر درع سلام لمدة ${d.h} ساعة.`:'المطوّر شال درع السلام عن مدينتك.',null,0,'المطوّر');save();return true}
+ if(d.cmd==='title'){if(d.k&&TTL[d.k]){S.ttl={k:d.k,until:d.until||0};mlAdd('sys',(TTL[d.k].good?'👑 حصلت على لقب ':'⚠️ انحط عليك لقب ')+TTL[d.k].nm,TTL[d.k].ds+(d.until?' · ينتهي '+new Date(d.until).toLocaleDateString('ar-SA'):''),null,0,'الملك')}else{S.ttl=null;mlAdd('sys','انشال لقبك','المطوّر شال لقبك.',null,0,'الملك')}save();return true}
+ if(d.cmd==='rename'&&d.nm){const o=S.name;S.name=String(d.nm).slice(0,16);mlAdd('sys','✏️ تغيّر اسمك','المطوّر غيّر اسمك من «'+o+'» إلى «'+S.name+'».',null,0,'المطوّر');save();hud();return true}
+ if(d.cmd==='ban')return true;
+ mlAdd(d.c||'sys',String(d.t||'رسالة').slice(0,60),String(d.b||'').slice(0,600),d.att&&Object.keys(d.att).length?d.att:null,0,d.from||'المطوّر');return true}
+/* الإعدادات العامة: بريد للكل، شريط الإعلان، المضاعفة */
+function dvCfg(c){GCFG=c||{};if(!S)return;
+ S.bcs=S.bcs||[];let n=0;for(const m of (GCFG.bc||[])){if(!m||S.bcs.includes(m.id)||Date.now()-m.at>14*864e5)continue;S.bcs.push(m.id);mlAdd('sys',m.t,m.b,m.att&&Object.keys(m.att).length?m.att:null,1,m.from||'المطوّر');n++}
+ if(S.bcs.length>60)S.bcs=S.bcs.slice(-60);if(n){mlBadge();save()}
+ tickUI()}
+function tickUI(){let e=$('dvtick');const t=GCFG.tick;const on=t&&t.msg&&(!t.until||t.until>Date.now());
+ if(!on){if(e)e.remove();return}
+ if(!e){e=document.createElement('div');e.id='dvtick';e.innerHTML='<span></span>';document.body.appendChild(e)}
+ const sp=e.firstChild;if(sp.textContent!==t.msg){sp.textContent='📢 '+t.msg;sp.style.animationDuration=Math.max(12,t.msg.length*.35)+'s'}}
+setInterval(()=>{try{tickUI()}catch(e){}},60e3);
+/* الملف العام اللي يشوفه المطوّر */
+function dvPub(){if(!S)return null;const away=S.away||{};let tr=0;for(const u in S.troops)tr+=(S.troops[u]|0)+(away[u]|0);
+ return {nm:S.name,civ:civ.id,pw:power(),th:th(),gm:Math.round(S.gems),tr,rs:Math.round(['food','wood','stone','gold'].reduce((a,r)=>a+(S.res[r]||0),0)),al:S.ally?(S.ally.tg||''):'',an:S.ally?(S.ally.nm||''):'',vip:vipLv(),kp:(S.st&&S.st.kp)|0,ttl:ttlAct()?S.ttl.k:''}}
+/* فحص الأسماء قبل الحفظ (الاسم ما يتكرر) */
+async function nameOk(coll,v,old){if(!window.CloudSave||!CloudSave.claim)return true;G.toast('جاري التأكد من الاسم…');const ok=await CloudSave.claim(coll,v,old);if(!ok)G.toast('❌ «'+v+'» مستخدم، اختر غيره');return ok}
+function nameLive(inp,coll){if(!inp||!window.CloudSave)return;let tm=0,lab=document.createElement('small');lab.className='nmchk';inp.after(lab);
+ inp.addEventListener('input',()=>{clearTimeout(tm);const v=inp.value.trim();if(v.length<2){lab.textContent='';return}lab.textContent='…';lab.className='nmchk';
+  tm=setTimeout(async()=>{const f=await CloudSave.isFree(coll,v);if(inp.value.trim()!==v)return;lab.textContent=f?'✅ متاح':'❌ الاسم مستخدم';lab.className='nmchk '+(f?'ok':'no')},450)})}
+
+/* ===== النافذة ===== */
+let dvTab='me',dvP=null,dvList=null,dvQ='';
+const DVT=[['me','حسابي'],['pl','اللاعبين'],['gm','اللعبة'],['cm','التواصل'],['lg','السجل']];
+const dvItems=()=>{const L=['gkey','skey','book'];for(const [k] of SPKD)for(const m of [1,5,15,60,180,480,1440,4320,10080])if(itInfo('sp_'+k+m))L.push('sp_'+k+m);for(const r in RPA)RPA[r].forEach((_,i)=>L.push('rp_'+r+i));for(const k in BST)L.push(k);return L};
+const opt=(L,sel)=>L.map(([v,t])=>`<option value="${v}" ${v==sel?'selected':''}>${t}</option>`).join('');
+const dvLog=(a,x)=>{try{CloudSave.adm.log(a,x)}catch(e){}};
+const ago2=t=>{if(!t)return '—';const m=Math.floor((Date.now()-t)/6e4);return m<1?'الحين':m<60?m+' د':m<1440?Math.floor(m/60)+' س':Math.floor(m/1440)+' يوم'};
+/* الأشياء اللي تقدر ترسلها لأي لاعب */
+const dvSendL=()=>[['gem','💎 جواهر'],['food','طعام'],['wood','خشب'],['stone','حجر'],['gold','ذهب'],...['inf','arc','cav','sie'].flatMap(u=>[0,1,2,3,4].map(t=>['tr_'+u+'_'+t,UNITS[u].nm+' '+RMN[t]])),...Object.keys(HEROES).map(k=>['hs_'+k,'شارات '+HEROES[k].nm]),...dvItems().map(id=>[id,itNm(id)])];
+let dvAtt={};
+function dvAttHtml(){return `<div class="dvrow"><select id="dvAk">${opt(dvSendL(),'gem')}</select><input id="dvAn" type="number" inputmode="numeric" placeholder="الكمية" value="1000"><button class="abt" data-dv="attAdd">＋ أضف</button></div>
+ <div class="dvatt">${Object.keys(dvAtt).length?Object.entries(dvAtt).map(([k,v])=>`<span>${escA(DVNM(k))} ×${fmt(v)} <button data-dv="attDel" data-k="${k}">✕</button></span>`).join(''):'<small>ما فيه مرفقات</small>'}</div>`}
+async function dvLoadList(force){if(dvList&&!force)return dvList;try{dvList=await CloudSave.adm.list()}catch(e){dvList=[];G.toast('ما قدرت أجيب اللاعبين: '+(e.code||e.message))}return dvList}
+function dvFlag(p){const h=p.h||[];const f=[];for(let i=1;i<h.length;i++){const a=h[i-1],b=h[i],hr=Math.max(.5,(b.t-a.t)/36e5);
+  if(b.gm-a.gm>50000*hr)f.push(`جواهر +${fmt(b.gm-a.gm)} خلال ${ago2(a.t).replace('الحين','دقايق')}`);
+  if(a.pw>1000&&b.pw>a.pw*2.5)f.push(`القوة ×${(b.pw/a.pw).toFixed(1)}`);
+  if(b.tr-a.tr>2e6*hr)f.push(`جيش +${fmt(b.tr-a.tr)}`)}return f.slice(-4)}
+
+async function devWin(tab){if(!isDev())return;if(tab)dvTab=tab;const W=$('cwin');const me=CloudSave.uid();
+ let body='';
+ if(dvTab==='me'){const bl=[...new Set(S.blds.map(b=>b.t))].filter(k=>T[k]&&!/^d_/.test(k)&&k!=='road'&&k!=='palm').map(k=>[k,T[k].nm]);bl.unshift(['all','كل المباني'],['wall','السور']);
+  body=`<div class="gsec"><h5>💎 موارد وجواهر</h5><div class="dvrow"><select id="dvR">${opt([['gem','جواهر'],['food','طعام'],['wood','خشب'],['stone','حجر'],['gold','ذهب'],['allr','كل الموارد']],'gem')}</select><input id="dvRn" type="number" inputmode="numeric" value="1000000"><button class="abt" data-dv="res">أضف</button></div></div>
+  <div class="gsec"><h5>⚡ تسريع فوري</h5><button class="abt big" data-dv="fin">خلّص كل البناء والتدريب والبحث والعلاج الحين (${S.jobs.length})</button></div>
+  <div class="gsec"><h5>🦸 القادة</h5><div class="gnb"><button class="abt" data-dv="hAll">افتح كل القادة</button><button class="abt" data-dv="hMax">كل قادتي ★٥ وأعلى مستوى</button></div>
+   <div class="dvrow"><select id="dvH">${opt(Object.keys(HEROES).map(k=>[k,HEROES[k].nm]),civ.id)}</select><select id="dvHs">${opt([1,2,3,4,5].map(n=>[n,'★'+n]),5)}</select><button class="abt" data-dv="hOne">طبّق</button></div></div>
+  <div class="gsec"><h5>⚔️ جيش فوري</h5><div class="dvrow"><select id="dvU">${opt(U4N,'inf')}</select><select id="dvUt">${opt(RMN.map((r,i)=>[i,r]),4)}</select><input id="dvUn" type="number" inputmode="numeric" value="100000"><button class="abt" data-dv="tr">أضف</button></div></div>
+  <div class="gsec"><h5>🎒 عناصر الحقيبة</h5><div class="dvrow"><select id="dvI">${opt(dvItems().map(id=>[id,itNm(id)]),'gkey')}</select><input id="dvIn" type="number" inputmode="numeric" value="10"><button class="abt" data-dv="it">أضف</button></div></div>
+  <div class="gsec"><h5>🏰 المباني</h5><div class="dvrow"><select id="dvB">${opt(bl,'all')}</select><select id="dvBl">${opt(Array.from({length:MAXLV},(_,i)=>[i+1,'مستوى '+(i+1)]),MAXLV)}</select><button class="abt" data-dv="bld">طبّق</button></div></div>
+  <div class="gsec"><h5>👑 VIP</h5><div class="dvrow"><select id="dvV">${opt(Array.from({length:VIPMAX},(_,i)=>[i+1,'VIP '+(i+1)]),vipLv())}</select><button class="abt" data-dv="vip">طبّق</button></div></div>
+  <div class="gsec"><h5>✏️ تغيير مجاني</h5><div class="dvrow"><input id="dvNm" maxlength="16" placeholder="اسمك الجديد" value=""><button class="abt" data-dv="nm">غيّر الاسم</button></div>
+   <div class="dvrow"><select id="dvC">${opt(G.CIVS.map(c=>[c.id,c.nm]),civ.id)}</select><button class="abt" data-dv="civ">غيّر الحضارة والصورة</button></div></div>
+  <div class="gsec"><h5>🗺️ نقل المدينة</h5><div class="dvrow"><input id="dvX" type="number" inputmode="numeric" placeholder="X (١٥٠–٣٢٠)"><input id="dvY" type="number" inputmode="numeric" placeholder="Y (٢٦٠–٤٣٠)"><button class="abt" data-dv="tp">انقل</button></div><small class="anote">لو تركتها فاضية تنتقل لمكان عشوائي. لازم جيوشك تكون بالمدينة.</small></div>
+  <div class="gsec"><h5>⚙️ أوضاع</h5>
+   <div class="accr"><span>🧪 وضع الاختبار (كل شي ببلاش ما ينقص منك)</span><button class="abt ${S.dvT!==0?'gr':''}" data-dv="tst">${S.dvT!==0?'شغّال ✓':'طافي'}</button></div>
+   <div class="accr"><span>👑 شارة المطوّر جنب اسمك</span><button class="abt ${S.dvB!==0?'gr':''}" data-dv="bdg">${S.dvB!==0?'ظاهرة ✓':'مخفية'}</button></div>
+   <div class="accr"><span>👻 وضع التخفي بالخريطة</span><small>ينفتح مع اللاعبين الحقيقيين بالخريطة</small></div></div>`}
+ else if(dvTab==='pl'){
+  if(dvP){const p=dvP;const fl=dvFlag(p);const T2=p.ttl&&TTL[p.ttl]?TTL[p.ttl].nm:'بدون';
+   body=`<button class="abt" data-dv="plBack">‹ رجوع للقائمة</button>
+   <div class="gsec dvcard"><div class="dvph"><img src="lf_${escA(p.civ||'fr')}.webp" alt=""><div><b>${escA(p.nm||'—')}${p.uid===me?' 👑':''}</b><small dir="ltr">${escA(p.uid)}</small><small>${p.al?'['+escA(p.al)+'] '+escA(p.an||''):'بدون تحالف'} · آخر دخول ${ago2(p.at)} · ${p.acc?'مربوط ✅':'غير مربوط'}</small></div></div>
+    <div class="dvst"><span>القوة<b>${fmt(p.pw|0)}</b></span><span>القاعة<b>${p.th|0}</b></span><span>الجواهر<b>${fmt(p.gm|0)}</b></span><span>الجيش<b>${fmt(p.tr|0)}</b></span><span>الموارد<b>${fmt(p.rs|0)}</b></span><span>VIP<b>${p.vip|0}</b></span><span>القتل<b>${fmt(p.kp|0)}</b></span><span>اللقب<b>${T2}</b></span></div>
+    ${fl.length?`<div class="dvwarn">🚨 كشف الغش: ${fl.map(escA).join(' · ')}</div>`:'<div class="dvok">✅ ما فيه زيادات مشبوهة</div>'}</div>
+   <div class="gsec"><h5>🎁 إرسال (يوصله بالبريد)</h5>${dvAttHtml()}<input id="dvMt" class="shin" maxlength="60" placeholder="عنوان الرسالة" value="هدية من المطوّر 🎁"><textarea id="dvMb" class="shin" rows="2" maxlength="400" placeholder="نص الرسالة (اختياري)"></textarea><button class="abt big gr" data-dv="send">إرسال ✉️</button></div>
+   <div class="gsec"><h5>🏰 مدينته</h5><button class="abt" data-dv="view">شوف مدينته وجيشه وموارده</button><div id="dvView"></div></div>
+   <div class="gsec"><h5>🛡️ الدرع</h5><div class="dvrow"><select id="dvSh">${opt([[8,'٨ ساعات'],[24,'يوم'],[72,'٣ أيام'],[168,'أسبوع'],[0,'شيل الدرع']],24)}</select><button class="abt" data-dv="shd">طبّق</button></div></div>
+   <div class="gsec"><h5>👑 لقب الملك</h5><div class="dvrow"><select id="dvTt">${opt([['','شيل اللقب'],...Object.entries(TTL).map(([k,t])=>[k,(t.good?'⬆️ ':'⬇️ ')+t.nm+' — '+t.ds])],p.ttl||'vz')}</select><select id="dvTd">${opt([[1,'يوم'],[3,'٣ أيام'],[7,'أسبوع'],[0,'دائم']],7)}</select><button class="abt" data-dv="ttl">طبّق</button></div></div>
+   <div class="gsec"><h5>✏️ تعديل</h5><div class="dvrow"><input id="dvRn2" maxlength="16" placeholder="اسم جديد له"><button class="abt" data-dv="ren">غيّر اسمه</button></div></div>
+   <div class="gsec"><h5>⛔ الحظر والحذف</h5><div class="dvrow"><select id="dvBn">${opt([[1,'ساعة'],[24,'يوم'],[72,'٣ أيام'],[168,'أسبوع'],[-1,'دائم'],[0,'فك الحظر']],24)}</select><input id="dvBr" maxlength="80" placeholder="السبب"><button class="abt" data-dv="ban">طبّق</button></div>
+    <div class="gnb"><button class="abt rd" data-dv="rst">♻️ تصفير حسابه</button><button class="abt rd" data-dv="del">🗑️ حذف (حظر دائم + مسح)</button></div></div>`}
+  else{const L=await dvLoadList();const q=CloudSave.norm(dvQ);const F=(q?L.filter(p=>CloudSave.norm(p.nm).includes(q)||p.uid.includes(dvQ)):L).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,80);
+   body=`<div class="gsec"><h5>🔎 ابحث عن لاعب بالاسم أو رقم الحساب</h5><div class="dvrow"><input id="dvQ" placeholder="اكتب الاسم" value="${escA(dvQ)}"><button class="abt" data-dv="q">بحث</button><button class="abt" data-dv="rl">↻</button></div></div>
+   <div class="gsec"><h5>💎 إرسال جواهر سريع</h5><div class="dvrow"><input id="dvGn" placeholder="اسم اللاعب"><input id="dvGa" type="number" inputmode="numeric" placeholder="الكمية" value="1000"><button class="abt gr" data-dv="gq">إرسال</button></div><div id="dvGres"></div></div>
+   <div class="gsec"><h5>اللاعبين (${L.length})</h5>${F.map(p=>`<button class="dvpl" data-dv="pl" data-u="${escA(p.uid)}"><img src="lf_${escA(p.civ||'fr')}.webp" alt=""><div><b>${escA(p.nm||'—')}${p.uid===me?' 👑':''}</b><small>قوة ${fmt(p.pw|0)} · قاعة ${p.th|0} · ${ago2(p.at)}${dvFlag(p).length?' · 🚨':''}</small><small dir="ltr" class="dvid">${escA(p.uid.slice(0,10))}…</small></div></button>`).join('')||'<p class="anote">ما فيه أحد</p>'}</div>`}}
+ else if(dvTab==='gm'){const L=await dvLoadList();const now=Date.now(),day=new Date();day.setHours(0,0,0,0);const C=CloudSave.cfg()||{},m=C.maint||{},mu=C.mul||{};const muOn=mu.until>now;
+  body=`<div class="gsec"><h5>📊 إحصائيات اللعبة</h5><div class="dvst"><span>المسجلين<b>${fmt(L.length)}</b></span><span>يلعبون الحين<b>${fmt(L.filter(p=>now-(p.at||0)<10*6e4).length)}</b></span><span>دخلوا اليوم<b>${fmt(L.filter(p=>(p.at||0)>=day.getTime()).length)}</b></span><span>جدد اليوم<b>${fmt(L.filter(p=>(p.c||0)>=day.getTime()).length)}</b></span><span>مربوطين<b>${fmt(L.filter(p=>p.acc).length)}</b></span><span>مشبوهين 🚨<b>${fmt(L.filter(p=>dvFlag(p).length).length)}</b></span></div><button class="abt" data-dv="rl">↻ تحديث</button></div>
+  <div class="gsec"><h5>🛠️ صيانة اللعبة</h5><div class="accs ${m.on?'bad':'good'}">${m.on?'⛔ اللعبة مقفلة على اللاعبين الحين':'✅ اللعبة مفتوحة'}</div><input id="dvMm" class="shin" maxlength="120" placeholder="رسالة الصيانة" value="${escA(m.msg||'نسوي تحديث جديد، نرجع لكم بعد شوي 🛠️')}"><button class="abt big ${m.on?'gr':'rd'}" data-dv="mt">${m.on?'افتح اللعبة':'اقفل اللعبة للصيانة'}</button></div>
+  <div class="gsec"><h5>✖️ مضاعفة للكل</h5>${muOn?`<div class="accs good">شغّالة: ${mu.gat>1?'الجمع ×'+mu.gat+' ':''}${mu.bld>1?'البناء ×'+mu.bld+' ':''}${mu.trn>1?'التدريب ×'+mu.trn:''} · تنتهي بعد ${bttl(mu.until-now)}</div>`:''}
+   <div class="dvrow"><label>الجمع<select id="dvMg">${opt([[1,'×١'],[2,'×٢'],[3,'×٣']],mu.gat||2)}</select></label><label>البناء<select id="dvMb2">${opt([[1,'×١'],[2,'×٢'],[3,'×٣']],mu.bld||1)}</select></label><label>التدريب<select id="dvMt2">${opt([[1,'×١'],[2,'×٢'],[3,'×٣']],mu.trn||1)}</select></label></div>
+   <div class="dvrow"><select id="dvMh">${opt([[1,'ساعة'],[3,'٣ ساعات'],[6,'٦ ساعات'],[24,'يوم'],[72,'٣ أيام']],6)}</select><button class="abt gr" data-dv="mul">شغّل</button>${muOn?'<button class="abt rd" data-dv="mulOff">وقّف</button>':''}</div></div>
+  <div class="gsec"><h5>⏳ تنفتح مع اللاعبين الحقيقيين بالخريطة والتحالف</h5><p class="anote">التحكم بالفعاليات · كنوز ووحوش نادرة · التحكم بالبرابرة · إدارة التحالفات · مراقبة الدردشة · وضع التخفي</p></div>`}
+ else if(dvTab==='cm'){const C=CloudSave.cfg()||{},tk=C.tick||{},now=Date.now();
+  body=`<div class="gsec"><h5>📢 شريط إعلان فوق الشاشة</h5>${tk.msg&&(!tk.until||tk.until>now)?`<div class="accs good">شغّال: ${escA(tk.msg)}</div>`:''}<input id="dvTk" class="shin" maxlength="140" placeholder="مثلاً: تحديث جديد الليلة الساعة ١٠ 🔥" value="${escA(tk.msg||'')}"><div class="dvrow"><select id="dvTh">${opt([[1,'ساعة'],[6,'٦ ساعات'],[24,'يوم'],[72,'٣ أيام'],[0,'لين أوقفه']],24)}</select><button class="abt gr" data-dv="tk">انشر</button>${tk.msg?'<button class="abt rd" data-dv="tkOff">وقّف</button>':''}</div></div>
+  <div class="gsec"><h5>✉️ بريد لكل اللاعبين (مع جوائز)</h5><input id="dvBt" class="shin" maxlength="60" placeholder="العنوان" value="هدية للجميع 🎁"><textarea id="dvBb" class="shin" rows="3" maxlength="500" placeholder="نص الرسالة"></textarea>${dvAttHtml()}<button class="abt big gr" data-dv="bc">أرسل للكل</button><small class="anote">توصل لكل لاعب أول ما يفتح اللعبة (خلال أسبوعين).</small></div>
+  <div class="gsec"><h5>⏳ بالخطوة الجاية</h5><p class="anote">أكواد الهدايا · عروض المتجر المحدودة</p></div>`}
+ else if(dvTab==='lg'){let L=[];try{L=await CloudSave.adm.logs()}catch(e){}
+  body=`<div class="gsec"><h5>📜 سجل المطوّر</h5>${L.length?L.map(x=>`<div class="dvlg"><b>${escA(x.a)}</b><span>${escA(x.x||'')}</span><small>${new Date(x.at).toLocaleString('ar-SA')}</small></div>`).join(''):'<p class="anote">ما فيه شي للحين</p>'}</div>`}
+ W.innerHTML=`<div class="abox gbox dvbox" role="dialog" aria-label="لوحة المطوّر"><div class="ahead"><span class="gsp"></span><b>👑 لوحة المطوّر</b><button class="ax" aria-label="إغلاق">✕</button></div>
+  <div class="dvtabs">${DVT.map(([k,n])=>`<button class="${k===dvTab?'on':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="ain">${body}</div></div>`;
+ W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
+ W.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{dvP=null;dvAtt={};devWin(b.dataset.dt)});
+ nameLive($('dvNm'),'names');nameLive($('dvRn2'),'names');
+ const q=$('dvQ');if(q)q.onkeydown=e=>{if(e.key==='Enter'){dvQ=q.value.trim();devWin()}};
+ W.querySelector('.dvbox').onclick=e=>{const b=e.target.closest('[data-dv]');if(b)dvAct(b.dataset.dv,b).catch(er=>G.toast('صار خطأ: '+(er.code||er.message)))}}
+const V=id=>($(id)||{}).value;
+async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=(t,x)=>{G.toast(t);dvLog(t,x)};
+ if(a==='res'){const r=V('dvR'),n=Math.max(0,+V('dvRn')||0);if(r==='gem')S.gems+=n;else for(const k of (r==='allr'?['food','wood','stone','gold']:[r]))S.res[k]=(S.res[k]||0)+n;save();hud();return done('أضفت لنفسك '+fmt(n)+' '+(r==='gem'?'جوهرة':r==='allr'?'من كل الموارد':RNM[r]))}
+ if(a==='fin'){const n=S.jobs.length;for(const j of S.jobs)j.end=now;try{tick()}catch(e){}refresh();return done('خلصت '+n+' شغلة ⚡')}
+ if(a==='hAll'){for(const k in HEROES)if(!S.heroes.includes(k))S.heroes.push(k);save();return done('انفتحت كل القادة 🦸')}
+ if(a==='hMax'||a==='hOne'){S.hlv=S.hlv||{};S.hxp=S.hxp||{};const K=a==='hMax'?S.heroes.filter(k=>HEROES[k]):[V('dvH')],st=a==='hMax'?5:+V('dvHs');for(const k of K){if(!S.heroes.includes(k))S.heroes.push(k);S.hlv[k]=st;S.hxp[k]=hXpTo(k,HMAXL(st))}save();return done(a==='hMax'?'كل قادتك صاروا ★٥ وأعلى مستوى':HEROES[K[0]].nm+' صار ★'+st+' وأعلى مستوى')}
+ if(a==='tr'){const u=V('dvU'),t=+V('dvUt'),n=Math.max(0,+V('dvUn')||0);syncTiers();S.troops[u]=(S.troops[u]||0)+n;S.tiers[u][t]+=n;save();hud();return done('أضفت '+fmt(n)+' '+UNITS[u].nm+' '+RMN[t])}
+ if(a==='it'){const id=V('dvI'),n=Math.max(1,+V('dvIn')||1);itAdd(id,n);save();return done('أضفت '+itNm(id)+' ×'+n)}
+ if(a==='bld'){const k=V('dvB'),l=Math.min(MAXLV,Math.max(1,+V('dvBl')||1));if(k==='wall'||k==='all')S.wall=l;for(const x of S.blds)if((k==='all'&&T[x.t]&&T[x.t].pw!=null&&!/^d_/.test(x.t))||x.t===k)x.lv=l;refresh();return done((k==='all'?'كل المباني':k==='wall'?'السور':T[k].nm)+' صارت مستوى '+l)}
+ if(a==='vip'){const l=+V('dvV');vipS().pts=VIPT[l];save();hud();return done('صار VIP '+l)}
+ if(a==='nm'){const v=(V('dvNm')||'').trim().slice(0,16);if(v.length<2)return G.toast('اكتب اسم من حرفين أو أكثر');if(!await nameOk('names',v,S.name))return;const o=S.name;S.name=v;save();hud();devWin();return done('غيّرت اسمك','من '+o+' إلى '+v)}
+ if(a==='civ'){const c=V('dvC');if(c===civ.id)return G.toast('هذي حضارتك الحين');if(!confirm('تغيير الحضارة يعيد تحميل اللعبة. متأكد؟'))return;S.civ=c;if(!S.heroes.includes(c))S.heroes.push(c);save();try{localStorage.setItem('sahra_civ',c)}catch(e){}dvLog('غيّرت حضارتك',c);setTimeout(()=>location.reload(),600);return G.toast('جاري التغيير…')}
+ if(a==='tp'){const x=+V('dvX'),y=+V('dvY');if(S.away&&Object.values(S.away).some(v=>v>0))return G.toast('رجّع جيوشك للمدينة أول');const ok=window.WMap&&WMap.tele(x||null,y||null);return ok?done('انتقلت مدينتك 🗺️',x&&y?x+','+y:'عشوائي'):G.toast('افتح الخريطة مرة وحدة أول')}
+ if(a==='tst'){S.dvT=S.dvT!==0?0:1;save();devWin();return G.toast(S.dvT?'وضع الاختبار شغّال 🧪':'وضع الاختبار طافي')}
+ if(a==='bdg'){S.dvB=S.dvB!==0?0:1;save();hud();devWin();return}
+ /* اللاعبين */
+ if(a==='q'){dvQ=(V('dvQ')||'').trim();return devWin()}
+ if(a==='rl'){await dvLoadList(1);return devWin()}
+ if(a==='pl'){const L=await dvLoadList();dvP=L.find(x=>x.uid===b.dataset.u)||null;dvAtt={};return devWin()}
+ if(a==='plBack'){dvP=null;dvAtt={};return devWin()}
+ if(a==='attAdd'){const k=V('dvAk'),n=Math.max(1,+V('dvAn')||0);dvAtt[k]=(dvAtt[k]||0)+n;const box=b.closest('.gsec');const t=$('dvMt')&&$('dvMt').value,bb=$('dvMb')&&$('dvMb').value,bt=$('dvBt')&&$('dvBt').value,bb2=$('dvBb')&&$('dvBb').value;await devWin();if($('dvMt')&&t!=null)$('dvMt').value=t;if($('dvMb')&&bb!=null)$('dvMb').value=bb;if($('dvBt')&&bt!=null)$('dvBt').value=bt;if($('dvBb')&&bb2!=null)$('dvBb').value=bb2;return}
+ if(a==='attDel'){delete dvAtt[b.dataset.k];return devWin()}
+ if(a==='gq'){const nm=(V('dvGn')||'').trim(),n=Math.max(1,+V('dvGa')||0);if(nm.length<2)return G.toast('اكتب اسم اللاعب');const L=await dvLoadList(1),k=CloudSave.norm(nm),M=L.filter(x=>CloudSave.norm(x.nm)===k);const R=$('dvGres');
+  if(!M.length){R.innerHTML='<p class="anote">❌ ما فيه لاعب بهالاسم</p>';return}
+  R.innerHTML=M.map(x=>`<div class="accr"><span><b>${escA(x.nm)}</b> <small dir="ltr">${escA(x.uid.slice(0,12))}…</small> · قوة ${fmt(x.pw|0)}</span><button class="abt gr" data-dv="gqGo" data-u="${escA(x.uid)}" data-n="${n}">أرسل ${fmt(n)} 💎</button></div>`).join('');return}
+ if(a==='gqGo'){const u=b.dataset.u,n=+b.dataset.n,L=dvList||[],x=L.find(y=>y.uid===u)||{};await A.send(u,{t:'هدية من المطوّر 💎',b:'وصلتك '+fmt(n)+' جوهرة من المطوّر.',att:{gem:n},from:'المطوّر'});b.disabled=true;b.textContent='انرسلت ✓';return done('أرسلت '+fmt(n)+' جوهرة لـ '+(x.nm||u))}
+ if(!p&&['send','view','shd','ttl','ren','ban','rst','del'].includes(a))return;
+ if(a==='send'){if(!Object.keys(dvAtt).length&&!(V('dvMb')||'').trim())return G.toast('أضف مرفقات أو اكتب رسالة');const att={...dvAtt};await A.send(p.uid,{t:(V('dvMt')||'رسالة من المطوّر').trim(),b:(V('dvMb')||'').trim()||('وصلتك: '+attTxt(att)),att,from:'المطوّر'});dvAtt={};devWin();return done('أرسلت لـ '+p.nm,attTxt(att))}
+ if(a==='view'){const d=await A.user(p.uid);const E=$('dvView');if(!d){E.innerHTML='<p class="anote">ما فيه بيانات</p>';return}
+  let act=0;try{act=(JSON.parse(d.sahra_ch||'{}').act)|0}catch(e){}let c=null;try{c=JSON.parse(d[act?'sahra_city@'+act:'sahra_city']||'null')}catch(e){}
+  if(!c){E.innerHTML='<p class="anote">ما قدرت أقرأ مدينته</p>';return}
+  const bl={};for(const x of c.blds||[]){if(!T[x.t]||/^d_|road|palm/.test(x.t))continue;const k=T[x.t].nm;bl[k]=Math.max(bl[k]||0,x.lv||1)}
+  const tr=c.troops||{},ti=c.tiers||{};
+  E.innerHTML=`<div class="dvst">${Object.entries(c.res||{}).map(([r,v])=>`<span>${RNM[r]||r}<b>${fmt(Math.round(v))}</b></span>`).join('')}<span>جواهر<b>${fmt(Math.round(c.gems||0))}</b></span><span>السور<b>${c.wall|0}</b></span><span>الدرع<b>${c.shield>now?bttl(c.shield-now):'لا'}</b></span></div>
+   <h6>المباني (أعلى مستوى)</h6><div class="dvst">${Object.entries(bl).map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div>
+   <h6>الجيش</h6><div class="dvst">${U4N.map(([u,nm])=>`<span>${nm}<b>${fmt(tr[u]|0)}</b><small>${(ti[u]||[]).map((n,i)=>n?RMN[i]+':'+fmt(n):'').filter(Boolean).join(' ')}</small></span>`).join('')}</div>
+   <h6>القادة</h6><p class="anote">${(c.heroes||[]).map(k=>(HEROES[k]||{}).nm+' ★'+((c.hlv||{})[k]||1)).join('، ')||'—'}</p>
+   <h6>التحالف</h6><p class="anote">${c.ally?'['+escA(c.ally.tg||'')+'] '+escA(c.ally.nm||'')+' · '+((c.ally.mem||[]).length+1)+' عضو':'بدون'}</p>`;return dvLog('شفت مدينة '+p.nm)}
+ if(a==='shd'){const h=+V('dvSh');await A.send(p.uid,{cmd:'shield',h});return done(h?'حطيت درع '+h+' ساعة لـ '+p.nm:'شلت درع '+p.nm)}
+ if(a==='ttl'){const k=V('dvTt'),d=+V('dvTd');await A.send(p.uid,{cmd:'title',k:k||null,until:k&&d?now+d*864e5:0});return done(k?'عطيت '+p.nm+' لقب '+TTL[k].nm:'شلت لقب '+p.nm)}
+ if(a==='ren'){const v=(V('dvRn2')||'').trim().slice(0,16);if(v.length<2)return G.toast('اكتب اسم');if(!await CloudSave.isFree('names',v))return G.toast('❌ الاسم مستخدم');
+  const db=A.db(),k=CloudSave.norm(v);await db.collection('names').doc(k).set({uid:p.uid,v,t:now});try{if(p.nm&&CloudSave.norm(p.nm)!==k)await A.freeName(p.nm)}catch(e){}
+  await A.send(p.uid,{cmd:'rename',nm:v});return done('غيّرت اسم '+p.nm,'إلى '+v)}
+ if(a==='ban'){const h=+V('dvBn'),why=(V('dvBr')||'').trim();if(p.uid===CloudSave.uid())return G.toast('ما تقدر تحظر نفسك 😅');const until=h<0?-1:h>0?now+h*36e5:0;
+  await A.setUser(p.uid,{ban:until,banR:why});if(until)await A.send(p.uid,{cmd:'ban',until,why});return done(until?'حظرت '+p.nm+' '+(h<0?'دائم':h+' ساعة'):'فكيت حظر '+p.nm,why)}
+ if(a==='rst'){if(p.uid===CloudSave.uid())return G.toast('استخدم إعادة البداية من حسابك');if(!confirm('تصفير حساب '+p.nm+'؟ يرجع يبدأ من الصفر وما ينرجع.'))return;await A.send(p.uid,{cmd:'reset'});await A.wipeUser(p.uid);return done('صفّرت حساب '+p.nm)}
+ if(a==='del'){if(p.uid===CloudSave.uid())return G.toast('ما تقدر تحذف نفسك 😅');if(!confirm('حذف '+p.nm+'؟ ينحظر دائم وتنمسح بياناته واسمه.'))return;await A.setUser(p.uid,{ban:-1,banR:'حذف الحساب'});await A.send(p.uid,{cmd:'ban',until:-1,why:'حذف الحساب'});await A.wipeUser(p.uid);await A.setUser(p.uid,{ban:-1,banR:'حذف الحساب'});try{await A.freeName(p.nm)}catch(e){}await A.delPub(p.uid);dvList=null;dvP=null;devWin();return done('حذفت حساب '+p.nm)}
+ /* اللعبة */
+ if(a==='mt'){const C=CloudSave.cfg()||{},on=!(C.maint&&C.maint.on);await A.cfg({maint:{on,msg:(V('dvMm')||'').trim()}});setTimeout(()=>devWin(),600);return done(on?'قفلت اللعبة للصيانة 🛠️':'فتحت اللعبة ✅')}
+ if(a==='mul'){const g=+V('dvMg'),bl=+V('dvMb2'),t=+V('dvMt2'),h=+V('dvMh');if(g<2&&bl<2&&t<2)return G.toast('اختر مضاعفة وحدة على الأقل');await A.cfg({mul:{gat:g,bld:bl,trn:t,until:now+h*36e5}});setTimeout(()=>devWin(),600);return done('شغّلت المضاعفة للكل','جمع×'+g+' بناء×'+bl+' تدريب×'+t+' لمدة '+h+' ساعة')}
+ if(a==='mulOff'){await A.cfg({mul:{until:0}});setTimeout(()=>devWin(),600);return done('وقّفت المضاعفة')}
+ /* التواصل */
+ if(a==='tk'){const msg=(V('dvTk')||'').trim();if(!msg)return G.toast('اكتب الإعلان');const h=+V('dvTh');await A.cfg({tick:{msg,until:h?now+h*36e5:0}});setTimeout(()=>devWin(),600);return done('نشرت إعلان',msg)}
+ if(a==='tkOff'){await A.cfg({tick:{msg:'',until:0}});setTimeout(()=>devWin(),600);return done('وقّفت الإعلان')}
+ if(a==='bc'){const t=(V('dvBt')||'').trim(),bb=(V('dvBb')||'').trim();if(!t)return G.toast('اكتب العنوان');if(!bb&&!Object.keys(dvAtt).length)return G.toast('اكتب رسالة أو أضف جوائز');if(!confirm('ترسلها لكل اللاعبين؟'))return;
+  const C=CloudSave.cfg()||{},L=(C.bc||[]).filter(m=>now-m.at<14*864e5).slice(-19);L.push({id:'b'+now,t,b:bb||('وصلتك: '+attTxt(dvAtt)),att:{...dvAtt},at:now,from:'المطوّر'});await A.cfg({bc:L});const x=attTxt(dvAtt);dvAtt={};setTimeout(()=>devWin(),600);return done('أرسلت بريد للكل',t+(x?' · '+x:''))}
+}
+
+function dvInfo(r){let m;if((m=/^tr_(\w+)_(\d)$/.exec(r)))return {nm:DVNM(r),rar:+m[2]+1,img:'p_'+m[1]+(+m[2]?(+m[2]+1):'')+'.webp'};if((m=/^hs_(\w+)$/.exec(r)))return {nm:DVNM(r),rar:4,img:'lead_'+m[1]+'.webp'};return {nm:r,rar:1,img:''}}
+window.City={pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
 }

@@ -806,6 +806,6 @@ function open(c,level,ringPx){
  cam.x=WD.me.x;cam.y=WD.me.y;cam.s=58;need=true;flyTo(WD.me.x,WD.me.y,Math.max(30,Math.min(44,W/10)),700);on=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
  ['ground3.webp','b_th.webp','barb.webp','rs_food.webp','rs_wood.webp','rs_stone.webp','rs_gold.webp','rdg1.webp','rdg2.webp','rdg3.webp','msa1.webp','msa2.webp','msa3.webp','msa4.webp','bush1.webp','bush2.webp','bush3.webp','rook.webp','rook_g.webp','t3_big.webp','t3_tall.webp','t3_mul.webp','rk_col.webp'].forEach(img);
 }
-function tele(){if(!P)P=loadMap();if(!P)return false;const r=Math.random;let hx,hy,k=0;do{hx=150+Math.floor(r()*170);hy=260+Math.floor(r()*170);k++}while(k<30&&Math.hypot(hx-P.home[0],hy-P.home[1])<40);P.home=[hx,hy];P.exp=P.exp||[];P.exp.push([hx-30,hy-22,hx+30,hy+18]);saveMap();WD=null;return true}
+function tele(tx,ty){if(!P)P=loadMap();if(!P)return false;const r=Math.random;let hx,hy,k=0;if(tx>0&&ty>0){hx=Math.min(320,Math.max(150,Math.round(tx)));hy=Math.min(430,Math.max(260,Math.round(ty)))}else do{hx=150+Math.floor(r()*170);hy=260+Math.floor(r()*170);k++}while(k<30&&Math.hypot(hx-P.home[0],hy-P.home[1])<40);P.home=[hx,hy];P.exp=P.exp||[];P.exp.push([hx-30,hy-22,hx+30,hy+18]);saveMap();WD=null;return true}
 window.WMap={tele,open,__t:{WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
 }

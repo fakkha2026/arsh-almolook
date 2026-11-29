@@ -21,6 +21,7 @@ window.CloudSave=(function(){
    if(k==='sahra_city'&&cloudCity&&score(cloudCity)>score(v)+5)continue;
    up[dn(k)]=v;n++}
   if(n){up._t=Date.now();try{await ref.set(up,{merge:true});for(const k of ALL){const v=get(k);if(up[dn(k)]===v)sent[k]=v}if(up[dn('sahra_city')])cloudCity=up[dn('sahra_city')]}catch(e){}}
+  pubPush();
   busy=false;if(again){again=false;flush()}
  }
  let firstAt=0;
@@ -28,14 +29,15 @@ window.CloudSave=(function(){
  Storage.prototype.setItem=function(k,v){raw.call(this,k,v);if(this===ls&&ALL.includes(k))push(false)};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push(true)});
  window.addEventListener('pagehide',()=>push(true));
- let user=null,A=null;
+ let user=null,A=null,DB=null,banInfo=null;
+ const ADMIN='o5js8T8pWJPMcrik4ny4H00LjZK2';
  const wipe=()=>{try{for(const k of Object.keys(ls))if(/^sahra_(civ|city|map|ch|x\d)/.test(k))ls.removeItem(k)}catch(e){}};
  const ready=(async()=>{
   try{
    if(!window.firebase||!window.FB_CONFIG)return;
    if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
    const auth=firebase.auth(),db=firebase.firestore();
-   A=auth;
+   A=auth;DB=db;
    try{const rr=await auth.getRedirectResult();if(rr&&rr.user&&sessionStorage.getItem('fb_sw')){sessionStorage.removeItem('fb_sw');wipe();}}
    catch(e){if(e&&e.credential&&(e.code==='auth/credential-already-in-use'||e.code==='auth/email-already-in-use')){try{await auth.signInWithCredential(e.credential);wipe()}catch(_){}}}
    user=await new Promise(res=>{const u=auth.onAuthStateChanged(x=>{u();res(x)})});
@@ -62,6 +64,8 @@ window.CloudSave=(function(){
    if(cloudWins){for(const k of KEYS){if(cloud[k]!=null){try{raw.call(ls,k,cloud[k])}catch(e){}sent[k]=cloud[k]}}if(started){location.reload();return}}
    else if(!forceLocal){for(const k of KEYS)if(cloud[k]!=null&&cloud[k]===get(k))sent[k]=cloud[k]}
    ref=r;
+   if(d&&d.ban&&(d.ban<0||d.ban>Date.now())&&user.uid!==ADMIN){banInfo={until:d.ban,why:d.banR||''};showBan()}
+   startLive();
    if(forceLocal){await flush();if(started)location.reload()}else flush();
   }catch(e){}
  })();
@@ -94,5 +98,59 @@ window.CloudSave=(function(){
  async function linkEmail(em,pw){await save1();try{await A.currentUser.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em.trim(),pw));return 'تم ربط حسابك بالإيميل ✓'}catch(e){throw new Error(msg(e))}}
  async function loginEmail(em,pw){try{await A.signInWithEmailAndPassword(em.trim(),pw);await afterSwitch();return ''}catch(e){throw new Error(msg(e))}}
  async function resetPw(em){try{await A.sendPasswordResetEmail(em.trim());return 'أرسلنا رابط تغيير كلمة السر لإيميلك ✓'}catch(e){throw new Error(msg(e))}}
- return {wait,push:()=>push(true),switchTo,meta,uid:()=>user&&user.uid,info,linkGoogle,loginGoogle,linkEmail,loginEmail,resetPw};
+
+ /* ===== المطوّر + الملف العام + الأسماء الفريدة + الإعدادات العامة ===== */
+ const isAdm=()=>!!(user&&user.uid===ADMIN);
+ const norm=v=>String(v||'').trim().toLowerCase().normalize('NFKC').replace(/[ً-ٰٟـ‌-‏]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[\s\/\.#\[\]]+/g,'');
+ /* coll: names (أسماء الحكام) / anames (أسماء التحالفات) / atags (رموز التحالفات) */
+ async function isFree(coll,v){const k=norm(v);if(!k)return false;if(!DB||!user)return true;try{const s=await DB.collection(coll).doc(k).get();return !s.exists||s.data().uid===user.uid}catch(e){return true}}
+ async function claim(coll,v,old){const k=norm(v);if(!k)return false;if(!DB||!user)return true;
+  try{const r=DB.collection(coll).doc(k);const s=await r.get();if(s.exists&&s.data().uid!==user.uid)return false;
+   if(!s.exists)await r.set({uid:user.uid,v:String(v).slice(0,24),t:Date.now()});
+   if(old!=null&&norm(old)&&norm(old)!==k){try{const o=DB.collection(coll).doc(norm(old)),os=await o.get();if(os.exists&&os.data().uid===user.uid)await o.delete()}catch(e){}}
+   return true}catch(e){return true}}
+ async function release(coll,v){const k=norm(v);if(!k||!DB||!user)return;try{const o=DB.collection(coll).doc(k),os=await o.get();if(os.exists&&os.data().uid===user.uid)await o.delete()}catch(e){}}
+ /* أول ما يدخل: اسمه لازم يكون له، ولو مأخوذ ياخذ اسم تلقائي جديد */
+ async function ensureName(nm){for(let tr=0;tr<12;tr++){if(await claim('names',nm))return nm;nm='الحاكم'+(100000000+Math.floor(Math.random()*899999999))}return nm}
+ /* الملف العام: يشوفه المطوّر (بحث، إحصائيات، كشف الغش) */
+ let pubAt=0,pubLast='';
+ function pubPush(force){if(!DB||!user||!window.City||!City.pub)return;const now=Date.now();if(!force&&now-pubAt<60e3)return;
+  let o;try{o=City.pub()}catch(e){return}if(!o)return;const js=JSON.stringify(o);if(!force&&js===pubLast)return;pubAt=now;pubLast=js;
+  const r=DB.collection('pub').doc(user.uid);
+  r.get().then(s=>{const h=(s.exists&&s.data().h)||[];const lh=h[h.length-1];if(!lh||now-lh.t>30*60e3){h.push({t:now,pw:o.pw,gm:o.gm,tr:o.tr,rs:o.rs});while(h.length>48)h.shift()}
+   return r.set(Object.assign({},o,{at:now,h,acc:info().anon?0:1},s.exists&&s.data().c?{}:{c:now}),{merge:true})}).catch(()=>{})}
+ setInterval(()=>pubPush(),5*60e3);
+ /* الإعدادات العامة (صيانة، شريط إعلان، مضاعفة، بريد للكل) + بريد خاص لكل لاعب */
+ let CFG={},inQ=[];
+ function startLive(){try{
+  DB.collection('config').doc('game').onSnapshot(s=>{CFG=s.exists?s.data():{};maint();try{window.City&&City.cfg&&City.cfg(CFG)}catch(e){}},()=>{});
+  ref.collection('inbox').onSnapshot(q=>{q.docChanges().forEach(c=>{if(c.type!=='added')return;inQ.push({id:c.doc.id,d:c.doc.data()})});inFlush()},()=>{});
+  setTimeout(()=>pubPush(true),4000)}catch(e){}}
+ function inFlush(){if(!window.City||!City.inbox||!City.ready||!City.ready())return setTimeout(inFlush,1500);
+  while(inQ.length){const x=inQ.shift();let ok=false;try{ok=City.inbox(x.d)}catch(e){}
+   if(x.d&&x.d.cmd==='ban'&&!isAdm()){banInfo={until:x.d.until,why:x.d.why||''};showBan()}
+   ref.collection('inbox').doc(x.id).delete().catch(()=>{})}
+  flush()}
+ function overlay(id,html){let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,12,20,.94);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 17px/1.7 system-ui,Tahoma;direction:rtl';document.body.appendChild(e)}e.innerHTML=html;return e}
+ function maint(){const m=CFG&&CFG.maint;const e=document.getElementById('mtov');
+  if(m&&m.on&&!isAdm()){overlay('mtov',`<div><div style="font-size:54px">🛠️</div><b style="font-size:22px;color:#ffd36b">اللعبة تحت الصيانة</b><p>${String(m.msg||'نرجع لكم بعد شوي إن شاء الله').replace(/[<>&]/g,'')}</p></div>`)}else if(e)e.remove()}
+ function showBan(){const b=banInfo;if(!b)return;const u=b.until<0?'دائم':new Date(b.until).toLocaleString('ar-SA');
+  overlay('banov',`<div><div style="font-size:54px">⛔</div><b style="font-size:22px;color:#ff7b7b">حسابك محظور</b><p>مدة الحظر: ${u}</p>${b.why?`<p>السبب: ${String(b.why).replace(/[<>&]/g,'')}</p>`:''}</div>`)}
+ /* أدوات المطوّر (السيرفر يرفضها لأي حساب غير حسابه) */
+ const adm={
+  list:async()=>{const q=await DB.collection('pub').get();return q.docs.map(d=>Object.assign({uid:d.id},d.data()))},
+  pub:async uid=>{const s=await DB.collection('pub').doc(uid).get();return s.exists?Object.assign({uid},s.data()):null},
+  user:async uid=>{const s=await DB.collection('users').doc(uid).get();return s.exists?s.data():null},
+  send:(uid,msg)=>DB.collection('users').doc(uid).collection('inbox').add(Object.assign({at:Date.now()},msg)),
+  setUser:(uid,patch)=>DB.collection('users').doc(uid).set(patch,{merge:true}),
+  wipeUser:async uid=>{await DB.collection('users').doc(uid).set({wiped:Date.now()});},
+  delPub:uid=>DB.collection('pub').doc(uid).delete(),
+  cfg:patch=>DB.collection('config').doc('game').set(patch,{merge:true}),
+  getCfg:()=>CFG,
+  log:(a,x)=>DB.collection('logs').add({a,x:x||'',at:Date.now()}).catch(()=>{}),
+  logs:async()=>{const q=await DB.collection('logs').orderBy('at','desc').limit(150).get();return q.docs.map(d=>d.data())},
+  freeName:async(v)=>{const k=norm(v);if(k)await DB.collection('names').doc(k).delete()},
+  db:()=>DB
+ };
+ return {isAdm,norm,isFree,claim,release,ensureName,pubPush,cfg:()=>CFG,adm,wait,push:()=>push(true),switchTo,meta,uid:()=>user&&user.uid,info,linkGoogle,loginGoogle,linkEmail,loginEmail,resetPw};
 })();
