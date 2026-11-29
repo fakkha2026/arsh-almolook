@@ -47,6 +47,23 @@ service cloud.firestore {
       allow read: if true;
       allow write: if dev();
     }
+    // أكواد الهدايا: المطوّر يسويها، واللاعب يستخدم الكود مرة وحدة (العدد يزيد ١ بس، وقبل ما ينتهي)
+    match /codes/{c} {
+      allow read: if signed();
+      allow create, delete: if dev();
+      allow update: if dev() || (signed()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+        && request.resource.data.n == resource.data.get('n', 0) + 1
+        && (resource.data.get('max', 0) == 0 || request.resource.data.n <= resource.data.max)
+        && (resource.data.get('until', 0) == 0 || resource.data.until > request.time.toMillis())
+        && !exists(/databases/$(database)/documents/codes/$(c)/by/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/codes/$(c)/by/$(request.auth.uid)));
+      match /by/{uid} {
+        allow read: if me(uid) || dev();
+        allow create: if me(uid) && getAfter(/databases/$(database)/documents/codes/$(c)).data.get('n', 0) == get(/databases/$(database)/documents/codes/$(c)).data.get('n', 0) + 1;
+        allow delete: if dev();
+      }
+    }
     // سجل المطوّر
     match /logs/{id} {
       allow read, write: if dev();

@@ -1935,14 +1935,25 @@ function govWin(tab){if(tab)govTab=tab;S.st=S.st||{};const st=S.st,AR=n=>fmt(n),
  <button class="gdet" data-rkw="1"><img class="tic" src="ic_cup.webp" alt=""> الترتيب <span>‹</span></button>
  ${isDev()?'<button class="gdet dvgo" data-dvw="1">👑 لوحة المطوّر <span>‹</span></button>':''}
  <button class="gdet" data-acc="1">🔐 حسابي (ربط الحساب) <span>‹</span></button>
+ <button class="gdet" data-gcd="1">🎁 كود هدية <span>‹</span></button>
  <div class="gsec"><h5>إحصائيات المعارك</h5>${row('أعلى قوة',AR(Math.max(st.hp|0,pw)),1)}${row('الانتصارات',AR(st.win|0))}${row('الهزائم',AR(st.lose|0))}${row('القتلى',AR(st.dead|0),1)}${row('الوحدات المعالجة',AR(st.heal|0))}${row('مرات الاستكشاف',AR(st.scout|0))}</div>
  <div class="gsec" id="gchs"><h5>الشخصيات</h5>${chHtml()}</div>
  </div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
- W.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>troopWin('all'));W.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>skinWin());W.querySelectorAll('[data-rkw]').forEach(b=>b.onclick=()=>rankWin());W.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acctWin());W.querySelectorAll('[data-dvw]').forEach(b=>b.onclick=()=>devWin());chBind()}
+ W.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>troopWin('all'));W.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>skinWin());W.querySelectorAll('[data-rkw]').forEach(b=>b.onclick=()=>rankWin());W.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acctWin());W.querySelectorAll('[data-dvw]').forEach(b=>b.onclick=()=>devWin());W.querySelectorAll('[data-gcd]').forEach(b=>b.onclick=()=>codeWin());chBind()}
 
 /* ===== حسابي: ربط الحساب بقوقل والإيميل ===== */
 let accMode='';
+/* 🎁 كود هدية: اللاعب يكتب الكود ويستلم الهدية بالبريد */
+function codeWin(){const W=$('cwin');
+ W.innerHTML=`<div class="abox gbox" role="dialog" aria-label="كود هدية"><div class="ahead"><span class="gsp"></span><b>🎁 كود هدية</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
+ <div class="gsec"><h5>اكتب الكود</h5><input id="gcIn" class="shin" maxlength="24" placeholder="مثلاً: EID2026" dir="ltr" autocomplete="off" autocapitalize="characters"><button class="abt big gr" id="gcGo">استلم الهدية</button><p class="accn" id="gcMsg">الأكواد تنزل بالإعلانات والفعاليات. كل كود تستخدمه مرة وحدة، والهدية توصلك بالبريد 📬</p></div></div></div>`;
+ W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
+ const go=async()=>{const B=$('gcGo'),M=$('gcMsg'),v=$('gcIn').value;if(!v.trim())return G.toast('اكتب الكود');B.disabled=true;M.textContent='جاري التأكد…';
+  try{const r=await CloudSave.redeem(v);const att=r.att||{};mlAdd('sys','🎁 هدية الكود '+r.k,Object.keys(att).length?'وصلتك: '+attTxt(att):'شكراً لك!',Object.keys(att).length?att:null,0,'المطوّر');save();
+   M.innerHTML='<b style="color:#9fe3a8">✅ تم! هديتك وصلت للبريد 📬</b>';$('gcIn').value='';G.toast('وصلتك الهدية بالبريد 🎁')}
+  catch(e){M.innerHTML='<b style="color:#ff9b9b">'+escA(e.message||'صار خطأ')+'</b>'}B.disabled=false};
+ $('gcGo').onclick=go;$('gcIn').onkeydown=e=>{if(e.key==='Enter')go()}}
 function acctWin(){const W=$('cwin'),CS=window.CloudSave,I=CS&&CS.info?CS.info():{ok:false};
  const st=!I.ok?'<p class="accn">جاري الاتصال…</p>':`<div class="accs ${I.anon?'bad':'good'}">${I.anon?'⚠️ حسابك غير مربوط — لو انمسحت بيانات المتصفح أو غيّرت جوالك يضيع. اربطه الحين.':'✅ حسابك مربوط ومحفوظ، تقدر تدخل عليه من أي جهاز.'}</div>`;
  const row=(ic,t,v,btn)=>`<div class="accr"><span>${ic} ${t}</span>${v?`<b>${escA(v)}</b>`:btn}</div>`;
@@ -2090,17 +2101,21 @@ async function devWin(tab){if(!isDev())return;if(tab)dvTab=tab;const W=$('cwin')
    body=`<div class="gsec"><h5>🔎 ابحث عن لاعب بالاسم أو رقم الحساب</h5><div class="dvrow"><input id="dvQ" placeholder="اكتب الاسم" value="${escA(dvQ)}"><button class="abt" data-dv="q">بحث</button><button class="abt" data-dv="rl">↻</button></div></div>
    <div class="gsec"><h5>💎 إرسال جواهر سريع</h5><div class="dvrow"><input id="dvGn" placeholder="اسم اللاعب"><input id="dvGa" type="number" inputmode="numeric" placeholder="الكمية" value="1000"><button class="abt gr" data-dv="gq">إرسال</button></div><div id="dvGres"></div></div>
    <div class="gsec"><h5>اللاعبين (${L.length})</h5>${F.map(p=>`<button class="dvpl" data-dv="pl" data-u="${escA(p.uid)}"><img src="lf_${escA(p.civ||'fr')}.webp" alt=""><div><b>${escA(p.nm||'—')}${p.uid===me?' 👑':''}</b><small>قوة ${fmt(p.pw|0)} · قاعة ${p.th|0} · ${ago2(p.at)}${dvFlag(p).length?' · 🚨':''}</small><small dir="ltr" class="dvid">${escA(p.uid.slice(0,10))}…</small></div></button>`).join('')||'<p class="anote">ما فيه أحد</p>'}</div>`}}
- else if(dvTab==='gm'){const L=await dvLoadList();const now=Date.now(),day=new Date();day.setHours(0,0,0,0);const C=CloudSave.cfg()||{},m=C.maint||{},mu=C.mul||{};const muOn=mu.until>now;
+ else if(dvTab==='gm'){const L=await dvLoadList();let CD=[];try{CD=await CloudSave.adm.codes()}catch(e){}const now=Date.now(),day=new Date();day.setHours(0,0,0,0);const C=CloudSave.cfg()||{},m=C.maint||{},mu=C.mul||{};const muOn=mu.until>now;
   body=`<div class="gsec"><h5>📊 إحصائيات اللعبة</h5><div class="dvst"><span>المسجلين<b>${fmt(L.length)}</b></span><span>يلعبون الحين<b>${fmt(L.filter(p=>now-(p.at||0)<10*6e4).length)}</b></span><span>دخلوا اليوم<b>${fmt(L.filter(p=>(p.at||0)>=day.getTime()).length)}</b></span><span>جدد اليوم<b>${fmt(L.filter(p=>(p.c||0)>=day.getTime()).length)}</b></span><span>مربوطين<b>${fmt(L.filter(p=>p.acc).length)}</b></span><span>مشبوهين 🚨<b>${fmt(L.filter(p=>dvFlag(p).length).length)}</b></span></div><button class="abt" data-dv="rl">↻ تحديث</button></div>
   <div class="gsec"><h5>🛠️ صيانة اللعبة</h5><div class="accs ${m.on?'bad':'good'}">${m.on?'⛔ اللعبة مقفلة على اللاعبين الحين':'✅ اللعبة مفتوحة'}</div><input id="dvMm" class="shin" maxlength="120" placeholder="رسالة الصيانة" value="${escA(m.msg||'نسوي تحديث جديد، نرجع لكم بعد شوي 🛠️')}"><button class="abt big ${m.on?'gr':'rd'}" data-dv="mt">${m.on?'افتح اللعبة':'اقفل اللعبة للصيانة'}</button></div>
   <div class="gsec"><h5>✖️ مضاعفة للكل</h5>${muOn?`<div class="accs good">شغّالة: ${mu.gat>1?'الجمع ×'+mu.gat+' ':''}${mu.bld>1?'البناء ×'+mu.bld+' ':''}${mu.trn>1?'التدريب ×'+mu.trn:''} · تنتهي بعد ${bttl(mu.until-now)}</div>`:''}
    <div class="dvrow"><label>الجمع<select id="dvMg">${opt([[1,'×١'],[2,'×٢'],[3,'×٣']],mu.gat||2)}</select></label><label>البناء<select id="dvMb2">${opt([[1,'×١'],[2,'×٢'],[3,'×٣']],mu.bld||1)}</select></label><label>التدريب<select id="dvMt2">${opt([[1,'×١'],[2,'×٢'],[3,'×٣']],mu.trn||1)}</select></label></div>
    <div class="dvrow"><select id="dvMh">${opt([[1,'ساعة'],[3,'٣ ساعات'],[6,'٦ ساعات'],[24,'يوم'],[72,'٣ أيام']],6)}</select><button class="abt gr" data-dv="mul">شغّل</button>${muOn?'<button class="abt rd" data-dv="mulOff">وقّف</button>':''}</div></div>
+  <div class="gsec"><h5>🎁 أكواد الهدايا</h5><div class="dvrow"><input id="dvCc" maxlength="24" placeholder="الكود مثلاً EID2026" dir="ltr" autocapitalize="characters"><button class="abt" data-dv="cRnd">🎲 عشوائي</button></div>
+   <div class="dvrow"><label>كم مرة ينستخدم<select id="dvCm">${opt([[0,'بلا حد'],[1,'مرة وحدة'],[10,'١٠'],[50,'٥٠'],[100,'١٠٠'],[500,'٥٠٠'],[1000,'١٠٠٠']],0)}</select></label><label>ينتهي بعد<select id="dvCd">${opt([[1,'يوم'],[3,'٣ أيام'],[7,'أسبوع'],[30,'شهر'],[0,'ما ينتهي']],7)}</select></label></div>
+   <small class="anote">جايزة الكود:</small>${dvAttHtml()}<button class="abt big gr" data-dv="cMk">سوّ الكود</button>
+   ${CD.length?CD.map(c=>{const ex=c.until&&c.until<now,full=c.max&&(c.n|0)>=c.max;return `<div class="accr"><span><b dir="ltr">${escA(c.k)}</b> <small>${escA(attTxt(c.att))}</small><br><small>انستخدم ${fmt(c.n|0)}${c.max?' من '+fmt(c.max):''} · ${ex?'⌛ منتهي':full?'خلص':c.until?'ينتهي بعد '+bttl(c.until-now):'ما ينتهي'}</small></span><button class="abt rd" data-dv="cDel" data-k="${escA(c.k)}">حذف</button></div>`}).join(''):'<p class="anote">ما فيه أكواد للحين</p>'}</div>
   <div class="gsec"><h5>⏳ تنفتح مع اللاعبين الحقيقيين بالخريطة والتحالف</h5><p class="anote">التحكم بالفعاليات · كنوز ووحوش نادرة · التحكم بالبرابرة · إدارة التحالفات · مراقبة الدردشة · وضع التخفي</p></div>`}
  else if(dvTab==='cm'){const C=CloudSave.cfg()||{},tk=C.tick||{},now=Date.now();
   body=`<div class="gsec"><h5>📢 شريط إعلان فوق الشاشة</h5>${tk.msg&&(!tk.until||tk.until>now)?`<div class="accs good">شغّال: ${escA(tk.msg)}</div>`:''}<input id="dvTk" class="shin" maxlength="140" placeholder="مثلاً: تحديث جديد الليلة الساعة ١٠ 🔥" value="${escA(tk.msg||'')}"><div class="dvrow"><select id="dvTh">${opt([[1,'ساعة'],[6,'٦ ساعات'],[24,'يوم'],[72,'٣ أيام'],[0,'لين أوقفه']],24)}</select><button class="abt gr" data-dv="tk">انشر</button>${tk.msg?'<button class="abt rd" data-dv="tkOff">وقّف</button>':''}</div></div>
   <div class="gsec"><h5>✉️ بريد لكل اللاعبين (مع جوائز)</h5><input id="dvBt" class="shin" maxlength="60" placeholder="العنوان" value="هدية للجميع 🎁"><textarea id="dvBb" class="shin" rows="3" maxlength="500" placeholder="نص الرسالة"></textarea>${dvAttHtml()}<button class="abt big gr" data-dv="bc">أرسل للكل</button><small class="anote">توصل لكل لاعب أول ما يفتح اللعبة (خلال أسبوعين).</small></div>
-  <div class="gsec"><h5>⏳ بالخطوة الجاية</h5><p class="anote">أكواد الهدايا · عروض المتجر المحدودة</p></div>`}
+  <div class="gsec"><h5>⏳ بالخطوة الجاية</h5><p class="anote">عروض المتجر المحدودة</p></div>`}
  else if(dvTab==='lg'){let L=[];try{L=await CloudSave.adm.logs()}catch(e){}
   body=`<div class="gsec"><h5>📜 سجل المطوّر</h5>${L.length?L.map(x=>`<div class="dvlg"><b>${escA(x.a)}</b><span>${escA(x.x||'')}</span><small>${new Date(x.at).toLocaleString('ar-SA')}</small></div>`).join(''):'<p class="anote">ما فيه شي للحين</p>'}</div>`}
  W.innerHTML=`<div class="abox gbox dvbox" role="dialog" aria-label="لوحة المطوّر"><div class="ahead"><span class="gsp"></span><b>👑 لوحة المطوّر</b><button class="ax" aria-label="إغلاق">✕</button></div>
@@ -2130,7 +2145,7 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
  if(a==='rl'){await dvLoadList(1);return devWin()}
  if(a==='pl'){const L=await dvLoadList();dvP=L.find(x=>x.uid===b.dataset.u)||null;dvAtt={};return devWin()}
  if(a==='plBack'){dvP=null;dvAtt={};return devWin()}
- if(a==='attAdd'){const k=V('dvAk'),n=Math.max(1,+V('dvAn')||0);dvAtt[k]=(dvAtt[k]||0)+n;const box=b.closest('.gsec');const t=$('dvMt')&&$('dvMt').value,bb=$('dvMb')&&$('dvMb').value,bt=$('dvBt')&&$('dvBt').value,bb2=$('dvBb')&&$('dvBb').value;await devWin();if($('dvMt')&&t!=null)$('dvMt').value=t;if($('dvMb')&&bb!=null)$('dvMb').value=bb;if($('dvBt')&&bt!=null)$('dvBt').value=bt;if($('dvBb')&&bb2!=null)$('dvBb').value=bb2;return}
+ if(a==='attAdd'){const k=V('dvAk'),n=Math.max(1,+V('dvAn')||0);dvAtt[k]=(dvAtt[k]||0)+n;const cc=V('dvCc'),cm=V('dvCm'),cd=V('dvCd');const box=b.closest('.gsec');const t=$('dvMt')&&$('dvMt').value,bb=$('dvMb')&&$('dvMb').value,bt=$('dvBt')&&$('dvBt').value,bb2=$('dvBb')&&$('dvBb').value;await devWin();if($('dvMt')&&t!=null)$('dvMt').value=t;if($('dvMb')&&bb!=null)$('dvMb').value=bb;if($('dvBt')&&bt!=null)$('dvBt').value=bt;if($('dvBb')&&bb2!=null)$('dvBb').value=bb2;if($('dvCc')&&cc!=null){$('dvCc').value=cc;$('dvCm').value=cm;$('dvCd').value=cd}return}
  if(a==='attDel'){delete dvAtt[b.dataset.k];return devWin()}
  if(a==='gq'){const nm=(V('dvGn')||'').trim(),n=Math.max(1,+V('dvGa')||0);if(nm.length<2)return G.toast('اكتب اسم اللاعب');const L=await dvLoadList(1),k=CloudSave.norm(nm),M=L.filter(x=>CloudSave.norm(x.nm)===k);const R=$('dvGres');
   if(!M.length){R.innerHTML='<p class="anote">❌ ما فيه لاعب بهالاسم</p>';return}
@@ -2161,6 +2176,11 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
  if(a==='mt'){const C=CloudSave.cfg()||{},on=!(C.maint&&C.maint.on);await A.cfg({maint:{on,msg:(V('dvMm')||'').trim()}});setTimeout(()=>devWin(),600);return done(on?'قفلت اللعبة للصيانة 🛠️':'فتحت اللعبة ✅')}
  if(a==='mul'){const g=+V('dvMg'),bl=+V('dvMb2'),t=+V('dvMt2'),h=+V('dvMh');if(g<2&&bl<2&&t<2)return G.toast('اختر مضاعفة وحدة على الأقل');await A.cfg({mul:{gat:g,bld:bl,trn:t,until:now+h*36e5}});setTimeout(()=>devWin(),600);return done('شغّلت المضاعفة للكل','جمع×'+g+' بناء×'+bl+' تدريب×'+t+' لمدة '+h+' ساعة')}
  if(a==='mulOff'){await A.cfg({mul:{until:0}});setTimeout(()=>devWin(),600);return done('وقّفت المضاعفة')}
+ if(a==='cRnd'){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let k='';for(let i=0;i<8;i++)k+=ch[Math.floor(Math.random()*ch.length)];$('dvCc').value=k;return}
+ if(a==='cMk'){const k=CloudSave.codeK(V('dvCc'));if(k.length<3)return G.toast('اكتب كود من ٣ حروف أو أكثر');if(!Object.keys(dvAtt).length)return G.toast('أضف جايزة للكود');
+  const ex=(await A.codes()).find(c=>c.k===k);if(ex&&!confirm('الكود «'+k+'» موجود. تبي تبدله بالجديد؟ (اللي استخدموه قبل ما يقدرون يستخدمونه مرة ثانية)'))return;
+  const mx=+V('dvCm'),d=+V('dvCd'),att={...dvAtt};await A.codeSet(k,{att,max:mx,until:d?now+d*864e5:0});dvAtt={};await devWin();return done('سويت كود '+k,attTxt(att)+(mx?' · '+mx+' مرة':'')+(d?' · '+d+' يوم':''))}
+ if(a==='cDel'){const k=b.dataset.k;if(!confirm('تحذف الكود «'+k+'»؟'))return;await A.codeDel(k);await devWin();return done('حذفت كود '+k)}
  /* التواصل */
  if(a==='tk'){const msg=(V('dvTk')||'').trim();if(!msg)return G.toast('اكتب الإعلان');const h=+V('dvTh');await A.cfg({tick:{msg,until:h?now+h*36e5:0}});setTimeout(()=>devWin(),600);return done('نشرت إعلان',msg)}
  if(a==='tkOff'){await A.cfg({tick:{msg:'',until:0}});setTimeout(()=>devWin(),600);return done('وقّفت الإعلان')}

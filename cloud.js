@@ -149,8 +149,20 @@ window.CloudSave=(function(){
   getCfg:()=>CFG,
   log:(a,x)=>DB.collection('logs').add({a,x:x||'',at:Date.now()}).catch(()=>{}),
   logs:async()=>{const q=await DB.collection('logs').orderBy('at','desc').limit(150).get();return q.docs.map(d=>d.data())},
+  codes:async()=>{const q=await DB.collection('codes').get();return q.docs.map(d=>Object.assign({k:d.id},d.data())).sort((a,b)=>(b.at||0)-(a.at||0))},
+  codeSet:(k,o)=>DB.collection('codes').doc(k).set(Object.assign({n:0,at:Date.now()},o)),
+  codeDel:k=>DB.collection('codes').doc(k).delete(),
   freeName:async(v)=>{const k=norm(v);if(k)await DB.collection('names').doc(k).delete()},
   db:()=>DB
  };
- return {isAdm,norm,isFree,claim,release,ensureName,pubPush,cfg:()=>CFG,adm,wait,push:()=>push(true),switchTo,meta,uid:()=>user&&user.uid,info,linkGoogle,loginGoogle,linkEmail,loginEmail,resetPw};
+ /* أكواد الهدايا: كل لاعب يستخدم الكود مرة وحدة، والسيرفر يتأكد من العدد والانتهاء */
+ const codeK=c=>String(c||'').trim().toUpperCase().replace(/[\s\/\.#\[\]]+/g,'').slice(0,24);
+ async function redeem(c){const k=codeK(c);if(!k)throw new Error('اكتب الكود');if(!DB||!user)throw new Error('ما فيه اتصال، جرّب بعد شوي');
+  const r=DB.collection('codes').doc(k),u=r.collection('by').doc(user.uid);
+  try{return await DB.runTransaction(async t=>{const s=await t.get(r);if(!s.exists)throw new Error('❌ الكود غلط');const d=s.data();
+   if(d.until&&d.until<Date.now())throw new Error('⌛ الكود منتهي');if(d.max&&(d.n|0)>=d.max)throw new Error('الكود خلص، انستخدم بالكامل');
+   const us=await t.get(u);if(us.exists)throw new Error('استخدمت هالكود قبل ✋');
+   t.set(u,{at:Date.now()});t.update(r,{n:(d.n|0)+1});return {k,att:d.att||{}}})}
+  catch(e){if(e&&e.code)throw new Error(e.code==='permission-denied'?'الكود غلط أو منتهي':'صار خطأ، جرّب مرة ثانية');throw e}}
+ return {redeem,codeK,isAdm,norm,isFree,claim,release,ensureName,pubPush,cfg:()=>CFG,adm,wait,push:()=>push(true),switchTo,meta,uid:()=>user&&user.uid,info,linkGoogle,loginGoogle,linkEmail,loginEmail,resetPw};
 })();
