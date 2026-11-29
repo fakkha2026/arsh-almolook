@@ -30,6 +30,10 @@ service cloud.firestore {
     match /cells/{k} {
       allow read: if signed();
     }
+    // أدوات النقل وأي شي يحفظه السيرفر الحارس للاعب: يقرأه صاحبه بس، والكتابة للسيرفر بس
+    match /srv/{uid} {
+      allow read: if me(uid) || dev();
+    }
     // الأسماء الفريدة: أسماء الحكام، أسماء التحالفات، رموز التحالفات
     match /names/{k} {
       allow read: if signed();

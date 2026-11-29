@@ -70,10 +70,12 @@ const toF = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, toV(v)
 const fromV = v => 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? v.doubleValue : 'stringValue' in v ? v.stringValue : 'booleanValue' in v ? v.booleanValue : 'nullValue' in v ? null : 'arrayValue' in v ? (v.arrayValue.values || []).map(fromV) : 'mapValue' in v ? fromF(v.mapValue.fields || {}) : null;
 const fromF = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, fromV(v)]));
 const docName = p => `projects/${PID}/databases/(default)/documents/${p}`;
-async function getDoc(env, path) {
+async function getDoc(env, path, withTime) {
   const r = await fetch(`${FS}/${path}`, { headers: { Authorization: 'Bearer ' + await saToken(env) } });
   if (r.status === 404) return null; if (!r.ok) throw new Error('fs_get ' + r.status);
-  return fromF((await r.json()).fields);
+  const j = await r.json(), d = fromF(j.fields);
+  if (withTime) Object.defineProperty(d, '_t', { value: j.updateTime });
+  return d;
 }
 /* كتابة كذا شي مرة وحدة (كلها تنجح أو كلها تفشل) */
 async function commit(env, writes) {
@@ -93,8 +95,8 @@ const okCell = (cx, cy) => cx >= 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS /
 const inZone = (cx, cy) => ctr(cx) >= ZONE.x0 && ctr(cx) <= ZONE.x1 && ctr(cy) >= ZONE.y0 && ctr(cy) <= ZONE.y1;
 
 /* يحجز خانة للاعب ويكتب مكانه بملفه العام، ويحرر خانته القديمة */
-async function claim(env, uid, cx, cy, old) {
-  const k = ckey(cx, cy), x = ctr(cx), y = ctr(cy), w = [wSet('cells/' + k, { uid, x, y, t: Date.now() }, null, { exists: false }), wSet('pub/' + uid, { x, y }, ['x', 'y'])];
+async function claim(env, uid, cx, cy, old, extra) {
+  const k = ckey(cx, cy), x = ctr(cx), y = ctr(cy), w = [...(extra || []), wSet('cells/' + k, { uid, x, y, t: Date.now() }, null, { exists: false }), wSet('pub/' + uid, { x, y }, ['x', 'y'])];
   if (old && old !== k) w.push(wDel('cells/' + old));
   return (await commit(env, w)) ? { x, y, k } : null;
 }
@@ -105,43 +107,63 @@ function ring(cx, cy, maxR) {
   return out;
 }
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-async function place(env, uid, want, old, avoid) {
+async function place(env, uid, want, old, avoid, extra, exact) {
   const tries = [];
-  if (want) for (const c of ring(want[0], want[1], 6)) tries.push(c);
-  for (let i = 0; i < 40; i++) { const c = [rnd(Math.ceil(ZONE.x0 / CELL), Math.floor((ZONE.x1 - CELL / 2) / CELL)), rnd(Math.ceil(ZONE.y0 / CELL), Math.floor((ZONE.y1 - CELL / 2) / CELL))]; if (!avoid || Math.hypot(ctr(c[0]) - avoid[0], ctr(c[1]) - avoid[1]) >= 40) tries.push(c); }
-  for (let i = 0; i < 40; i++) tries.push([rnd(2, MS / CELL - 3), rnd(2, MS / CELL - 3)]);
+  if (want) for (const c of ring(want[0], want[1], exact ? 0 : 6)) tries.push(c);
+  if (!exact) for (let i = 0; i < 40; i++) { const c = [rnd(Math.ceil(ZONE.x0 / CELL), Math.floor((ZONE.x1 - CELL / 2) / CELL)), rnd(Math.ceil(ZONE.y0 / CELL), Math.floor((ZONE.y1 - CELL / 2) / CELL))]; if (!avoid || Math.hypot(ctr(c[0]) - avoid[0], ctr(c[1]) - avoid[1]) >= 40) tries.push(c); }
+  if (!exact) for (let i = 0; i < 40; i++) tries.push([rnd(2, MS / CELL - 3), rnd(2, MS / CELL - 3)]);
   const seen = new Set();
   for (const [cx, cy] of tries) {
     const k = ckey(cx, cy); if (seen.has(k) || !okCell(cx, cy)) continue; seen.add(k);
     const c = await getDoc(env, 'cells/' + k); if (c) { if (c.uid === uid) return { x: ctr(cx), y: ctr(cy), k }; continue; }
-    const got = await claim(env, uid, cx, cy, old); if (got) return got;
+    const got = await claim(env, uid, cx, cy, old, extra); if (got) return got;
   }
   return null;
 }
 
 /* ---------- الطلبات ---------- */
-async function apiHome(env, uid, b) {
-  /* لو عنده مكان محجوز من قبل يرجع له نفسه */
+/* أدوات النقل محفوظة بالسيرفر (srv/{uid}): اللاعب الجديد ياخذ ٢ نقل متقدم و٥ عشوائي */
+const START_INV = uid => uid === ADMIN ? { tpA: 2000, tpR: 3000 } : { tpA: 2, tpR: 5 };
+async function inv(env, uid) {
+  let d = await getDoc(env, 'srv/' + uid, true);
+  if (!d) { const st = { ...START_INV(uid), c: Date.now() }; await commit(env, [wSet('srv/' + uid, st, null, { exists: false })]).catch(() => {}); d = await getDoc(env, 'srv/' + uid, true); }
+  return d;
+}
+async function myCell(env, uid) {
   const pub = await getDoc(env, 'pub/' + uid);
-  if (pub && pub.x > 0 && pub.y > 0) {
-    const [cx, cy] = cellOf(pub.x, pub.y), c = await getDoc(env, 'cells/' + ckey(cx, cy));
-    if (c && c.uid === uid) return { x: pub.x, y: pub.y };
-  }
+  if (pub && pub.x > 0 && pub.y > 0) { const [cx, cy] = cellOf(pub.x, pub.y); const c = await getDoc(env, 'cells/' + ckey(cx, cy)); if (c && c.uid === uid) return { k: ckey(cx, cy), x: pub.x, y: pub.y }; }
+  return null;
+}
+async function apiHome(env, uid, b) {
+  const d = await inv(env, uid);
+  const out = { tpA: d.tpA | 0, tpR: d.tpR | 0 };
+  /* لو عنده مكان محجوز من قبل يرجع له نفسه */
+  const h = await myCell(env, uid);
+  if (h) return { x: h.x, y: h.y, ...out };
   /* أول مرة: نحاول نعطيه نفس مكانه اللي بجواله أو أقرب مكان فاضي */
   const want = Number.isFinite(b.x) && Number.isFinite(b.y) ? cellOf(Math.max(0, Math.min(MS - 1, b.x)), Math.max(0, Math.min(MS - 1, b.y))) : null;
   const got = await place(env, uid, want, null, null);
   if (!got) throw new Error('full');
-  return { x: got.x, y: got.y };
+  return { x: got.x, y: got.y, ...out };
 }
+/* النقل: adv متقدم (يختار المكان) أو rnd عشوائي. يستهلك أداة، ولو ما عنده يدفع جواهر (pay) */
 async function apiMove(env, uid, b) {
-  const pub = await getDoc(env, 'pub/' + uid);
-  let old = null, here = null;
-  if (pub && pub.x > 0) { const [cx, cy] = cellOf(pub.x, pub.y); const c = await getDoc(env, 'cells/' + ckey(cx, cy)); if (c && c.uid === uid) { old = ckey(cx, cy); here = [pub.x, pub.y]; } }
-  /* المطوّر بس يختار المكان بالإحداثيات، الباقين مكان عشوائي */
-  const want = uid === ADMIN && Number.isFinite(b.x) && Number.isFinite(b.y) ? cellOf(b.x, b.y) : null;
-  const got = await place(env, uid, want, old, want ? null : here);
-  if (!got) throw new Error('full');
-  return { x: got.x, y: got.y };
+  const mode = b.mode === 'adv' ? 'adv' : 'rnd', f = mode === 'adv' ? 'tpA' : 'tpR';
+  const d = await inv(env, uid), have = d[f] | 0;
+  if (have <= 0 && !b.pay) throw new Error('no_item');
+  const h = await myCell(env, uid);
+  let want = null;
+  if (mode === 'adv') {
+    if (!Number.isFinite(b.x) || !Number.isFinite(b.y)) throw new Error('no_target');
+    want = cellOf(b.x, b.y); if (!okCell(want[0], want[1])) throw new Error('bad_target');
+    if (h && h.k === ckey(want[0], want[1])) throw new Error('same');
+  }
+  /* نخصم الأداة بنفس الكتابة اللي تحجز المكان (لو فشل الحجز ما ينخصم شي) */
+  const extra = have > 0 ? [wSet('srv/' + uid, { [f]: have - 1 }, [f], { updateTime: d._t })] : [];
+  const got = await place(env, uid, want, h ? h.k : null, mode === 'rnd' && h ? [h.x, h.y] : null, extra, mode === 'adv');
+  if (!got) throw new Error(mode === 'adv' ? 'taken' : 'full');
+  const left = { tpA: d.tpA | 0, tpR: d.tpR | 0 }; if (have > 0) left[f] = have - 1;
+  return { x: got.x, y: got.y, used: have > 0 ? 'item' : 'gems', ...left };
 }
 
 export default {

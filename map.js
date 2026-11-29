@@ -19,13 +19,14 @@ function saveMap(){try{localStorage.setItem('sahra_map',JSON.stringify(P))}catch
 /* ---------- اللاعبين الحقيقيين (مكان كل لاعب يحجزه السيرفر الحارس) ---------- */
 const SRV='https://arsh-server.fakkha2026.workers.dev';
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let REAL=[],realAt=0,realKey='',homeOk=false,realBusy=false;
+let REAL=[],realAt=0,realKey='',homeOk=false,realBusy=false,INV={tpA:0,tpR:0},TPG=null;
+const TP_PRICE={adv:1500,rnd:500};
 async function srv(path,body){const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u)throw new Error('ما فيه اتصال');const t=await u.getIdToken();
  const r=await fetch(SRV+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
 function setHome(x,y){if(!P||(P.home[0]===x&&P.home[1]===y))return false;P.home=[x,y];P.exp=P.exp||[];P.exp.push([x-30,y-22,x+30,y+18]);saveMap();return true}
-async function realSync(force){if(realBusy||!P)return false;if(!force&&Date.now()-realAt<60e3&&homeOk)return false;realBusy=true;let changed=false;
+async function realSync(force){if(!P)P=loadMap();if(realBusy||!P)return false;if(!force&&Date.now()-realAt<60e3&&homeOk)return false;realBusy=true;let changed=false;
  try{const me=window.CloudSave&&CloudSave.uid&&CloudSave.uid();if(!me)return false;
-  if(!homeOk){const j=await srv('/home',{x:P.home[0],y:P.home[1]});if(setHome(j.x,j.y))changed=true;homeOk=true}
+  if(!homeOk){const j=await srv('/home',{x:P.home[0],y:P.home[1]});INV={tpA:j.tpA|0,tpR:j.tpR|0};if(setHome(j.x,j.y))changed=true;homeOk=true}
   const q=await firebase.firestore().collection('pub').where('x','>',0).limit(400).get(),now=Date.now();
   const L=[];q.forEach(d=>{const p=d.data();if(d.id===me||!(p.x>0&&p.y>0))return;L.push({uid:d.id,x:p.x,y:p.y,nm:String(p.nm||'حاكم').slice(0,20),civ:G.CIVS.some(c=>c.id===p.civ)?p.civ:'ar',lv:Math.max(1,Math.min(25,p.th|0||1)),pw:p.pw|0,sh:(p.sh|0)>now,al:p.al||'',an:p.an||'',vip:p.vip|0})});
   L.sort((a,b)=>a.uid<b.uid?-1:1);const k=L.map(p=>p.uid+p.x+'_'+p.y+(p.sh?1:0)).join('|');if(k!==realKey){realKey=k;REAL=L;changed=true}realAt=now}
@@ -130,6 +131,7 @@ function draw(){
  L.sort((a,b)=>a.y-b.y);for(const d of L)d.f();
  if(s>=MID)for(const f of labels)f();labels.length=0;
  homeArrow();
+ if(TPG){const [X,Y,k]=PJ(TPG.x,TPG.y);if(k>0){const r=Math.max(18,cam.s*5*k),t=performance.now()/400;ctx.save();ctx.globalAlpha=.35+.15*Math.sin(t);ctx.fillStyle='#2fdc6a';ctx.beginPath();ctx.ellipse(X,Y,r,r*.55,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#2fdc6a';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.stroke();ctx.restore();pin(X,Y-r*.4,1.2);need=true}}
  if(s<MID){const [X,Y]=PJ(WD.me.x,WD.me.y);ctx.fillStyle='#2fdc6a';ctx.beginPath();ctx.arc(X,Y,4,0,7);ctx.fill();pin(X,Y-6,.8);hits.push({o:WD.me,x:X,y:Y-20,r:26})}
  hud();mini();
 }
@@ -267,14 +269,21 @@ function terrObjs(L){const t=terr();if(!t||!t.fort)return;const s=cam.s,now=Date
   if(bld){const q=Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-h-10,q,'بناء');need=true}
   hits.push({o:{k:kind==='fort'?'afort':'aflag',ref:o,x:o.x,y:o.y},x:X,y:Y-h*.4,r:Math.max(18,h*.5)})}});
  one(t.fort,'fort');(t.flags||[]).forEach(f=>one(f,'flag'))}
-function landPop(wx,wy,sx,sy){const t=terr(),n=allyMem().length;if(!City.terr||!City.hasAlly||!City.hasAlly())return;const x=Math.round(wx),y=Math.round(wy);
- const big=!t||!t.fort,tooClose=Math.hypot(x-WD.me.x,y-WD.me.y)<(big?15:7)||WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<(big?11:5))||WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3);if(tooClose&&(!t||!t.fort||t.fort.st==='done')){if(!t||!t.fort){G.toast('قريب مرة من مدينة، اختار مكان أبعد شوي');return}}
- let h=`<div class="mpt"><div><b>📍 أرض فاضية</b><small>X:${x} Y:${y}${inTerr(x,y)?' · داخل أرض التحالف':''}</small></div></div>`;
- if(!t||!t.fort)h+=`<p class="mrp">ابنِ حصن التحالف هنا، والأرض حوله تصير لتحالفكم</p><button class="bt gold" data-x="bf">🏰 ابنِ حصن التحالف</button>`;
- else if(t.fort.st!=='done')h+=`<p class="mrp">الحصن ينبني، الرايات تنفتح لما يكتمل</p>`;
- else{const c=City.flagInfo();h+=`<div class="mpr"><span>الرايات</span><b>${c.n}/${c.cap}</b></div><div class="mpr"><span>موارد التحالف</span><b>${c.ar.toLocaleString('en')} / ${c.cost.toLocaleString('en')}</b></div>`+(tooClose?`<p class="mrp">قريب مرة من مدينة أو برابرة، اختار مكان ثاني</p>`:c.near(x,y)?`<button class="bt blue" data-x="bg">🚩 ابنِ راية هنا</button>`:`<p class="mrp">الراية لازم تكون لاصقة بأرض التحالف</p>`)}
+function landPop(wx,wy,sx,sy){const x=Math.round(wx),y=Math.round(wy),ally=!!(City.terr&&City.hasAlly&&City.hasAlly()),t=ally?terr():null;
+ const gx=Math.floor(x/10)*10+5,gy=Math.floor(y/10)*10+5,near=Math.hypot(gx-WD.me.x,gy-WD.me.y)<6||WD.cities.some(c=>Math.hypot(gx-c.x,gy-c.y)<6)||WD.bars.some(c=>!c.dead&&Math.hypot(gx-c.x,gy-c.y)<3)||WD.res.some(c=>Math.hypot(gx-c.x,gy-c.y)<3);
+ let h=`<div class="mpt"><div><b>📍 أرض فاضية</b><small>X:${x} Y:${y}${ally&&inTerr(x,y)?' · داخل أرض التحالف':''}</small></div></div>`;
+ if(ally){const big=!t||!t.fort,tooClose=Math.hypot(x-WD.me.x,y-WD.me.y)<(big?15:7)||WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<(big?11:5))||WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3);
+  if(!t||!t.fort)h+=tooClose?`<p class="mrp">قريب مرة من مدينة، اختار مكان أبعد شوي لحصن التحالف</p>`:`<p class="mrp">ابنِ حصن التحالف هنا، والأرض حوله تصير لتحالفكم</p><button class="bt gold" data-x="bf">🏰 ابنِ حصن التحالف</button>`;
+  else if(t.fort.st!=='done')h+=`<p class="mrp">الحصن ينبني، الرايات تنفتح لما يكتمل</p>`;
+  else{const c=City.flagInfo();h+=`<div class="mpr"><span>الرايات</span><b>${c.n}/${c.cap}</b></div><div class="mpr"><span>موارد التحالف</span><b>${c.ar.toLocaleString('en')} / ${c.cost.toLocaleString('en')}</b></div>`+(tooClose?`<p class="mrp">قريب مرة من مدينة أو برابرة، اختار مكان ثاني</p>`:c.near(x,y)?`<button class="bt blue" data-x="bg">🚩 ابنِ راية هنا</button>`:`<p class="mrp">الراية لازم تكون لاصقة بأرض التحالف</p>`)}}
+ const n=INV.tpA|0;
+ h+=near?`<p class="mrp">📍 قريب مرة من مدينة أو برابرة، ما ينفع تنقل مدينتك هنا</p>`:`<button class="bt blue" data-x="tpa">📍 نقل متقدم هنا ${n>0?`(عندك ${n})`:`(${TP_PRICE.adv.toLocaleString('en')} 💎)`}</button>`;
  const el=$('mpop');el.style.width='min(280px,calc(90*var(--vw)))';el.oninput=null;el.innerHTML=h;el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,sx-w/2))+'px';el.style.top=Math.max(60,sy-hh-10)+'px';
- el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const r=City.terrBuild(b.dataset.x==='bf'?'fort':'flag',x,y);G.toast(r);closePop();need=true}}
+ el.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;
+  if(a==='tpa'){TPG={x:gx,y:gy};need=true;el.innerHTML=`<div class="mpt"><div><b>📍 تنقل مدينتك هنا؟</b><small>X:${gx} Y:${gy}</small></div></div><p class="mrp">${n>0?`يستهلك نقل متقدم واحد (باقي عندك ${n})`:`ما عندك نقل متقدم، بينخصم ${TP_PRICE.adv.toLocaleString('en')} 💎`}</p><div class="mbb"><button class="bt blue" data-x="tpgo">✅ انقل</button><button class="bt" data-x="tpno">إلغاء</button></div>`;return}
+  if(a==='tpno'){TPG=null;need=true;closePop();return}
+  if(a==='tpgo'){b.disabled=true;await tele('adv',gx,gy);TPG=null;need=true;closePop();return}
+  const r=City.terrBuild(a==='bf'?'fort':'flag',x,y);G.toast(r);closePop();need=true}}
 /* ===== الحشد (حرب التحالف): تجمّع وقت، الأعضاء ينضمون، بعدها الكل يمشي مع بعض ===== */
 let RL=null,RLW=5;
 const allyMem=()=>window.City&&City.allyMem?City.allyMem():[];
@@ -786,7 +795,7 @@ function mailWin(){const R=City.reports?City.reports():[],NM={inf:'المشاة'
   <div class="mrg"><span>جيشك</span><b>${f(sum(r.sent))}</b><span>قوتك</span><b>${f(r.ap)}</b><span>قوتهم</span><b>${f(r.bp)}</b><span>قتلت</span><b>${f(r.e0!=null?r.e0-r.e1:r.kills)} ${r.kind==='city'?'جندي':'برابرة'}</b><span>جرحى للمستشفى</span><b>${f(sum(r.wounded)-sum(r.dead))}</b><span>ماتوا (المستشفى مليان)</span><b>${f(sum(r.dead))}</b>${r.win?`<span>الغنائم</span><b>🌾 ${f(r.loot.food)} · 🪵 ${f(r.loot.wood)}${r.loot.stone?` · 🪨 ${f(r.loot.stone)} · 🪙 ${f(r.loot.gold)}`:''}</b>`:''}</div>
   <div class="mrs">${Object.keys(r.sent).map(u=>`${NM[u]} ${f(r.sent[u])}${r.wounded[u]?` <i>(-${f(r.wounded[u])})</i>`:''}`).join(' · ')}</div></div>`).join(''):'<div class="mpr"><span>ما فيه تقارير للحين</span></div>')+`</div>`;
  el.classList.add('on');el.style.left=Math.max(8,(W-el.offsetWidth)/2)+'px';el.style.top='70px';el.onclick=null;el.oninput=null;if(City.markRead)City.markRead();mailBadge()}
-function closePop(){const el=$('mpop');if(el)el.classList.remove('on')}
+function closePop(){if(TPG){TPG=null;need=true}const el=$('mpop');if(el)el.classList.remove('on')}
 
 function ui(){
  const root=$('map');
@@ -826,8 +835,16 @@ function open(c,level,ringPx){
  cam.x=WD.me.x;cam.y=WD.me.y;cam.s=58;need=true;flyTo(WD.me.x,WD.me.y,Math.max(30,Math.min(44,W/10)),700);on=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
  ['ground3.webp','b_th.webp','barb.webp','rs_food.webp','rs_wood.webp','rs_stone.webp','rs_gold.webp','rdg1.webp','rdg2.webp','rdg3.webp','msa1.webp','msa2.webp','msa3.webp','msa4.webp','bush1.webp','bush2.webp','bush3.webp','rook.webp','rook_g.webp','t3_big.webp','t3_tall.webp','t3_mul.webp','rk_col.webp'].forEach(img);
 }
-async function tele(tx,ty){if(!P)P=loadMap();if(!P)return false;
- try{const j=await srv('/move',tx>0&&ty>0?{x:Math.round(tx),y:Math.round(ty)}:{});setHome(j.x,j.y);homeOk=true;realAt=0;WD=null;return true}
- catch(e){G.toast('ما قدرت أنقل المدينة: '+e.message);return false}}
-window.WMap={tele,open,__t:{WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
+/* النقل: adv متقدم (تختار المكان) أو rnd عشوائي — يستهلك أداة، ولو ما عندك يندفع بالجواهر */
+const awayAny=()=>MARCHES.length>0||(window.City&&City.busy&&City.busy());
+async function tele(mode,tx,ty){if(!P)P=loadMap();if(!P)return false;mode=mode==='adv'?'adv':'rnd';
+ if(awayAny()){G.toast('رجّع جيوشك للمدينة أول');return false}
+ if(!homeOk)await realSync(true);
+ const f=mode==='adv'?'tpA':'tpR',pay=(INV[f]|0)<=0,cost=TP_PRICE[mode];
+ if(pay&&!(window.City&&City.pay&&City.pay(cost)))return false;
+ try{const j=await srv('/move',{mode,x:tx>0?Math.round(tx):undefined,y:ty>0?Math.round(ty):undefined,pay});INV={tpA:j.tpA|0,tpR:j.tpR|0};setHome(j.x,j.y);homeOk=true;realAt=0;TPG=null;
+  if(on&&!MARCHES.length){WD=null;build();flyTo(WD.me.x,WD.me.y,Math.max(cam.s,30),800);need=true}else WD=null;
+  G.toast(mode==='adv'?'📍 انتقلت مدينتك للمكان اللي اخترته':'🎲 انتقلت مدينتك لمكان عشوائي');return true}
+ catch(e){if(pay&&window.City&&City.refund)City.refund(cost);const m={taken:'المكان محجوز للاعب ثاني، اختر مكان ثاني',no_item:'ما عندك أداة نقل',same:'هذا مكانك الحين',bad_target:'ما ينفع تنتقل هنا',full:'ما لقيت مكان فاضي'}[e.message];G.toast(m||('ما قدرت أنقل المدينة: '+e.message));return false}}
+window.WMap={tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
 }
