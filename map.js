@@ -128,9 +128,11 @@ function draw(){
  const x0=SX(0),y0=SY(0),x1=SX(MS),y1=SY(MS);
  c.save();c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.clip();
  if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#bfd27a';c.fillRect(0,0,GW,GH);
+ pcDraw(c,s);
  c.restore();
  c.save();c.setLineDash([10,8]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.strokeRect(x0-4,y0-4,x1-x0+8,y1-y0+8);c.restore();
  fog(s);}
+ pcWater();
  /* فوق الأرض */
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  terrDraw();
@@ -213,7 +215,24 @@ const TLG='000000000000000000000000000000000000000000000000000000000000000000000
 function tileAt(){const H=P?P.home:[300,300];return {x0:Math.max(0,Math.min(MS-100,H[0]+12)),y0:Math.max(0,Math.min(MS-100,H[1]-50)),n:100}}
 function tileHit(x,y,d){const T=tileAt(),c=T.n/50;const i0=Math.floor((x-d-T.x0)/c),i1=Math.floor((x+d-T.x0)/c),j0=Math.floor((y-d-T.y0)/c),j1=Math.floor((y+d-T.y0)/c);
  for(let j=Math.max(0,j0);j<=Math.min(49,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(49,i1);i++)if(TLG.charCodeAt(j*50+i)===49)return true;return false}
-function mtHit(x,y,d){for(const o of mtList()){const b=o.bb;if(x<b[0]-d||x>b[1]+d||y<b[2]-d||y>b[3]+d)continue;for(const [a,c] of o.pts)if(Math.abs(a-x)<d+1&&Math.abs(c-y)<d+1)return true}return false}
+/* ===== قطع الخريطة المرسومة (تصميمه): كل قطعة ٥٠×٥٠ — أطرافها تذوب مع الأرض ===== */
+const PCT={lake:{im:'pc_lake.webp',w:'pc_lake_w.webp',wr:[.3389,.3813,.3408,.2363],g:'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011100000000000000000000011111100000000000000000011111110000000000000000011111111110000000000000001111111111000000000000000011111111000000000000000000111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'}};
+const PCN=50;
+function pcList(){const H=P?P.home:[300,300];return [{t:'lake',x0:Math.max(0,Math.min(MS-PCN,H[0]+8)),y0:Math.max(0,Math.min(MS-PCN,H[1]-25)),fx:false,fy:false}]}
+function pcHit(x,y,d){for(const o of pcList()){if(x<o.x0-d||x>o.x0+PCN+d||y<o.y0-d||y>o.y0+PCN+d)continue;const G=PCT[o.t].g,c=PCN/25;
+ for(let j=Math.floor((y-d-o.y0)/c);j<=Math.floor((y+d-o.y0)/c);j++)for(let i=Math.floor((x-d-o.x0)/c);i<=Math.floor((x+d-o.x0)/c);i++){if(i<0||j<0||i>24||j>24)continue;const ii=o.fx?24-i:i,jj=o.fy?24-j:j;if(G.charCodeAt(jj*25+ii)===49)return true}}return false}
+function pcDraw(c,s){for(const o of pcList()){const im=img(PCT[o.t].im);if(!ready(im))continue;const X=SX(o.x0),Y=SY(o.y0),n=PCN*s;if(X>GW||Y>GH||X+n<0||Y+n<0)continue;
+ c.save();c.translate(X+n/2,Y+n/2);c.scale(o.fx?-1:1,o.fy?-1:1);c.drawImage(im,-n/2,-n/2,n,n);c.restore()}}
+/* المويّة تتحرك: طبقة فوق الأرض تنرسم كل فريم (تموّج هادي + لمعة بطيئة) */
+let wcv=null,wctx=null,FOGON=false;
+function pcWater(){if(!wcv)return;const c=wctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,wcv.width,wcv.height);const s=cam.s;if(s<2.2)return;c.setTransform(gd,0,0,gd,0,0);
+ const t=performance.now()/1000;let any=false;
+ for(const o of pcList()){const T=PCT[o.t];if(!T.w)continue;const wi=img(T.w);if(!ready(wi))continue;const X=SX(o.x0),Y=SY(o.y0),n=PCN*s;if(X>GW||Y>GH||X+n<0||Y+n<0)continue;any=true;
+  c.save();c.translate(X+n/2,Y+n/2);c.scale(o.fx?-1:1,o.fy?-1:1);const x0=-n/2+T.wr[0]*n,y0=-n/2+T.wr[1]*n,w=T.wr[2]*n,h=T.wr[3]*n,iw=wi.naturalWidth,ih=wi.naturalHeight,N=40,sh=ih/N,dh=h/N,amp=n*.0012;
+  for(let r=0;r<N;r++){const dx=Math.sin(r*.3+t*.35)*amp+Math.sin(r*.12-t*.22)*amp*.6;c.drawImage(wi,0,r*sh,iw,sh+.6,x0+dx,y0+r*dh,w,dh+.6)}
+  c.restore()}
+ if(any){FXON=1;if(FOGON&&fogC){c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.drawImage(fogC,0,0);c.restore()}}}
+function mtHit(x,y,d){if(pcHit(x,y,d))return true;for(const o of mtList()){const b=o.bb;if(x<b[0]-d||x>b[1]+d||y<b[2]-d||y>b[3]+d)continue;for(const [a,c] of o.pts)if(Math.abs(a-x)<d+1&&Math.abs(c-y)<d+1)return true}return false}
 let MWC=null;
 function mtDraw(o){const im=img('mt_'+o.ty+'.webp');if(!ready(im))return;const [X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w=o.w*cam.s*k,h=w*im.naturalHeight/im.naturalWidth,x0=X-w/2,y0=Y-h*o.ay;
  ctx.save();if(o.f){ctx.translate(X,0);ctx.scale(-1,1);ctx.translate(-X,0)}ctx.drawImage(im,x0,y0,w,h);
@@ -809,11 +828,11 @@ function fog(s){
  if(!fogC||fogC.width!==gcv.width||fogC.height!==gcv.height){fogC=document.createElement('canvas');fogC.width=gcv.width;fogC.height=gcv.height;fx=fogC.getContext('2d')}
  /* الأداء: نرسم بس الجزء الظاهر من خريطة الضباب (كانت تنرسم كاملة مكبّرة آلاف البكسلات كل فريم) */
  const sc=w/300,sx0=Math.max(0,Math.floor(-x0/sc)-2),sy0=Math.max(0,Math.floor(-y0/sc)-2),sx1=Math.min(300,Math.ceil((GW-x0)/sc)+2),sy1=Math.min(300,Math.ceil((GH-y0)/sc)+2);
- if(x0<=0&&y0<=0&&x0+w>=GW&&y0+w>=GH){let all=true;for(let y=sy0;y<sy1&&all;y++){const r=y*300;for(let x=sx0;x<sx1;x++)if(maskD[r+x]!==255){all=false;break}}if(all)return}
+ FOGON=false;if(x0<=0&&y0<=0&&x0+w>=GW&&y0+w>=GH){let all=true;for(let y=sy0;y<sy1&&all;y++){const r=y*300;for(let x=sx0;x<sx1;x++)if(maskD[r+x]!==255){all=false;break}}if(all)return}
  fx.setTransform(1,0,0,1,0,0);fx.globalCompositeOperation='source-over';fx.clearRect(0,0,fogC.width,fogC.height);fx.setTransform(gd,0,0,gd,0,0);
  const src=cloud,T=512;const p=fx.createPattern(src,'repeat'),k=Math.max(.3,s*34/T);p.setTransform(new DOMMatrix([k,0,0,k,x0%(T*k),y0%(T*k)]));fx.fillStyle=p;fx.fillRect(0,0,GW,GH);
  fx.globalCompositeOperation='destination-out';fx.imageSmoothingEnabled=true;if(sx1>sx0&&sy1>sy0)fx.drawImage(mask,sx0,sy0,sx1-sx0,sy1-sy0,x0+sx0*sc,y0+sy0*sc,(sx1-sx0)*sc,(sy1-sy0)*sc);
- gctx.save();gctx.setTransform(1,0,0,1,0,0);gctx.drawImage(fogC,0,0);gctx.restore();
+ gctx.save();gctx.setTransform(1,0,0,1,0,0);gctx.drawImage(fogC,0,0);gctx.restore();FOGON=true;
 }
 let fogC=null,fx=null,GK='',GM=null;
 
@@ -829,7 +848,7 @@ function mini(){
 }
 function resize(){const r=$('map').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  PP=Math.max(W,H)*1.15;const vT=(H/2)*PP/(PP*CT-(H/2)*ST),kT=PP/(PP+vT*ST);GH=Math.ceil(2*vT+60);GW=Math.ceil(W/kT+60);gd=Math.min(1.5,dpr);
- gcv.width=Math.round(GW*gd);gcv.height=Math.round(GH*gd);GK='';Object.assign(gcv.style,{width:GW+'px',height:GH+'px',left:(W-GW)/2+'px',top:(H-GH)/2+'px',transform:`perspective(${PP}px) rotateX(${TILT}rad)`});need=true}
+ gcv.width=Math.round(GW*gd);gcv.height=Math.round(GH*gd);GK='';Object.assign(gcv.style,{width:GW+'px',height:GH+'px',left:(W-GW)/2+'px',top:(H-GH)/2+'px',transform:`perspective(${PP}px) rotateX(${TILT}rad)`});if(wcv){wcv.width=gcv.width;wcv.height=gcv.height;wcv.style.cssText=gcv.style.cssText}need=true}
 const minS=()=>.55,maxS=()=>44;
 function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
 function zoomAt(f,px,py){if(f>1&&cam.s>=maxS()-.01)return;zIn=0;const [wx,wy]=unPJ(px,py);cam.s*=f;clampCam();const [nx,ny]=unPJ(px,py);cam.x+=wx-nx;cam.y+=wy-ny;clampCam();need=true;closePop()}
@@ -888,7 +907,7 @@ function closePop(){const el=$('mpop');if(el)el.classList.remove('on')}
 
 function ui(){
  const root=$('map');
- root.innerHTML=`<canvas id="mgcv"></canvas><div class="msky"></div><canvas id="mcv"></canvas>
+ root.innerHTML=`<canvas id="mgcv"></canvas><canvas id="mwcv"></canvas><div class="msky"></div><canvas id="mcv"></canvas>
  <div class="mtop"><button class="mco" id="mco"><span id="mcoord"></span><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 15l6 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
  <div class="mmini" id="mmini"><canvas id="mmcv" width="150" height="150"></canvas></div>
  <div class="mfilter on" id="mfilter"><button class="mfh" id="mfh"><span>تصفية</span><b id="mfa">▲</b></button><div class="mfb" id="mfb">
@@ -900,7 +919,7 @@ function ui(){
  <button class="mral" id="mral"></button>
  <div class="mpop" id="mpop"></div>
  <div class="mgo" id="mgo"><div class="mgb"><b>انتقل إلى</b><label>X <input id="mgx" type="number" inputmode="numeric" min="0" max="${MS}"></label><label>Y <input id="mgy" type="number" inputmode="numeric" min="0" max="${MS}"></label><div class="btns"><button class="bt gold" id="mgc">إلغاء</button><button class="bt blue" id="mgk">انتقل</button></div></div></div>`;
- cv=$('mcv');ctx=cv.getContext('2d');gcv=$('mgcv');gctx=gcv.getContext('2d');mmCv=$('mmcv');
+ cv=$('mcv');ctx=cv.getContext('2d');gcv=$('mgcv');gctx=gcv.getContext('2d');wcv=$('mwcv');wctx=wcv.getContext('2d');mmCv=$('mmcv');
  $('mcity').onclick=leave;$('mral').onclick=rallyInfo;$('mmail').onclick=mailWin;mailBadge();$('mhome').onclick=()=>flyTo(WD.me.x,WD.me.y,Math.max(cam.s,30));
  $('mfh').onclick=()=>{fpOpen=!fpOpen;$('mfb').style.display=fpOpen?'':'none';$('mfa').textContent=fpOpen?'▲':'▼'};
  $('mfb').onchange=e=>{const f=e.target.dataset.f;if(f){filt[f]=e.target.checked;need=true}};

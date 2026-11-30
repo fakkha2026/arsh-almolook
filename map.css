@@ -36,7 +36,7 @@
 .mgb .bt{min-width:0;flex:1}
 /* زر الخريطة في المدينة */
 .fab.mapb{left:auto;right:18px}
-#mgcv{position:absolute;display:block;transform-origin:50% 50%;pointer-events:none}
+#mgcv,#mwcv{position:absolute;display:block;transform-origin:50% 50%;pointer-events:none}
 .msky{position:absolute;left:0;right:0;top:0;height:14%;background:linear-gradient(#e6f0f9,rgba(230,240,249,0));pointer-events:none}
 #mcv{background:none}
 
