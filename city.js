@@ -1642,7 +1642,7 @@ const raRk=r=>({5:'R5 · القائد',4:'R4 · نائب',3:'R3 · ضابط',2:'
 const RA_ERR={in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف',cond:'ما تنطبق عليك شروط التحالف',no_inv:'الدعوة انتهت',in_ally_t:'اللاعب داخل تحالف',not_found:'السيرفر ما تحدّث للحين، جرّب بعد دقايق'};
 const raErr=e=>RA_ERR[e&&e.message]||('صار خطأ: '+((e&&e.message)||e));
 async function raSrv(op,body){const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u)throw new Error('auth');const t=await u.getIdToken();
- const r=await fetch(RA_SRV+'/aly/'+op,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const r=await fetch(RA_SRV+'/aly/'+op,{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})}).finally(()=>clearTimeout(tm));const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
 /* ملفات الأعضاء العامة (الاسم والحضارة والقوة…) مع ذاكرة دقيقتين */
 async function raPub(uid){const c=RA.pubC[uid];if(c&&Date.now()-c.t<120e3)return c.d;const db=raDB();if(!db)return null;
  try{const s=await db.collection('pub').doc(uid).get();const d=s.exists?s.data():null;RA.pubC[uid]={t:Date.now(),d};return d}catch(e){return c?c.d:null}}
@@ -1695,10 +1695,11 @@ let raTry=0;async function raStart(){setTimeout(raInvWatch,500);const u=raUid(),
 /* ينتظر القبول: أول ما يصير له تحالف بملفه العام يدخل */
 function raWatch(){const db=raDB(),u=raUid();if(!db||!u||RA.w)return;RA.w=db.collection('pub').doc(u).onSnapshot(s=>{const d=s.exists?s.data():{};if(d.aid&&!RA.aid){RA.w();RA.w=null;raSub(d.aid);G.toast('🎉 انقبلت في التحالف!');RA.list=null;raRe()}},()=>{})}
 /* تحويل التحالف المحلي القديم لحقيقي (ويحفظ سبب الفشل عشان يبان بالإعدادات) */
-async function raConv(){const A=S&&S.ally;if(!A||A.aid||!A.nm)return;RA.cerr='';
- try{await CloudSave.claim('anames',A.nm);await CloudSave.claim('atags',A.tg);
+async function raConv(){const A=S&&S.ally;if(!A||A.aid||!A.nm||RA.cb)return;RA.cerr='';RA.cb=1;raRe();
+ const to=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
+ try{await to(CloudSave.claim('anames',A.nm).catch(()=>0),8000);await to(CloudSave.claim('atags',A.tg).catch(()=>0),8000);
   const j=await raSrv('create',{nm:A.nm,tg:A.tg});A.aid=j.aid;save();raSub(j.aid);G.toast('تحالفك صار حقيقي 🛡️ — يطلع بالبحث والأعضاء لاعبين حقيقيين')}
- catch(e){RA.cerr=raErr(e);G.toast('ما قدرت أحوّل تحالفك لحقيقي: '+RA.cerr)}raRe()}
+ catch(e){RA.cerr=e&&e.name==='AbortError'?'السيرفر ما رد، تأكد من النت وجرب مرة ثانية':raErr(e);G.toast('ما قدرت أحوّل تحالفك لحقيقي: '+RA.cerr)}RA.cb=0;raRe()}
 /* الدعوات اللي توصلني (لما ما عندي تحالف) */
 function raInvWatch(){const db=raDB(),u=raUid();if(!db||!u||RA.iw)return;RA.iw=db.collection('inv').doc(u).collection('a').onSnapshot(q=>{const was=(RA.invs||[]).length;RA.invs=[];q.forEach(d=>RA.invs.push(d.data()));if(RA.invs.length>was&&!(S&&S.ally))G.toast(`📨 وصلتك دعوة من تحالف [${RA.invs[RA.invs.length-1].tg}]`);raRe()},()=>{})}
 /* بيانات أي تحالف (للبطاقة من الخريطة) */
@@ -1778,7 +1779,7 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
      ${md==='cond'?`<div class="aform"><label>أقل مستوى قاعة<input id="amLv" type="number" inputmode="numeric" min="0" max="30" value="${M_.mlv|0}"></label><label>أقل قوة<input id="amPw" type="number" inputmode="numeric" min="0" value="${M_.mpw|0}"></label><button class="abt big" data-a="acond">حفظ الشروط</button></div>`:''}</div>`:'')
      +row('مغادرة التحالف',RA.myR===5?(A.mem.length?'القيادة تنتقل لأعلى رتبة بعدك':'أنت آخر واحد — التحالف ينحذف'):'تطلع من التحالف','غادر','data-a="leave"',0,'🚪');
    }else if(view==='set'){
-    h=(raUid()?row('⚠️ تحالفك للحين محلي','ما يطلع بالبحث وما ينفع فيه صلاحيات ولا دعوات'+(RA.cerr?'<br>السبب: '+escA(RA.cerr):''),'حوّله لحقيقي','data-a="raconv"',0,'🛡️'):'')+row('مغادرة التحالف','تطلع من التحالف وينحذف','غادر','data-a="leave"',0,'🚪');
+    h=(raUid()?row('⚠️ تحالفك للحين محلي','ما يطلع بالبحث وما ينفع فيه صلاحيات ولا دعوات'+(RA.cb?'<br>⏳ جاري التحويل… انتظر شوي':RA.cerr?'<br>❌ السبب: '+escA(RA.cerr):''),RA.cb?'جاري…':'حوّله لحقيقي','data-a="raconv"',RA.cb,'🛡️'):'')+row('مغادرة التحالف','تطلع من التحالف وينحذف','غادر','data-a="leave"',0,'🚪');
    }else{h=`<p class="anote">هذي الخانة نسويها بعدين <img class="tic lk" src="ic_lock.webp" alt=""></p>`}
   }}
  W.innerHTML=`<div class="abox" data-v="${view}" role="dialog" aria-label="${title}"><div class="ahead"><button class="aback" data-a="nav" data-v="${back}" aria-label="رجوع">➜</button><b>${title}</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">${h}</div></div>`;
