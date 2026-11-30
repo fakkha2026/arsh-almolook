@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>عرش الملوك — النسخة الجديدة (تجربة)</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#5f8a32;font-family:Cairo,Tahoma,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;left:8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#hud .box{pointer-events:auto;background:rgba(15,30,50,.82);color:#fff;border:1px solid #c9a24a;border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.6}
+#hud b{color:#ffd77a}#hud a{color:#9fd3ff}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+ <div class="box"><b>🧪 النسخة الجديدة — تجربة</b><br><span style="font-size:11.5px;color:#d7e2ee">إصبع: تحريك · إصبعين: تقريب</span></div>
+ <div class="box"><a href="../">↩️ اللعبة الأصلية</a></div>
+</div>
+<script>
+(()=>{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const K=40,ISO=0.58;            // وحدة الأرض بالبكسل، ونسبة الميلان (مقاسة من تصاميمك)
+let W=0,H=0,DPR=1;
+function rs(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;draw()}
+const cam={x:0,y:-150,z:Math.max(.35,Math.min(innerWidth/1050,innerHeight/650,1.2))};
+
+/* المباني: n = حجم القاعدة بالوحدات، cy = نص القاعدة في الصورة (من فوق)، x,y = مكانها بالأرض */
+const B=[
+ {f:'th.webp',  n:5,  cy:642, x:0,  y:0},
+ {f:'bar.webp', n:4.2,cy:429, x:1,  y:-8},
+ {f:'farm.webp',n:4,  cy:376, x:-8, y:1}
+];
+let left=B.length+1;const done=()=>{if(--left<=0)draw()};
+for(const b of B){b.im=new Image();b.im.onload=done;b.im.src=b.f}
+const gIm=new Image();let gPat=null;gIm.onload=()=>{gPat=ctx.createPattern(gIm,'repeat');done()};gIm.src='ground.webp';
+
+const iso=(x,y)=>[(x-y)*K,(x+y)*K*ISO];
+function draw(){
+ if(!W)return;
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#5f8a32';ctx.fillRect(0,0,W,H);
+ const z=cam.z,ox=W/2-cam.x*z,oy=H/2-cam.y*z;
+ /* الأرض: نقشتك ملفوفة ٤٥ ومايلة بنفس زاوية المباني */
+ if(gPat){ctx.setTransform(DPR*z,0,0,DPR*z,DPR*ox,DPR*oy);ctx.transform(K,K*ISO,-K,K*ISO,0,0);
+  const T=14;gPat.setTransform(new DOMMatrix().scale(T/gIm.width,T/gIm.height));ctx.fillStyle=gPat;ctx.fillRect(-300,-300,600,600)}
+ /* المباني بالترتيب: اللي ورا أول */
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ for(const b of [...B].sort((a,c)=>(a.x+a.y)-(c.x+c.y))){if(!b.im.complete||!b.im.naturalWidth)continue;
+  const [ix,iy]=iso(b.x,b.y),s=2*b.n*K/b.im.naturalWidth*z;
+  ctx.drawImage(b.im,ox+ix*z-b.im.naturalWidth/2*s,oy+iy*z-b.cy*s,b.im.naturalWidth*s,b.im.naturalHeight*s)}
+}
+/* التحريك والتقريب */
+const P=new Map();let pd=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});pd=0});
+const up=e=>{P.delete(e.pointerId);pd=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(P.size===1){cam.x-=dx/cam.z;cam.y-=dy/cam.z}
+ else if(P.size===2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)zoomAt(d/pd,(a.x+b.x)/2,(a.y+b.y)/2);pd=d}
+ draw()});
+function zoomAt(f,sx,sy){const z0=cam.z,z1=Math.max(.35,Math.min(2.5,z0*f));const wx=cam.x+(sx-W/2)/z0,wy=cam.y+(sy-H/2)/z0;cam.z=z1;cam.x=wx-(sx-W/2)/z1;cam.y=wy-(sy-H/2)/z1}
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);draw()},{passive:false});
+addEventListener('resize',rs);rs();
+})();
+</script>
+</body>
+</html>
