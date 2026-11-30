@@ -368,10 +368,10 @@ function scafSync(){const L=$('blds');if(!L)return;const want=new Set();
   e.style.cssText=`position:absolute;pointer-events:none;left:${x-w*.5}px;top:${y-h*.97}px;width:${w}px;height:${h}px;z-index:${Math.round((b.i+b.j+2*n)*10)+1};filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))`}
  L.querySelectorAll('.scf').forEach(e=>{if(!want.has(e.id))e.remove()})}
 /* مؤثرات اكتمال التطوير (كلها من تصميمه): وهج، لمعات، غبار، المبنى ينط، ورقم القوة يطير */
-function upFx(b,dp){try{const L=$('blds');if(!L||!b)return;const A=anchor(b),full=Math.max(60,A.y-A.top),hh=Math.max(140,Math.min(520,full)),cy=A.y-full*.5;
+function upFx(b,dp){try{const L=$('blds');if(!L||!b)return;const A=anchor(b),full=Math.max(60,A.y-A.top),hh=Math.max(120,Math.min(300,full)),cy=A.y-full*.5;
  const e=b!=='wall'&&L.querySelector(`.bld[data-id="${b.id}"]`);if(e){e.classList.remove('upb');void e.offsetWidth;e.classList.add('upb');setTimeout(()=>e.classList.remove('upb'),800)}
  let h='<img class="ug" src="fx_up_glow.webp" alt="">';
- for(let i=0;i<7;i++){const a=Math.random()*6.283,r=.25+Math.random()*.45;h+=`<img class="us" src="fx_up_star.webp" alt="" style="left:${(Math.cos(a)*r*hh).toFixed(0)}px;top:${(Math.sin(a)*r*hh*.75).toFixed(0)}px;animation-delay:${(.1+i*.11).toFixed(2)}s;--s:${(.55+Math.random()*.6).toFixed(2)}">`}
+ for(let i=0;i<5;i++){const a=Math.random()*6.283,r=.25+Math.random()*.45;h+=`<img class="us" src="fx_up_star.webp" alt="" style="left:${(Math.cos(a)*r*hh).toFixed(0)}px;top:${(Math.sin(a)*r*hh*.75).toFixed(0)}px;animation-delay:${(.1+i*.11).toFixed(2)}s;--s:${(.55+Math.random()*.6).toFixed(2)}">`}
   if(dp>0)h+=`<div class="upw" style="top:${(-full*.5-hh*.1).toFixed(0)}px"><img class="pl" src="ui_pw_plate.webp" alt=""><span><img src="ic_power.webp" alt="">+${fmt(Math.round(dp))}</span></div>`;
  const box=document.createElement('div');box.className='upfx';box.style.cssText=`left:${A.x}px;top:${cy}px;--h:${hh}px`;box.innerHTML=h;L.appendChild(box);setTimeout(()=>box.remove(),2600)}catch(er){}}
 function drawBlds(){ringSync();
@@ -1679,11 +1679,11 @@ function raGifts(){const A=S&&S.ally;if(!A||!A.aid)return;const me=raUid(),now=D
  for(const d of RA.gifts||[]){if(d.u===me||got.has(d.gid)||have.has(d.gid)||(d.t||0)+GIFT_EXP<=now)continue;A.gifts.push({id:d.gid,r:d.r|0,from:String(d.from||'حاكم'),why:String(d.why||''),at:d.t,exp:d.t+GIFT_EXP});n++}
  if(A.gifts.length>GIFT_MAX)A.gifts=A.gifts.slice(-GIFT_MAX);if(n){save();alyGiftRe();hud()}}
 /* أول ما يدخل: يشوف تحالفه الحقيقي من ملفه العام. التحالف القديم (المحلي) يتحول لحقيقي، والأعضاء الوهميين ينشالون */
-async function raStart(){const u=raUid(),db=raDB();if(!u||!db||!S)return;let p=null;
+let raTry=0;async function raStart(){const u=raUid(),db=raDB();if(!u||!db||!S){if(++raTry<60)setTimeout(raStart,3000);return}let p=null;
  try{const s=await db.collection('pub').doc(u).get();p=s.exists?s.data():{}}catch(e){setTimeout(raStart,15000);return}
  if(p.aid){raSub(p.aid);return}
  if(S.ally&&!S.ally.aid&&S.ally.nm){const A=S.ally;A.mem=[];A.cs=[];A.wr=[];A.er=[];A.gifts=[];A.sup={};save();
-  try{const j=await raSrv('create',{nm:A.nm,tg:A.tg});A.aid=j.aid;save();raSub(j.aid);G.toast('تحالفك صار حقيقي 🛡️ — الأعضاء الحين لاعبين حقيقيين')}catch(e){}
+  try{await CloudSave.claim('anames',A.nm);await CloudSave.claim('atags',A.tg);const j=await raSrv('create',{nm:A.nm,tg:A.tg});A.aid=j.aid;save();raSub(j.aid);G.toast('تحالفك صار حقيقي 🛡️ — الأعضاء الحين لاعبين حقيقيين')}catch(e){G.toast('ما قدرت أحوّل تحالفك لحقيقي: '+raErr(e));if(e&&/name_taken|tag_taken/.test(e.message)){S.ally=null;save();hud()}}
   return}
  if(S.ally&&S.ally.aid){S.ally=null;save();hud()}}
 /* قائمة التحالفات للانضمام */
