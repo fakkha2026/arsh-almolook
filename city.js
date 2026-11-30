@@ -358,7 +358,7 @@ function render(){
 }
 function bEl(b,ghost){
  palmV=(b.id||0)%3; const d=T[b.t],n=d.n,a=art(b.t,b.lv,civ.roof,b),bx=X(b.i+n,b.j+n),by=Y(b.i+n,b.j+n);
- const e=document.createElement('div');e.className='bld'+(ghost?' gh':'');e.dataset.id=b.id;
+ const e=document.createElement('div');e.className='bld'+(ghost?' gh':'')+(n>=8?' big':'');e.dataset.id=b.id;
  e.style.cssText=`left:${bx-a.W/2}px;top:${by-a.H}px;width:${a.W}px;height:${a.H}px;z-index:${(b.t==='road'||d.flr)&&!ghost?1:Math.round((b.i+b.j+2*n)*10)+(ghost?5000:0)}`;
  const F=n*TH,cx=a.W/2,cy=a.H-F/2,ha=a.W/2*.92,hb=F/2*.92,hh=(d.h||24)+(d.r||10)+(b.t==='th'?40:0);
  const poly=`${cx-ha}px ${cy}px,${cx}px ${cy+hb}px,${cx+ha}px ${cy}px,${cx+ha}px ${cy-hh}px,${cx}px ${cy-hb-hh}px,${cx-ha}px ${cy-hh}px`;

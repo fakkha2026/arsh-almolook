@@ -1069,3 +1069,7 @@ img.ph{filter:grayscale(1) brightness(.75) sepia(.3)}
 .upfx .upw span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4%;color:#ffe9a8;font:900 calc(var(--h)*.2)/1 Cairo,sans-serif;text-shadow:0 2px 4px #000c;direction:ltr}
 .upfx .upw span img{height:75%;width:auto}
 @keyframes upwA{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-110%)}100%{opacity:0;transform:translate(-50%,-160%)}}
+
+/* المباني الكبيرة: بدون ظل متوهج (الفلتر على صورة كبيرة وقت التكبير يملّي ذاكرة الآيفون ويطيّح اللعبة) */
+.bld.big.sel svg,.bld.big.sel img,.bld.big.gh svg,.bld.big.gh img,.bld.big.gh .ic,.bld.big.gh.bad svg,.bld.big.gh.bad .ic{filter:none!important}
+.bld.big.gh{opacity:.85}.bld.big.gh.bad{opacity:.45}
