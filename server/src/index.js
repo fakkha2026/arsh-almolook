@@ -107,11 +107,11 @@ function ring(cx, cy, maxR) {
   return out;
 }
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-async function place(env, uid, want, old, avoid, extra, exact) {
+async function place(env, uid, want, old, avoid, extra, exact, near) {
   const tries = [];
-  if (want) for (const c of ring(want[0], want[1], exact ? 0 : 6)) tries.push(c);
-  if (!exact) for (let i = 0; i < 40; i++) { const c = [rnd(Math.ceil(ZONE.x0 / CELL), Math.floor((ZONE.x1 - CELL / 2) / CELL)), rnd(Math.ceil(ZONE.y0 / CELL), Math.floor((ZONE.y1 - CELL / 2) / CELL))]; if (!avoid || Math.hypot(ctr(c[0]) - avoid[0], ctr(c[1]) - avoid[1]) >= 40) tries.push(c); }
-  if (!exact) for (let i = 0; i < 40; i++) tries.push([rnd(2, MS / CELL - 3), rnd(2, MS / CELL - 3)]);
+  if (want) for (const c of ring(want[0], want[1], exact ? 0 : near ? 4 : 6)) tries.push(c);
+  if (!exact && !near) for (let i = 0; i < 40; i++) { const c = [rnd(Math.ceil(ZONE.x0 / CELL), Math.floor((ZONE.x1 - CELL / 2) / CELL)), rnd(Math.ceil(ZONE.y0 / CELL), Math.floor((ZONE.y1 - CELL / 2) / CELL))]; if (!avoid || Math.hypot(ctr(c[0]) - avoid[0], ctr(c[1]) - avoid[1]) >= 40) tries.push(c); }
+  if (!exact && !near) for (let i = 0; i < 40; i++) tries.push([rnd(2, MS / CELL - 3), rnd(2, MS / CELL - 3)]);
   const seen = new Set();
   for (const [cx, cy] of tries) {
     const k = ckey(cx, cy); if (seen.has(k) || !okCell(cx, cy)) continue; seen.add(k);
@@ -148,7 +148,7 @@ async function apiHome(env, uid, b) {
 }
 /* النقل: adv متقدم (يختار المكان) أو rnd عشوائي. يستهلك أداة، ولو ما عنده يدفع جواهر (pay) */
 async function apiMove(env, uid, b) {
-  const mode = b.mode === 'adv' ? 'adv' : 'rnd', f = mode === 'adv' ? 'tpA' : 'tpR';
+  const near = b.mode === 'near', mode = b.mode === 'adv' || near ? 'adv' : 'rnd', f = mode === 'adv' ? 'tpA' : 'tpR';
   const d = await inv(env, uid), have = d[f] | 0;
   if (have <= 0 && !b.pay) throw new Error('no_item');
   const h = await myCell(env, uid);
@@ -156,12 +156,12 @@ async function apiMove(env, uid, b) {
   if (mode === 'adv') {
     if (!Number.isFinite(b.x) || !Number.isFinite(b.y)) throw new Error('no_target');
     want = cellOf(b.x, b.y); if (!okCell(want[0], want[1])) throw new Error('bad_target');
-    if (h && h.k === ckey(want[0], want[1])) throw new Error('same');
+    if (h && h.k === ckey(want[0], want[1]) && !near) throw new Error('same');
   }
   /* نخصم الأداة بنفس الكتابة اللي تحجز المكان (لو فشل الحجز ما ينخصم شي) */
   const extra = have > 0 ? [wSet('srv/' + uid, { [f]: have - 1 }, [f], { updateTime: d._t })] : [];
-  const got = await place(env, uid, want, h ? h.k : null, mode === 'rnd' && h ? [h.x, h.y] : null, extra, mode === 'adv');
-  if (!got) throw new Error(mode === 'adv' ? 'taken' : 'full');
+  const got = await place(env, uid, want, h ? h.k : null, mode === 'rnd' && h ? [h.x, h.y] : null, extra, mode === 'adv' && !near, near);
+  if (!got) throw new Error(near ? 'no_near' : mode === 'adv' ? 'taken' : 'full');
   const left = { tpA: d.tpA | 0, tpR: d.tpR | 0 }; if (have > 0) left[f] = have - 1;
   return { x: got.x, y: got.y, used: have > 0 ? 'item' : 'gems', ...left };
 }
@@ -204,7 +204,8 @@ async function apiAly(env, uid, op, b) {
     const n1 = await getDoc(env, 'anames/' + norm(nm)), n2 = await getDoc(env, 'atags/' + norm(tg));
     if (!n1 || n1.uid !== uid) throw new Error('name_taken');
     if (!n2 || n2.uid !== uid) throw new Error('tag_taken');
-    const aid = aidNew(), A = { nm, tg, lead: uid, n: 1, c: now, open: true };
+    const pub0 = await getDoc(env, 'pub/' + uid) || {};
+    const aid = aidNew(), A = { nm, tg, lead: uid, n: 1, c: now, open: false, mode: 'req', mlv: 0, mpw: 0, pw: pub0.pw | 0 };
     await commit(env, [wSet('alliances/' + aid, A, null, { exists: false }), wSet(`alliances/${aid}/mem/${uid}`, { r: 5, j: now }), pubAly(uid, aid, 5, A)]);
     return { aid };
   }
@@ -212,7 +213,9 @@ async function apiAly(env, uid, op, b) {
     const aid = String(b.aid || ''); if (!aid) throw new Error('no_ally');
     if (await myAly(env, uid)) throw new Error('in_ally');
     const a = await getDoc(env, 'alliances/' + aid, true); if (!a) throw new Error('no_ally');
-    if (!a.open) { await commit(env, [wSet(`alliances/${aid}/req/${uid}`, { t: now })]); return { req: 1 }; }
+    const mode = a.mode || (a.open ? 'open' : 'req');
+    if (mode === 'req') { await commit(env, [wSet(`alliances/${aid}/req/${uid}`, { t: now })]); return { req: 1 }; }
+    if (mode === 'cond') { const p = await getDoc(env, 'pub/' + uid) || {}; if ((p.th | 0) < (a.mlv | 0) || (p.pw | 0) < (a.mpw | 0)) throw new Error('cond'); }
     if ((a.n | 0) >= AMAX) throw new Error('full');
     const ok = await commit(env, [wSet('alliances/' + aid, { n: (a.n | 0) + 1 }, ['n'], { updateTime: a._t }), wSet(`alliances/${aid}/mem/${uid}`, { r: 1, j: now }), wDel(`alliances/${aid}/req/${uid}`), pubAly(uid, aid, 1, a)]);
     if (!ok) throw new Error('busy');
@@ -306,9 +309,19 @@ async function apiAly(env, uid, op, b) {
     await commit(env, [wSet(`alliances/${aid}/gifts/${gid}`, { gid, r, why, from: String(pub.nm || 'حاكم').slice(0, 20), u: uid, t: now }), wSet('srv/' + uid, { gq: [...q, now] }, ['gq']), ...old.map(d => wDel(`alliances/${aid}/gifts/${d.id}`))]);
     return { gid };
   }
+  if (op === 'pw') {
+    if (a.pwAt && now - a.pwAt < 5 * 60e3) return { pw: a.pw | 0 };
+    const M = await listIds(env, `alliances/${aid}/mem`);
+    let pw = 0; for (const m of M) { const p = await getDoc(env, 'pub/' + m.id); pw += (p && p.pw) | 0; }
+    await commit(env, [wSet('alliances/' + aid, { pw, pwAt: now, n: M.length }, ['pw', 'pwAt', 'n'])]);
+    return { pw };
+  }
   if (op === 'set') {
     if (r < 4) throw new Error('rank');
     const p = {}; if (typeof b.open === 'boolean') p.open = b.open; if (typeof b.ds === 'string') p.ds = b.ds.slice(0, 200);
+    if (['open', 'cond', 'req'].includes(b.mode)) { p.mode = b.mode; p.open = b.mode !== 'req'; }
+    if (Number.isFinite(b.mlv)) p.mlv = Math.max(0, Math.min(30, b.mlv | 0));
+    if (Number.isFinite(b.mpw)) p.mpw = Math.max(0, Math.min(2e9, Math.round(b.mpw)));
     if (!Object.keys(p).length) return {};
     await commit(env, [wSet('alliances/' + aid, p, Object.keys(p))]); return {};
   }

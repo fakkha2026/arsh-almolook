@@ -969,7 +969,7 @@ function closePop(){const el=$('mpop');if(el)el.classList.remove('on')}
 function ui(){
  const root=$('map');
  root.innerHTML=`<canvas id="mgcv"></canvas><canvas id="mwcv"></canvas><div class="msky"></div><canvas id="mcv"></canvas>
- <div class="mtop"><button class="mco" id="mco"><span id="mcoord"></span><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 15l6 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+ <div class="mtop"><button class="mco" id="mco"><span id="mcoord"></span><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 15l6 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button><button class="mco mfr" id="mfr" aria-label="بحث عن صديق">👤🔍</button></div>
  <div class="mmini" id="mmini"><canvas id="mmcv" width="150" height="150"></canvas></div>
  <div class="mfilter on" id="mfilter"><button class="mfh" id="mfh"><span>تصفية</span><b id="mfa">▲</b></button><div class="mfb" id="mfb">
   ${[['ally','تحالف'],['exp','اكتشاف'],['res','موارد'],['mark','علامات'],['bar','معقل بربري']].map(([k,n])=>`<label class="mfc"><input type="checkbox" data-f="${k}" ${filt[k]?'checked':''}><i></i>${n}</label>`).join('')}
@@ -979,6 +979,9 @@ function ui(){
  <button class="mbtn mail" id="mmail" aria-label="الرسائل"><img class="bti" src="bt_mail.webp" alt=""><i id="mmb"></i></button>
  <button class="mral" id="mral"></button>
  <div class="mpop" id="mpop"></div><div id="mside"></div>
+ <div class="mgo" id="mfs"><div class="mgb mfsb"><b>🔍 بحث عن صديق</b><div class="mfsr"><input id="mfn" maxlength="24" placeholder="اسم الحاكم" autocomplete="off"><button class="bt blue" id="mfk">بحث</button></div>
+  <div id="mfres"></div><div class="mfsr"><label>X <input id="mfx" type="number" inputmode="numeric" min="0" max="${MS}"></label><label>Y <input id="mfy" type="number" inputmode="numeric" min="0" max="${MS}"></label><button class="bt blue" id="mfg">روح</button></div>
+  <div class="btns"><button class="bt gold" id="mfc">إغلاق</button></div></div></div>
  <div class="mgo" id="mgo"><div class="mgb"><b>انتقل إلى</b><label>X <input id="mgx" type="number" inputmode="numeric" min="0" max="${MS}"></label><label>Y <input id="mgy" type="number" inputmode="numeric" min="0" max="${MS}"></label><div class="btns"><button class="bt gold" id="mgc">إلغاء</button><button class="bt blue" id="mgk">انتقل</button></div></div></div>`;
  cv=$('mcv');ctx=cv.getContext('2d');gcv=$('mgcv');gctx=gcv.getContext('2d');$('mside').addEventListener('click',sideClick);wcv=$('mwcv');wctx=wcv.getContext('2d');mmCv=$('mmcv');
  $('mcity').onclick=leave;$('mral').onclick=rallyInfo;$('mmail').onclick=mailWin;mailBadge();$('mhome').onclick=()=>flyTo(WD.me.x,WD.me.y,Math.max(cam.s,30));
@@ -986,6 +989,22 @@ function ui(){
  $('mfb').onchange=e=>{const f=e.target.dataset.f;if(f){filt[f]=e.target.checked;need=true}};
  $('mco').onclick=()=>{$('mgx').value=Math.round(cam.x);$('mgy').value=Math.round(cam.y);$('mgo').classList.add('on')};
  $('mgc').onclick=()=>$('mgo').classList.remove('on');
+ /* البحث عن صديق: بالاسم (الأسماء ما تتكرر) أو بالإحداثيات، وتقدر تروح له أو تنقل مدينتك جنبه */
+ $('mfr').onclick=()=>{$('mfs').classList.add('on');$('mfres').innerHTML='';$('mfx').value='';$('mfy').value=''};
+ $('mfc').onclick=()=>$('mfs').classList.remove('on');
+ $('mfg').onclick=()=>{const x=+$('mfx').value,y=+$('mfy').value;if(!(x>=0&&y>=0&&x<=MS&&y<=MS))return G.toast('اكتب X و Y صح (٠–'+MS+')');$('mfs').classList.remove('on');flyTo(x,y,Math.max(cam.s,20))};
+ const fsearch=async()=>{const v=($('mfn').value||'').trim(),R=$('mfres');if(v.length<2)return G.toast('اكتب الاسم');R.innerHTML='<p class="mrp">جاري البحث…</p>';
+  try{const db=firebase.firestore(),k=window.CloudSave&&CloudSave.norm?CloudSave.norm(v):v;const n=await db.collection('names').doc(k).get();
+   if(!n.exists){R.innerHTML='<p class="mrp">ما لقيت حاكم بهالاسم ❌</p>';return}const uid=n.data().uid,me=CloudSave.uid&&CloudSave.uid();
+   const ps=await db.collection('pub').doc(uid).get(),p=ps.exists?ps.data():null;if(!p||!(p.x>0)){R.innerHTML='<p class="mrp">الحاكم موجود بس ما له مكان بالخريطة للحين</p>';return}
+   const C=(G.CIVS||[]).find(c=>c.id===p.civ)||{nm:''};
+   R.innerHTML=`<div class="mfcard"><img src="ban_${esc(p.civ||'ar')}.webp" alt=""><div><b>${p.al?'['+esc(p.al)+'] ':''}${esc(p.nm||v)}</b><small>${esc(C.nm)} · قاعة ${p.th|0||1} · قوة ${(p.pw|0).toLocaleString('en')}</small><small>📍 X:${Math.round(p.x)} Y:${Math.round(p.y)}</small></div></div>
+    <div class="btns"><button class="bt blue" data-fg="${p.x},${p.y}">👁️ روح له</button>${uid===me?'':`<button class="bt gold" data-ft="${p.x},${p.y}">🤝 انقل جنبه <small>${(INV.tpA|0)>0?'(عندك '+(INV.tpA|0)+')':TP_PRICE.adv.toLocaleString('en')+' 💎'}</small></button>`}</div>`;
+   R.onclick=async e=>{const g=e.target.closest('[data-fg]'),t=e.target.closest('[data-ft]');
+    if(g){const [x,y]=g.dataset.fg.split(',').map(Number);$('mfs').classList.remove('on');flyTo(x,y,Math.max(cam.s,20))}
+    if(t){t.disabled=true;const [x,y]=t.dataset.ft.split(',').map(Number);const ok=await tele('near',x,y);if(ok)$('mfs').classList.remove('on');else t.disabled=false}}}
+  catch(e){R.innerHTML='<p class="mrp">ما قدرت أبحث، تأكد من الاتصال</p>'}};
+ $('mfk').onclick=fsearch;$('mfn').onkeydown=e=>{if(e.key==='Enter')fsearch()};
  $('mgk').onclick=()=>{const x=+$('mgx').value,y=+$('mgy').value;$('mgo').classList.remove('on');if(x>=0&&y>=0&&x<=MS&&y<=MS)flyTo(x,y,Math.max(cam.s,20))};
  addEventListener('resize',()=>{if(on)resize()});
  bind();
@@ -1018,14 +1037,14 @@ function tpFxDraw(){const F=TPFX;if(!F)return;const t=performance.now()-F.t0,sz=
  if(F.moved&&t>1800&&t<3200){const im=img('fx_tp_beam.webp');if(ready(im)){const [X,Y,k]=PJ(F.n.x,F.n.y),q=(t-1800)/1400,a=q<.2?q/.2:q>.6?Math.max(0,(1-q)/.4):1,w=sz*k*.8,h=Math.min(Y+w*.2,H*.9),drop=Math.min(1,q/.25);ctx.globalAlpha=a;ctx.drawImage(im,X-w/2,Y+w*.12-h*drop,w,h*drop)}}
  ctx.restore();}
 const awayAny=()=>MARCHES.length>0||(window.City&&City.busy&&City.busy());
-async function tele(mode,tx,ty){if(!P)P=loadMap();if(!P)return false;mode=mode==='adv'?'adv':'rnd';
+async function tele(mode,tx,ty){if(!P)P=loadMap();if(!P)return false;const near=mode==='near';mode=mode==='adv'||near?'adv':'rnd';
  if(awayAny()){G.toast('رجّع جيوشك للمدينة أول');return false}
  if(!homeOk)await realSync(true);
  const f=mode==='adv'?'tpA':'tpR',pay=(INV[f]|0)<=0,cost=TP_PRICE[mode];
  if(pay&&!(window.City&&City.pay&&City.pay(cost)))return false;
- try{const j=await srv('/move',{mode,x:tx>0?Math.round(tx):undefined,y:ty>0?Math.round(ty):undefined,pay});INV={tpA:j.tpA|0,tpR:j.tpR|0};homeOk=true;realAt=0;TPG=null;
+ try{const j=await srv('/move',{mode:near?'near':mode,x:tx>0?Math.round(tx):undefined,y:ty>0?Math.round(ty):undefined,pay});INV={tpA:j.tpA|0,tpR:j.tpR|0};homeOk=true;realAt=0;TPG=null;
   if(on&&!MARCHES.length&&WD){tpFx(j.x,j.y)}else{setHome(j.x,j.y);WD=null}
-  G.toast(mode==='adv'?'📍 انتقلت مدينتك للمكان اللي اخترته':'🎲 انتقلت مدينتك لمكان عشوائي');return true}
- catch(e){if(pay&&window.City&&City.refund)City.refund(cost);const m={taken:'المكان محجوز للاعب ثاني، اختر مكان ثاني',no_item:'ما عندك أداة نقل',same:'هذا مكانك الحين',bad_target:'ما ينفع تنتقل هنا',full:'ما لقيت مكان فاضي'}[e.message];G.toast(m||('ما قدرت أنقل المدينة: '+e.message));return false}}
+  G.toast(near?'🤝 انتقلت مدينتك جنب صديقك':mode==='adv'?'📍 انتقلت مدينتك للمكان اللي اخترته':'🎲 انتقلت مدينتك لمكان عشوائي');return true}
+ catch(e){if(pay&&window.City&&City.refund)City.refund(cost);const m={taken:'المكان محجوز للاعب ثاني، اختر مكان ثاني',no_item:'ما عندك أداة نقل',same:'هذا مكانك الحين',bad_target:'ما ينفع تنتقل هنا',full:'ما لقيت مكان فاضي',no_near:'ما فيه مكان فاضي قريب منه، جرّب بعدين'}[e.message];G.toast(m||('ما قدرت أنقل المدينة: '+e.message));return false}}
 window.WMap={tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{fogOff:()=>{maskD.fill(255);const m=mask.getContext("2d");m.fillStyle="#000";m.fillRect(0,0,300,300);GK=null;need=true},wf:()=>wfList(),mt:()=>mtList(),pc:()=>pcList(),pc:()=>pcList(),tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
 }
