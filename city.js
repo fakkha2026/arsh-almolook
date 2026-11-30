@@ -1683,7 +1683,7 @@ let raTry=0;async function raStart(){const u=raUid(),db=raDB();if(!u||!db||!S){i
  try{const s=await db.collection('pub').doc(u).get();p=s.exists?s.data():{}}catch(e){setTimeout(raStart,15000);return}
  if(p.aid){raSub(p.aid);return}
  if(S.ally&&!S.ally.aid&&S.ally.nm){const A=S.ally;A.mem=[];A.cs=[];A.wr=[];A.er=[];A.gifts=[];A.sup={};save();
-  try{await CloudSave.claim('anames',A.nm);await CloudSave.claim('atags',A.tg);const j=await raSrv('create',{nm:A.nm,tg:A.tg});A.aid=j.aid;save();raSub(j.aid);G.toast('تحالفك صار حقيقي 🛡️ — الأعضاء الحين لاعبين حقيقيين')}catch(e){G.toast('ما قدرت أحوّل تحالفك لحقيقي: '+raErr(e));if(e&&/name_taken|tag_taken/.test(e.message)){S.ally=null;save();hud()}}
+  try{await CloudSave.claim('anames',A.nm);await CloudSave.claim('atags',A.tg);const j=await raSrv('create',{nm:A.nm,tg:A.tg});A.aid=j.aid;save();raSub(j.aid);G.toast('تحالفك صار حقيقي 🛡️ — الأعضاء الحين لاعبين حقيقيين')}catch(e){G.toast('ما قدرت أحوّل تحالفك لحقيقي: '+raErr(e))}
   return}
  if(S.ally&&S.ally.aid){S.ally=null;save();hud()}}
 /* قائمة التحالفات للانضمام */
