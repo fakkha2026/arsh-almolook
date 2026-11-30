@@ -368,12 +368,16 @@ function scafSync(){const L=$('blds');if(!L)return;const want=new Set();
   e.style.cssText=`position:absolute;pointer-events:none;left:${x-w*.5}px;top:${y-h*.97}px;width:${w}px;height:${h}px;z-index:${Math.round((b.i+b.j+2*n)*10)+1};filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))`}
  L.querySelectorAll('.scf').forEach(e=>{if(!want.has(e.id))e.remove()})}
 /* مؤثرات اكتمال التطوير (كلها من تصميمه): وهج، لمعات، غبار، المبنى ينط، ورقم القوة يطير */
-function upFx(b,dp){try{const L=$('blds');if(!L||!b)return;const A=anchor(b),full=Math.max(60,A.y-A.top),hh=Math.max(120,Math.min(300,full)),cy=A.y-full*.5;
- const e=b!=='wall'&&L.querySelector(`.bld[data-id="${b.id}"]`);if(e){e.classList.remove('upb');void e.offsetWidth;e.classList.add('upb');setTimeout(()=>e.classList.remove('upb'),800)}
+function upFx(b,dp){try{const L=$('blds');if(!L||!b)return;
+ /* المؤثرات تنرسم فوق الشاشة (برا عالم المدينة الكبير) عشان ما تثقّل ذاكرة الجوال */
+ const e=b!=='wall'&&L.querySelector(`.bld[data-id="${b.id}"]`);let r=e?e.getBoundingClientRect():null;
+ if(!r||!r.width){const v=$('cvp')||document.body,q=v.getBoundingClientRect();r={left:q.left+q.width*.35,top:q.top+q.height*.3,width:q.width*.3,height:q.height*.3}}
+ const hh=Math.max(90,Math.min(240,r.height*.8)),cx=r.left+r.width/2,cy=r.top+r.height*.45;
+ if(e){e.classList.remove('upb');void e.offsetWidth;e.classList.add('upb');setTimeout(()=>e.classList.remove('upb'),800)}
  let h='<img class="ug" src="fx_up_glow.webp" alt="">';
- for(let i=0;i<5;i++){const a=Math.random()*6.283,r=.25+Math.random()*.45;h+=`<img class="us" src="fx_up_star.webp" alt="" style="left:${(Math.cos(a)*r*hh).toFixed(0)}px;top:${(Math.sin(a)*r*hh*.75).toFixed(0)}px;animation-delay:${(.1+i*.11).toFixed(2)}s;--s:${(.55+Math.random()*.6).toFixed(2)}">`}
-  if(dp>0)h+=`<div class="upw" style="top:${(-full*.5-hh*.1).toFixed(0)}px"><img class="pl" src="ui_pw_plate.webp" alt=""><span><img src="ic_power.webp" alt="">+${fmt(Math.round(dp))}</span></div>`;
- const box=document.createElement('div');box.className='upfx';box.style.cssText=`left:${A.x}px;top:${cy}px;--h:${hh}px`;box.innerHTML=h;L.appendChild(box);setTimeout(()=>box.remove(),2600)}catch(er){}}
+ for(let i=0;i<5;i++){const a=Math.random()*6.283,rr=.25+Math.random()*.45;h+=`<img class="us" src="fx_up_star.webp" alt="" style="left:${(Math.cos(a)*rr*hh).toFixed(0)}px;top:${(Math.sin(a)*rr*hh*.75).toFixed(0)}px;animation-delay:${(.1+i*.11).toFixed(2)}s;--s:${(.55+Math.random()*.6).toFixed(2)}">`}
+ if(dp>0)h+=`<div class="upw" style="top:${(-hh*.6).toFixed(0)}px"><img class="pl" src="ui_pw_plate.webp" alt=""><span><img src="ic_power.webp" alt="">+${fmt(Math.round(dp))}</span></div>`;
+ const box=document.createElement('div');box.className='upfx';box.style.cssText=`position:fixed;left:${cx.toFixed(0)}px;top:${cy.toFixed(0)}px;--h:${hh.toFixed(0)}px`;box.innerHTML=h;document.body.appendChild(box);setTimeout(()=>box.remove(),2600)}catch(er){}}
 function drawBlds(){ringSync();
  const L=$('blds');if(!L)return;L.innerHTML='';
  for(const b of S.blds){if(place&&place.mv===b)continue;const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
