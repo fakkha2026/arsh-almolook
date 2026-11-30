@@ -221,9 +221,28 @@ async function apiAly(env, uid, op, b) {
     if (!ok) throw new Error('busy');
     return { aid };
   }
+  /* قبول دعوة: يدخل التحالف على طول بدون شروط */
+  if (op === 'accinv') {
+    const aid = String(b.aid || ''); if (!aid) throw new Error('no_ally');
+    const inv = await getDoc(env, `inv/${uid}/a/${aid}`); if (!inv) throw new Error('no_inv');
+    if (await myAly(env, uid)) throw new Error('in_ally');
+    const a = await getDoc(env, 'alliances/' + aid, true); if (!a) { await commit(env, [wDel(`inv/${uid}/a/${aid}`)]); throw new Error('no_ally'); }
+    if ((a.n | 0) >= AMAX) throw new Error('full');
+    const ok = await commit(env, [wSet('alliances/' + aid, { n: (a.n | 0) + 1 }, ['n'], { updateTime: a._t }), wSet(`alliances/${aid}/mem/${uid}`, { r: 1, j: now }), wDel(`alliances/${aid}/req/${uid}`), wDel(`inv/${uid}/a/${aid}`), pubAly(uid, aid, 1, a)]);
+    if (!ok) throw new Error('busy'); return { aid };
+  }
   if (op === 'unreq') { const aid = String(b.aid || ''); if (aid) await commit(env, [wDel(`alliances/${aid}/req/${uid}`)]); return {}; }
   const me = await myAly(env, uid); if (!me) throw new Error('no_ally');
   const { aid, a, r } = me;
+  /* دعوة لاعب (القائد والنواب) */
+  if (op === 'invite') {
+    if (r < 4) throw new Error('rank');
+    const u = String(b.u || ''); if (!u || u === uid) throw new Error('self');
+    if (await myAly(env, u)) throw new Error('in_ally_t');
+    const pub = await getDoc(env, 'pub/' + uid) || {};
+    await commit(env, [wSet(`inv/${u}/a/${aid}`, { aid, nm: a.nm, tg: a.tg, from: String(pub.nm || 'حاكم').slice(0, 20), t: now })]);
+    return {};
+  }
   if (op === 'accept' || op === 'reject') {
     if (r < 4) throw new Error('rank');
     const u = String(b.u || ''); const q = await getDoc(env, `alliances/${aid}/req/${u}`); if (!q) throw new Error('no_req');

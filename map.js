@@ -40,8 +40,8 @@ async function realSync(force){if(!P)P=loadMap();if(realBusy||!P)return false;if
  try{const me=window.CloudSave&&CloudSave.uid&&CloudSave.uid();if(!me)return false;
   if(!homeOk){const j=await srv('/home',{x:P.home[0],y:P.home[1]});INV={tpA:j.tpA|0,tpR:j.tpR|0};if(setHome(j.x,j.y))changed=true;homeOk=true}
   const q=await firebase.firestore().collection('pub').where('x','>',0).limit(400).get(),now=Date.now();
-  const L=[];q.forEach(d=>{const p=d.data();if(d.id===me||!(p.x>0&&p.y>0))return;L.push({uid:d.id,x:p.x,y:p.y,nm:String(p.nm||'حاكم').slice(0,20),civ:G.CIVS.some(c=>c.id===p.civ)?p.civ:'ar',lv:Math.max(1,Math.min(25,p.th|0||1)),pw:p.pw|0,sh:(p.sh|0)>now,al:p.al||'',an:p.an||'',vip:p.vip|0})});
-  L.sort((a,b)=>a.uid<b.uid?-1:1);const k=L.map(p=>p.uid+p.x+'_'+p.y+(p.sh?1:0)).join('|');if(k!==realKey){realKey=k;REAL=L;changed=true}realAt=now}
+  const L=[];q.forEach(d=>{const p=d.data();if(d.id===me||!(p.x>0&&p.y>0))return;L.push({uid:d.id,x:p.x,y:p.y,nm:String(p.nm||'حاكم').slice(0,20),civ:G.CIVS.some(c=>c.id===p.civ)?p.civ:'ar',lv:Math.max(1,Math.min(25,p.th|0||1)),pw:p.pw|0,sh:(p.sh|0)>now,al:p.al||'',an:p.an||'',aid:p.aid||'',vip:p.vip|0})});
+  L.sort((a,b)=>a.uid<b.uid?-1:1);const k=L.map(p=>p.uid+p.x+'_'+p.y+(p.sh?1:0)+p.aid).join('|');if(k!==realKey){realKey=k;REAL=L;changed=true}realAt=now}
  catch(e){}finally{realBusy=false}return changed}
 
 /* ---------- بناء العالم ---------- */
@@ -54,7 +54,7 @@ function build(){
  const free=(x,y,d)=>{if(x<4||y<4||x>MS-4||y>MS-4)return false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.hypot(o.x-x,o.y-y)<d)return false}
   if(Math.abs(x%REG)<3||Math.abs(x%REG)>REG-3||Math.abs(y%REG)<3||Math.abs(y%REG)>REG-3)return false;if(mtHit(x,y,d*.5+1.5))return false;return true};
  const H=P.home;const me={k:'me',x:H[0],y:H[1]};put(me);
- const reals=[];for(const p of REAL){if(Math.hypot(p.x-H[0],p.y-H[1])<4)continue;const o={k:'city',real:1,uid:p.uid,x:p.x,y:p.y,lv:p.lv,civ:p.civ,nm:p.nm,sh:p.sh,pw:p.pw,al:p.al,an:p.an};cities.push(o);put(o);reals.push(o)}
+ const reals=[];for(const p of REAL){if(Math.hypot(p.x-H[0],p.y-H[1])<4)continue;const o={k:'city',real:1,uid:p.uid,x:p.x,y:p.y,lv:p.lv,civ:p.civ,nm:p.nm,sh:p.sh,pw:p.pw,al:p.al,an:p.an,aid:p.aid};cities.push(o);put(o);reals.push(o)}
  const civs=['fr','es','mn','ar','vk'];
  const nm=()=>{const n=238400000+Math.floor(r()*99999);const t=r();return t<.45?'الحاكم'+n:t<.6?'حاكم'+n:t<.75?'Governor'+n:t<.88?'Vali'+n:'Gobernador'+n};
  const city=(x,y)=>{if(Math.hypot(x-H[0],y-H[1])<11)return;const lvv=2+Math.floor(r()*r()*9);const o={k:'city',x,y,lv:lvv,civ:civs[Math.floor(r()*5)],nm:nm(),sh:lvv<=6||r()<.4,pw:lvv*900+Math.floor(r()*2000)};cities.push(o);put(o)};
@@ -947,14 +947,24 @@ const RN={food:'حقل قمح',wood:'غابة خشب',stone:'محجر حجر',go
 function pop(o,x,y){
  if(o.k==='afort'||o.k==='aflag'){const f=o.ref,now=Date.now(),el=$('mpop');el.style.width='min(260px,calc(90*var(--vw)))';el.oninput=null;el.innerHTML=`<div class="mpt"><div><b>${o.k==='afort'?'🏰 حصن التحالف':'🚩 راية التحالف'}</b><small>X:${Math.round(f.x)} Y:${Math.round(f.y)}</small></div></div><div class="mpr"><span>الحالة</span><b>${f.st==='done'?'مكتمل':'ينبني · باقي '+mmss(f.end-now)}</b></div><div class="mpr"><span>الأرض</span><b>نصف قطر ${o.k==='afort'?TR_F:TR_G}</b></div>`;el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';el.onclick=null;return}
  const C=o.k==='city'?G.CIVS.find(c=>c.id===o.civ):null;let h='';
- if(o.k==='city'&&o.real)h=`<div class="mpt"><img src="ban_${o.civ}.webp" alt=""><div><b>👤 ${esc(o.nm)}</b><small>${esc(C.nm)} · قاعة ${o.lv}</small></div></div>${o.al?`<div class="mpr"><span>التحالف</span><b>[${esc(o.al)}] ${esc(o.an)}</b></div>`:''}<div class="mpr"><span>القوة</span><b>${(o.pw|0).toLocaleString('en')}</b></div>${o.sh?'<div class="mpr"><span>🛡️ درع السلام</span><b>محمية</b></div>':''}<div class="mpr"><span>⚔️ الهجوم على اللاعبين</span><b>ينفتح قريب</b></div><div class="mbb"><button class="bt" data-x="spy">🔍 تجسس</button></div>`;
+ if(o.k==='city'&&o.real)h=`<div class="mpt"><img src="ban_${o.civ}.webp" alt=""><div><b>👤 ${esc(o.nm)}</b><small>${esc(C.nm)} · قاعة ${o.lv}</small></div></div>${o.al?`<div class="mpr mpal" data-x="aly"><span>التحالف</span><b>[${esc(o.al)}] ${esc(o.an)} ›</b></div>`:''}<div class="mpr"><span>القوة</span><b>${(o.pw|0).toLocaleString('en')}</b></div>${o.sh?'<div class="mpr"><span>🛡️ درع السلام</span><b>محمية</b></div>':''}<div class="mpr"><span>⚔️ الهجوم على اللاعبين</span><b>ينفتح قريب</b></div><div class="mbb"><button class="bt" data-x="spy">🔍 تجسس</button>${(()=>{const M=City.raMe?City.raMe():{};return M.aid&&M.r>=4&&!o.aid?'<button class="bt gold" data-x="inv">📨 ادعه للتحالف</button>':''})()}</div>`;
  else if(o.k==='city')h=`<div class="mpt"><img src="ban_${o.civ}.webp" alt=""><div><b>${o.nm}</b><small>${C.nm} · مستوى ${o.lv}</small></div></div><div class="mpr"><span>القوة</span><b>${o.pw.toLocaleString('en')}</b></div>${o.sh?'<div class="mpr"><span>🛡️ درع السلام</span><b>محمية، ما تنهاجم</b></div>':'<div class="mbb"><button class="bt blue" data-x="att">هجوم</button>'+ralBtn()+'<button class="bt" data-x="spy">🔍 تجسس</button></div>'}`;
  else if(o.k==='bar')h=`<div class="mpt"><img src="${o.f?'bf'+fortSt(o)+'.webp':'barb.webp'}" alt=""><div><b>${o.f?'حصن برابرة':'برابرة'}</b><small>مستوى ${o.lv}${o.f?' · غنائم أكبر':''}</small></div></div><div class="mpr"><span>القوة</span><b>${((o.lv*o.lv*120+800)*(o.f?3:1)).toLocaleString('en')}</b></div><div class="mbb"><button class="bt blue" data-x="att">هجوم</button>${o.f?ralBtn():''}<button class="bt" data-x="spy">🔍 تجسس</button></div>`;
  else h=`<div class="mpt"><img src="rs_${o.t}.webp" alt=""><div><b>${RN[o.t]}</b><small>مستوى ${o.lv}</small></div></div><div class="mpr"><span>الكمية</span><b>${o.amt.toLocaleString('en')}</b></div><button class="bt blue" data-x="gat">جمع</button>`;
  const el=$('mpop');el.style.width='';el.oninput=null;el.innerHTML=h+`<div class="mpc">X:${o.x} Y:${o.y}</div>`;el.classList.add('on');
  const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';
- el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='spy'){closePop();spyWin(o);return}if(b.dataset.x==='ral'){closePop();rallyTimeWin(o);return}if(b.dataset.x==='att'&&(o.k==='bar'||o.k==='city')){closePop();attackWin(o);return}if(b.dataset.x==='gat'){closePop();gatherWin(o);return}G.toast(b.dataset.x==='att'?'الهجوم على المدن يجي بعدين':'الجمع يجي في المرحلة الجاية')};
+ el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='aly'){allyPop(o.aid,parseFloat(el.style.left)+el.offsetWidth/2,parseFloat(el.style.top)+el.offsetHeight);return}if(b.dataset.x==='inv'){b.disabled=true;City.raInvite(o.uid).then(ok=>{if(!ok)b.disabled=false});return}if(b.dataset.x==='spy'){closePop();spyWin(o);return}if(b.dataset.x==='ral'){closePop();rallyTimeWin(o);return}if(b.dataset.x==='att'&&(o.k==='bar'||o.k==='city')){closePop();attackWin(o);return}if(b.dataset.x==='gat'){closePop();gatherWin(o);return}G.toast(b.dataset.x==='att'?'الهجوم على المدن يجي بعدين':'الجمع يجي في المرحلة الجاية')};
 }
+/* بطاقة التحالف: بياناته + انضم / اطلب انضمام */
+async function allyPop(aid,x,y){if(!aid||!City.raInfo)return;const el=$('mpop');el.style.width='min(280px,calc(90*var(--vw)))';el.innerHTML='<div class="mpr"><span>جاري التحميل…</span></div>';
+ const a=await City.raInfo(aid);if(!a){el.innerHTML='<div class="mpr"><span>التحالف مو موجود</span></div>';return}
+ const M=City.raMe(),md=a.mode||(a.open?'open':'req'),f=n=>(n|0).toLocaleString('en'),meL=(City.thLv&&City.thLv())|0,meP=(City.power&&City.power())|0;
+ const cond=md==='open'?'🔓 مفتوح للكل':md==='req'?'🔐 بطلب وموافقة القائد':'📋 بشروط: '+[a.mlv?'قاعة '+a.mlv+'+':'',a.mpw?'قوة '+f(a.mpw)+'+':''].filter(Boolean).join(' · ');
+ const ok=md!=='cond'||(meL>=(a.mlv|0)&&meP>=(a.mpw|0));
+ const btn=M.aid===aid?'<div class="mpr"><span>✅ هذا تحالفك</span></div>':M.has?'<div class="mpr"><span>أنت داخل تحالف ثاني</span></div>':a.mine?'<div class="mpr"><span>✉️ طلبك ينتظر موافقة القائد</span></div>':!ok?'<div class="mpr"><span>❌ ما تنطبق عليك الشروط</span></div>':`<button class="bt blue" data-y="join">${md==='req'?'✉️ اطلب انضمام':'🤝 انضم'}</button>`;
+ el.innerHTML=`<div class="mpt"><div><b>🛡️ [${esc(a.tg)}] ${esc(a.nm)}</b><small>👑 القائد: ${esc(a.ldr||'…')}</small></div></div><div class="mpr"><span>👥 الأعضاء</span><b>${a.n|0}</b></div><div class="mpr"><span>⚔️ القوة</span><b>${f(a.pw)}</b></div><div class="mpr"><span>الانضمام</span><b>${cond}</b></div>${a.ds?`<div class="mpr"><span>${esc(a.ds)}</span></div>`:''}${btn}`;
+ el.classList.add('on');const w=el.offsetWidth;el.style.left=Math.max(8,Math.min(W-w-8,(x||W/2)-w/2))+'px';
+ el.onclick=async e=>{const b=e.target.closest('[data-y="join"]');if(!b)return;b.disabled=true;const j=await City.raJoin(aid);if(j)closePop();else b.disabled=false}}
 /* ===== الرسائل: تقارير المعارك ===== */
 function mailBadge(){const b=$('mmb');if(!b||!City.reports)return;const n=City.reports().filter(r=>!r.read).length;b.textContent=n||'';b.style.display=n?'':'none'}
 function mailWin(){const R=City.reports?City.reports():[],NM={inf:'المشاة',arc:'الرماة',cav:'الفرسان',sie:'المجانيق'},el=$('mpop'),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),f=n=>(n||0).toLocaleString('en');
@@ -998,9 +1008,10 @@ function ui(){
    if(!n.exists){R.innerHTML='<p class="mrp">ما لقيت حاكم بهالاسم ❌</p>';return}const uid=n.data().uid,me=CloudSave.uid&&CloudSave.uid();
    const ps=await db.collection('pub').doc(uid).get(),p=ps.exists?ps.data():null;if(!p||!(p.x>0)){R.innerHTML='<p class="mrp">الحاكم موجود بس ما له مكان بالخريطة للحين</p>';return}
    const C=(G.CIVS||[]).find(c=>c.id===p.civ)||{nm:''};
-   R.innerHTML=`<div class="mfcard"><img src="ban_${esc(p.civ||'ar')}.webp" alt=""><div><b>${p.al?'['+esc(p.al)+'] ':''}${esc(p.nm||v)}</b><small>${esc(C.nm)} · قاعة ${p.th|0||1} · قوة ${(p.pw|0).toLocaleString('en')}</small><small>📍 X:${Math.round(p.x)} Y:${Math.round(p.y)}</small></div></div>
-    <div class="btns"><button class="bt blue" data-fg="${p.x},${p.y}">👁️ روح له</button>${uid===me?'':`<button class="bt gold" data-ft="${p.x},${p.y}">🤝 انقل جنبه <small>${(INV.tpA|0)>0?'(عندك '+(INV.tpA|0)+')':TP_PRICE.adv.toLocaleString('en')+' 💎'}</small></button>`}</div>`;
-   R.onclick=async e=>{const g=e.target.closest('[data-fg]'),t=e.target.closest('[data-ft]');
+   R.innerHTML=`<div class="mfcard"><img src="ban_${esc(p.civ||'ar')}.webp" alt=""><div><b>${esc(p.nm||v)}</b>${p.aid?`<small class="mpal" data-fa="${esc(p.aid)}">🛡️ [${esc(p.al)}] ${esc(p.an||'')} ›</small>`:'<small>بدون تحالف</small>'}<small>${esc(C.nm)} · قاعة ${p.th|0||1} · قوة ${(p.pw|0).toLocaleString('en')}</small><small>📍 X:${Math.round(p.x)} Y:${Math.round(p.y)}</small></div></div>
+    <div class="btns"><button class="bt blue" data-fg="${p.x},${p.y}">👁️ روح له</button>${(()=>{const M=City.raMe?City.raMe():{};return uid!==me&&M.aid&&M.r>=4&&!p.aid?`<button class="bt" data-fi="${uid}">📨 ادعه</button>`:''})()}${uid===me?'':`<button class="bt gold" data-ft=""${p.x},${p.y}">🤝 انقل جنبه <small>${(INV.tpA|0)>0?'(عندك '+(INV.tpA|0)+')':TP_PRICE.adv.toLocaleString('en')+' 💎'}</small></button>`}</div>`;
+   R.onclick=async e=>{const g=e.target.closest('[data-fg]'),t=e.target.closest('[data-ft]'),fa=e.target.closest('[data-fa]'),fi=e.target.closest('[data-fi]');
+    if(fa){$('mfs').classList.remove('on');allyPop(fa.dataset.fa,W/2,120);return}if(fi){fi.disabled=true;City.raInvite(fi.dataset.fi);return}
     if(g){const [x,y]=g.dataset.fg.split(',').map(Number);$('mfs').classList.remove('on');flyTo(x,y,Math.max(cam.s,20))}
     if(t){t.disabled=true;const [x,y]=t.dataset.ft.split(',').map(Number);const ok=await tele('near',x,y);if(ok)$('mfs').classList.remove('on');else t.disabled=false}}}
   catch(e){R.innerHTML='<p class="mrp">ما قدرت أبحث، تأكد من الاتصال</p>'}};

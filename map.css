@@ -161,3 +161,5 @@ input,textarea,select{font-size:16px!important}
 .msd-hx .hb{position:absolute;right:0;top:8px;width:5px;height:38px;border-radius:3px;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;overflow:hidden}
 .msd-hx .hb i{display:block;width:100%;background:linear-gradient(#ffe66a,#e0a516)}
 .msd-hx .hs{position:absolute;left:0;bottom:0;width:22px;height:22px;border-radius:50%;background:#2fa84a;border:2px solid #fff;font-size:11px;line-height:18px;text-align:center;box-shadow:0 1px 3px #0008}
+
+.mpal{cursor:pointer;color:#9fd3ff!important}.mpal b{color:#9fd3ff!important}

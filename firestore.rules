@@ -45,5 +45,6 @@ allow create:if mem(a)&&request.resource.data.u==request.auth.uid&&request.resou
 allow delete:if dev();
 }
 }
+match /inv/{uid}/a/{aid}{allow read,delete:if me(uid)||dev();allow create,update:if dev();}
 match /logs/{id}{allow read,write:if dev();}
 }}

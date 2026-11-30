@@ -1639,7 +1639,7 @@ const raDB=()=>{try{return window.firebase&&firebase.firestore()}catch(e){return
 const raMode=a=>a.mode||(a.open?'open':'req');
 const raCond=a=>{const m=raMode(a);return m==='open'?'🔓 مفتوح للكل':m==='req'?'🔐 بطلب وموافقة':'📋 بشروط: '+[a.mlv?'قاعة '+a.mlv+'+':'',a.mpw?'قوة '+fmt(a.mpw)+'+':''].filter(Boolean).join(' · ')};
 const raRk=r=>({5:'R5 · القائد',4:'R4 · نائب',3:'R3 · ضابط',2:'R2 · عضو',1:'R1 · عضو جديد'})[r|0]||'R1 · عضو';
-const RA_ERR={in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف',cond:'ما تنطبق عليك شروط التحالف'};
+const RA_ERR={in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف',cond:'ما تنطبق عليك شروط التحالف',no_inv:'الدعوة انتهت',in_ally_t:'اللاعب داخل تحالف',not_found:'السيرفر ما تحدّث للحين، جرّب بعد دقايق'};
 const raErr=e=>RA_ERR[e&&e.message]||('صار خطأ: '+((e&&e.message)||e));
 async function raSrv(op,body){const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u)throw new Error('auth');const t=await u.getIdToken();
  const r=await fetch(RA_SRV+'/aly/'+op,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
@@ -1685,15 +1685,27 @@ function raGifts(){const A=S&&S.ally;if(!A||!A.aid)return;const me=raUid(),now=D
  for(const d of RA.gifts||[]){if(d.u===me||got.has(d.gid)||have.has(d.gid)||(d.t||0)+GIFT_EXP<=now)continue;A.gifts.push({id:d.gid,r:d.r|0,from:String(d.from||'حاكم'),why:String(d.why||''),at:d.t,exp:d.t+GIFT_EXP});n++}
  if(A.gifts.length>GIFT_MAX)A.gifts=A.gifts.slice(-GIFT_MAX);if(n){save();alyGiftRe();hud()}}
 /* أول ما يدخل: يشوف تحالفه الحقيقي من ملفه العام. التحالف القديم (المحلي) يتحول لحقيقي، والأعضاء الوهميين ينشالون */
-let raTry=0;async function raStart(){const u=raUid(),db=raDB();if(!u||!db||!S){if(++raTry<60)setTimeout(raStart,3000);return}let p=null;
+let raTry=0;async function raStart(){setTimeout(raInvWatch,500);const u=raUid(),db=raDB();if(!u||!db||!S){if(++raTry<60)setTimeout(raStart,3000);return}let p=null;
  try{const s=await db.collection('pub').doc(u).get();p=s.exists?s.data():{}}catch(e){setTimeout(raStart,15000);return}
  if(p.aid){raSub(p.aid);return}
  if(S.ally&&!S.ally.aid&&S.ally.nm){const A=S.ally;A.mem=[];A.cs=[];A.wr=[];A.er=[];A.gifts=[];A.sup={};save();
-  try{await CloudSave.claim('anames',A.nm);await CloudSave.claim('atags',A.tg);const j=await raSrv('create',{nm:A.nm,tg:A.tg});A.aid=j.aid;save();raSub(j.aid);G.toast('تحالفك صار حقيقي 🛡️ — الأعضاء الحين لاعبين حقيقيين')}catch(e){G.toast('ما قدرت أحوّل تحالفك لحقيقي: '+raErr(e))}
+  await raConv();
   return}
- if(S.ally&&S.ally.aid){S.ally=null;save();hud()}raWatch()}
+ if(S.ally&&S.ally.aid){S.ally=null;save();hud()}raWatch();raInvWatch()}
 /* ينتظر القبول: أول ما يصير له تحالف بملفه العام يدخل */
 function raWatch(){const db=raDB(),u=raUid();if(!db||!u||RA.w)return;RA.w=db.collection('pub').doc(u).onSnapshot(s=>{const d=s.exists?s.data():{};if(d.aid&&!RA.aid){RA.w();RA.w=null;raSub(d.aid);G.toast('🎉 انقبلت في التحالف!');RA.list=null;raRe()}},()=>{})}
+/* تحويل التحالف المحلي القديم لحقيقي (ويحفظ سبب الفشل عشان يبان بالإعدادات) */
+async function raConv(){const A=S&&S.ally;if(!A||A.aid||!A.nm)return;RA.cerr='';
+ try{const c1=await CloudSave.claim('anames',A.nm),c2=await CloudSave.claim('atags',A.tg);if(c1===false)throw new Error('name_taken');if(c2===false)throw new Error('tag_taken');
+  const j=await raSrv('create',{nm:A.nm,tg:A.tg});A.aid=j.aid;save();raSub(j.aid);G.toast('تحالفك صار حقيقي 🛡️ — يطلع بالبحث والأعضاء لاعبين حقيقيين')}
+ catch(e){RA.cerr=raErr(e);G.toast('ما قدرت أحوّل تحالفك لحقيقي: '+RA.cerr)}raRe()}
+/* الدعوات اللي توصلني (لما ما عندي تحالف) */
+function raInvWatch(){const db=raDB(),u=raUid();if(!db||!u||RA.iw)return;RA.iw=db.collection('inv').doc(u).collection('a').onSnapshot(q=>{const was=(RA.invs||[]).length;RA.invs=[];q.forEach(d=>RA.invs.push(d.data()));if(RA.invs.length>was&&!(S&&S.ally))G.toast(`📨 وصلتك دعوة من تحالف [${RA.invs[RA.invs.length-1].tg}]`);raRe()},()=>{})}
+/* بيانات أي تحالف (للبطاقة من الخريطة) */
+async function raInfo(aid){const db=raDB();if(!db||!aid)return null;try{const s=await db.collection('alliances').doc(aid).get();if(!s.exists)return null;const a=Object.assign({id:aid},s.data());const p=await raPub(a.lead);a.ldr=p?p.nm:'';
+ const me=raUid();const q=await db.collection('alliances').doc(aid).collection('req').doc(me).get().catch(()=>null);a.mine=!!(q&&q.exists);return a}catch(e){return null}}
+async function raJoin(aid){try{const j=await raSrv('join',{aid});if(j.aid){S.ally=null;raSub(j.aid);G.toast('انضميت للتحالف 🤝')}else G.toast('أرسلت طلب انضمام ✉️ — انتظر موافقة القائد');return j}catch(e){G.toast(raErr(e));return null}}
+async function raInvite(u){try{await raSrv('invite',{u});G.toast('أرسلت دعوة للتحالف 📨');return true}catch(e){G.toast(raErr(e));return false}}
 /* قائمة التحالفات للانضمام */
 async function raList(){const db=raDB();if(!db)return;try{const q=await db.collection('alliances').limit(300).get();const L=[];q.forEach(d=>L.push(Object.assign({id:d.id},d.data())));L.sort((a,b)=>(b.pw|0)-(a.pw|0)||(b.n|0)-(a.n|0));
  const me=raUid();await Promise.all(L.map(async a=>{const s=await db.collection('alliances').doc(a.id).collection('req').doc(me).get().catch(()=>null);a.mine=!!(s&&s.exists);const p=await raPub(a.lead);a.ldr=p?p.nm:''}));RA.list=L}catch(e){RA.list=RA.list||[]}raRe()}
@@ -1703,7 +1715,7 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
  const row=(nm,sub,btn,attr,off,ic)=>`<div class="arow">${ic?`<div class="aic">${ic}</div>`:''}<div class="atx"><b>${nm}</b><span>${sub}</span></div><button class="abt ${off?'off':''}" ${attr} ${off?'disabled':''}>${btn}</button></div>`;
  if(!S.ally){title='التحالفات';
   const tb=RA.tab||'find';
-  h=`<div class="gtabs"><button class="${tb==='find'?'on':''}" data-a="atab" data-v="find">🔍 بحث عن تحالف</button><button class="${tb==='make'?'on':''}" data-a="atab" data-v="make">➕ إنشاء تحالف</button></div>`;
+  h=(RA.invs&&RA.invs.length?`<p class="anote" style="margin:4px 0">📨 دعوات وصلتك</p>`+RA.invs.map(v=>`<div class="arow"><div class="aic">📨</div><div class="atx"><b>[${escA(v.tg)}] ${escA(v.nm)}</b><span>دعاك ${escA(v.from)}</span></div><button class="abt" data-a="ainv" data-k="${v.aid}">قبول</button><button class="abt off" data-a="dinv" data-k="${v.aid}">رفض</button></div>`).join(''):'')+`<div class="gtabs"><button class="${tb==='find'?'on':''}" data-a="atab" data-v="find">🔍 بحث عن تحالف</button><button class="${tb==='make'?'on':''}" data-a="atab" data-v="make">➕ إنشاء تحالف</button></div>`;
   if(tb==='make')h+=`<div class="acard"><div class="aflag"></div><div class="ainfo"><b>أنشئ تحالفك</b><span>أنت تصير القائد، وتحدد طريقة الانضمام من الإعدادات.</span></div></div>
   <div class="aform"><label>اسم التحالف<input id="alyNm" maxlength="16" placeholder="مثلاً: فرسان الصحراء"></label><label>الرمز (٢–٤ حروف)<input id="alyTg" maxlength="4" placeholder="FRS"></label><button class="abt big" data-a="new">إنشاء التحالف</button></div>`;
   else if(!raUid())h+='<p class="anote">جاري الاتصال…</p>';
@@ -1766,7 +1778,7 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
      ${md==='cond'?`<div class="aform"><label>أقل مستوى قاعة<input id="amLv" type="number" inputmode="numeric" min="0" max="30" value="${M_.mlv|0}"></label><label>أقل قوة<input id="amPw" type="number" inputmode="numeric" min="0" value="${M_.mpw|0}"></label><button class="abt big" data-a="acond">حفظ الشروط</button></div>`:''}</div>`:'')
      +row('مغادرة التحالف',RA.myR===5?(A.mem.length?'القيادة تنتقل لأعلى رتبة بعدك':'أنت آخر واحد — التحالف ينحذف'):'تطلع من التحالف','غادر','data-a="leave"',0,'🚪');
    }else if(view==='set'){
-    h=row('مغادرة التحالف','تطلع من التحالف وينحذف','غادر','data-a="leave"',0,'🚪');
+    h=(raUid()?row('⚠️ تحالفك للحين محلي','ما يطلع بالبحث وما ينفع فيه صلاحيات ولا دعوات'+(RA.cerr?'<br>السبب: '+escA(RA.cerr):''),'حوّله لحقيقي','data-a="raconv"',0,'🛡️'):'')+row('مغادرة التحالف','تطلع من التحالف وينحذف','غادر','data-a="leave"',0,'🚪');
    }else{h=`<p class="anote">هذي الخانة نسويها بعدين <img class="tic lk" src="ic_lock.webp" alt=""></p>`}
   }}
  W.innerHTML=`<div class="abox" data-v="${view}" role="dialog" aria-label="${title}"><div class="ahead"><button class="aback" data-a="nav" data-v="${back}" aria-label="رجوع">➜</button><b>${title}</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">${h}</div></div>`;
@@ -1781,6 +1793,9 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
   const raDo=(op,body,ok,after)=>{b.disabled=true;raSrv(op,body).then(j=>{if(ok)G.toast(typeof ok==='function'?ok(j):ok);if(after)after(j)}).catch(e=>{G.toast(raErr(e))}).finally(()=>{b.disabled=false;raRe()})};
   if(a==='rlist'){RA.list=null;allyWin(view);return}
   if(a==='atab'){RA.tab=b.dataset.v;allyWin(view);return}
+  if(a==='ainv'){raDo('accinv',{aid:b.dataset.k},'انضميت للتحالف 🤝',j=>{if(j.aid){S.ally=null;raSub(j.aid);closeWin()}});return}
+  if(a==='dinv'){const db=raDB();db&&db.collection('inv').doc(raUid()).collection('a').doc(b.dataset.k).delete().catch(()=>{});return}
+  if(a==='raconv'){b.disabled=true;raConv();return}
   if(a==='amode'){raDo('set',{mode:b.dataset.v},'تغيّرت طريقة الانضمام ✅');return}
   if(a==='acond'){const lv=+(($('amLv')||{}).value||0),pw=+(($('amPw')||{}).value||0);raDo('set',{mode:'cond',mlv:lv,mpw:pw},'انحفظت الشروط ✅');return}
   if(a==='rhelp'){raDo('help',{},j=>j.n?`ساعدت ${j.n} 🤝`:'ما فيه أحد تساعده الحين');return}
@@ -2335,5 +2350,5 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
 }
 
 function dvInfo(r){let m;if((m=/^tr_(\w+)_(\d)$/.exec(r)))return {nm:DVNM(r),rar:+m[2]+1,img:'p_'+m[1]+(+m[2]?(+m[2]+1):'')+'.webp'};if((m=/^hs_(\w+)$/.exec(r)))return {nm:DVNM(r),rar:4,img:'lead_'+m[1]+'.webp'};return {nm:r,rar:1,img:''}}
-window.City={aGift:(r,why)=>raGift(r,why),spyRep:r=>{if(!S)return;S.reports=S.reports||[];S.reports.unshift({...r,at:Date.now(),read:false});S.reports=S.reports.slice(0,30);hud();save()},thLv:()=>S?(S.blds.find(b=>b.t==='th')||{lv:1}).lv:1,__up:()=>{const b=S.blds.find(x=>x.t==='th')||S.blds[0];upFx(b,1234);return b.t},pay:n=>{const ok=shGo({g:n});if(ok){save();hud()}return ok},refund:n=>{S.gems+=n;save();hud()},busy:()=>!!(S&&S.away&&Object.values(S.away).some(v=>v>0)),pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
+window.City={aGift:(r,why)=>raGift(r,why),power:()=>S?power():0,raInfo,raJoin,raInvite,raMe:()=>({aid:RA.aid||'',r:RA.myR|0,has:!!(S&&S.ally)}),spyRep:r=>{if(!S)return;S.reports=S.reports||[];S.reports.unshift({...r,at:Date.now(),read:false});S.reports=S.reports.slice(0,30);hud();save()},thLv:()=>S?(S.blds.find(b=>b.t==='th')||{lv:1}).lv:1,__up:()=>{const b=S.blds.find(x=>x.t==='th')||S.blds[0];upFx(b,1234);return b.t},pay:n=>{const ok=shGo({g:n});if(ok){save();hud()}return ok},refund:n=>{S.gems+=n;save();hud()},busy:()=>!!(S&&S.away&&Object.values(S.away).some(v=>v>0)),pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
 }
