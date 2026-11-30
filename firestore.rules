@@ -76,7 +76,6 @@ service cloud.firestore {
       }
     }
     // التحالفات الحقيقية: الكل يقرأ، والتعديل للسيرفر الحارس بس (إنشاء، انضمام، طرد، رتب)
-    function inAly(aid) { return signed() && exists(/databases/$(database)/documents/alliances/$(aid)/mem/$(request.auth.uid)); }
     match /alliances/{aid} {
       allow read: if signed();
       allow write: if dev();
@@ -84,8 +83,8 @@ service cloud.firestore {
       match /req/{uid} { allow read: if signed(); allow write: if dev(); }
       // دردشة التحالف: الأعضاء بس يقرون ويكتبون، وكل رسالة باسم كاتبها
       match /chat/{id} {
-        allow read: if inAly(aid) || dev();
-        allow create: if inAly(aid) && request.resource.data.u == request.auth.uid
+        allow read: if dev() || (signed() && exists(/databases/$(database)/documents/alliances/$(aid)/mem/$(request.auth.uid)));
+        allow create: if signed() && exists(/databases/$(database)/documents/alliances/$(aid)/mem/$(request.auth.uid)) && request.resource.data.u == request.auth.uid
           && request.resource.data.keys().hasOnly(['u','nm','civ','tx','t','sys'])
           && request.resource.data.tx is string && request.resource.data.tx.size() <= 200;
         allow update: if false;
