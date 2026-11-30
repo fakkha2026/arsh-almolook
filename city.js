@@ -1696,7 +1696,7 @@ let raTry=0;async function raStart(){setTimeout(raInvWatch,500);const u=raUid(),
 function raWatch(){const db=raDB(),u=raUid();if(!db||!u||RA.w)return;RA.w=db.collection('pub').doc(u).onSnapshot(s=>{const d=s.exists?s.data():{};if(d.aid&&!RA.aid){RA.w();RA.w=null;raSub(d.aid);G.toast('🎉 انقبلت في التحالف!');RA.list=null;raRe()}},()=>{})}
 /* تحويل التحالف المحلي القديم لحقيقي (ويحفظ سبب الفشل عشان يبان بالإعدادات) */
 async function raConv(){const A=S&&S.ally;if(!A||A.aid||!A.nm)return;RA.cerr='';
- try{const c1=await CloudSave.claim('anames',A.nm),c2=await CloudSave.claim('atags',A.tg);if(c1===false)throw new Error('name_taken');if(c2===false)throw new Error('tag_taken');
+ try{await CloudSave.claim('anames',A.nm);await CloudSave.claim('atags',A.tg);
   const j=await raSrv('create',{nm:A.nm,tg:A.tg});A.aid=j.aid;save();raSub(j.aid);G.toast('تحالفك صار حقيقي 🛡️ — يطلع بالبحث والأعضاء لاعبين حقيقيين')}
  catch(e){RA.cerr=raErr(e);G.toast('ما قدرت أحوّل تحالفك لحقيقي: '+RA.cerr)}raRe()}
 /* الدعوات اللي توصلني (لما ما عندي تحالف) */

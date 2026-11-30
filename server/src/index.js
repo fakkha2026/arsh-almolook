@@ -201,12 +201,18 @@ async function apiAly(env, uid, op, b) {
     const nm = String(b.nm || '').trim().slice(0, 16), tg = String(b.tg || '').trim().slice(0, 4);
     if (nm.length < 2 || tg.length < 2) throw new Error('bad_name');
     if (await myAly(env, uid)) throw new Error('in_ally');
-    const n1 = await getDoc(env, 'anames/' + norm(nm)), n2 = await getDoc(env, 'atags/' + norm(tg));
-    if (!n1 || n1.uid !== uid) throw new Error('name_taken');
-    if (!n2 || n2.uid !== uid) throw new Error('tag_taken');
+    /* الاسم والرمز: لو محجوزين لشخص ما عنده تحالف بهالاسم (حجز قديم) ينتقلون له */
+    const own = async (coll, v, fld) => {
+      const k = norm(v), d = await getDoc(env, `${coll}/${k}`);
+      if (!d || d.uid === uid) return wSet(`${coll}/${k}`, { uid, v: String(v).slice(0, 24), t: now });
+      const o = await myAly(env, d.uid);
+      if (o && norm(o.a[fld]) === k) throw new Error(coll === 'anames' ? 'name_taken' : 'tag_taken');
+      return wSet(`${coll}/${k}`, { uid, v: String(v).slice(0, 24), t: now });
+    };
+    const w1 = await own('anames', nm, 'nm'), w2 = await own('atags', tg, 'tg');
     const pub0 = await getDoc(env, 'pub/' + uid) || {};
     const aid = aidNew(), A = { nm, tg, lead: uid, n: 1, c: now, open: false, mode: 'req', mlv: 0, mpw: 0, pw: pub0.pw | 0 };
-    await commit(env, [wSet('alliances/' + aid, A, null, { exists: false }), wSet(`alliances/${aid}/mem/${uid}`, { r: 5, j: now }), pubAly(uid, aid, 5, A)]);
+    await commit(env, [wSet('alliances/' + aid, A, null, { exists: false }), wSet(`alliances/${aid}/mem/${uid}`, { r: 5, j: now }), pubAly(uid, aid, 5, A), w1, w2]);
     return { aid };
   }
   if (op === 'join') {
