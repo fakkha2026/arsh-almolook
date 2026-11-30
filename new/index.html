@@ -34,7 +34,7 @@ const B=[
 ];
 let left=B.length+1;const done=()=>{if(--left<=0)draw()};
 for(const b of B){b.im=new Image();b.im.onload=done;b.im.src=b.f}
-const gIm=new Image();let gPat=null;gIm.onload=()=>{gPat=ctx.createPattern(gIm,'repeat');done()};gIm.src='ground.webp?v=2';
+const gIm=new Image();let gPat=null;gIm.onload=()=>{gPat=ctx.createPattern(gIm,'repeat');done()};gIm.src='ground.webp?v=3';
 
 const iso=(x,y)=>[(x-y)*K,(x+y)*K*ISO];
 function draw(){
@@ -43,7 +43,7 @@ function draw(){
  const z=cam.z,ox=W/2-cam.x*z,oy=H/2-cam.y*z;
  /* الأرض: نقشتك ملفوفة ٤٥ ومايلة بنفس زاوية المباني */
  if(gPat){ctx.setTransform(DPR*z,0,0,DPR*z,DPR*ox,DPR*oy);ctx.transform(K,K*ISO,-K,K*ISO,0,0);
-  const T=14;gPat.setTransform(new DOMMatrix().scale(T/gIm.width,T/gIm.height));ctx.fillStyle=gPat;ctx.fillRect(-300,-300,600,600)}
+  const T=42;gPat.setTransform(new DOMMatrix().scale(T/gIm.width,T/gIm.height));ctx.fillStyle=gPat;ctx.fillRect(-300,-300,600,600)}
  /* المباني بالترتيب: اللي ورا أول */
  ctx.setTransform(DPR,0,0,DPR,0,0);
  for(const b of [...B].sort((a,c)=>(a.x+a.y)-(c.x+c.y))){if(!b.im.complete||!b.im.naturalWidth)continue;
