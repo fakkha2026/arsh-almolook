@@ -181,7 +181,7 @@ async function listIds(env, path) {
     const r = await fetch(`${FS}/${path}?pageSize=300${tok ? '&pageToken=' + tok : ''}`, { headers: { Authorization: 'Bearer ' + await saToken(env) } });
     if (!r.ok) throw new Error('fs_list ' + r.status);
     const j = await r.json();
-    for (const d of j.documents || []) out.push({ id: d.name.split('/').pop(), ...fromF(d.fields) });
+    for (const d of j.documents || []) { const o = { id: d.name.split('/').pop(), ...fromF(d.fields) }; Object.defineProperty(o, '_t', { value: d.updateTime }); out.push(o); }
     if (!j.nextPageToken) break; tok = j.nextPageToken;
   }
   return out;
@@ -265,6 +265,46 @@ async function apiAly(env, uid, op, b) {
     }
     await commit(env, [wSet(`alliances/${aid}/mem/${u}`, { r: nr }, ['r']), wSet('pub/' + u, { ar: nr }, ['ar'])]);
     return {};
+  }
+  /* المساعدة: صاحب الشغل يطلب، وكل عضو يساعد مرة وحدة بس، وما أحد يساعد نفسه */
+  if (op === 'ask') {
+    const L = Array.isArray(b.jobs) ? b.jobs.slice(0, 20) : [];
+    const pub = await getDoc(env, 'pub/' + uid) || {};
+    const w = [];
+    for (const j of L) {
+      const k = String(j.k || '').replace(/[^\w-]/g, '').slice(0, 40); if (!k) continue;
+      const end = +j.end || 0, dur = Math.max(0, +j.dur || 0); if (end <= now) continue;
+      w.push([`alliances/${aid}/help/${uid}_${k}`, { u: uid, nm: String(pub.nm || 'حاكم').slice(0, 20), k, jn: String(j.jn || '').slice(0, 40), end, dur, n: 0, mx: Math.max(1, Math.min(40, j.mx | 0)), by: [], t: now }]);
+    }
+    let ok = 0;
+    for (const [path, d] of w) {
+      if (await commit(env, [wSet(path, d, null, { exists: false })])) { ok++; continue; }
+      /* نفس المبنى بمستوى جديد: الطلب القديم خلص وقته، نبدله */
+      const o = await getDoc(env, path, true);
+      if (o && (o.end || 0) <= now && await commit(env, [wSet(path, d, null, { updateTime: o._t })])) ok++;
+    }
+    return { n: ok };
+  }
+  if (op === 'help') {
+    const L = (await listIds(env, `alliances/${aid}/help`)).filter(d => d.u !== uid && !(d.by || []).includes(uid) && (d.n | 0) < (d.mx | 0) && (d.end || 0) > now).slice(0, 60);
+    let n = 0;
+    for (const d of L) if (await commit(env, [wSet(`alliances/${aid}/help/${d.id}`, { n: (d.n | 0) + 1, by: [...(d.by || []), uid] }, ['n', 'by'], { updateTime: d._t })])) n++;
+    /* تنظيف: الطلبات اللي خلص وقتها أو خلصت مساعداتها من زمان */
+    const old = (await listIds(env, `alliances/${aid}/help`).catch(() => [])).filter(d => (d.end || 0) < now - 3600e3).slice(0, 30);
+    if (old.length) await commit(env, old.map(d => wDel(`alliances/${aid}/help/${d.id}`))).catch(() => {});
+    return { n };
+  }
+  /* هدايا التحالف: لما عضو يفتح صندوق ذهبي أو يهزم حصن برابرة، توصل هدية لكل الأعضاء (حد ٢٠ بالساعة لكل لاعب) */
+  if (op === 'gift') {
+    const WHY = ['فتح صندوق ذهبي', 'هزم حصن برابرة', 'اشترى حزمة'];
+    const why = WHY.includes(b.why) ? b.why : WHY[1], r = b.r ? 1 : 0;
+    const sv = await inv(env, uid), q = (sv.gq || []).filter(t => t > now - 3600e3);
+    if (q.length >= 20) return { skip: 1 };
+    const pub = await getDoc(env, 'pub/' + uid) || {};
+    const gid = now * 100 + Math.floor(Math.random() * 100);
+    const old = (await listIds(env, `alliances/${aid}/gifts`).catch(() => [])).filter(d => (d.t || 0) < now - 24 * 3600e3).slice(0, 30);
+    await commit(env, [wSet(`alliances/${aid}/gifts/${gid}`, { gid, r, why, from: String(pub.nm || 'حاكم').slice(0, 20), u: uid, t: now }), wSet('srv/' + uid, { gq: [...q, now] }, ['gq']), ...old.map(d => wDel(`alliances/${aid}/gifts/${d.id}`))]);
+    return { gid };
   }
   if (op === 'set') {
     if (r < 4) throw new Error('rank');

@@ -37,6 +37,8 @@ match /alliances/{a}{
 allow read:if signed();allow write:if dev();
 match /mem/{u}{allow read:if signed();allow write:if dev();}
 match /req/{u}{allow read:if signed();allow write:if dev();}
+match /help/{id}{allow read:if mem(a);allow delete:if signed()&&resource.data.u==request.auth.uid;allow create,update:if dev();}
+match /gifts/{id}{allow read:if mem(a);allow write:if dev();}
 match /chat/{id}{
 allow read:if dev()||mem(a);
 allow create:if mem(a)&&request.resource.data.u==request.auth.uid&&request.resource.data.keys().hasOnly(['u','nm','civ','tx','t','sys'])&&request.resource.data.tx is string&&request.resource.data.tx.size()<=200;
