@@ -1,6 +1,6 @@
 /* ===== مدينة عرش الملوك ===== */
 {
-const ART={blds:{d_flowers:{src:'d_flowers.webp',ar:273/400,k:1.05},d_lamp:{src:'d_lamp.webp',ar:400/149,k:1.0},d_bench:{src:'d_bench.webp',ar:351/400,k:1.05},d_banner:{src:'d_banner.webp',ar:400/149,k:1.0},d_well:{src:'d_well.webp',ar:400/341,k:1.05},d_cart:{src:'d_cart.webp',ar:343/400,k:1.1},d_tree:{src:'d_tree.webp',ar:400/338,k:1.15},d_fence:{src:'d_fence.webp',ar:335/400,k:1.05},d_barrels:{src:'d_barrels.webp',ar:336/400,k:1.05},d_stall:{src:'d_stall.webp',ar:400/377,k:1.05},d_flags:{src:'d_flags.webp',ar:697/800,k:1.1},th:{src:'b_th.webp',ar:571/640,k:1.02},bar:{src:'b_bar.webp',ar:500/560,k:1.02},farm:{src:'b_farm.webp',ar:399/640,k:1.02},saw:{src:'b_saw.webp',ar:452/640,k:1.02},hos:{src:'b_hos.webp',ar:455/640,k:1.02},tav:{src:'b_tav.webp',ar:586/640,k:1.02},palm:{src:'tr_palm.webp',ar:360/186,k:1.2}}}; /* صور المباني من تصميمك: ART.blds.th='th.webp' مثلاً */
+const ART={blds:{d_flowers:{src:'d_flowers.webp',ar:273/400,k:1.05},d_lamp:{src:'d_lamp.webp?v=2',ar:383/144,k:1.0},d_bench:{src:'d_bench.webp',ar:351/400,k:1.05},d_banner:{src:'d_banner.webp',ar:400/149,k:1.0},d_well:{src:'d_well.webp',ar:400/341,k:1.05},d_cart:{src:'d_cart.webp',ar:343/400,k:1.1},d_tree:{src:'d_tree.webp',ar:400/338,k:1.15},d_fence:{src:'d_fence.webp',ar:335/400,k:1.05},d_barrels:{src:'d_barrels.webp',ar:336/400,k:1.05},d_stall:{src:'d_stall.webp',ar:400/377,k:1.05},d_flags:{src:'d_flags.webp',ar:697/800,k:1.1},th:{src:'b_th.webp',ar:571/640,k:1.02},bar:{src:'b_bar.webp',ar:500/560,k:1.02},farm:{src:'b_farm.webp',ar:399/640,k:1.02},saw:{src:'b_saw.webp',ar:452/640,k:1.02},hos:{src:'b_hos.webp',ar:455/640,k:1.02},tav:{src:'b_tav.webp',ar:586/640,k:1.02},palm:{src:'tr_palm.webp',ar:360/186,k:1.2}}}; /* صور المباني من تصميمك: ART.blds.th='th.webp' مثلاً */
 const N=84,N0=66,TW=64,TH=37,M=3500;
 const OX=N*TW/2+M,OY=M,WW=N*TW+2*M,WH=N*TH+2*M;
 const X=(i,j)=>OX+(i-j)*TW/2,Y=(i,j)=>OY+(i+j)*TH/2;
@@ -442,6 +442,7 @@ function overlay(){
   if(k==='aca'&&!job&&sel.lv>0)btn+=`<button class="hex y" data-a="acad" aria-label="الأبحاث"><span style="font-size:30px;line-height:1">📜</span></button>`;
   if(k==='tav'&&!job)btn+=`<button class="hex y" data-a="chest" aria-label="الصناديق"><img src="chest_g.webp" alt="" style="width:40px"></button>`;
   if(sel!=='wall'&&!place)btn+=`<button class="hex" data-a="move" aria-label="نقل"><img class="ic" src="i_move.webp" alt=""></button>`;
+  if(sel!=='wall'&&T[k].deco&&!job)btn+=`<button class="hex r" data-a="del" aria-label="حذف"><span style="font-size:30px;line-height:1">🗑️</span></button>`;
   if(k==='hos')btn+=`<button class="hex" data-a="heal" aria-label="علاج">${IC.heal}</button>`;
   if(k==='trade'&&!job&&sel.lv>0)btn+=`<button class="hex y" data-a="trd" aria-label="دعم موارد"><img src="al_sup.webp" alt="" style="width:40px"></button>`;
   h+=`<div class="hexes" style="left:${A.x}px;top:${A.y+8}px;transform:translate(-50%,0) scale(${sc});transform-origin:50% 0">${btn}</div>`;
@@ -522,9 +523,16 @@ function act(a){
  if(a==='acad')return acadWin();
  if(a==='chest')return chestWin();
   if(a==='heal')return healWin();
+ if(a==='del'&&sel!=='wall')return delWin(sel);
  if(a==='trd')return tradeWin();
 }
 function speed(j){if(j)speedWin(j)}
+/* حذف الزينة: تنشال من المدينة بدون ما ترجع الموارد */
+function delWin(b){const d=T[b.t];
+ win('حذف '+d.nm,`<div class="two"><div class="pic">${bigArt(b.t,b.lv)}</div><div><p class="desc">تبي تشيل «${d.nm}» من مدينتك؟ الموارد اللي صرفتها عليها ما ترجع.</p><div class="btns"><button class="bt blue" id="dNo">إلغاء</button><button class="bt gold" id="dYes">حذف 🗑️</button></div></div></div>`);
+ $('dNo').onclick=closeWin;
+ $('dYes').onclick=()=>{const i=S.blds.indexOf(b);if(i>=0)S.blds.splice(i,1);S.jobs=S.jobs.filter(j=>j.key!=='b:'+b.id);sel=null;closeWin();refresh();G.toast('انشالت '+d.nm)};
+}
 function win(title,body){
  const W=$('cwin');W.innerHTML=`<div class="box" role="dialog" aria-label="${title}"><div class="tt">${title}<button class="x" aria-label="إغلاق">✕</button></div><div class="bd">${body}</div></div>`;
  W.classList.add('on');W.querySelector('.x').onclick=closeWin;
