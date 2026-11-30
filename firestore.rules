@@ -22,8 +22,8 @@ service cloud.firestore {
     // الملف العام: اللاعب يكتب ملفه، بس مكان مدينته (x,y) ما يغيّره إلا السيرفر الحارس
     match /pub/{uid} {
       allow read: if signed();
-      allow create: if dev() || (me(uid) && !request.resource.data.keys().hasAny(['x','y']));
-      allow update: if dev() || (me(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['x','y']));
+      allow create: if dev() || (me(uid) && !request.resource.data.keys().hasAny(['x','y','aid','ar']));
+      allow update: if dev() || (me(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['x','y','aid','ar']));
       allow delete: if dev();
     }
     // أماكن المدن: يحجزها السيرفر الحارس بس
@@ -72,6 +72,23 @@ service cloud.firestore {
       match /by/{uid} {
         allow read: if me(uid) || dev();
         allow create: if me(uid) && getAfter(/databases/$(database)/documents/codes/$(c)).data.get('n', 0) == get(/databases/$(database)/documents/codes/$(c)).data.get('n', 0) + 1;
+        allow delete: if dev();
+      }
+    }
+    // التحالفات الحقيقية: الكل يقرأ، والتعديل للسيرفر الحارس بس (إنشاء، انضمام، طرد، رتب)
+    function inAly(aid) { return signed() && exists(/databases/$(database)/documents/alliances/$(aid)/mem/$(request.auth.uid)); }
+    match /alliances/{aid} {
+      allow read: if signed();
+      allow write: if dev();
+      match /mem/{uid} { allow read: if signed(); allow write: if dev(); }
+      match /req/{uid} { allow read: if signed(); allow write: if dev(); }
+      // دردشة التحالف: الأعضاء بس يقرون ويكتبون، وكل رسالة باسم كاتبها
+      match /chat/{id} {
+        allow read: if inAly(aid) || dev();
+        allow create: if inAly(aid) && request.resource.data.u == request.auth.uid
+          && request.resource.data.keys().hasOnly(['u','nm','civ','tx','t','sys'])
+          && request.resource.data.tx is string && request.resource.data.tx.size() <= 200;
+        allow update: if false;
         allow delete: if dev();
       }
     }

@@ -1107,7 +1107,7 @@ function open(c){
  S.items=S.items||{};itMigrate();if(S.ar)delete S.ar;setTimeout(skLoad,1500);if(!S.name){let pn=null;try{pn=localStorage.getItem('sahra_nm');localStorage.removeItem('sahra_nm')}catch(e){}S.name=(pn&&pn.trim())||('الحاكم'+(238480000+Math.floor(Math.random()*9999)))}S.heroes=(S.heroes||[]).filter(k=>HEROES[k]);S.tav=S.tav||{};
  S.tickAt=S.last||Date.now();S._n=0;
  setTimeout(async()=>{try{if(window.CloudSave&&CloudSave.ensureName){const n=await CloudSave.ensureName(S.name);if(n!==S.name){S.name=n;save();hud();G.toast('اسمك كان مستخدم، صار اسمك '+n)}
-  if(S.ally&&S.ally.nm){CloudSave.claim('anames',S.ally.nm);CloudSave.claim('atags',S.ally.tg)}dvCfg(CloudSave.cfg());CloudSave.pubPush(true)}}catch(e){}},2500);
+  if(S.ally&&S.ally.nm&&!S.ally.aid){await CloudSave.claim('anames',S.ally.nm);await CloudSave.claim('atags',S.ally.tg)}raStart();dvCfg(CloudSave.cfg());CloudSave.pubPush(true)}}catch(e){}},2500);
  root=$('city');
  root.innerHTML=`<div class="vp" id="cvp"><div class="world" id="cworld" style="width:${WW}px;height:${WH}px"></div></div>
  <div class="hud"><div class="me" id="cme" role="button" aria-label="الملف الشخصي"><div class="mav"><div class="mavi"><img src="lf_${civ.id}.webp" alt=""></div><button class="vipb ${VIPIC?'img':''}" id="cvip" aria-label="VIP">${VIPIC?`<img src="${VIPIC}" alt="">`:''}<span>VIP</span><b><small>VIP</small><span id="cviplv">1</span></b><i class="bdg" id="cvb"></i></button></div><div><div class="pw"><span id="cpw"></span></div><div class="shd" id="cshd"></div><div class="bsts" id="cbst" role="button" aria-label="التعزيزات الشغّالة" style="display:none"></div></div></div><div class="res" id="cres"></div></div>
@@ -1281,7 +1281,7 @@ setInterval(()=>{try{alyTick()}catch(e){}},5000);
 /* مساعدة التحالف: كل مساعدة تنقص ١٪ من وقت الشغل كامل (أقل شي دقيقة)، وعدد المساعدات = عدد الأعضاء (حد ٣٠) */
 const ALY_HELP_MAX=30;
 const alyHelpMax=()=>S.ally?Math.min(S.ally.mem.length,ALY_HELP_MAX)+(typeof tv==='function'?tv('help'):0):0;
-const alyCanHelp=j=>!!(S.ally&&S.ally.mem.length&&!j.hlp&&j.end>Date.now()&&!(j.isNew&&j.dur<10));
+const alyCanHelp=j=>!!(S.ally&&!S.ally.aid&&S.ally.mem.length&&!j.hlp&&j.end>Date.now()&&!(j.isNew&&j.dur<10));
 const jobName=j=>{const b=j.bid==='wall'?null:S.blds.find(x=>x.id===j.bid),nm=j.bid==='wall'?T.wall.nm:b?T[b.t].nm:'';
  return j.kind==='train'?`تدريب ${UNITS[j.u].nm}`:j.kind==='heal'?'علاج الجرحى':j.kind==='res'?`بحث ${AK[j.rid]?AK[j.rid].nm:''}`:`${j.isNew?'بناء':'ترقية'} ${nm}`};
 function alyAsk(key){const all=key==='*',L=S.jobs.filter(j=>(all||j.key===key)&&alyCanHelp(j));if(!L.length)return;const mx=alyHelpMax(),now=Date.now();
@@ -1298,7 +1298,7 @@ const GIFT_EXP=24*3600e3,GIFT_MAX=60,GK_MAX=20;
 const GIFT_PIC=['gf_c','gf_r','gf_big'],GIFT_EMO=['🎁','💎','🏆'];
 const giftImg=(r,cls)=>`<img class="${cls||'gimg'}" src="${GIFT_PIC[r]}.webp?v=2" alt="" onerror="this.outerHTML='<span class=&quot;${cls||'gimg'} gemo&quot;>${GIFT_EMO[r]}</span>'">`;
 const GW_C=['هزم برابرة','هزم حصن برابرة','هزم برابرة','جمع موارد من الخريطة'],GW_R=['اشترى حزمة','فتح صندوق ذهبي'];
-function giftGen(){const A=S.ally;if(!A||!A.mem.length)return;const now=Date.now();A.gifts=(A.gifts||[]).filter(g=>g.exp>now);
+function giftGen(){const A=S.ally;if(!A||!A.mem.length||A.aid)return;const now=Date.now();A.gifts=(A.gifts||[]).filter(g=>g.exp>now);
  if(!A.gNext){A.gNext=now+20e3;return}
  let n=0;const gap=()=>Math.max(90e3,(30*60e3)/A.mem.length)*(0.6+Math.random()*0.8);
  while(A.gNext<=now&&n<GIFT_MAX){const m=A.mem[Math.floor(Math.random()*A.mem.length)],r=Math.random()<.15?1:0;
@@ -1384,9 +1384,9 @@ const CH_REP=[[/سلام|هلا|مرحب/,['وعليكم السلام 👋','ه�
 const CH_GEN=['أبشر 👍','تمام','😂😂','👍','إن شاء الله','كلامك صح 🔥','يلا'];
 const chatUnread=()=>{const A=S&&S.ally;if(!A||!A.chat)return 0;return A.chat.filter(m=>m.f!=='me'&&m.t>(A.chSeen||0)).length};
 function chatAdd(m){const A=S&&S.ally;if(!A)return;A.chat=A.chat||[];A.chat.push(m);if(A.chat.length>CH_MAX)A.chat=A.chat.slice(-CH_MAX);chatBar();chatRe();save()}
-function chatSys(txt){chatAdd({sys:1,txt,t:Date.now()})}
+function chatSys(txt){const A=S&&S.ally;if(A&&A.aid){A.sysL=(A.sysL||[]).concat({sys:1,txt,t:Date.now()}).slice(-20);raChat();return}chatAdd({sys:1,txt,t:Date.now()})}
 function chatMem(txt,m){const A=S.ally;m=m||A.mem[Math.floor(Math.random()*A.mem.length)];if(!m)return;chatAdd({f:m.nm,civ:m.civ,txt,t:Date.now()})}
-function chatTick(){const A=S&&S.ally;if(!A||!A.mem.length)return;const now=Date.now();
+function chatTick(){const A=S&&S.ally;if(!A||!A.mem.length||A.aid)return;const now=Date.now();
  if(!A.chNext){A.chNext=now+20e3;return}
  if(now>=A.chNext){chatMem(CH_LINES[Math.floor(Math.random()*CH_LINES.length)]);A.chNext=now+(60+Math.random()*180)*1e3}
  chatBar()}
@@ -1394,7 +1394,7 @@ setInterval(()=>{try{chatTick()}catch(e){}},4000);
 function chatBar(){const b=$('cchat');if(!b||!S)return;const A=S.ally;{const d=A?'':'none';if(b.style.display!==d)b.style.display=d}if(!A)return;const L=(A.chat||[]).slice(-1)[0];
  setTx($('cchtx'),L?(L.sys?'📢 '+L.txt:`💬 ${L.f==='me'?S.name+(isDev()&&S.dvB!==0?' 👑':''):L.f}: ${L.txt}`):'💬 دردشة التحالف');setBdg('cchb',chatUnread())}
 function chatRe(){const W=$('cwin');if(!W.classList.contains('on'))return;const bx=W.querySelector('.abox[data-v="chat"]');if(!bx)return;if(bx.querySelector('.chpf'))return;const inp=$('chIn'),v=inp?inp.value:'',f=document.activeElement===inp;allyWin('chat');const i2=$('chIn');if(i2){i2.value=v;if(f)i2.focus()}}
-function chatSend(txt){txt=String(txt||'').trim().slice(0,200);if(!txt||!S.ally)return;chatAdd({f:'me',civ:civ.id,txt,t:Date.now()});
+function chatSend(txt){txt=String(txt||'').trim().slice(0,200);if(!txt||!S.ally)return;if(S.ally.aid){raSay(txt);return}chatAdd({f:'me',civ:civ.id,txt,t:Date.now()});
  const A=S.ally;if(!A.mem.length)return;let rep=null;for(const [re,arr] of CH_REP)if(re.test(txt)){rep=arr[Math.floor(Math.random()*arr.length)];break}
  if(!rep&&Math.random()<.45)rep=CH_GEN[Math.floor(Math.random()*CH_GEN.length)];if(rep)setTimeout(()=>{try{chatMem(rep)}catch(e){}},2500+Math.random()*4000)}
 const CHAV=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn'];
@@ -1411,7 +1411,7 @@ function chatProfile(n){const A=S.ally,W=$('cwin'),bx=W.querySelector('.abox');i
  const cv=me?civ.id:(m?m.civ:'fr'),C=(G.CIVS||[]).find(c=>c.id===cv)||{nm:''};
  const nm=me?S.name+(isDev()&&S.dvB!==0?' 👑':''):n,pw=me?power():(m?m.pw:0),lv=me?((S.blds.find(b=>b.t==='th')||{}).lv||1):(m?m.lv:'—'),kp=me?((S.st&&S.st.kp)|0):(m?(m.kp||Math.round(m.pw*.12)):0);
  const o=document.createElement('div');o.className='chpf';o.innerHTML=`<div class="chpfb" role="dialog" aria-label="ملف ${escA(nm)}"><button class="ax chpx" aria-label="إغلاق">✕</button>
-  <div class="chpft"><div class="chpfa"><img src="${me?`lf_${cv}.webp`:chAv(nm,cv)}" alt=""></div><div class="chpfi"><b>${A.tg?'['+escA(A.tg)+'] ':''}${escA(nm)}</b><span><img src="ban_${cv}.webp" alt="">${escA(C.nm||'')}</span><span class="chpfr">${me?'R5 · قائد التحالف':m?'R1 · عضو':'لاعب سابق بالتحالف'}</span></div></div>
+  <div class="chpft"><div class="chpfa"><img src="${me?`lf_${cv}.webp`:chAv(nm,cv)}" alt=""></div><div class="chpfi"><b>${A.tg?'['+escA(A.tg)+'] ':''}${escA(nm)}</b><span><img src="ban_${cv}.webp" alt="">${escA(C.nm||'')}</span><span class="chpfr">${me?(S.ally.aid?raRk(RA.myR):'R5 · قائد التحالف'):m?(m.r?raRk(m.r):'R1 · عضو'):'لاعب سابق بالتحالف'}</span></div></div>
   <div class="chpfs"><div><small><img class="tic" src="ic_power.webp" alt=""> القوة</small><b>${fmt(pw)}</b></div><div><small><img class="tic" src="ic_th.webp" alt=""> مستوى القاعة</small><b>${lv}</b></div><div><small><img class="tic" src="ic_kp.webp" alt=""> نقاط القتل</small><b>${fmt(kp)}</b></div></div></div>`;
  o.onclick=e=>{if(e.target===o||e.target.closest('.chpx'))o.remove()};bx.appendChild(o)}
 function terrTick(){const A=S&&S.ally;if(!A||!A.terr)return;const T=A.terr,now=Date.now();let ch=0;
@@ -1442,7 +1442,7 @@ function landHtml(row,ttl){const A=S.ally,T=A.terr,now=Date.now();let h='';
 /* ===== حرب التحالف: حشدك + حشود الأعضاء تنضم لها ===== */
 const tPow=T=>Math.round(Object.keys(T).reduce((a,u)=>a+(T[u]||0)*UNITS[u].pw*tierF(u),0));
 const warN=()=>{const A=S&&S.ally;if(!A)return 0;const n=Date.now();return (A.wr||[]).filter(w=>!w.T&&w.until>n).length+(A.er||[]).filter(w=>!w.T&&w.until>n).length};
-function warTick(){const A=S&&S.ally;if(!A||!A.mem.length)return;const now=Date.now();A.wr=A.wr||[];let ch=0;
+function warTick(){const A=S&&S.ally;if(!A||!A.mem.length||A.aid)return;const now=Date.now();A.wr=A.wr||[];let ch=0;
  if(!A.wrNext){A.wrNext=now+45e3;ch=1}
  if(now>=A.wrNext){if(A.wr.filter(w=>w.until>now).length<3){const m=A.mem[Math.floor(Math.random()*A.mem.length)],lv=5+Math.floor(Math.random()*21),n=2+Math.floor(Math.random()*Math.min(6,A.mem.length));
    A.wr.push({id:(A.wid=(A.wid|0)+1),ldr:m.nm,lv,bp:(lv*lv*120+800)*3,pw:Math.round(m.pw*.8)+A.mem.slice(0,n).reduce((a,x)=>a+Math.round(x.pw*.5),0),until:now+(5+Math.floor(Math.random()*11))*60e3});chatSys(`${m.nm} بدأ حشد على حصن برابرة مستوى ${lv} 🚩 — انضموا من خانة الحرب`)}
@@ -1456,7 +1456,7 @@ function warTick(){const A=S&&S.ally;if(!A||!A.mem.length)return;const now=Date.
 setInterval(()=>{try{warTick()}catch(e){}},5000);
 /* ===== الدفاع: مدن عدوة تحشد على أعضاء التحالف، وترسل تعزيز يدافع عنهم ===== */
 const EN_NM=['Governor','Vali','Gobernador','الحاكم','حاكم'];
-function defTick(){const A=S&&S.ally;if(!A||!A.mem.length)return;const now=Date.now();A.er=A.er||[];let ch=0;
+function defTick(){const A=S&&S.ally;if(!A||!A.mem.length||A.aid)return;const now=Date.now();A.er=A.er||[];let ch=0;
  if(!A.erNext){A.erNext=now+90e3;ch=1}
  if(now>=A.erNext){if(A.er.filter(w=>w.until>now).length<2){const m=A.mem[Math.floor(Math.random()*A.mem.length)],mp=Math.round(m.pw*.6),en=EN_NM[Math.floor(Math.random()*EN_NM.length)]+(238400000+Math.floor(Math.random()*99999));
    const w={id:(A.eid=(A.eid|0)+1),en,civ:['fr','es','mn','ar','vk'][Math.floor(Math.random()*5)],tgt:m.nm,mp,ep:Math.round(mp*(1.3+Math.random()*.9)),until:now+(5+Math.floor(Math.random()*11))*60e3};A.er.push(w);
@@ -1625,29 +1625,89 @@ function techHtml(view,ttl){const A=S.ally,t=tAt(),now=Date.now(),dn=tDn(),nx=A.
  h+=`<button class="abt big ${t.rec===x.id?'off':''}" data-a="trec" data-k="${x.id}">${t.rec===x.id?'👍 موصى به (اضغط للإلغاء)':'👍 حطه موصى به'}</button><p class="anote" style="margin:4px 0">الأعضاء يتبرعون من نفسهم للبحث الموصى به</p>`;
  return h}
 
-const ALY_TILES=[['mem','👥','الأعضاء'],['sup','🤝','طلب الدعم'],['add','➕','أضف لاعبين'],['help','🔨','المساعدة'],['gift','🎁','الهدايا'],['tech','📜','الأبحاث'],['war','⚔️','الحرب'],['land','🚩','الأراضي'],['chat','💬','الدردشة'],['set','⚙️','الإعدادات']];
+
+/* ===== التحالف الحقيقي: الأعضاء والطلبات والرتب والدردشة من قاعدة البيانات، والتعديل يمر على السيرفر الحارس ===== */
+const RA_SRV='https://arsh-server.fakkha2026.workers.dev';
+const RA={aid:'',un:[],mem:{},pubC:{},myR:0,meta:null,reqs:[],chat:[],list:null,busy:0};
+const raUid=()=>window.CloudSave&&CloudSave.uid&&CloudSave.uid();
+const raDB=()=>{try{return window.firebase&&firebase.firestore()}catch(e){return null}};
+const raRk=r=>({5:'R5 · القائد',4:'R4 · نائب',3:'R3 · ضابط',2:'R2 · عضو',1:'R1 · عضو جديد'})[r|0]||'R1 · عضو';
+const RA_ERR={in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف'};
+const raErr=e=>RA_ERR[e&&e.message]||('صار خطأ: '+((e&&e.message)||e));
+async function raSrv(op,body){const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u)throw new Error('auth');const t=await u.getIdToken();
+ const r=await fetch(RA_SRV+'/aly/'+op,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
+/* ملفات الأعضاء العامة (الاسم والحضارة والقوة…) مع ذاكرة دقيقتين */
+async function raPub(uid){const c=RA.pubC[uid];if(c&&Date.now()-c.t<120e3)return c.d;const db=raDB();if(!db)return null;
+ try{const s=await db.collection('pub').doc(uid).get();const d=s.exists?s.data():null;RA.pubC[uid]={t:Date.now(),d};return d}catch(e){return c?c.d:null}}
+function raRe(){try{hud()}catch(e){}const W=$('cwin');if(!W||!W.classList.contains('on'))return;const bx=W.querySelector('.abox');if(!bx)return;const v=bx.dataset.v;if(v==='chat'||bx.querySelector('.chpf'))return;
+ if(['hub','mem','add','set','new','sup','help','gift','war'].includes(v)||/^mm:/.test(v)){const sc=W.querySelector('.ain').scrollTop;allyWin(v);const q=W.querySelector('.ain');if(q)q.scrollTop=sc}}
+function raOff(){for(const f of RA.un)try{f()}catch(e){}RA.un=[];RA.aid='';RA.mem={};RA.myR=0;RA.meta=null;RA.reqs=[];RA.chat=[]}
+function raGone(msg){raOff();if(S&&S.ally){S.ally=null;save()}if(msg)G.toast(msg);raRe();const W=$('cwin');if(W&&W.classList.contains('on')&&W.querySelector('.abox'))allyWin('hub')}
+async function raMembers(){const me=raUid(),A=S&&S.ally;if(!A||!A.aid)return;const ids=Object.keys(RA.mem).filter(u=>u!==me),now=Date.now();
+ const L=await Promise.all(ids.map(async u=>{const p=await raPub(u)||{};return {id:u,nm:String(p.nm||'حاكم').slice(0,20),civ:p.civ||'ar',lv:p.th|0||1,pw:p.pw|0,kp:p.kp|0,r:RA.mem[u].r|0,j:RA.mem[u].j||0,on:p.at&&now-p.at<15*60e3}}));
+ if(!S.ally||S.ally.aid!==RA.aid)return;S.ally.mem=L.sort((a,b)=>b.r-a.r||b.pw-a.pw);save();raRe()}
+async function raReqs(){const L=await Promise.all(RA.reqs.map(async q=>{const p=await raPub(q.id)||{};return {id:q.id,t:q.t,nm:String(p.nm||'حاكم').slice(0,20),civ:p.civ||'ar',lv:p.th|0||1,pw:p.pw|0}}));RA.reqL=L;raRe()}
+function raChat(){const A=S&&S.ally;if(!A||!A.aid)return;const me=raUid();
+ A.chat=RA.chat.map(m=>m.sys?{sys:1,txt:m.tx,t:m.t}:{f:m.u===me?'me':String(m.nm||'حاكم').slice(0,20),civ:m.civ||'ar',txt:String(m.tx||''),t:m.t||0}).concat(A.sysL||[]).sort((a,b)=>a.t-b.t).slice(-CH_MAX);
+ chatBar();chatRe()}
+function raSay(tx){const db=raDB(),u=raUid();if(!db||!u||!RA.aid)return G.toast('ما فيه اتصال');
+ db.collection('alliances').doc(RA.aid).collection('chat').add({u,nm:S.name,civ:civ.id,tx,t:Date.now()}).catch(()=>G.toast('ما انرسلت الرسالة'))}
+function raSub(aid){const db=raDB(),me=raUid();if(!db||!me||!aid)return;if(RA.aid===aid&&RA.un.length)return;raOff();RA.aid=aid;const R=db.collection('alliances').doc(aid);
+ RA.un.push(R.onSnapshot(s=>{if(!s.exists){raGone('التحالف انحل');return}const d=s.data();RA.meta=d;
+  if(!S.ally||S.ally.aid!==aid)S.ally={nm:d.nm,tg:d.tg,aid,mem:[],sup:{},cd:{}};else{S.ally.nm=d.nm;S.ally.tg=d.tg}save();raRe()},()=>{}));
+ RA.un.push(R.collection('mem').onSnapshot(q=>{const M={};q.forEach(d=>M[d.id]=d.data());if(!M[me]){if(Object.keys(RA.mem).length||q.size)raGone('طلعت من التحالف');return}
+  const was=RA.mem;RA.mem=M;RA.myR=M[me].r|0;
+  if(Object.keys(was).length){for(const u in M)if(!was[u]&&u!==me)raPub(u).then(p=>chatSys(`${(p&&p.nm)||'لاعب'} انضم للتحالف 🤝`));for(const u in was)if(!M[u])chatSys(`${((RA.pubC[u]||{}).d||{}).nm||'لاعب'} طلع من التحالف`)}
+  raMembers()},()=>{}));
+ RA.un.push(R.collection('req').onSnapshot(q=>{RA.reqs=[];q.forEach(d=>RA.reqs.push({id:d.id,t:d.data().t||0}));raReqs()},()=>{}));
+ RA.un.push(R.collection('chat').orderBy('t','desc').limit(100).onSnapshot(q=>{RA.chat=[];q.forEach(d=>RA.chat.push(d.data()));RA.chat.reverse();raChat()},()=>{}))}
+/* أول ما يدخل: يشوف تحالفه الحقيقي من ملفه العام. التحالف القديم (المحلي) يتحول لحقيقي، والأعضاء الوهميين ينشالون */
+async function raStart(){const u=raUid(),db=raDB();if(!u||!db||!S)return;let p=null;
+ try{const s=await db.collection('pub').doc(u).get();p=s.exists?s.data():{}}catch(e){setTimeout(raStart,15000);return}
+ if(p.aid){raSub(p.aid);return}
+ if(S.ally&&!S.ally.aid&&S.ally.nm){const A=S.ally;A.mem=[];A.cs=[];A.wr=[];A.er=[];A.gifts=[];A.sup={};save();
+  try{const j=await raSrv('create',{nm:A.nm,tg:A.tg});A.aid=j.aid;save();raSub(j.aid);G.toast('تحالفك صار حقيقي 🛡️ — الأعضاء الحين لاعبين حقيقيين')}catch(e){}
+  return}
+ if(S.ally&&S.ally.aid){S.ally=null;save();hud()}}
+/* قائمة التحالفات للانضمام */
+async function raList(){const db=raDB();if(!db)return;try{const q=await db.collection('alliances').orderBy('n','desc').limit(40).get();const L=[];q.forEach(d=>L.push(Object.assign({id:d.id},d.data())));
+ const me=raUid();await Promise.all(L.map(async a=>{const s=await db.collection('alliances').doc(a.id).collection('req').doc(me).get().catch(()=>null);a.mine=!!(s&&s.exists);const p=await raPub(a.lead);a.ldr=p?p.nm:''}));RA.list=L}catch(e){RA.list=RA.list||[]}raRe()}
+const ALY_TILES=[['mem','👥','الأعضاء'],['sup','🤝','طلب الدعم'],['add','➕','الطلبات'],['help','🔨','المساعدة'],['gift','🎁','الهدايا'],['tech','📜','الأبحاث'],['war','⚔️','الحرب'],['land','🚩','الأراضي'],['chat','💬','الدردشة'],['set','⚙️','الإعدادات']];
 function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='التحالف',back='castle';
  const ttl=ms=>{ms=Math.max(0,ms);const hh=Math.floor(ms/3600e3),mm=Math.floor(ms%3600e3/60e3),ss=Math.floor(ms%60e3/1e3);return hh?`${hh}س ${mm}د`:`${mm}د ${ss}ث`};
  const row=(nm,sub,btn,attr,off,ic)=>`<div class="arow">${ic?`<div class="aic">${ic}</div>`:''}<div class="atx"><b>${nm}</b><span>${sub}</span></div><button class="abt ${off?'off':''}" ${attr} ${off?'disabled':''}>${btn}</button></div>`;
  if(!S.ally){title='إنشاء تحالف';
   h=`<div class="acard"><div class="aflag"></div><div class="ainfo"><b>ما عندك تحالف</b><span>أنشئ تحالفك وأضف له لاعبين، واطلب منهم دعم موارد أو هجوم أو دفاع.</span></div></div>
   <div class="aform"><label>اسم التحالف<input id="alyNm" maxlength="16" placeholder="مثلاً: فرسان الصحراء"></label><label>الرمز (٢–٤ حروف)<input id="alyTg" maxlength="4" placeholder="FRS"></label><button class="abt big" data-a="new">إنشاء التحالف</button></div>`;
+  if(raUid()){if(!RA.list&&!RA.busy){RA.busy=1;raList().finally(()=>RA.busy=0)}
+   h+=`<p class="anote" style="margin:10px 0 4px">🛡️ أو انضم لتحالف موجود</p>`+(!RA.list?'<p class="anote">جاري التحميل…</p>':RA.list.length?RA.list.map(a=>row(`[${escA(a.tg)}] ${escA(a.nm)}`,`${a.ldr?'القائد '+escA(a.ldr)+' · ':''}👥 ${a.n|0} · ${a.open?'مفتوح للكل':'بطلب'}`,a.mine?'ألغِ الطلب':a.open?'انضم':'اطلب',`data-a="${a.mine?'unreq':'join'}" data-k="${a.id}"`,0,'🛡️')).join(''):'<p class="anote">ما فيه تحالفات للحين — أنشئ أول تحالف!</p>')+`<button class="abt" data-a="rlist" style="margin-top:6px">🔄 تحديث القائمة</button>`}
  }else{alyTick();const A=S.ally,now=Date.now(),tot=A.mem.reduce((a,m)=>a+m.pw,0)+power();
   if(view==='hub'){
-   h=`<div class="acard2"><div class="abanner"><span class="anm">${escA(A.nm)}</span><span class="atg">${A.tg?'['+escA(A.tg)+']':''}</span></div><div class="astats"><span><img class="tic" src="ic_crown.webp" alt=""> ${escA(S.name)}</span><span><img class="tic" src="ic_power.webp" alt=""> ${fmt(tot)}</span><span><img class="tic" src="ic_mem.webp" alt=""> ${A.mem.length+1}/${alyMax()}</span></div></div>`;
+   h=`<div class="acard2"><div class="abanner"><span class="anm">${escA(A.nm)}</span><span class="atg">${A.tg?'['+escA(A.tg)+']':''}</span></div><div class="astats"><span><img class="tic" src="ic_crown.webp" alt=""> ${escA(A.aid&&RA.meta&&RA.meta.lead!==raUid()?((A.mem.find(m=>m.id===RA.meta.lead)||{}).nm||'…'):S.name)}</span><span><img class="tic" src="ic_power.webp" alt=""> ${fmt(tot)}</span><span><img class="tic" src="ic_mem.webp" alt=""> ${A.mem.length+1}/${alyMax()}</span></div></div>`;
    const act=['res','atk','def'].filter(k=>k==='res'?A.sup.res:alySup(k)).length;giftGen();const gcount=(A.gifts||[]).filter(g=>g.exp>now).length+(A.big|0);
    h+=`<div class="agrid">`+ALY_TILES.map(([k,ic,nm,soon])=>`<button class="atile ${soon?'soon':''}" data-a="nav" data-v="${k}"><img src="al_${k}.webp" alt=""><b>${nm}</b>${soon?'<small>قريباً</small>':k==='sup'&&act?`<em>${act}</em>`:k==='gift'&&gcount?`<em>${gcount}</em>`:k==='help'&&alyHelpN()?`<em>${alyHelpN()}</em>`:k==='tech'&&techReadyN()?`<em>${techReadyN()}</em>`:k==='war'&&warN()?`<em>${warN()}</em>`:k==='chat'&&chatUnread()?`<em>${chatUnread()}</em>`:''}</button>`).join('')+`</div>`;
   }else{back='hub';title=(ALY_TILES.find(t=>t[0]===view)||[,,'التحالف'])[2];if(/^td:/.test(view)){back='tech';title=TK[view.slice(3)].nm}if(/^wr:/.test(view)){back='war';title='الانضمام للحشد'}if(/^ed:/.test(view)){back='war';title='الدفاع'}
-   if(view==='sup'){const r=A.sup.res,rc=(A.cd.res||0)-now;
+   if(view==='sup'&&A.aid){h=`<p class="anote">🤝 دعم الموارد والهجوم والدفاع بين الأعضاء الحقيقيين ينبني بالخطوة الجاية (مع مركز التجارة).</p>`;
+   }else if(view==='sup'){const r=A.sup.res,rc=(A.cd.res||0)-now;
     h=row('دعم موارد',r?`في الطريق، يوصل بعد ${ttl(r.at-now)}`:rc>0?`تقدر تطلب بعد ${ttl(rc)}`:'الأعضاء يرسلون لك طعام وخشب وحجر وذهب','اطلب','data-a="res"',!!r||rc>0||!A.mem.length,'🌾');
     for(const [k,nm,ds,ic] of [['atk','دعم هجوم','جيوش الأعضاء تهجم معك وتزيد قوة هجومك','⚔️'],['def','دعم دفاع','جيوش الأعضاء توقف في مدينتك وتزيد قوتك','🛡️']]){const x=alySup(k),cd=(A.cd[k]||0)-now;
      if(x)h+=row(nm,`+${fmt(x.pw)} قوة · يسحبونه بعد ${ttl(x.until-now)}`,'رجّعه',`data-a="back" data-k="${k}"`,0,ic);
      else h+=row(nm,cd>0?`تقدر تطلب بعد ${ttl(cd)}`:ds,'اطلب',`data-a="${k}"`,cd>0||!A.mem.length,ic)}
     if(!A.mem.length)h+=`<p class="anote">أضف أعضاء أول عشان تقدر تطلب دعم</p>`;
+   }else if(view==='mem'&&A.aid){const my=RA.myR;
+    h=row(`${escA(S.name)}${my===5?' 👑':''}`,`${raRk(my)} · قوة ${fmt(power())}`,'أنت','',1,'R'+my)+(A.mem.length?A.mem.map(m=>row(`${escA(m.nm)}${m.r===5?' 👑':''}`,`${raRk(m.r)} · قاعة ${m.lv} · قوة ${fmt(m.pw)} · ${m.on?'🟢 متصل':'⚪ مو متصل'}`,(my===5||(my>=4&&m.r<my))?'⚙️':'👤',(my===5||(my>=4&&m.r<my))?`data-a="nav" data-v="mm:${m.id}"`:'',!(my===5||(my>=4&&m.r<my)),'R'+m.r)).join(''):'<p class="anote">ما فيه أعضاء غيرك للحين — خلهم يدورون تحالفك وينضمون</p>');
+   }else if(/^mm:/.test(view)){back='mem';const m=A.mem.find(x=>x.id===view.slice(3)),my=RA.myR;title=m?m.nm:'العضو';
+    if(!m)h='<p class="anote">العضو طلع من التحالف</p>';else{h=row(escA(m.nm),`${raRk(m.r)} · قاعة ${m.lv} · قوة ${fmt(m.pw)}`,'','',1,'R'+m.r).replace(/<button[^>]*><\/button>/,'');
+     if(my===5){for(const r of [4,3,2,1])if(r!==m.r)h+=row(`${r>m.r?'⬆️ رقّه':'⬇️ نزّله'} لـ R${r}`,raRk(r),'تم',`data-a="rk" data-u="${m.id}" data-r="${r}"`,0,'R'+r);
+      h+=row('👑 سلّمه القيادة','يصير هو القائد وأنت تصير نائب R4','سلّم',`data-a="rk" data-u="${m.id}" data-r="5"`,0,'👑')}
+     if(my>=4&&m.r<my)h+=row('🚪 اطرده من التحالف','يطلع من التحالف على طول','اطرد',`data-a="kick" data-u="${m.id}"`,0,'🚪')}
    }else if(view==='mem'){
     h=row(`${escA(S.name)} 👑`,`القائد · قوة ${fmt(power())}`,'أنت','',1,'R5')+A.mem.map((m,i)=>row(escA(m.nm),`مستوى ${m.lv} · قوة ${fmt(m.pw)}`,'طرد',`data-a="kick" data-i="${i}"`,0,'R1')).join('');
+   }else if(view==='add'&&A.aid){const L=RA.reqL||[];
+    h=RA.myR<4?'<p class="anote">قبول الطلبات للقائد والنواب (R4) بس</p>':L.length?L.map(q=>`<div class="arow"><div class="aic">🏰</div><div class="atx"><b>${escA(q.nm)}</b><span>قاعة ${q.lv} · قوة ${fmt(q.pw)}</span></div><button class="abt" data-a="acc" data-u="${q.id}">قبول</button><button class="abt off" data-a="rej" data-u="${q.id}">رفض</button></div>`).join(''):`<p class="anote">ما فيه طلبات انضمام الحين${RA.meta&&RA.meta.open?' — تحالفكم مفتوح، أي أحد ينضم على طول بدون طلب':''}</p>`;
    }else if(view==='add'){
     h=A.mem.length<alyMax()-1?alyCands().map((c,i)=>row(escA(c.nm),`مستوى ${c.lv} · قوة ${fmt(c.pw)}`,'أضف',`data-a="add" data-i="${i}"`,0,'🏰')).join(''):`<p class="anote">التحالف ممتلي (${alyMax()})</p>`;
+   }else if(view==='help'&&A.aid){h=`<p class="anote">🔨 المساعدة بين الأعضاء الحقيقيين (كل عضو يضغط «ساعد» ويقل وقتك) تنبني بالخطوة الجاية.</p>`;
    }else if(view==='help'){const L=S.jobs.filter(j=>j.end>now),can=L.filter(alyCanHelp).length;
     h=`<p class="anote">كل مساعدة من عضو تنقص ١٪ من وقت الشغل (أقل شي دقيقة). عدد المساعدات = عدد أعضاء تحالفك (${alyHelpMax()}).</p>`;
     if(!A.mem.length)h+=`<p class="anote">أضف أعضاء أول عشان يساعدونك</p>`;
@@ -1666,6 +1726,9 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
     else if(!L.length)h+=`<p class="anote">ما فيه هدايا ${giftTab?'نادرة':'عادية'} الحين، تجيك لما الأعضاء ${giftTab?'يفتحون صناديق ذهبية':'يهزمون برابرة'}</p>`;
     else{h+=`<button class="abt big" data-a="gall">استلم الكل (${L.length})</button>`;
      h+=L.map(g=>`<div class="arow"><div class="aic gic">${giftImg(g.r)}</div><div class="atx"><b>${escA(g.from)}</b><span>${g.why} · تنتهي بعد ${ttl(g.exp-now)}</span></div><button class="abt" data-a="g1" data-i="${g.id}">استلم</button></div>`).join('')}
+   }else if(view==='set'&&A.aid){const op=RA.meta&&RA.meta.open;
+    h=(RA.myR>=4?row('طريقة الانضمام',op?'مفتوح: أي أحد ينضم على طول':'بطلب: لازم القائد أو النائب يقبل',op?'خلّه بطلب':'خلّه مفتوح',`data-a="opn" data-v="${op?0:1}"`,0,op?'🔓':'🔐'):'')
+     +row('مغادرة التحالف',RA.myR===5?(A.mem.length?'القيادة تنتقل لأعلى رتبة بعدك':'أنت آخر واحد — التحالف ينحذف'):'تطلع من التحالف','غادر','data-a="leave"',0,'🚪');
    }else if(view==='set'){
     h=row('مغادرة التحالف','تطلع من التحالف وينحذف','غادر','data-a="leave"',0,'🚪');
    }else{h=`<p class="anote">هذي الخانة نسويها بعدين <img class="tic lk" src="ic_lock.webp" alt=""></p>`}
@@ -1676,6 +1739,17 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
  W.querySelector('.abox').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||b.classList.contains('ax'))return;const a=b.dataset.a;if(!a)return;const inn=W.querySelector('.ain'),sc=inn.scrollTop,A=S.ally,now=Date.now();let go=view;
   if(a==='nav'){if(b.dataset.v==='castle'){closeWin();return}allyWin(b.dataset.v);return}
   if(a==='new'&&!b._ok&&window.CloudSave&&CloudSave.claim){const v=($('alyNm').value||'').trim().slice(0,16),tg=($('alyTg').value||'').trim().slice(0,4);if(v.length>=2&&tg.length>=2){(async()=>{if(!await nameOk('anames',v))return;if(!await nameOk('atags',tg)){CloudSave.release('anames',v);return}b._ok=1;b.click()})();return}}
+  if(a==='new'&&raUid()){const v=($('alyNm').value||'').trim().slice(0,16),tg=($('alyTg').value||'').trim().slice(0,4);if(v.length<2)return G.toast('اكتب اسم للتحالف');if(tg.length<2)return G.toast('اكتب رمز من ٢–٤ حروف');b.disabled=true;
+   raSrv('create',{nm:v,tg}).then(j=>{S.ally={nm:v,tg,aid:j.aid,mem:[],sup:{},cd:{}};mlAdd('aly','تم إنشاء تحالف ['+tg+'] '+v+' 🛡️','مبروك! أنت قائد التحالف الحين. اللاعبين الحقيقيين يقدرون يلقون تحالفك وينضمون.',null,1,'التحالف');save();raSub(j.aid);G.toast('أنشأت تحالف '+v+' 🛡️');allyWin('hub')}).catch(e=>{b.disabled=false;b._ok=0;G.toast(raErr(e))});return}
+  const raDo=(op,body,ok,after)=>{b.disabled=true;raSrv(op,body).then(j=>{if(ok)G.toast(typeof ok==='function'?ok(j):ok);if(after)after(j)}).catch(e=>{G.toast(raErr(e))}).finally(()=>{b.disabled=false;raRe()})};
+  if(a==='rlist'){RA.list=null;allyWin(view);return}
+  if(a==='join'){raDo('join',{aid:b.dataset.k},j=>j.req?'أرسلت طلب انضمام ✉️':'انضميت للتحالف 🤝',j=>{if(j.aid){S.ally=null;raSub(j.aid);closeWin()}else{RA.list=null;allyWin(view)}});return}
+  if(a==='unreq'){raDo('unreq',{aid:b.dataset.k},'لغيت الطلب',()=>{RA.list=null;allyWin(view)});return}
+  if(a==='acc'||a==='rej'){raDo(a==='acc'?'accept':'reject',{u:b.dataset.u},a==='acc'?'قبلت العضو 🤝':'رفضت الطلب');return}
+  if(a==='rk'){raDo('rank',{u:b.dataset.u,r:+b.dataset.r},+b.dataset.r===5?'سلّمت القيادة 👑':'تغيّرت الرتبة ✅',()=>allyWin('mem'));return}
+  if(a==='opn'){raDo('set',{open:b.dataset.v==='1'},b.dataset.v==='1'?'صار التحالف مفتوح 🔓':'صار الانضمام بطلب 🔐');return}
+  if(a==='kick'&&A&&A.aid){raDo('kick',{u:b.dataset.u},'انطرد من التحالف',()=>allyWin('mem'));return}
+  if(a==='leave'&&A&&A.aid){if(!confirmLeave){confirmLeave=1;G.toast('اضغط غادر مرة ثانية للتأكيد');setTimeout(()=>confirmLeave=0,4000);return}confirmLeave=0;raDo('leave',{},'',j=>{raGone(j.gone?'غادرت وانحذف التحالف':'غادرت التحالف');RA.list=null});return}
   if(a==='new'){const v=($('alyNm').value||'').trim(),tg=($('alyTg').value||'').trim().slice(0,4);if(v.length<2)return G.toast('اكتب اسم للتحالف');if(tg.length<2)return G.toast('اكتب رمز من ٢–٤ حروف');S.ally={nm:v.slice(0,16),tg,mem:[],sup:{},cd:{}};mlAdd('aly','تم إنشاء تحالف ['+tg+'] '+v.slice(0,16)+' 🛡️','مبروك! أنت قائد التحالف الحين. ادعُ الأعضاء، وساعدوا بعض في البناء، وسوّوا حشود على حصون البرابرة.',null,1,'التحالف');G.toast('أنشأت تحالف '+v.slice(0,16)+' 🛡️');go='hub'}
   else if(a==='add'){const c=alyCands()[+b.dataset.i];if(!c||A.mem.length>=alyMax()-1)return;A.mem.push(c);A.cs=A.cs.filter(x=>x.id!==c.id);G.toast(c.nm+' انضم للتحالف 🤝');mlAdd('aly','سلام يا قائد 👋','شكراً على الدعوة! جاهز أساعد في البناء والحشود.',null,1,c.nm);chatSys(c.nm+' انضم للتحالف 🤝')}
   else if(a==='help1'||a==='helpall'){alyAsk(a==='helpall'?'*':b.dataset.k);return}

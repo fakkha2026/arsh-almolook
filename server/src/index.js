@@ -166,6 +166,115 @@ async function apiMove(env, uid, b) {
   return { x: got.x, y: got.y, used: have > 0 ? 'item' : 'gems', ...left };
 }
 
+
+/* ---------- التحالفات الحقيقية 🛡️ ----------
+   alliances/{aid}: الاسم والرمز والقائد وعدد الأعضاء ومفتوح/بطلب
+   alliances/{aid}/mem/{uid}: رتبة العضو (١–٥) ووقت انضمامه
+   alliances/{aid}/req/{uid}: طلبات الانضمام
+   pub/{uid}.aid و.ar: تحالف اللاعب ورتبته (ما يغيرها إلا الحارس) */
+const AMAX = 100;
+const norm = v => String(v || '').trim().toLowerCase().normalize('NFKC').replace(/[ً-ٰٟـ‌-‏]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[\s\/\.#\[\]]+/g, '');
+const aidNew = () => { const c = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 12; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
+async function listIds(env, path) {
+  const out = []; let tok = '';
+  for (let i = 0; i < 10; i++) {
+    const r = await fetch(`${FS}/${path}?pageSize=300${tok ? '&pageToken=' + tok : ''}`, { headers: { Authorization: 'Bearer ' + await saToken(env) } });
+    if (!r.ok) throw new Error('fs_list ' + r.status);
+    const j = await r.json();
+    for (const d of j.documents || []) out.push({ id: d.name.split('/').pop(), ...fromF(d.fields) });
+    if (!j.nextPageToken) break; tok = j.nextPageToken;
+  }
+  return out;
+}
+/* تحالف اللاعب الحالي (لو مسجل بملفه بس مو عضو فعلاً نعتبره بدون تحالف) */
+async function myAly(env, uid) {
+  const pub = await getDoc(env, 'pub/' + uid);
+  const aid = pub && pub.aid; if (!aid) return null;
+  const m = await getDoc(env, `alliances/${aid}/mem/${uid}`, true); if (!m) return null;
+  const a = await getDoc(env, 'alliances/' + aid, true); if (!a) return null;
+  return { aid, a, m, r: m.r | 0 };
+}
+const pubAly = (uid, aid, r, a) => wSet('pub/' + uid, { aid: aid || '', ar: r || 0, al: a ? a.tg : '', an: a ? a.nm : '' }, ['aid', 'ar', 'al', 'an']);
+async function apiAly(env, uid, op, b) {
+  const now = Date.now();
+  if (op === 'create') {
+    const nm = String(b.nm || '').trim().slice(0, 16), tg = String(b.tg || '').trim().slice(0, 4);
+    if (nm.length < 2 || tg.length < 2) throw new Error('bad_name');
+    if (await myAly(env, uid)) throw new Error('in_ally');
+    const n1 = await getDoc(env, 'anames/' + norm(nm)), n2 = await getDoc(env, 'atags/' + norm(tg));
+    if (!n1 || n1.uid !== uid) throw new Error('name_taken');
+    if (!n2 || n2.uid !== uid) throw new Error('tag_taken');
+    const aid = aidNew(), A = { nm, tg, lead: uid, n: 1, c: now, open: true };
+    await commit(env, [wSet('alliances/' + aid, A, null, { exists: false }), wSet(`alliances/${aid}/mem/${uid}`, { r: 5, j: now }), pubAly(uid, aid, 5, A)]);
+    return { aid };
+  }
+  if (op === 'join') {
+    const aid = String(b.aid || ''); if (!aid) throw new Error('no_ally');
+    if (await myAly(env, uid)) throw new Error('in_ally');
+    const a = await getDoc(env, 'alliances/' + aid, true); if (!a) throw new Error('no_ally');
+    if (!a.open) { await commit(env, [wSet(`alliances/${aid}/req/${uid}`, { t: now })]); return { req: 1 }; }
+    if ((a.n | 0) >= AMAX) throw new Error('full');
+    const ok = await commit(env, [wSet('alliances/' + aid, { n: (a.n | 0) + 1 }, ['n'], { updateTime: a._t }), wSet(`alliances/${aid}/mem/${uid}`, { r: 1, j: now }), wDel(`alliances/${aid}/req/${uid}`), pubAly(uid, aid, 1, a)]);
+    if (!ok) throw new Error('busy');
+    return { aid };
+  }
+  if (op === 'unreq') { const aid = String(b.aid || ''); if (aid) await commit(env, [wDel(`alliances/${aid}/req/${uid}`)]); return {}; }
+  const me = await myAly(env, uid); if (!me) throw new Error('no_ally');
+  const { aid, a, r } = me;
+  if (op === 'accept' || op === 'reject') {
+    if (r < 4) throw new Error('rank');
+    const u = String(b.u || ''); const q = await getDoc(env, `alliances/${aid}/req/${u}`); if (!q) throw new Error('no_req');
+    if (op === 'reject') { await commit(env, [wDel(`alliances/${aid}/req/${u}`)]); return {}; }
+    if (await myAly(env, u)) { await commit(env, [wDel(`alliances/${aid}/req/${u}`)]); throw new Error('in_ally'); }
+    if ((a.n | 0) >= AMAX) throw new Error('full');
+    const ok = await commit(env, [wSet('alliances/' + aid, { n: (a.n | 0) + 1 }, ['n'], { updateTime: a._t }), wSet(`alliances/${aid}/mem/${u}`, { r: 1, j: now }), wDel(`alliances/${aid}/req/${u}`), pubAly(u, aid, 1, a)]);
+    if (!ok) throw new Error('busy'); return {};
+  }
+  if (op === 'leave') {
+    if (r === 5 && (a.n | 0) > 1) {
+      const L = (await listIds(env, `alliances/${aid}/mem`)).filter(m => m.id !== uid).sort((x, y) => (y.r | 0) - (x.r | 0) || (x.j || 0) - (y.j || 0));
+      const nx = L[0];
+      if (nx) {
+        const ok = await commit(env, [wSet('alliances/' + aid, { n: (a.n | 0) - 1, lead: nx.id }, ['n', 'lead'], { updateTime: a._t }), wDel(`alliances/${aid}/mem/${uid}`), wSet(`alliances/${aid}/mem/${nx.id}`, { r: 5 }, ['r']), pubAly(uid, '', 0), wSet('pub/' + nx.id, { ar: 5 }, ['ar'])]);
+        if (!ok) throw new Error('busy'); return { left: 1, lead: nx.id };
+      }
+    }
+    if (r === 5) {
+      /* آخر واحد: التحالف ينحذف واسمه ورمزه يتحررون */
+      const reqs = await listIds(env, `alliances/${aid}/req`).catch(() => []);
+      await commit(env, [wDel('alliances/' + aid), wDel(`alliances/${aid}/mem/${uid}`), ...reqs.map(q => wDel(`alliances/${aid}/req/${q.id}`)), pubAly(uid, '', 0), wDel('anames/' + norm(a.nm)), wDel('atags/' + norm(a.tg))]);
+      return { left: 1, gone: 1 };
+    }
+    const ok = await commit(env, [wSet('alliances/' + aid, { n: Math.max(0, (a.n | 0) - 1) }, ['n'], { updateTime: a._t }), wDel(`alliances/${aid}/mem/${uid}`), pubAly(uid, '', 0)]);
+    if (!ok) throw new Error('busy'); return { left: 1 };
+  }
+  if (op === 'kick') {
+    const u = String(b.u || ''); if (u === uid) throw new Error('self');
+    const t = await getDoc(env, `alliances/${aid}/mem/${u}`); if (!t) throw new Error('no_mem');
+    if (r < 4 || (t.r | 0) >= r) throw new Error('rank');
+    const ok = await commit(env, [wSet('alliances/' + aid, { n: Math.max(0, (a.n | 0) - 1) }, ['n'], { updateTime: a._t }), wDel(`alliances/${aid}/mem/${u}`), pubAly(u, '', 0)]);
+    if (!ok) throw new Error('busy'); return {};
+  }
+  if (op === 'rank') {
+    if (r !== 5) throw new Error('rank');
+    const u = String(b.u || ''), nr = b.r | 0; if (u === uid || nr < 1 || nr > 5) throw new Error('bad');
+    const t = await getDoc(env, `alliances/${aid}/mem/${u}`); if (!t) throw new Error('no_mem');
+    if (nr === 5) {
+      await commit(env, [wSet(`alliances/${aid}/mem/${u}`, { r: 5 }, ['r']), wSet(`alliances/${aid}/mem/${uid}`, { r: 4 }, ['r']), wSet('alliances/' + aid, { lead: u }, ['lead']), wSet('pub/' + u, { ar: 5 }, ['ar']), wSet('pub/' + uid, { ar: 4 }, ['ar'])]);
+      return {};
+    }
+    await commit(env, [wSet(`alliances/${aid}/mem/${u}`, { r: nr }, ['r']), wSet('pub/' + u, { ar: nr }, ['ar'])]);
+    return {};
+  }
+  if (op === 'set') {
+    if (r < 4) throw new Error('rank');
+    const p = {}; if (typeof b.open === 'boolean') p.open = b.open; if (typeof b.ds === 'string') p.ds = b.ds.slice(0, 200);
+    if (!Object.keys(p).length) return {};
+    await commit(env, [wSet('alliances/' + aid, p, Object.keys(p))]); return {};
+  }
+  throw new Error('not_found');
+}
+
 export default {
   async fetch(req, env) {
     const o = req.headers.get('Origin') || '';
@@ -183,6 +292,7 @@ export default {
     try {
       if (url.pathname === '/home') return json({ ok: true, ...(await apiHome(env, uid, b)) }, 200, o);
       if (url.pathname === '/move') return json({ ok: true, ...(await apiMove(env, uid, b)) }, 200, o);
+      if (url.pathname.startsWith('/aly/')) return json({ ok: true, ...(await apiAly(env, uid, url.pathname.slice(5), b)) }, 200, o);
     } catch (e) { return json({ ok: false, err: String(e.message || e) }, 500, o); }
     return json({ ok: false, err: 'not_found' }, 404, o);
   }
