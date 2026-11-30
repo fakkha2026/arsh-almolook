@@ -334,6 +334,22 @@ async function apiAly(env, uid, op, b) {
     await commit(env, [wSet(`alliances/${aid}/gifts/${gid}`, { gid, r, why, from: String(pub.nm || 'حاكم').slice(0, 20), u: uid, t: now }), wSet('srv/' + uid, { gq: [...q, now] }, ['gq']), ...old.map(d => wDel(`alliances/${aid}/gifts/${d.id}`))]);
     return { gid };
   }
+  /* دعم الموارد (مركز التجارة): لعضو بنفس التحالف بس، والموارد توصله ببريده لما يوصل التاجر */
+  if (op === 'send') {
+    const to = String(b.u || ''); if (!to || to === uid) throw new Error('bad');
+    if (!(await getDoc(env, `alliances/${aid}/mem/${to}`))) throw new Error('not_mem');
+    const R = {}; let tot = 0;
+    for (const k of ['food', 'wood', 'stone', 'gold']) { const v = Math.max(0, Math.floor(+((b.r || {})[k]) || 0)); if (v) { R[k] = v; tot += v; } }
+    if (!tot) throw new Error('bad'); if (tot > 1250000) throw new Error('cap');
+    const sv = await inv(env, uid), q = (sv.sq || []).filter(t => t > now - 3600e3);
+    if (q.length >= 30) throw new Error('slow');
+    const p1 = await getDoc(env, 'pub/' + uid) || {}, p2 = await getDoc(env, 'pub/' + to) || {};
+    const d = Math.hypot((p1.x | 0) - (p2.x | 0), (p1.y | 0) - (p2.y | 0));
+    const dur = Math.round(Math.max(30, Math.min(1800, d * 2))) * 1000, arr = now + dur;
+    const id = 'tr' + now + Math.floor(Math.random() * 1000);
+    await commit(env, [wSet(`users/${to}/inbox/${id}`, { cmd: 'res', r: R, from: String(p1.nm || 'حاكم').slice(0, 20), arr, at: now }), wSet('srv/' + uid, { sq: [...q, now] }, ['sq'])]);
+    return { dur, a: [p1.x | 0, p1.y | 0], b: [p2.x | 0, p2.y | 0] };
+  }
   if (op === 'pw') {
     if (a.pwAt && now - a.pwAt < 5 * 60e3) return { pw: a.pw | 0 };
     const M = await listIds(env, `alliances/${aid}/mem`);
