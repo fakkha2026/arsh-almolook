@@ -34,7 +34,7 @@ const B=[
 ];
 let left=B.length+1;const done=()=>{if(--left<=0)draw()};
 for(const b of B){b.im=new Image();b.im.onload=done;b.im.src=b.f}
-const gIm=new Image();let gPat=null;gIm.onload=()=>{gPat=ctx.createPattern(gIm,'repeat');done()};gIm.src='ground.webp';
+const gIm=new Image();let gPat=null;gIm.onload=()=>{gPat=ctx.createPattern(gIm,'repeat');done()};gIm.src='ground.webp?v=2';
 
 const iso=(x,y)=>[(x-y)*K,(x+y)*K*ISO];
 function draw(){
