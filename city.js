@@ -385,19 +385,26 @@ function upFx(b,dp){try{const L=$('blds');if(!L||!b)return;
  for(let i=0;i<5;i++){const a=Math.random()*6.283,rr=.25+Math.random()*.45;h+=`<img class="us" src="fx_up_star.webp" alt="" style="left:${(Math.cos(a)*rr*hh).toFixed(0)}px;top:${(Math.sin(a)*rr*hh*.75).toFixed(0)}px;animation-delay:${(.1+i*.11).toFixed(2)}s;--s:${(.55+Math.random()*.6).toFixed(2)}">`}
  if(dp>0)h+=`<div class="upw" style="top:${(-hh*.6).toFixed(0)}px"><img class="pl" src="ui_pw_plate.webp" alt=""><span><img src="ic_power.webp" alt="">+${fmt(Math.round(dp))}</span></div>`;
  const box=document.createElement('div');box.className='upfx';box.style.cssText=`position:fixed;left:${cx.toFixed(0)}px;top:${cy.toFixed(0)}px;--h:${hh.toFixed(0)}px`;box.innerHTML=h;document.body.appendChild(box);setTimeout(()=>box.remove(),2600)}catch(er){}}
-/* الطرق والممرات: كلها في رسمة وحدة صغيرة على قد مكانها (أخف على الجوال من رسمة لكل قطعة) */
-function flrSvg(FL){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const P={};
- for(const b of FL){const n=T[b.t].n,pts=[[b.i,b.j],[b.i+n,b.j],[b.i+n,b.j+n],[b.i,b.j+n]].map(([i,j])=>[X(i,j),Y(i,j)]);
-  for(const [x,y] of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}(P[b.t]=P[b.t]||[]).push([b,pts])}
- x0=Math.floor(x0-2);y0=Math.floor(y0-2);x1=Math.ceil(x1+2);y1=Math.ceil(y1+2);const C=4,k=C/512;
- let d='',g='';for(const t in P){const id='flp_'+t;d+=`<pattern id="${id}" patternUnits="userSpaceOnUse" width="512" height="512" patternTransform="matrix(${TW/2*k} ${TH/2*k} ${-TW/2*k} ${TH/2*k} ${X(0,0)-x0} ${Y(0,0)-y0})"><image href="${T[t].flr}" width="512" height="512"/></pattern>`;
-  for(const [b,pts] of P[t]){const on=sel&&sel!=='wall'&&sel.id===b.id;g+=`<polygon class="hit" data-b="${b.id}" points="${pts.map(([x,y])=>(x-x0+(x>X(b.i,b.j)?.4:x<X(b.i,b.j)?-.4:0)).toFixed(1)+','+(y-y0).toFixed(1)).join(' ')}" fill="url(#${id})" style="pointer-events:auto"${on?' stroke="#ffe066" stroke-width="3"':''}/>`}}
- return `<svg class="flrs" width="${x1-x0}" height="${y1-y0}" viewBox="0 0 ${x1-x0} ${y1-y0}" style="position:absolute;left:${x0}px;top:${y0}px;z-index:1;pointer-events:none;overflow:visible"><defs>${d}</defs>${g}</svg>`}
+/* الطرق والممرات: ترسم مرة وحدة على صورة (كانفس) بدل نقشات SVG — النقشات تثقّل ذاكرة الآيفون وقت التكبير */
+const flrIm={};const flrI=src=>flrIm[src]||(flrIm[src]=Object.assign(new Image(),{src,onload:()=>{try{drawBlds()}catch(e){}}}));
+function flrCanvas(FL){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const b of FL){const n=T[b.t].n;for(const [i,j] of [[b.i,b.j],[b.i+n,b.j],[b.i+n,b.j+n],[b.i,b.j+n]]){const x=X(i,j),y=Y(i,j);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}}
+ x0=Math.floor(x0-2);y0=Math.floor(y0-2);x1=Math.ceil(x1+2);y1=Math.ceil(y1+2);const w=x1-x0,h=y1-y0,q=Math.min(1.5,Math.sqrt(3.5e6/(w*h)));
+ const c=document.createElement('canvas');c.className='flrs';c.width=Math.max(1,Math.round(w*q));c.height=Math.max(1,Math.round(h*q));c.style.cssText=`position:absolute;left:${x0}px;top:${y0}px;width:${w}px;height:${h}px;z-index:1;pointer-events:none`;
+ const g=c.getContext('2d'),C=4,k=C/512,P={};
+ for(const b of FL){const n=T[b.t].n,src=T[b.t].flr,im=flrI(src);if(!im.complete||!im.naturalWidth)continue;
+  if(!P[src]){P[src]=g.createPattern(im,'repeat');P[src].setTransform&&P[src].setTransform(new DOMMatrix([TW/2*k*q,TH/2*k*q,-TW/2*k*q,TH/2*k*q,(X(0,0)-x0)*q,(Y(0,0)-y0)*q]))}
+  g.fillStyle=P[src];g.beginPath();[[b.i,b.j],[b.i+n,b.j],[b.i+n,b.j+n],[b.i,b.j+n]].forEach(([i,j],z)=>{const x=(X(i,j)-x0)*q,y=(Y(i,j)-y0)*q;z?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill();g.strokeStyle=P[src];g.lineWidth=.8;g.stroke()}
+ const s=sel&&sel!=='wall'&&FL.find(b=>b.id===sel.id);
+ if(s){const n=T[s.t].n;g.strokeStyle='#ffe066';g.lineWidth=3*q;g.beginPath();[[s.i,s.j],[s.i+n,s.j],[s.i+n,s.j+n],[s.i,s.j+n]].forEach(([i,j],z)=>{const x=(X(i,j)-x0)*q,y=(Y(i,j)-y0)*q;z?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke()}
+ return c}
+/* الضغط على قطعة طريق (ما لها عنصر خاص): نحسب الخانة */
+function flrAt(e){const w=toWorld(e.clientX,e.clientY),t=tileAt(w.x,w.y);for(let k=S.blds.length-1;k>=0;k--){const b=S.blds[k],d=T[b.t];if(!d.flr)continue;if(t.i>=b.i&&t.i<b.i+d.n&&t.j>=b.j&&t.j<b.j+d.n)return b}return null}
 function drawBlds(){ringSync();
  const L=$('blds');if(!L)return;L.innerHTML='';
  const FL=[];
  for(const b of S.blds){if(place&&place.mv===b)continue;if(T[b.t].flr){FL.push(b);continue}const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
- if(FL.length)L.insertAdjacentHTML('beforeend',flrSvg(FL));
+ if(FL.length)L.appendChild(flrCanvas(FL));
  if(place){const e=bEl(place.b,1);e.id='ghost';if(!fits(place.b,place.mv))e.classList.add('bad');L.appendChild(e)}
  scafSync();overlay();
 }
@@ -498,6 +505,7 @@ function tap(e){
  const rb=el.closest('[data-rec]');if(rb){sel=S.blds.find(x=>x.id==rb.dataset.rec);drawBlds();trainWin();return}
  let h=el.closest('.hit');if(!h&&el.closest('[data-wall]')){const u=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('hit'));if(u)h=u}
  if(h){const b=S.blds.find(x=>x.id==h.dataset.b);sel=(sel&&sel!=='wall'&&sel.id===b.id)?null:b;drawBlds();if(sel)tev('sel',b.t);return}
+ {const fb=!el.closest('.bld')&&flrAt(e);if(fb){sel=(sel&&sel!=='wall'&&sel.id===fb.id)?null:fb;drawBlds();return}}
  if(el.closest('[data-wall]')){sel=sel==='wall'?null:'wall';drawBlds();if(sel)tev('sel','wall');return}
  if(sel){sel=null;drawBlds()}
 }
