@@ -1,6 +1,6 @@
 /* ===== مدينة عرش الملوك ===== */
 {
-const ART={blds:{d_flowers:{src:'d_flowers.webp',ar:273/400,k:1.05},d_lamp:{src:'d_lamp.webp',ar:400/149,k:1.0},d_bench:{src:'d_bench.webp',ar:351/400,k:1.05},d_banner:{src:'d_banner.webp',ar:400/149,k:1.0},d_well:{src:'d_well.webp',ar:400/341,k:1.05},d_cart:{src:'d_cart.webp',ar:343/400,k:1.1},d_tree:{src:'d_tree.webp',ar:400/338,k:1.15},d_fence:{src:'d_fence.webp',ar:335/400,k:1.05},d_barrels:{src:'d_barrels.webp',ar:336/400,k:1.05},d_stall:{src:'d_stall.webp',ar:400/377,k:1.05},th:{src:'b_th.webp',ar:571/640,k:1.02},bar:{src:'b_bar.webp',ar:500/560,k:1.02},farm:{src:'b_farm.webp',ar:399/640,k:1.02},saw:{src:'b_saw.webp',ar:452/640,k:1.02},hos:{src:'b_hos.webp',ar:455/640,k:1.02},tav:{src:'b_tav.webp',ar:586/640,k:1.02},palm:{src:'tr_palm.webp',ar:360/186,k:1.2}}}; /* صور المباني من تصميمك: ART.blds.th='th.webp' مثلاً */
+const ART={blds:{d_flowers:{src:'d_flowers.webp',ar:273/400,k:1.05},d_lamp:{src:'d_lamp.webp',ar:400/149,k:1.0},d_bench:{src:'d_bench.webp',ar:351/400,k:1.05},d_banner:{src:'d_banner.webp',ar:400/149,k:1.0},d_well:{src:'d_well.webp',ar:400/341,k:1.05},d_cart:{src:'d_cart.webp',ar:343/400,k:1.1},d_tree:{src:'d_tree.webp',ar:400/338,k:1.15},d_fence:{src:'d_fence.webp',ar:335/400,k:1.05},d_barrels:{src:'d_barrels.webp',ar:336/400,k:1.05},d_stall:{src:'d_stall.webp',ar:400/377,k:1.05},d_flags:{src:'d_flags.webp',ar:697/800,k:1.1},th:{src:'b_th.webp',ar:571/640,k:1.02},bar:{src:'b_bar.webp',ar:500/560,k:1.02},farm:{src:'b_farm.webp',ar:399/640,k:1.02},saw:{src:'b_saw.webp',ar:452/640,k:1.02},hos:{src:'b_hos.webp',ar:455/640,k:1.02},tav:{src:'b_tav.webp',ar:586/640,k:1.02},palm:{src:'tr_palm.webp',ar:360/186,k:1.2}}}; /* صور المباني من تصميمك: ART.blds.th='th.webp' مثلاً */
 const N=84,N0=66,TW=64,TH=37,M=3500;
 const OX=N*TW/2+M,OY=M,WW=N*TW+2*M,WH=N*TH+2*M;
 const X=(i,j)=>OX+(i-j)*TW/2,Y=(i,j)=>OY+(i+j)*TH/2;
@@ -68,6 +68,9 @@ const T={
  d_fence:{nm:'سياج خشب',ds:'قطعة سياج خشب تحوّط فيها.',n:1,cat:'dec',max:()=>30,deco:1,base:{wood:80}},
  d_barrels:{nm:'براميل وصناديق',ds:'كومة براميل وصناديق خشب.',n:2,cat:'dec',max:()=>30,deco:1,base:{wood:200}},
  d_stall:{nm:'خيمة سوق',ds:'كشك سوق بسقف مخطط وفواكه.',n:2,cat:'dec',max:()=>30,deco:1,base:{wood:250,food:200}},
+ d_flags:{nm:'صف أعلام المملكة',ds:'خمس سواري بأعلام زرقاء عليها التاج، تعطي مدخل ملكي.',n:4,cat:'dec',max:()=>30,deco:1,base:{wood:400,stone:200}},
+ f_tile:{nm:'ممر حجري مزخرف',ds:'بلاط حجر بنقوش إسلامية. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الممر.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_tile.webp',base:{stone:60}},
+ f_sand:{nm:'طريق رملي',ds:'رمل مدكوك بآثار أقدام. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الطريق.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_sand.webp',base:{food:40}},
  fount:{nm:'نافورة',ds:'زينة فخمة بوسط الساحات. ترقّيها ويتغير شكلها.',up:1,n:3,cat:'dec',req:2,max:()=>4,deco:1,base:{food:300,wood:300}},
  statue:{nm:'تمثال الحضارة',ds:'تمثال من تاريخ حضارتك. ترقّيه ويتغير شكله من حجر لبرونز لذهب.',up:1,n:3,cat:'dec',req:3,max:()=>2,deco:1,base:{wood:800}}
 };
@@ -141,8 +144,10 @@ const FWW={"a": "fw_wr3.webp", "aw": 1208, "ah": 1103, "f": [["b", 0, 132, 84, 0
 const FWD={'th_u3.webp':{"a": "fw_thu3.webp", "aw": 1040, "ah": 690, "f": [[0, 130, 81, 0.5267, 0.3342, 0.1444, 0.1049], [81, 69, 91, 0.6167, 0.3199, 0.0767, 0.1179], [172, 49, 96, 0.3433, 0.6049, 0.0544, 0.1244], [268, 106, 88, 0.3711, 0.6386, 0.1178, 0.114], [356, 51, 118, 0.5044, 0.6075, 0.0567, 0.1528], [474, 50, 128, 0.6889, 0.4857, 0.0556, 0.1658], [602, 103, 88, 0.7178, 0.4806, 0.1144, 0.114]]}};
 function flagHtml(src,iw,left,ih){const D=FLG[src],F=FWD[src];if(!D||!F)return null;return `<div class="flw" style="width:${iw}px;height:${ih}px;left:${left}px"><img src="${D.nf}" alt="">${F.f.map(([oy,cw,ch,fx,fy,fw,fh],i)=>{const k=fw*iw/cw;return `<div class="fg" data-cw="${cw*k}" data-i="${i}" style="left:${fx*100}%;top:${fy*100}%;width:${cw*k}px;height:${ch*k}px;background:url(${F.a}) 0px ${-oy*k}px/${F.aw*k}px ${F.ah*k}px no-repeat"></div>`}).join('')}</div>`}
 setInterval(()=>{if(document.hidden||(typeof cityVis==='function'&&root&&!cityVis()))return;const el=document.querySelectorAll('.flw .fg');if(!el.length)return;const f=Math.floor(performance.now()/130);el.forEach(e=>{const n=(f+(+e.dataset.i)*3)%8,y=e.style.backgroundPositionY;e.style.backgroundPosition=`${-n*e.dataset.cw}px ${y}`})},130);
-function art(t,lv,civRoof){
+function art(t,lv,civRoof,bb){
  const d=T[t],n=d.n||2,W=n*TW,F=n*TH,top=140,H=top+F,cx=W/2,cy=top+F/2,a=W/2,b=F/2;
+ if(d.flr){const H2=4+F,cy2=4+F/2,C=4,k=C/512,m=v=>((v%C)+C)%C,bi=bb?m(bb.i):0,bj=bb?m(bb.j):0,ox=W/2-(bi-bj)*TW/2,oy=4-(bi+bj)*TH/2,id='fp'+(bb?bb.id:'x')+t;
+  return {W,H:H2,svg:`<svg width="${W}" height="${H2}" viewBox="0 0 ${W} ${H2}" style="position:absolute;left:0;top:0;overflow:visible"><defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="512" height="512" patternTransform="matrix(${TW/2*k} ${TH/2*k} ${-TW/2*k} ${TH/2*k} ${ox} ${oy})"><image href="${d.flr}" width="512" height="512"/></pattern></defs><polygon points="${-.5},${cy2} ${W/2},${cy2-F/2-.5} ${W+.5},${cy2} ${W/2},${cy2+F/2+.5}" fill="url(#${id})"/></svg>`}}
  if(t==='road'){const H2=4+F,cy2=4+F/2;return {W,H:H2,svg:`<svg width="${W}" height="${H2}" viewBox="0 0 ${W} ${H2}" style="position:absolute;left:0;top:0;overflow:visible"><defs><pattern id="rdp" patternUnits="userSpaceOnUse" width="170" height="170"><image href="road2.webp" width="170" height="170"/></pattern></defs><polygon points="${-1},${cy2} ${W/2},${cy2-F/2-1} ${W+1},${cy2} ${W/2},${cy2+F/2+1}" fill="url(#rdp)"/></svg>`}}
  if(t==='th'&&false&&skinOn()){const sk=skinOn(),iw=W*1.05,ih=iw*sk.ar;return {W,H:Math.max(ih,F),img:1,src:sk.src,iw,ih,svg:`<img src="${sk.src}" alt="" style="width:${iw}px;left:${(W-iw)/2}px">`}}
  if(t==='th'){const st=lv>=20?3:lv>=10?2:1,ar=[245/265,769/900,772/900][st-1],src=`th_u${st}.webp`,iw=W*1.08,ih=iw*ar;return {W,H:Math.max(ih,F),img:1,src,iw,ih,svg:flagHtml(src,iw,(W-iw)/2,ih)||`<img src="${src}" alt="" style="width:${iw}px;left:${(W-iw)/2}px">`}}
@@ -173,7 +178,7 @@ function art(t,lv,civRoof){
  if(lv===0)s+=`<g stroke="#8a5a2b" stroke-width="3" opacity=".9"><path d="M${cx-a*.6} ${cy}v-${50}M${cx+a*.6} ${cy}v-50M${cx} ${cy+b*.6}v-50M${cx-a*.6} ${cy-50}L${cx} ${cy+b*.6-50}L${cx+a*.6} ${cy-50}"/></g>`;
  return {W,H,svg:`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${s}</svg>`};
 }
-function bigArt(t,lv){if(ART.blds[t])return `<img src="${ART.blds[t].src}" alt="">`;if(t==='palm')return `<img src="palm1.webp" alt="">`;if(t==='road')return `<img src="road2.webp" alt="" style="clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:scaleY(.58);width:120px;height:120px;max-width:none">`;{const a=art(t,lv||1,civ.roof);if(a.img)return `<img src="${a.src}" alt="">`}const a=art(t,lv||1,civ.roof);return a.svg.replace(/width="\d+" height="\d+"/,'')}
+function bigArt(t,lv){if(ART.blds[t])return `<img src="${ART.blds[t].src}" alt="">`;if(t==='palm')return `<img src="palm1.webp" alt="">`;if(T[t]&&T[t].flr)return `<img src="${T[t].flr}" alt="" style="clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:scaleY(.58);width:120px;height:120px;max-width:none">`;if(t==='road')return `<img src="road2.webp" alt="" style="clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:scaleY(.58);width:120px;height:120px;max-width:none">`;{const a=art(t,lv||1,civ.roof);if(a.img)return `<img src="${a.src}" alt="">`}const a=art(t,lv||1,civ.roof);return a.svg.replace(/width="\d+" height="\d+"/,'')}
 
 let GTEX=null;
 function groundTex(){
@@ -352,9 +357,9 @@ function render(){
  drawBlds();
 }
 function bEl(b,ghost){
- palmV=(b.id||0)%3; const d=T[b.t],n=d.n,a=art(b.t,b.lv,civ.roof),bx=X(b.i+n,b.j+n),by=Y(b.i+n,b.j+n);
+ palmV=(b.id||0)%3; const d=T[b.t],n=d.n,a=art(b.t,b.lv,civ.roof,b),bx=X(b.i+n,b.j+n),by=Y(b.i+n,b.j+n);
  const e=document.createElement('div');e.className='bld'+(ghost?' gh':'');e.dataset.id=b.id;
- e.style.cssText=`left:${bx-a.W/2}px;top:${by-a.H}px;width:${a.W}px;height:${a.H}px;z-index:${b.t==='road'&&!ghost?1:Math.round((b.i+b.j+2*n)*10)+(ghost?5000:0)}`;
+ e.style.cssText=`left:${bx-a.W/2}px;top:${by-a.H}px;width:${a.W}px;height:${a.H}px;z-index:${(b.t==='road'||d.flr)&&!ghost?1:Math.round((b.i+b.j+2*n)*10)+(ghost?5000:0)}`;
  const F=n*TH,cx=a.W/2,cy=a.H-F/2,ha=a.W/2*.92,hb=F/2*.92,hh=(d.h||24)+(d.r||10)+(b.t==='th'?40:0);
  const poly=`${cx-ha}px ${cy}px,${cx}px ${cy+hb}px,${cx+ha}px ${cy}px,${cx+ha}px ${cy-hh}px,${cx}px ${cy-hb-hh}px,${cx-ha}px ${cy-hh}px`;
  e.innerHTML=a.svg+`<div class="hit" style="left:0;top:0;width:${a.W}px;height:${a.H}px;clip-path:polygon(${poly})" data-b="${b.id}"></div>`;
@@ -586,7 +591,7 @@ function pick(k){
  place={b};$('placebar').classList.add('on');root.classList.add('placing');$('ptxt').textContent='اسحب '+d.nm+' لمكانه';drawBlds();tev('pick');
 }
 function occTh(b,t){const n=T[b.t].n,m=T[t.t].n;return b.i<t.i+m&&t.i<b.i+n&&b.j<t.j+m&&t.j<b.j+n}
-function occ(b,skip){const n=T[b.t].n;for(const o of S.blds){if(o===skip)continue;const m=T[o.t].n;if(b.i<o.i+m&&o.i<b.i+n&&b.j<o.j+m&&o.j<b.j+n)return true}return false}
+function occ(b,skip){const n=T[b.t].n,fl=!!T[b.t].flr;for(const o of S.blds){if(o===skip||!!T[o.t].flr!==fl)continue;const m=T[o.t].n;if(b.i<o.i+m&&o.i<b.i+n&&b.j<o.j+m&&o.j<b.j+n)return true}return false}
 function fits(b,skip){const n=T[b.t].n;if(GROVES.some(([a0,a1,b0,b1])=>b.i<a1&&b.i+n>a0&&b.j<b1&&b.j+n>b0))return false;for(let a=b.i;a<b.i+n;a++)for(let c=b.j;c<b.j+n;c++)if(!okT(a,c))return false;return !occ(b,skip)}
 function fixAll(){for(const b of [...S.blds]){const k=S.blds.indexOf(b);S.blds.splice(k,1);if(!fits(b)){const sp=freeSpot({...b,i:Math.round(N/2-T[b.t].n/2),j:Math.round(N/2-T[b.t].n/2)})||freeSpot(b);if(sp){b.i=sp.i;b.j=sp.j}}S.blds.splice(k,0,b)}}
 function freeSpot(b){const n=T[b.t].n;for(let r=0;r<N;r++)for(let di=-r;di<=r;di++)for(let dj=-r;dj<=r;dj++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const c={...b,i:b.i+di,j:b.j+dj};if(fits(c))return c}return null}
@@ -596,6 +601,7 @@ function confirmPlace(){
  if(!can(d.base))return G.toast('مواردك ما تكفي');
  pay(d.base);
  if(d.deco){b.lv=1;S.blds.push(b)}else{b.lv=0;S.blds.push(b);S.jobs.push({key:'b:'+b.id,kind:'build',bid:b.id,end:Date.now()+2000,dur:2,isNew:1})}
+ if(d.flr&&can(d.base)&&S.blds.filter(x=>x.t===b.t).length<d.max(th())){const nb={id:++S.nid,t:b.t,i:b.i+d.n,j:b.j,lv:1};if(!fits(nb)){nb.i=b.i;nb.j=b.j+d.n}place={b:nb};save();refresh();drawBlds();$('ptxt').textContent='حط القطعة الجاية، أو ✕ إذا خلصت';return}
  place=null;$('placebar').classList.remove('on');root.classList.remove('placing');sel=b;refresh();tev('placed');
 }
 function cancelPlace(){place=null;$('placebar').classList.remove('on');root.classList.remove('placing');drawBlds()}
