@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>عرش الملوك — تجربة ثلاثي الأبعاد</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#7fae4a;font-family:Cairo,Tahoma,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block}
+#hud{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;left:8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#hud .box{pointer-events:auto;background:rgba(15,30,50,.82);color:#fff;border:1px solid #c9a24a;border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.6}
+#hud b{color:#ffd77a}
+#hud a{color:#9fd3ff}
+#st{font-size:11.5px;color:#d7e2ee}
+#fps{font-size:11px;color:#9fe39f}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="hud">
+ <div class="box"><b>🧪 تجربة ثلاثي الأبعاد</b><br><span id="st">يحمّل…</span><br><span id="fps"></span></div>
+ <div class="box">إصبع: تحريك · إصبعين: تقريب ولفّ<br><a href="../">↩️ رجوع للعبة</a></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from './lib/jsm/loaders/GLTFLoader.js';
+import {clone as skClone} from './lib/jsm/utils/SkeletonUtils.js';
+
+/* ===== المشهد ===== */
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x9cc7e8);S.fog=new THREE.Fog(0x9cc7e8,160,320);
+const cam=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,1,800);
+
+S.add(new THREE.HemisphereLight(0xdfefff,0x6b7a3a,1.1));
+const sun=new THREE.DirectionalLight(0xfff1d6,2.4);sun.position.set(-40,70,30);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:200});sun.shadow.bias=-.0004;
+S.add(sun);S.add(sun.target);
+
+/* الأرض: نفس نقشة أرض اللعبة (ground3) */
+const tl=new THREE.TextureLoader();
+const gt=tl.load('../ground3.webp');gt.colorSpace=THREE.SRGBColorSpace;gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.repeat.set(12,12);gt.anisotropy=R.capabilities.getMaxAnisotropy();
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(480,480),new THREE.MeshLambertMaterial({map:gt}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+
+/* ===== الكاميرا (زاوية مايلة مثل رايز) ===== */
+const C={x:6,z:4,dist:85,yaw:Math.PI/4,pitch:.95};
+function camUpd(){C.dist=Math.max(25,Math.min(170,C.dist));C.pitch=Math.max(.55,Math.min(1.35,C.pitch));
+ const h=Math.cos(C.pitch)*C.dist;cam.position.set(C.x+Math.sin(C.yaw)*h,Math.sin(C.pitch)*C.dist,C.z+Math.cos(C.yaw)*h);cam.lookAt(C.x,0,C.z);
+ sun.position.set(C.x-40,70,C.z+30);sun.target.position.set(C.x,0,C.z)}
+camUpd();
+
+const P=new Map();let last=null;
+const cv=R.domElement;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button});last=null});
+cv.addEventListener('pointerup',e=>{P.delete(e.pointerId);last=null});cv.addEventListener('pointercancel',e=>{P.delete(e.pointerId);last=null});
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(P.size===1){const k=C.dist/innerHeight*1.6;
+  if(p.b===2){C.yaw-=dx*.006;C.pitch+=dy*.004}
+  else{const s=Math.sin(C.yaw),c=Math.cos(C.yaw);C.x-=(dx*c+dy*s)*k;C.z-=(-dx*s+dy*c)*k}}
+ else if(P.size===2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),ang=Math.atan2(b.y-a.y,b.x-a.x);
+  if(last){C.dist*=last.d/d;let da=ang-last.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;C.yaw+=da}last={d,a:ang}}
+ camUpd()});
+cv.addEventListener('wheel',e=>{e.preventDefault();C.dist*=Math.exp(e.deltaY*.0012);camUpd()},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+
+/* ===== المجسّمات: لو ملف المجسّم موجود ينحط، ولو لا تطلع صورته مؤقتاً ===== */
+const LD=new GLTFLoader(),st={},stEl=document.getElementById('st');
+function stDraw(){stEl.innerHTML=Object.entries(st).map(([k,v])=>`${v?'✅':'🖼️'} ${k}`).join(' · ')}
+function loadGLB(f){return new Promise(r=>LD.load(f,g=>r(g),undefined,()=>r(null)))}
+function fit(o,size,byH){const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());
+ const k=size/(byH?s.y:Math.max(s.x,s.z));o.scale.multiplyScalar(k);const b2=new THREE.Box3().setFromObject(o);o.position.y-=b2.min.y;
+ o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return o}
+function board(img,h){const t=tl.load(img);t.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));
+ t.onUpdate=null;const im=new Image();im.onload=()=>{sp.scale.set(h*im.width/im.height,h,1)};im.src=img;sp.scale.set(h,h,1);sp.center.set(.5,.05);return sp}
+
+const MIX=[];
+async function place(nm,f,img,size,x,z,rot){const g=await loadGLB(f);let o;
+ if(g){o=fit(g.scene,size);st[nm]=1}else{o=board(img,size*.9);st[nm]=0}
+ o.position.x=x;o.position.z=z;if(rot)o.rotation.y=rot;S.add(o);stDraw();return {o,g}}
+
+/* المشي: القائد قدّام والجنود وراه بصفوف */
+const PATH=[[-20,22],[22,22],[30,-8],[0,-26],[-28,-6]];
+let army=null;
+async function makeArmy(){const h=await loadGLB('m_hero.glb'),sd=await loadGLB('m_soldier.glb');
+ st['القائد']=!!h;st['الجندي']=!!sd;stDraw();
+ const grp=new THREE.Group(),units=[];
+ const mk=(g,size,img)=>{if(!g)return null;const o=fit(skClone(g.scene),size,true);
+  if(g.animations&&g.animations.length){const m=new THREE.AnimationMixer(o);const cl=g.animations.find(a=>/walk|run|march|مشي/i.test(a.name))||g.animations[0];m.clipAction(cl).play();m.update(Math.random());MIX.push(m)}return o};
+ const hero=mk(h,3.2)||board('../lead_ar.webp',4.5);grp.add(hero);units.push(hero);
+ if(sd)for(let r=1;r<=3;r++)for(let c=-1;c<=1;c++){const o=mk(sd,2.4);o.position.set(c*1.8,0,-r*1.9);grp.add(o)}
+ else{const o=board('../n2_inf.webp',4);o.position.set(0,0,-3);grp.add(o)}
+ S.add(grp);army={grp,seg:0,t:0}}
+
+await Promise.all([
+ place('قاعة المدينة','m_th.glb','../b_th.webp',16,0,0),
+ place('الثكنة','m_bar.glb','../b_bar3.webp',10,20,4,-.4),
+ makeArmy()
+]);
+
+/* ===== الحلقة ===== */
+const clk=new THREE.Clock();let fr=0,ft=0;const fpsEl=document.getElementById('fps');
+function loop(){const dt=Math.min(.05,clk.getDelta());
+ for(const m of MIX)m.update(dt);
+ if(army){const a=PATH[army.seg],b=PATH[(army.seg+1)%PATH.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);army.t+=dt*4/L;
+  if(army.t>=1){army.t=0;army.seg=(army.seg+1)%PATH.length}
+  const x=a[0]+(b[0]-a[0])*army.t,z=a[1]+(b[1]-a[1])*army.t,yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);
+  army.grp.position.set(x,0,z);let d=yaw-army.grp.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));army.grp.rotation.y+=d*Math.min(1,dt*5)}
+ R.render(S,cam);
+ fr++;ft+=dt;if(ft>=1){fpsEl.textContent='السلاسة: '+Math.round(fr/ft)+' إطار/ثانية';fr=0;ft=0}
+ requestAnimationFrame(loop)}
+loop();
+</script>
+</body>
+</html>
