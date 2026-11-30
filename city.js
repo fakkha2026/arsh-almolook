@@ -373,7 +373,7 @@ function upFx(b,dp){try{const L=$('blds');if(!L||!b)return;
  const e=b!=='wall'&&L.querySelector(`.bld[data-id="${b.id}"]`);let r=e?e.getBoundingClientRect():null;
  if(!r||!r.width){const v=$('cvp')||document.body,q=v.getBoundingClientRect();r={left:q.left+q.width*.35,top:q.top+q.height*.3,width:q.width*.3,height:q.height*.3}}
  const hh=Math.max(90,Math.min(240,r.height*.8)),cx=r.left+r.width/2,cy=r.top+r.height*.45;
- if(e){e.classList.remove('upb');void e.offsetWidth;e.classList.add('upb');setTimeout(()=>e.classList.remove('upb'),800)}
+ /* نطة المبنى انشالت: تحريك مبنى داخل المدينة الكبيرة يثقّل ذاكرة الآيفون */
  let h='<img class="ug" src="fx_up_glow.webp" alt="">';
  for(let i=0;i<5;i++){const a=Math.random()*6.283,rr=.25+Math.random()*.45;h+=`<img class="us" src="fx_up_star.webp" alt="" style="left:${(Math.cos(a)*rr*hh).toFixed(0)}px;top:${(Math.sin(a)*rr*hh*.75).toFixed(0)}px;animation-delay:${(.1+i*.11).toFixed(2)}s;--s:${(.55+Math.random()*.6).toFixed(2)}">`}
  if(dp>0)h+=`<div class="upw" style="top:${(-hh*.6).toFixed(0)}px"><img class="pl" src="ui_pw_plate.webp" alt=""><span><img src="ic_power.webp" alt="">+${fmt(Math.round(dp))}</span></div>`;
