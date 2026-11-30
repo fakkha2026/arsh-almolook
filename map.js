@@ -220,7 +220,7 @@ const PCT={"rock":{"im":"pc_rock.webp","g":"000000000000000000000000000000000000
 const PCN=50;let PCL=null;const PCW={rock:.2,rock2:.2,forest:.2,lake:.16,riv1:.12,riv2:.12};
 function pcPick(v){for(const k of PCK){v-=PCW[k]||0;if(v<=0)return k}return PCK[0]}
 /* توزيع ثابت لكل اللاعبين: الخريطة ١٢×١٢ مربع، ٤٠٪ منها فيها قطعة؛ تنشال القطعة لو شي فيها فوق مدينتك أو مدينة لاعب حقيقي */
-function pcList(){if(PCL)return PCL;PCL=[];const r=rng(5151),H=P?P.home:[-99,-99],C=[[H[0],H[1]],...REAL.map(p=>[p.x,p.y])];let last='';
+function pcList(){if(PCL)return PCL;PCL=[];return PCL;/* انشالت (طلبه) */PCL=[];const r=rng(5151),H=P?P.home:[-99,-99],C=[[H[0],H[1]],...REAL.map(p=>[p.x,p.y])];let last='';
  for(let j=0;j<MS/PCN;j++)for(let i=0;i<MS/PCN;i++){const q=r(),t0=pcPick(r()),fx=r()<.5,fy=r()<.5;if(q>.4)continue;let t=t0;if(t===last)t=PCK[(PCK.indexOf(t)+1)%PCK.length];last=t;
   const o={t,x0:i*PCN,y0:j*PCN,fx,fy};PCL.push(o)}
  PCL=PCL.filter(o=>!C.some(([cx,cy])=>pcHit1(o,cx,cy,4)));return PCL}
