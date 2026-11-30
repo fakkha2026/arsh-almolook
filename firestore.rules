@@ -1,99 +1,47 @@
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function signed() { return request.auth != null; }
-    function me(uid) { return signed() && request.auth.uid == uid; }
-    function dev() { return signed() && request.auth.uid == 'o5js8T8pWJPMcrik4ny4H00LjZK2'; }
-    function notBanned() { return !('ban' in resource.data) || resource.data.ban == 0 || (resource.data.ban > 0 && resource.data.ban < request.time.toMillis()); }
-
-    // حساب كل لاعب: يقرأه ويعدّله هو بس (والمطوّر)، وما يقدر يلمس الحظر
-    match /users/{uid} {
-      allow read: if me(uid) || dev();
-      allow create: if (me(uid) && !('ban' in request.resource.data) && !('banR' in request.resource.data)) || dev();
-      allow update: if dev() || (me(uid) && notBanned() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ban','banR']));
-      allow delete: if dev();
-      // البريد الخاص: المطوّر بس يرسل، واللاعب يقرأ ويمسح بريده
-      match /inbox/{id} {
-        allow read, delete: if me(uid) || dev();
-        allow create, update: if dev();
-      }
-    }
-    // الملف العام (الاسم والقوة…): الكل يقرأ، واللاعب يكتب ملفه بس
-    // الملف العام: اللاعب يكتب ملفه، بس مكان مدينته (x,y) ما يغيّره إلا السيرفر الحارس
-    match /pub/{uid} {
-      allow read: if signed();
-      allow create: if dev() || (me(uid) && !request.resource.data.keys().hasAny(['x','y','aid','ar']));
-      allow update: if dev() || (me(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['x','y','aid','ar']));
-      allow delete: if dev();
-    }
-    // أماكن المدن: يحجزها السيرفر الحارس بس
-    match /cells/{k} {
-      allow read: if signed();
-    }
-    // أدوات النقل وأي شي يحفظه السيرفر الحارس للاعب: يقرأه صاحبه بس، والكتابة للسيرفر بس
-    match /srv/{uid} {
-      allow read: if me(uid) || dev();
-    }
-    // الأسماء الفريدة: أسماء الحكام، أسماء التحالفات، رموز التحالفات
-    match /names/{k} {
-      allow read: if signed();
-      allow create: if signed() && (request.resource.data.uid == request.auth.uid || dev());
-      allow update: if dev();
-      allow delete: if signed() && (resource.data.uid == request.auth.uid || dev());
-    }
-    match /anames/{k} {
-      allow read: if signed();
-      allow create: if signed() && (request.resource.data.uid == request.auth.uid || dev());
-      allow update: if dev();
-      allow delete: if signed() && (resource.data.uid == request.auth.uid || dev());
-    }
-    match /atags/{k} {
-      allow read: if signed();
-      allow create: if signed() && (request.resource.data.uid == request.auth.uid || dev());
-      allow update: if dev();
-      allow delete: if signed() && (resource.data.uid == request.auth.uid || dev());
-    }
-    // إعدادات اللعبة (الصيانة، الإعلان، المضاعفة، بريد الكل): الكل يقرأ، المطوّر بس يكتب
-    match /config/{id} {
-      allow read: if true;
-      allow write: if dev();
-    }
-    // أكواد الهدايا: المطوّر يسويها، واللاعب يستخدم الكود مرة وحدة (العدد يزيد ١ بس، وقبل ما ينتهي)
-    match /codes/{c} {
-      allow read: if signed();
-      allow create, delete: if dev();
-      allow update: if dev() || (signed()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
-        && request.resource.data.n == resource.data.get('n', 0) + 1
-        && (resource.data.get('max', 0) == 0 || request.resource.data.n <= resource.data.max)
-        && (resource.data.get('until', 0) == 0 || resource.data.until > request.time.toMillis())
-        && !exists(/databases/$(database)/documents/codes/$(c)/by/$(request.auth.uid))
-        && existsAfter(/databases/$(database)/documents/codes/$(c)/by/$(request.auth.uid)));
-      match /by/{uid} {
-        allow read: if me(uid) || dev();
-        allow create: if me(uid) && getAfter(/databases/$(database)/documents/codes/$(c)).data.get('n', 0) == get(/databases/$(database)/documents/codes/$(c)).data.get('n', 0) + 1;
-        allow delete: if dev();
-      }
-    }
-    // التحالفات الحقيقية: الكل يقرأ، والتعديل للسيرفر الحارس بس (إنشاء، انضمام، طرد، رتب)
-    match /alliances/{aid} {
-      allow read: if signed();
-      allow write: if dev();
-      match /mem/{uid} { allow read: if signed(); allow write: if dev(); }
-      match /req/{uid} { allow read: if signed(); allow write: if dev(); }
-      // دردشة التحالف: الأعضاء بس يقرون ويكتبون، وكل رسالة باسم كاتبها
-      match /chat/{id} {
-        allow read: if dev() || (signed() && exists(/databases/$(database)/documents/alliances/$(aid)/mem/$(request.auth.uid)));
-        allow create: if signed() && exists(/databases/$(database)/documents/alliances/$(aid)/mem/$(request.auth.uid)) && request.resource.data.u == request.auth.uid
-          && request.resource.data.keys().hasOnly(['u','nm','civ','tx','t','sys'])
-          && request.resource.data.tx is string && request.resource.data.tx.size() <= 200;
-        allow update: if false;
-        allow delete: if dev();
-      }
-    }
-    // سجل المطوّر
-    match /logs/{id} {
-      allow read, write: if dev();
-    }
-  }
+rules_version='2';
+service cloud.firestore{match /databases/{database}/documents{
+function signed(){return request.auth!=null;}
+function me(u){return signed()&&request.auth.uid==u;}
+function dev(){return signed()&&request.auth.uid=='o5js8T8pWJPMcrik4ny4H00LjZK2';}
+function nb(){return !('ban' in resource.data)||resource.data.ban==0||(resource.data.ban>0&&resource.data.ban<request.time.toMillis());}
+function mem(a){return signed()&&exists(/databases/$(database)/documents/alliances/$(a)/mem/$(request.auth.uid));}
+match /users/{uid}{
+allow read:if me(uid)||dev();
+allow create:if (me(uid)&&!('ban' in request.resource.data)&&!('banR' in request.resource.data))||dev();
+allow update:if dev()||(me(uid)&&nb()&&!request.resource.data.diff(resource.data).affectedKeys().hasAny(['ban','banR']));
+allow delete:if dev();
+match /inbox/{id}{allow read,delete:if me(uid)||dev();allow create,update:if dev();}
 }
+match /pub/{uid}{
+allow read:if signed();
+allow create:if dev()||(me(uid)&&!request.resource.data.keys().hasAny(['x','y','aid','ar']));
+allow update:if dev()||(me(uid)&&!request.resource.data.diff(resource.data).affectedKeys().hasAny(['x','y','aid','ar']));
+allow delete:if dev();
+}
+match /cells/{k}{allow read:if signed();}
+match /srv/{uid}{allow read:if me(uid)||dev();}
+match /{c}/{k}{
+allow read:if c in ['names','anames','atags']&&signed();
+allow create:if c in ['names','anames','atags']&&signed()&&(request.resource.data.uid==request.auth.uid||dev());
+allow update:if c in ['names','anames','atags']&&dev();
+allow delete:if c in ['names','anames','atags']&&signed()&&(resource.data.uid==request.auth.uid||dev());
+}
+match /config/{id}{allow read:if true;allow write:if dev();}
+match /codes/{c}{
+allow read:if signed();
+allow create,delete:if dev();
+allow update:if dev()||(signed()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])&&request.resource.data.n==resource.data.get('n',0)+1&&(resource.data.get('max',0)==0||request.resource.data.n<=resource.data.max)&&(resource.data.get('until',0)==0||resource.data.until>request.time.toMillis())&&!exists(/databases/$(database)/documents/codes/$(c)/by/$(request.auth.uid))&&existsAfter(/databases/$(database)/documents/codes/$(c)/by/$(request.auth.uid)));
+match /by/{uid}{allow read:if me(uid)||dev();allow create:if me(uid)&&getAfter(/databases/$(database)/documents/codes/$(c)).data.get('n',0)==get(/databases/$(database)/documents/codes/$(c)).data.get('n',0)+1;allow delete:if dev();}
+}
+match /alliances/{a}{
+allow read:if signed();allow write:if dev();
+match /mem/{u}{allow read:if signed();allow write:if dev();}
+match /req/{u}{allow read:if signed();allow write:if dev();}
+match /chat/{id}{
+allow read:if dev()||mem(a);
+allow create:if mem(a)&&request.resource.data.u==request.auth.uid&&request.resource.data.keys().hasOnly(['u','nm','civ','tx','t','sys'])&&request.resource.data.tx is string&&request.resource.data.tx.size()<=200;
+allow delete:if dev();
+}
+}
+match /logs/{id}{allow read,write:if dev();}
+}}
