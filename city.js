@@ -359,7 +359,7 @@ function render(){
 function bEl(b,ghost){
  palmV=(b.id||0)%3; const d=T[b.t],n=d.n,a=art(b.t,b.lv,civ.roof,b),bx=X(b.i+n,b.j+n),by=Y(b.i+n,b.j+n);
  const e=document.createElement('div');e.className='bld'+(ghost?' gh':'')+(n>=8?' big':'');e.dataset.id=b.id;
- e.style.cssText=`left:${bx-a.W/2}px;top:${by-a.H}px;width:${a.W}px;height:${a.H}px;z-index:${(b.t==='road'||d.flr)&&!ghost?1:Math.round((b.i+b.j+2*n)*10)+(ghost?5000:0)}`;
+ e.style.cssText=`left:${bx-a.W/2}px;top:${by-a.H}px;width:${a.W}px;height:${a.H}px;z-index:${(b.t==='road'||d.flr)&&!ghost?1:(ghost?Math.round((b.i+b.j+2*n)*10)+5000:(ZB[b.id]||Math.round((b.i+b.j+2*n)*10)))}`;
  const F=n*TH,cx=a.W/2,cy=a.H-F/2,ha=a.W/2*.92,hb=F/2*.92,hh=(d.h||24)+(d.r||10)+(b.t==='th'?40:0);
  const poly=`${cx-ha}px ${cy}px,${cx}px ${cy+hb}px,${cx+ha}px ${cy}px,${cx+ha}px ${cy-hh}px,${cx}px ${cy-hb-hh}px,${cx-ha}px ${cy-hh}px`;
  e.innerHTML=a.svg+`<div class="hit" style="left:0;top:0;width:${a.W}px;height:${a.H}px;clip-path:polygon(${poly})" data-b="${b.id}"></div>`;
@@ -400,7 +400,16 @@ function flrCanvas(FL){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  return c}
 /* الضغط على قطعة طريق (ما لها عنصر خاص): نحسب الخانة */
 function flrAt(e){const w=toWorld(e.clientX,e.clientY),t=tileAt(w.x,w.y);for(let k=S.blds.length-1;k>=0;k--){const b=S.blds[k],d=T[b.t];if(!d.flr)continue;if(t.i>=b.i&&t.i<b.i+d.n&&t.j>=b.j&&t.j<b.j+d.n)return b}return null}
-function drawBlds(){ringSync();
+/* ترتيب الرسم: الشي اللي قدّام مبنى كبير (زي الفانوس جنب القاعة) لازم ينرسم فوقه حتى لو رقمه أصغر */
+let ZB={};
+function zOrder(){const L=S.blds.filter(b=>!T[b.t].flr&&b.t!=='road'),z={};
+ for(const b of L)z[b.id]=Math.round((b.i+b.j+2*T[b.t].n)*10);
+ const fr=(A,B)=>{const nA=T[A.t].n,nB=T[B.t].n;return (A.i>=B.i+nB||A.j>=B.j+nB)&&!(B.i>=A.i+nA||B.j>=A.j+nA)};
+ for(let p=0;p<4;p++){let ch=0;for(const A of L)for(const B of L){if(A===B||z[A.id]>z[B.id])continue;
+  const nA=T[A.t].n,nB=T[B.t].n;if(A.i-A.j>B.i-B.j+nB+nA||B.i-B.j>A.i-A.j+nA+nB)continue;
+  if(fr(A,B)){z[A.id]=z[B.id]+1;ch=1}}if(!ch)break}
+ ZB=z}
+function drawBlds(){ringSync();zOrder();
  const L=$('blds');if(!L)return;L.innerHTML='';
  const FL=[];
  for(const b of S.blds){if(place&&place.mv===b)continue;if(T[b.t].flr){FL.push(b);continue}const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
