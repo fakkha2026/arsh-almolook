@@ -147,3 +147,14 @@ input,textarea,select{font-size:16px!important}
 .msd-tx{display:flex;flex-direction:column;min-width:0}
 .msd-tx b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msd-tx small{font-size:10px;color:#c9d3df}
+
+/* الشكل المصغّر (مثل رايز) — مؤقت لين يوصل تصميم الإطار والأيقونات */
+#mside.mini{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.msd-top{display:flex;align-items:center;gap:5px;color:#fff;font:800 13px Cairo,sans-serif;text-shadow:0 1px 2px #000}
+.msd-ex{width:26px;height:26px;border-radius:6px;border:0;background:linear-gradient(#3fa9f5,#1b6fc2);color:#fff;font-size:15px;line-height:26px;padding:0;box-shadow:0 2px 4px #0007}
+.msd-hx{position:relative;width:60px;height:56px;border:0;background:none;padding:0}
+.msd-hx .hx{position:absolute;right:8px;top:0;width:50px;height:54px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(#ffd56a,#c9821e);display:flex;align-items:center;justify-content:center;font-size:22px}
+.msd-hx .hx img{width:44px;height:48px;object-fit:cover;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.msd-hx .hb{position:absolute;right:0;top:8px;width:5px;height:38px;border-radius:3px;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;overflow:hidden}
+.msd-hx .hb i{display:block;width:100%;background:linear-gradient(#ffe66a,#e0a516)}
+.msd-hx .hs{position:absolute;left:0;bottom:0;width:22px;height:22px;border-radius:50%;background:#2fa84a;border:2px solid #fff;font-size:11px;line-height:18px;text-align:center;box-shadow:0 1px 3px #0008}

@@ -593,10 +593,15 @@ function armyPick(o,kind){const MH=myHeroes().filter(k=>k);if(!MH.length){troopW
 function sidePick(kind,title,cb){SIDE.pick={kind,title,cb};SIDE.open=true;sideRender(1)}
 function mSt(M){const now=performance.now(),left=Math.max(0,M.t0+M.dur-now)/1000;
  const t={go:M.kind==='gat'?'يمشي للجمع':'يمشي للهجوم',gather:'يجمع',fight:'يقاتل',back:'راجع'}[M.ph]||'طالع';return t+(M.ph==='fight'?'':' · '+mmss(left*1000))}
+function mIc(M){return M.ph==='back'?'↩️':M.ph==='gather'?'⛏️':M.ph==='fight'?'⚔️':M.kind==='gat'?'👣':'🗡️'}
 function sideRender(force){const el=$('mside');if(!el||!on)return;const now=performance.now();if(!force&&now-SDT<350)return;SDT=now;
  const pk=SIDE.pick,MH=myHeroes().filter(k=>k),mx=scMax();let h='';
  const out=MARCHES.length+SCL.length;
- if(!SIDE.open&&!pk){el.innerHTML=`<button class="msd-tg" data-sd="tg" aria-label="الجيوش">⚔️${out?`<i>${out}</i>`:''}</button>`;el.className='on';return}
+ if(!SIDE.open&&!pk){/* الشكل المصغّر مثل رايز: العدّاد + زر التوسيع + خانة سداسية لكل جيش أو كشّاف طالع */
+  let c='';for(const M of MARCHES){const n=Object.values(M.T||{}).reduce((a,b)=>a+(b||0),0);if(!M.n0)M.n0=n||1;const q=Math.max(0,Math.min(1,n/M.n0));
+   c+=`<button class="msd-hx" data-sh="${M.h}"><span class="hx"><img src="lead_${M.h}.webp" alt="" onerror="this.remove()"></span><span class="hb"><i style="height:${Math.round(q*100)}%"></i></span><span class="hs">${mIc(M)}</span></button>`}
+  for(const C of SCL)c+=`<button class="msd-hx" data-ss="${C.i||0}"><span class="hx sc">🔍</span><span class="hs">${C.ph==='go'?(C.spy?'👁️':'👣'):'↩️'}</span></button>`;
+  el.innerHTML=`<div class="msd-top"><button class="msd-ex" data-sd="tg" aria-label="فتح القائمة">⤢</button><b>${out}/${HMAX+mx}</b></div>${c}`;el.className='on mini';return}
  h+=`<div class="msd-hd"><b>${pk?pk.title:'جيوشك'}</b><button data-sd="x" aria-label="إغلاق">✕</button></div>`;
  if(!pk||pk.kind==='army'){h+='<div class="msd-sec">⚔️ الجيوش</div>';
   for(let i=0;i<HMAX;i++){const k=MH[i];if(!k){h+=`<div class="msd-sl emp"><div class="msd-pi">+</div><div class="msd-tx"><b>خانة فاضية</b><small>أضف قائد</small></div></div>`;continue}
