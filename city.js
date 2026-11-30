@@ -385,9 +385,19 @@ function upFx(b,dp){try{const L=$('blds');if(!L||!b)return;
  for(let i=0;i<5;i++){const a=Math.random()*6.283,rr=.25+Math.random()*.45;h+=`<img class="us" src="fx_up_star.webp" alt="" style="left:${(Math.cos(a)*rr*hh).toFixed(0)}px;top:${(Math.sin(a)*rr*hh*.75).toFixed(0)}px;animation-delay:${(.1+i*.11).toFixed(2)}s;--s:${(.55+Math.random()*.6).toFixed(2)}">`}
  if(dp>0)h+=`<div class="upw" style="top:${(-hh*.6).toFixed(0)}px"><img class="pl" src="ui_pw_plate.webp" alt=""><span><img src="ic_power.webp" alt="">+${fmt(Math.round(dp))}</span></div>`;
  const box=document.createElement('div');box.className='upfx';box.style.cssText=`position:fixed;left:${cx.toFixed(0)}px;top:${cy.toFixed(0)}px;--h:${hh.toFixed(0)}px`;box.innerHTML=h;document.body.appendChild(box);setTimeout(()=>box.remove(),2600)}catch(er){}}
+/* الطرق والممرات: كلها في رسمة وحدة صغيرة على قد مكانها (أخف على الجوال من رسمة لكل قطعة) */
+function flrSvg(FL){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const P={};
+ for(const b of FL){const n=T[b.t].n,pts=[[b.i,b.j],[b.i+n,b.j],[b.i+n,b.j+n],[b.i,b.j+n]].map(([i,j])=>[X(i,j),Y(i,j)]);
+  for(const [x,y] of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}(P[b.t]=P[b.t]||[]).push([b,pts])}
+ x0=Math.floor(x0-2);y0=Math.floor(y0-2);x1=Math.ceil(x1+2);y1=Math.ceil(y1+2);const C=4,k=C/512;
+ let d='',g='';for(const t in P){const id='flp_'+t;d+=`<pattern id="${id}" patternUnits="userSpaceOnUse" width="512" height="512" patternTransform="matrix(${TW/2*k} ${TH/2*k} ${-TW/2*k} ${TH/2*k} ${X(0,0)-x0} ${Y(0,0)-y0})"><image href="${T[t].flr}" width="512" height="512"/></pattern>`;
+  for(const [b,pts] of P[t]){const on=sel&&sel!=='wall'&&sel.id===b.id;g+=`<polygon class="hit" data-b="${b.id}" points="${pts.map(([x,y])=>(x-x0+(x>X(b.i,b.j)?.4:x<X(b.i,b.j)?-.4:0)).toFixed(1)+','+(y-y0).toFixed(1)).join(' ')}" fill="url(#${id})" style="pointer-events:auto"${on?' stroke="#ffe066" stroke-width="3"':''}/>`}}
+ return `<svg class="flrs" width="${x1-x0}" height="${y1-y0}" viewBox="0 0 ${x1-x0} ${y1-y0}" style="position:absolute;left:${x0}px;top:${y0}px;z-index:1;pointer-events:none;overflow:visible"><defs>${d}</defs>${g}</svg>`}
 function drawBlds(){ringSync();
  const L=$('blds');if(!L)return;L.innerHTML='';
- for(const b of S.blds){if(place&&place.mv===b)continue;const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
+ const FL=[];
+ for(const b of S.blds){if(place&&place.mv===b)continue;if(T[b.t].flr){FL.push(b);continue}const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
+ if(FL.length)L.insertAdjacentHTML('beforeend',flrSvg(FL));
  if(place){const e=bEl(place.b,1);e.id='ghost';if(!fits(place.b,place.mv))e.classList.add('bad');L.appendChild(e)}
  scafSync();overlay();
 }
