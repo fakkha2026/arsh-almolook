@@ -229,12 +229,17 @@ function pcHit(x,y,d){for(const o of pcList())if(pcHit1(o,x,y,d))return true;ret
 function pcDraw(c,s){for(const o of pcList()){const im=img(PCT[o.t].im);if(!ready(im))continue;const X=SX(o.x0),Y=SY(o.y0),n=PCN*s;if(X>GW||Y>GH||X+n<0||Y+n<0)continue;
  c.save();c.translate(X+n/2,Y+n/2);c.scale(o.fx?-1:1,o.fy?-1:1);c.drawImage(im,-n/2,-n/2,n,n);c.restore()}}
 /* المويّة تتحرك: طبقة فوق الأرض تنرسم كل فريم (تموّج هادي + لمعة بطيئة) */
-let wcv=null,wctx=null,FOGON=false;
+let wcv=null,wctx=null,FOGON=false,PWC=null;
 function pcWater(){if(!wcv)return;const c=wctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,wcv.width,wcv.height);const s=cam.s;if(s<2.2)return;c.setTransform(gd,0,0,gd,0,0);
  const t=performance.now()/1000;let any=false;
  for(const o of pcList()){const T=PCT[o.t];if(!T.w)continue;const wi=img(T.w);if(!ready(wi))continue;const X=SX(o.x0),Y=SY(o.y0),n=PCN*s;if(X>GW||Y>GH||X+n<0||Y+n<0)continue;any=true;
-  c.save();c.translate(X+n/2,Y+n/2);c.scale(o.fx?-1:1,o.fy?-1:1);const x0=-n/2+T.wr[0]*n,y0=-n/2+T.wr[1]*n,w=T.wr[2]*n,h=T.wr[3]*n,iw=wi.naturalWidth,ih=wi.naturalHeight,N=40,sh=ih/N,dh=h/N,amp=n*.0012;
-  for(let r=0;r<N;r++){const dx=Math.sin(r*.3+t*.35)*amp+Math.sin(r*.12-t*.22)*amp*.6;c.drawImage(wi,0,r*sh,iw,sh+.6,x0+dx,y0+r*dh,w,dh+.6)}
+  c.save();c.translate(X+n/2,Y+n/2);c.scale(o.fx?-1:1,o.fy?-1:1);const x0=-n/2+T.wr[0]*n,y0=-n/2+T.wr[1]*n,w=T.wr[2]*n,h=T.wr[3]*n,iw=wi.naturalWidth,ih=wi.naturalHeight,N=60,sh=ih/N,dh=h/N,amp=n*.0035;
+  for(let r=0;r<N;r++){const dx=Math.sin(r*.45+t*1.1)*amp+Math.sin(r*.17-t*.7)*amp*.6;c.drawImage(wi,0,r*sh,iw,sh+.6,x0+dx,y0+r*dh,w,dh+.6)}
+  /* لمعة تمشي على سطح المويّة */
+  if(!PWC)PWC=document.createElement('canvas');const cw=Math.max(1,Math.ceil(w)),ch=Math.max(1,Math.ceil(h));if(PWC.width!==cw||PWC.height!==ch){PWC.width=cw;PWC.height=ch}
+  const g=PWC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,cw,ch);g.drawImage(wi,0,0,cw,ch);g.globalCompositeOperation='source-in';
+  const gr=g.createLinearGradient(0,0,cw,ch*.6);for(let k=0;k<=8;k++){const ph=(k/8+t*.12)%1,v=Math.max(0,Math.sin(ph*Math.PI*6));gr.addColorStop(k/8,'rgba(235,250,255,'+(v*.6).toFixed(3)+')')}
+  g.fillStyle=gr;g.fillRect(0,0,cw,ch);c.globalCompositeOperation='lighter';c.globalAlpha=.45;c.drawImage(PWC,x0,y0,w,h);c.globalAlpha=1;c.globalCompositeOperation='source-over';
   c.restore()}
  if(any){FXON=1;if(FOGON&&fogC){c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.drawImage(fogC,0,0);c.restore()}}}
 function mtHit(x,y,d){if(pcHit(x,y,d))return true;for(const o of mtList()){const b=o.bb;if(x<b[0]-d||x>b[1]+d||y<b[2]-d||y>b[3]+d)continue;for(const [a,c] of o.pts)if(Math.abs(a-x)<d+1&&Math.abs(c-y)<d+1)return true}return false}
@@ -971,5 +976,5 @@ async function tele(mode,tx,ty){if(!P)P=loadMap();if(!P)return false;mode=mode==
   if(on&&!MARCHES.length&&WD){tpFx(j.x,j.y)}else{setHome(j.x,j.y);WD=null}
   G.toast(mode==='adv'?'📍 انتقلت مدينتك للمكان اللي اخترته':'🎲 انتقلت مدينتك لمكان عشوائي');return true}
  catch(e){if(pay&&window.City&&City.refund)City.refund(cost);const m={taken:'المكان محجوز للاعب ثاني، اختر مكان ثاني',no_item:'ما عندك أداة نقل',same:'هذا مكانك الحين',bad_target:'ما ينفع تنتقل هنا',full:'ما لقيت مكان فاضي'}[e.message];G.toast(m||('ما قدرت أنقل المدينة: '+e.message));return false}}
-window.WMap={tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{fogOff:()=>{maskD.fill(255);const m=mask.getContext("2d");m.fillStyle="#000";m.fillRect(0,0,300,300);GK=null;need=true},wf:()=>wfList(),mt:()=>mtList(),pc:()=>pcList(),tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
+window.WMap={tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{fogOff:()=>{maskD.fill(255);const m=mask.getContext("2d");m.fillStyle="#000";m.fillRect(0,0,300,300);GK=null;need=true},wf:()=>wfList(),mt:()=>mtList(),pc:()=>pcList(),pc:()=>pcList(),tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
 }
