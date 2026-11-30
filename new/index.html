@@ -32,11 +32,30 @@ const B=[
  {f:'bar.webp', n:4.2,cy:429, x:1,  y:-8},
  {f:'farm.webp',n:4,  cy:376, x:-8, y:1}
 ];
-let left=B.length+1;const done=()=>{if(--left<=0)draw()};
+/* قطع الزينة: w = عرضها بالوحدات، by = نسبة مكان قاعدتها من فوق الصورة، wt = كثرتها */
+const D=[
+ {f:'d_bush.webp',  w:1.7,by:.93,wt:24},
+ {f:'d_grass.webp', w:1.6,by:.92,wt:22},
+ {f:'d_rocks.webp', w:2.4,by:.88,wt:14},
+ {f:'d_tree.webp',  w:3.0,by:.95,wt:12},
+ {f:'d_stump.webp', w:1.6,by:.86,wt:10},
+ {f:'d_flowers.webp',w:3.0,by:.52,wt:14,flat:1}
+];const DW=D.reduce((a,d)=>a+d.wt,0);
+let left=B.length+D.length+1;for(const d of D){d.im=new Image();d.im.onload=()=>{left--;draw()};d.im.src=d.f}const done=()=>{if(--left<=0)draw()};
 for(const b of B){b.im=new Image();b.im.onload=done;b.im.src=b.f}
 const gIm=new Image();let gPat=null;gIm.onload=()=>{gPat=ctx.createPattern(gIm,'repeat');done()};gIm.src='ground.webp?v=5';
 
 const iso=(x,y)=>[(x-y)*K,(x+y)*K*ISO];
+/* توزيع ثابت بدون نمط: كل مربع ١٢×١٢ له قطع بمواقع عشوائية من رقمه، فالأرض ما تتكرر */
+const CH=12,chunks=new Map();
+function rnd(a){a|=0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function chunk(cx,cy){const k=cx+','+cy;if(chunks.has(k))return chunks.get(k);
+ const r=rnd(cx*73856093^cy*19349663^9187),L=[],n=3+Math.floor(r()*4);
+ for(let i=0;i<n;i++){const x=(cx+r())*CH,y=(cy+r())*CH;let p=r()*DW,d=D[0];for(const q of D){if((p-=q.wt)<0){d=q;break}}
+  if(B.some(b=>Math.hypot(b.x-x,b.y-y)<b.n*.85+d.w*.6))continue;
+  if(L.some(o=>Math.hypot(o.x-x,o.y-y)<(o.d.w+d.w)*.55))continue;
+  L.push({x,y,d,s:.8+r()*.45,fl:r()<.5})}
+ chunks.set(k,L);return L}
 function draw(){
  if(!W)return;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#5f8a32';ctx.fillRect(0,0,W,H);
@@ -44,11 +63,22 @@ function draw(){
  /* الأرض: نقشتك ملفوفة ٤٥ ومايلة بنفس زاوية المباني */
  if(gPat){ctx.setTransform(DPR*z,0,0,DPR*z,DPR*ox,DPR*oy);ctx.transform(K,K*ISO,-K,K*ISO,0,0);
   const T=40;gPat.setTransform(new DOMMatrix().scale(T/gIm.width,T/gIm.height));ctx.fillStyle=gPat;ctx.fillRect(-300,-300,600,600)}
- /* المباني بالترتيب: اللي ورا أول */
+ /* القطع والمباني كلها بالترتيب: اللي ورا أول */
  ctx.setTransform(DPR,0,0,DPR,0,0);
- for(const b of [...B].sort((a,c)=>(a.x+a.y)-(c.x+c.y))){if(!b.im.complete||!b.im.naturalWidth)continue;
-  const [ix,iy]=iso(b.x,b.y),s=2*b.n*K/b.im.naturalWidth*z;
-  ctx.drawImage(b.im,ox+ix*z-b.im.naturalWidth/2*s,oy+iy*z-b.cy*s,b.im.naturalWidth*s,b.im.naturalHeight*s)}
+ const wx0=cam.x-W/2/z,wx1=cam.x+W/2/z,wy0=cam.y-H/2/z,wy1=cam.y+H/2/z;
+ const vis=(ix,iy,m)=>ix>wx0-m&&ix<wx1+m&&iy>wy0-m&&iy<wy1+m;
+ const L=[];for(const b of B)L.push({x:b.x,y:b.y,b});
+ /* المربعات اللي تبان بالشاشة */
+ const ex=[[wx0,wy0],[wx1,wy0],[wx0,wy1],[wx1,wy1]].map(([ix,iy])=>[(ix/K+iy/(K*ISO))/2,(iy/(K*ISO)-ix/K)/2]);
+ const gx0=Math.floor(Math.min(...ex.map(e=>e[0]))/CH)-1,gx1=Math.floor(Math.max(...ex.map(e=>e[0]))/CH)+1,gy0=Math.floor(Math.min(...ex.map(e=>e[1]))/CH)-1,gy1=Math.floor(Math.max(...ex.map(e=>e[1]))/CH)+1;
+ if((gx1-gx0)*(gy1-gy0)<900)for(let cx=gx0;cx<=gx1;cx++)for(let cy=gy0;cy<=gy1;cy++)for(const o of chunk(cx,cy)){const [ix,iy]=iso(o.x,o.y);if(vis(ix,iy,200))L.push(o)}
+ L.sort((a,c)=>(a.x+a.y)-(c.x+c.y));
+ for(const o of L){const [ix,iy]=iso(o.x,o.y),sx=ox+ix*z,sy=oy+iy*z;
+  if(o.b){const b=o.b;if(!b.im.naturalWidth)continue;const s=2*b.n*K/b.im.naturalWidth*z;
+   ctx.drawImage(b.im,sx-b.im.naturalWidth/2*s,sy-b.cy*s,b.im.naturalWidth*s,b.im.naturalHeight*s);continue}
+  const d=o.d;if(!d.im.naturalWidth)continue;const w=d.w*K*2*o.s*z,h=w*d.im.naturalHeight/d.im.naturalWidth;
+  if(!d.flat){ctx.fillStyle='rgba(30,50,10,.22)';ctx.beginPath();ctx.ellipse(sx+w*.08,sy,w*.42,w*.42*ISO,0,0,7);ctx.fill()}
+  ctx.save();ctx.translate(sx,sy);if(o.fl)ctx.scale(-1,1);ctx.drawImage(d.im,-w/2,-h*d.by,w,h);ctx.restore()}
 }
 /* التحريك والتقريب */
 const P=new Map();let pd=0;
