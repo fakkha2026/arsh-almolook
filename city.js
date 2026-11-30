@@ -2078,12 +2078,14 @@ function acctWin(){const W=$('cwin'),CS=window.CloudSave,I=CS&&CS.info?CS.info()
   ${row('✉️','الإيميل',I.email,'<button class="abt" data-acm="link">ربط</button>')}</div>
  <div class="gsec"><h5>رقم حسابك</h5><div class="accr"><b dir="ltr" style="font-size:11px;word-break:break-all">${escA(I.uid||'')}</b><button class="abt" data-acu="1">نسخ</button></div></div>
  <div class="gsec"><h5>عندك حساب ثاني؟</h5><p class="accn">ادخل على حسابك المحفوظ (من جوال ثاني مثلاً). ${I.anon?'⚠️ الحساب الحالي غير المربوط بيضيع.':''}</p>
-  <div class="gnb"><button class="abt" data-acg="login"><b class="gg">G</b> دخول بقوقل</button><button class="abt" data-acm="login">✉️ دخول بالإيميل</button></div></div>`:''}
+  <div class="gnb"><button class="abt" data-acg="login"><b class="gg">G</b> دخول بقوقل</button><button class="abt" data-acm="login">✉️ دخول بالإيميل</button></div></div>
+ <div class="gsec"><h5>تسجيل خروج</h5><p class="accn">${I.anon?'⚠️ حسابك غير مربوط — لو طلعت بيضيع. اربطه أول.':'تطلع من حسابك، وتقدر ترجع له بالدخول بالإيميل أو قوقل.'}</p><div class="gnb"><button class="abt gr" data-aco="1">🚪 تسجيل خروج</button></div></div>`:''}
  ${form}
  </div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
  const run=async(f,okFn)=>{try{const m=await f();if(m)G.toast(m);accMode='';acctWin()}catch(e){G.toast(e.message||'صار خطأ')}};
  W.querySelectorAll('[data-acu]').forEach(b=>b.onclick=()=>{const t=I.uid||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>G.toast('انتسخ رقم حسابك ✓')).catch(()=>{prompt('انسخ رقم حسابك:',t)})});
+ W.querySelectorAll('[data-aco]').forEach(b=>b.onclick=()=>{if(!confirm(I.anon?'حسابك غير مربوط وبيضيع نهائياً! متأكد تبي تطلع؟':'متأكد تبي تسجّل خروج؟'))return;b.disabled=true;G.toast('جاري الحفظ والخروج…');CS.logout()});
  W.querySelectorAll('[data-acm]').forEach(b=>b.onclick=()=>{accMode=b.dataset.acm;acctWin();const i=$('accE');if(i)i.focus()});
  W.querySelectorAll('[data-acg]').forEach(b=>b.onclick=()=>{save();if(b.dataset.acg==='link')run(()=>CS.linkGoogle());else{if(I.anon&&!confirm('الحساب الحالي غير مربوط وبيضيع. متأكد؟'))return;run(()=>CS.loginGoogle())}});
  W.querySelectorAll('[data-acx]').forEach(b=>b.onclick=()=>{if(b.dataset.acx==='no'){accMode='';acctWin();return}

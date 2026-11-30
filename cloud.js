@@ -97,6 +97,8 @@ window.CloudSave=(function(){
   catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){sessionStorage.setItem('fb_sw','1');await A.signInWithRedirect(p);return ''}throw new Error(msg(e))}}
  async function linkEmail(em,pw){await save1();try{await A.currentUser.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em.trim(),pw));return 'تم ربط حسابك بالإيميل ✓'}catch(e){throw new Error(msg(e))}}
  async function loginEmail(em,pw){try{await A.signInWithEmailAndPassword(em.trim(),pw);await afterSwitch();return ''}catch(e){throw new Error(msg(e))}}
+ /* تسجيل خروج: يحفظ، يطلع، ويبدأ حساب ضيف جديد (حسابه المربوط يظل محفوظ ويرجع له بالدخول) */
+ async function logout(){await save1();try{await A.signOut()}catch(e){}wipe();location.reload()}
  async function resetPw(em){try{await A.sendPasswordResetEmail(em.trim());return 'أرسلنا رابط تغيير كلمة السر لإيميلك ✓'}catch(e){throw new Error(msg(e))}}
 
  /* ===== المطوّر + الملف العام + الأسماء الفريدة + الإعدادات العامة ===== */
@@ -164,5 +166,5 @@ window.CloudSave=(function(){
    const us=await t.get(u);if(us.exists)throw new Error('استخدمت هالكود قبل ✋');
    t.set(u,{at:Date.now()});t.update(r,{n:(d.n|0)+1});return {k,att:d.att||{}}})}
   catch(e){if(e&&e.code)throw new Error(e.code==='permission-denied'?'الكود غلط أو منتهي':'صار خطأ، جرّب مرة ثانية');throw e}}
- return {redeem,codeK,isAdm,norm,isFree,claim,release,ensureName,pubPush,cfg:()=>CFG,adm,wait,push:()=>push(true),switchTo,meta,uid:()=>user&&user.uid,info,linkGoogle,loginGoogle,linkEmail,loginEmail,resetPw};
+ return {redeem,codeK,isAdm,norm,isFree,claim,release,ensureName,pubPush,cfg:()=>CFG,adm,wait,push:()=>push(true),switchTo,meta,uid:()=>user&&user.uid,info,linkGoogle,loginGoogle,linkEmail,loginEmail,resetPw,logout};
 })();
