@@ -129,3 +129,21 @@ input,textarea,select{font-size:16px!important}
 #tpbar .tpi{flex:1;display:flex;flex-direction:column;gap:2px;color:#fff;font:700 14px Cairo,sans-serif;min-width:0}
 #tpbar .tpi small{font-size:11.5px}#tpbar .tpi small.g{color:#7dff9d}#tpbar .tpi small.r{color:#ff8a80}
 #tpbar .bt{flex:0 0 auto;width:auto;min-width:0;margin:0;padding:8px 14px;font-size:14px}#tpbar .bt small{display:block;font-size:10px}#tpbar .bt[disabled]{opacity:.45;filter:grayscale(1)}
+/* القائمة اليمين: الجيوش والكشّافين */
+#mside{position:absolute;right:6px;top:120px;z-index:30;display:none;direction:rtl}
+#mside.on{display:block}
+#mside.open{width:170px;max-height:calc(100% - 260px);overflow-y:auto;background:rgba(20,28,40,.88);border:1px solid rgba(255,215,120,.45);border-radius:12px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.msd-tg{position:relative;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,215,120,.6);background:rgba(20,28,40,.85);color:#fff;font-size:20px}
+.msd-tg i{position:absolute;top:-6px;left:-6px;background:#e03b2f;color:#fff;font-style:normal;font-size:11px;border-radius:9px;min-width:18px;height:18px;line-height:18px;text-align:center}
+.msd-hd{display:flex;align-items:center;justify-content:space-between;color:#ffd77a;font-size:13px;margin-bottom:4px}
+.msd-hd button{background:none;border:0;color:#fff;font-size:15px}
+.msd-sec{color:#cfd8e3;font-size:11px;margin:6px 2px 3px}
+.msd-sl{display:flex;align-items:center;gap:6px;width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:4px;margin-bottom:4px;color:#fff;text-align:right}
+.msd-sl.busy{opacity:.6}
+.msd-sl.can{border-color:#5fd36a;background:rgba(95,211,106,.16)}
+.msd-sl.emp{opacity:.45}
+.msd-pi{width:36px;height:36px;flex:none;border-radius:8px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:16px}
+.msd-pi img{width:100%;height:100%;object-fit:cover}
+.msd-tx{display:flex;flex-direction:column;min-width:0}
+.msd-tx b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msd-tx small{font-size:10px;color:#c9d3df}
