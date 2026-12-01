@@ -477,7 +477,8 @@ let zOut=0;
 function goMap(){if(S.tut!=='done'){G.toast('كمّل الدرس أول');return}zOut=0;window.WMap.open(civ,th(),1440*WS*cam.s)}
 function zoomAt(f,cx,cy){if(f<1&&cam.s<=minS()+1e-3)return;zOut=0;const w=toWorld(cx,cy),r=vp.getBoundingClientRect();cam.s=Math.min(1.6,Math.max(minS(),cam.s*f));cam.x=cx-r.left-w.x*cam.s;cam.y=cy-r.top-w.y*cam.s;apply();overlay()}
 /* أقل زوم: السور كامل يبان بالشاشة بس ما نصغّر أكثر (التصغير الزايد يثقل الجوال ويطفّي اللعبة) */
-const minS=()=>{const w=vp.clientWidth,h=vp.clientHeight;return Math.max(w/WW,h/WH,Math.min(w*.72/SQ.W,h*.85/(SQ.bot-SQ.b.y)))};
+/* أقصى تبعيد: السور ياخذ ٨٦٪ من عرض الشاشة أو ٩٣٪ من طولها (صورتك ١ ديسمبر) */
+const SQWW=Math.max(SQ.f.x+SQ.f.w,SQ.b.x+SQ.b.w)-Math.min(SQ.f.x,SQ.b.x),minS=()=>{const w=vp.clientWidth,h=vp.clientHeight;return Math.max(w/WW,h/WH,Math.min(w*.86/SQWW,h*.93/(SQ.bot-SQ.b.y)))};
 function tileAt(wx,wy){const u=(wx-OX)/(TW/2),v=(wy-OY)/(TH/2);return {i:(v+u)/2,j:(v-u)/2}}
 
 function bindCam(){
