@@ -93,8 +93,11 @@ function fresh(){
 }
 const th=()=>S.blds.find(b=>b.t==='th').lv;
 const lvOf=b=>b==='wall'?S.wall:b.lv;
-const costUp=(t,l)=>{const o={},x=l-1,k=Math.exp(.452*x-.00468*x*x);for(const r in T[t].base)o[r]=Math.round(T[t].base[r]*k/10)*10;return o};
-const timeUp=(t,l)=>Math.round((t==='th'?3:2)*Math.pow(1.9,l-1));
+/* أقصى تكلفة (آخر تطوير ٢٩←٣٠) لكل مبنى بالمليون، وأقصى وقت بالأيام — والمستويات اللي قبلها تتدرج لها */
+const UPTOP={th:[50,5],wall:[40,4],aca:[35,4],bar:[25,3],arc:[25,3],sta:[25,3],sie:[25,3],hos:[20,2.5],trade:[20,2.5],sto:[15,2],tav:[12,2],farm:[10,1.5],saw:[10,1.5],qua:[10,1.5],gold:[10,1.5]};
+const upTop=t=>UPTOP[t]||[10,1.5],UPX=28;
+const costUp=(t,l)=>{const o={},x=Math.min(l-1,UPX),B=T[t].base,mb=Math.max(...Object.values(B)),a=(Math.log(upTop(t)[0]*1e6/mb)+.003647*UPX*UPX)/UPX,k=Math.exp(a*x-.003647*x*x);for(const r in B)o[r]=Math.round(B[r]*k/10)*10;return o};
+const timeUp=(t,l)=>{const x=Math.min(l-1,UPX),t0=t==='th'?3:2,c=(Math.log(upTop(t)[1]*86400/t0)+.011*UPX*UPX)/UPX;return Math.round(t0*Math.exp(c*x-.011*x*x))};
 const gemsFor=s=>Math.max(1,Math.ceil(s/60));
 const can=c=>Object.entries(c).every(([r,v])=>S.res[r]>=v);
 const pay=c=>{if(devOn())return;for(const r in c)S.res[r]-=c[r]};
