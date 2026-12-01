@@ -93,7 +93,7 @@ function fresh(){
 }
 const th=()=>S.blds.find(b=>b.t==='th').lv;
 const lvOf=b=>b==='wall'?S.wall:b.lv;
-const costUp=(t,l)=>{const o={},k=Math.pow(1.55,l-1);for(const r in T[t].base)o[r]=Math.round(T[t].base[r]*k/10)*10;return o};
+const costUp=(t,l)=>{const o={},x=l-1,k=Math.exp(.452*x-.00468*x*x);for(const r in T[t].base)o[r]=Math.round(T[t].base[r]*k/10)*10;return o};
 const timeUp=(t,l)=>Math.round((t==='th'?3:2)*Math.pow(1.9,l-1));
 const gemsFor=s=>Math.max(1,Math.ceil(s/60));
 const can=c=>Object.entries(c).every(([r,v])=>S.res[r]>=v);
@@ -474,7 +474,7 @@ let zOut=0;
 function goMap(){if(S.tut!=='done'){G.toast('كمّل الدرس أول');return}zOut=0;window.WMap.open(civ,th(),1440*WS*cam.s)}
 function zoomAt(f,cx,cy){if(f<1&&cam.s<=minS()+1e-3)return;zOut=0;const w=toWorld(cx,cy),r=vp.getBoundingClientRect();cam.s=Math.min(1.6,Math.max(minS(),cam.s*f));cam.x=cx-r.left-w.x*cam.s;cam.y=cy-r.top-w.y*cam.s;apply();overlay()}
 /* أقل زوم: السور كامل يبان بالشاشة بس ما نصغّر أكثر (التصغير الزايد يثقل الجوال ويطفّي اللعبة) */
-const minS=()=>{const r=vp.getBoundingClientRect();return Math.max(r.width/WW,r.height/WH,.06,Math.min(r.width*.95,r.height*.62)/SQ.W)};
+const minS=()=>{const w=vp.clientWidth,h=vp.clientHeight;return Math.max(w/WW,h/WH,Math.min(w*.72/SQ.W,h*.85/(SQ.bot-SQ.b.y)))};
 function tileAt(wx,wy){const u=(wx-OX)/(TW/2),v=(wy-OY)/(TH/2);return {i:(v+u)/2,j:(v-u)/2}}
 
 function bindCam(){
