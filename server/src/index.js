@@ -345,7 +345,7 @@ async function apiAly(env, uid, op, b) {
     if (q.length >= 30) throw new Error('slow');
     const p1 = await getDoc(env, 'pub/' + uid) || {}, p2 = await getDoc(env, 'pub/' + to) || {};
     const d = Math.hypot((p1.x | 0) - (p2.x | 0), (p1.y | 0) - (p2.y | 0));
-    const dur = Math.round(Math.max(30, Math.min(1800, d * 2))) * 1000, arr = now + dur;
+    const dur = Math.round(Math.max(6, Math.min(360, d * 0.4))) * 1000, arr = now + dur;
     const id = 'tr' + now + Math.floor(Math.random() * 1000);
     await commit(env, [wSet(`users/${to}/inbox/${id}`, { cmd: 'res', r: R, from: String(p1.nm || 'حاكم').slice(0, 20), arr, at: now }), wSet('srv/' + uid, { sq: [...q, now] }, ['sq'])]);
     return { dur, a: [p1.x | 0, p1.y | 0], b: [p2.x | 0, p2.y | 0] };
