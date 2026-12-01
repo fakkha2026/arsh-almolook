@@ -1317,7 +1317,7 @@ function devOn(){return isDev()&&!!S&&S.dvT!==0}
 function snapshot(){const cx=X(N/2,N/2),cy=Y(N/2,N/2),L=[];
  for(const b of [...S.blds].sort((a,c)=>(a.i+a.j+2*T[a.t].n)-(c.i+c.j+2*T[c.t].n))){const n=T[b.t].n,a=art(b.t,b.lv,civ.roof);if(!a.src)continue;
   L.push({src:a.src,x:X(b.i+n,b.j+n)-cx,y:Y(b.i+n,b.j+n)-cy,w:a.iw,h:a.ih})}
- return {ring:{b:'sq_b.webp?v=1',f:'sq_f.webp?v=1',x:SQ.b.x,y:SQ.b.y,w:SQ.b.w,h:SQ.b.h,fx:SQ.f.x,fy:SQ.f.y,fw:SQ.f.w,fh:SQ.f.h},blds:L,W:SQ.W*.79}}
+ return {ring:{b:'sq_b.webp?v=2',f:'sq_f.webp?v=2',x:SQ.b.x,y:SQ.b.y,w:SQ.b.w,h:SQ.b.h,fx:SQ.f.x,fy:SQ.f.y,fw:SQ.f.w,fh:SQ.f.h},blds:L,W:SQ.W*.79}}
 
 /* ===== التحالف (مدن اللعبة الحين، لاعبين حقيقيين بعد الإطلاق الرسمي) ===== */
 const ALY_MAX=20,alyMax=()=>ALY_MAX+(typeof tv==='function'&&S&&S.ally?tv('mem'):0),ALY_SUP_H=8,ALY_RES_CD=4*3600e3,ALY_TR_CD=2*3600e3;

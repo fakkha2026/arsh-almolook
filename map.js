@@ -578,7 +578,7 @@ function scoutPos(SC){const now=performance.now(),q=Math.min(1,(now-SC.t0)/SC.du
  const [A,B]=SC.ph==='go'?[SC.a,SC.b]:[SC.b,SC.a];return {trav:Math.hypot(B[0]-A[0],B[1]-A[1])*q,x:A[0]+(B[0]-A[0])*q,y:A[1]+(B[1]-A[1])*q,dx:B[0]-A[0],dy:B[1]-A[1]}}
 /* تجار مركز التجارة: عربة تمشي من مدينتي لمدينة عضو التحالف */
 function cartsDraw(L){const C=window.City&&City.carts?City.carts():[];if(!C.length)return;need=true;const s=cam.s,now=Date.now(),im=img('m_cart.webp');
- for(const c of C){const q=Math.max(0,Math.min(1,(now-c.t0)/Math.max(1,c.t1-c.t0))),x=c.a[0]+(c.b[0]-c.a[0])*q,y=c.a[1]+(c.b[1]-c.a[1])*q;
+ for(const c0 of C){const c={...c0,a:exitPt(c0.a,c0.b),b:exitPt(c0.b,c0.a)},q=Math.max(0,Math.min(1,(now-c.t0)/Math.max(1,c.t1-c.t0))),x=c.a[0]+(c.b[0]-c.a[0])*q,y=c.a[1]+(c.b[1]-c.a[1])*q;
   L.push({y:-1e9,f(){const [X0,Y0]=PJ(...c.a),[X1,Y1]=PJ(...c.b);ctx.save();ctx.setLineDash([5,6]);ctx.lineDashOffset=-performance.now()/30;ctx.strokeStyle='rgba(120,230,120,.9)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X0,Y0);ctx.lineTo(X1,Y1);ctx.stroke();ctx.restore()}});
   L.push({y,f(){const [X,Y,k]=PJ(x,y),[Xa]=PJ(...c.a),[Xb]=PJ(...c.b);
    if(s<DET||!ready(im)){ctx.save();ctx.fillStyle='#2e9e4a';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🐪',X,Y-8);ctx.restore();return}
