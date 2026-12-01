@@ -827,7 +827,7 @@ function objects(L){
     /* مدينتك: من بعيد قلعة، وإذا قرّبت تتحول لسورك وقاعتك ومبانيك */
     const ta=0;
     if(ta>0){const f=sk*9/SNAP.W,R=SNAP.ring,dr=(src,x,y,w,h)=>{const im=img(src);if(ready(im))ctx.drawImage(im,X+x*f,Y+y*f,w*f,h*f)};
-     ctx.save();ctx.globalAlpha=ta;dr(R.b,R.x,R.y,R.w,R.h);for(const o of SNAP.blds)dr(o.src,o.x-o.w/2,o.y-o.h,o.w,o.h);dr(R.f,R.x,R.y,R.w,R.h);ctx.restore();
+     ctx.save();ctx.globalAlpha=ta;dr(R.b,R.x,R.y,R.w,R.h);for(const o of SNAP.blds)dr(o.src,o.x-o.w/2,o.y-o.h,o.w,o.h);dr(R.f,R.fx!=null?R.fx:R.x,R.fy!=null?R.fy:R.y,R.fw||R.w,R.fh||R.h);ctx.restore();
      if(ta>=1){labels.push(()=>plate(X,Y+(R.y+R.h)*f+14,nm,col,l,Math.min(1.05,sk/30)));hits.push({o,x:X,y:Y,r:sk*4});return}}
     const shOn=mine?(window.City&&City.shield&&City.shield()>0):o.sh;
     if(s>=CDET){const cv2=mine?(civ&&civ.id)||'fr':o.civ,st=l>=26?4:l>=20?3:l>=10?2:1,skS=mine&&window.City&&City.skinSrc?City.skinSrc():null,SRC=skS||`mk_${cv2}${st}${st===4?"b":""}.webp`,im=img(SRC),w=sk*(3.4+Math.min(30,l||1)*.14)*(mine?1.2:1)*(skS?1.4:st===4?(cv2==='vk'?1.26:1.4):1),h=ready(im)?w*im.naturalHeight/im.naturalWidth:w*.85;
