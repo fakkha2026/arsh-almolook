@@ -48,7 +48,7 @@ const T={
   rate:l=>800+400*(l-1),stats:l=>[['إنتاج الطعام بالساعة',800+400*(l-1)]]},
  saw:{nm:'المنشرة',ds:'تنتج الخشب من الأشجار.',n:5,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'wood',w:'#cfa36a',h:22,r:22,pw:2,base:{food:250,wood:200},
   rate:l=>800+400*(l-1),stats:l=>[['إنتاج الخشب بالساعة',800+400*(l-1)]]},
- aca:{nm:'الأكاديمية',ds:'هنا تبحث العلوم الاقتصادية والعسكرية: تطوّر مدينتك وتفتح جنود أقوى.',n:5,cat:'eco',req:3,max:()=>1,w:'#e6dcc6',h:32,r:26,pw:3,base:{food:800,wood:800},
+ aca:{nm:'الأكاديمية',ds:'هنا تبحث العلوم الاقتصادية والعسكرية: تطوّر مدينتك وتفتح جنود أقوى.',n:17,cat:'eco',req:3,max:()=>1,w:'#e6dcc6',h:32,r:26,pw:3,base:{food:800,wood:800},
   stats:l=>[['سرعة البحث','+'+(l-1)+'%']]},
  sto:{nm:'المستودع',ds:'يحمي جزء من مواردك إذا انهجمت مدينتك.',n:5,cat:'eco',req:2,max:()=>1,w:'#d8c08e',h:28,r:24,pw:2,base:{food:500,wood:500},
   stats:l=>[['الموارد المحمية',5000*l]]},
@@ -1150,6 +1150,7 @@ function open(c){
  if((S.thBig|0)<4){const t=S.blds.find(b=>b.t==='th');if(t){t.i=11;t.j=11;for(const b of S.blds){if(b===t||!occTh(b,t))continue;const k=S.blds.indexOf(b);S.blds.splice(k,1);const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}S.blds.splice(k,0,b)}}S.thBig=4}
  if((S.thBig|0)<5){const t=S.blds.find(b=>b.t==='th');if(t){t.i=Math.round(N/2-7.5);t.j=Math.round(N/2-7.5);for(const b of S.blds){if(b===t||!occTh(b,t))continue;const k=S.blds.indexOf(b);S.blds.splice(k,1);const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}S.blds.splice(k,0,b)}}S.thBig=5}
  if((S.thBig|0)<6){const t=S.blds.find(b=>b.t==='th');if(t){t.i=Math.max(1,t.i-2);t.j=Math.max(1,t.j-2);if(!fits(t,t)){t.i=Math.round(N/2-9.5);t.j=Math.round(N/2-9.5)}for(const b of S.blds){if(b===t||!occTh(b,t))continue;const k=S.blds.indexOf(b);S.blds.splice(k,1);const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}S.blds.splice(k,0,b)}}S.thBig=6}
+ if(!S.acaBig){const a=S.blds.find(b=>b.t==='aca');if(a){a.i=Math.max(1,a.i-6);a.j=Math.max(1,a.j-6)}S.acaBig=1}
  if(!S.shieldInit){S.shield=Date.now()+3*864e5;S.shieldInit=1}
  S.blds=S.blds.filter(b=>T[b.t]);fixAll();
  /* إنتاج وقت الغياب */
