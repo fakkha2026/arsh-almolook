@@ -1089,3 +1089,7 @@ img.ph{filter:grayscale(1) brightness(.75) sepia(.3)}
 .shqb{padding:10px 12px 12px;max-height:94%;overflow:auto}
 .shqb .shqn{margin-bottom:4px}.shqi .bit{width:50px}.shqi{margin-bottom:2px}
 .shqp{margin-bottom:6px}.shqb .slide{margin-bottom:6px;padding:6px 10px}.shqt{margin-bottom:8px}
+/* إصلاح: صورة العنصر بنافذة العدد كانت تكبر بالآيفون */
+.shqi .bit{width:50px!important;height:50px!important;min-height:0;flex:none}
+.shqi .bit img{width:40px!important;height:40px!important;max-width:40px;max-height:40px}
+.shqb img{max-width:100%}
