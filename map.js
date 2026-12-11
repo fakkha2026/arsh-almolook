@@ -390,12 +390,12 @@ function terrObjs(L){const t=terr();if(!t||!t.fort)return;const s=cam.s,now=Date
   if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(bld)ctx.globalAlpha=.55;ctx.drawImage(im,X-w/2,Y-h*.8,w,h);ctx.restore()}
   if(bld){const q=Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-h-10,q,'بناء');need=true}
   hits.push({o:{k:'afarm',ref:o,x:o.x,y:o.y},x:X,y:Y-h*.4,r:Math.max(18,h*.5)})}})}
- /* فخاخ الصيد (صورة مؤقتة لين يوصل تصميمه) والدب وقت الصيد */
- (t.traps||[]).forEach((o,i)=>L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y),r=1.6*s*k,bld=o.st!=='done',on=o.ev&&now<o.ev.e;
-  ctx.save();if(bld)ctx.globalAlpha=.55;ctx.fillStyle='#6b4a2b';ctx.strokeStyle='#d9b26a';ctx.lineWidth=Math.max(2,r*.12);ctx.beginPath();ctx.ellipse(X,Y,r,r*.58,0,0,7);ctx.fill();ctx.stroke();
-  ctx.font=`${Math.round(on?r*1.5:r*.9)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=on?1:.85;ctx.fillText('🐻',X,Y-(on?r*.6:r*.1));ctx.restore();
-  if(bld){const q=Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-r-14,q,'بناء');need=true}
-  else if(on){const q=Math.max(0,(o.ev.e-now)/(30*60e3));gBar(X,Y-r*1.6-14,q,'🐻 صيد');need=true}
+ /* فخاخ الصيد والدب وقت الصيد (تصاميمه al_trap وbear) */
+ (t.traps||[]).forEach((o,i)=>L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y),h=6*s*k,r=h*.45,bld=o.st!=='done',on=o.ev&&now<o.ev.e,im=img('al_trap.webp');
+  if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(bld)ctx.globalAlpha=.55;ctx.drawImage(im,X-w/2,Y-h*.6,w,h);ctx.restore()}
+  if(on){const bi=img('bear.webp');if(ready(bi)){const bh=h*.42*(1+.025*Math.sin(performance.now()/260)),bw=bh*bi.naturalWidth/bi.naturalHeight;ctx.drawImage(bi,X-bw/2,Y-bh*.78,bw,bh)}}
+  if(bld){const q=Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-h*.6-14,q,'بناء');need=true}
+  else if(on){const q=Math.max(0,(o.ev.e-now)/(30*60e3));gBar(X,Y-h*.6-14,q,'🐻 صيد');need=true}
   hits.push({o:{k:'atrap',i,ref:o,x:o.x,y:o.y},x:X,y:Y-r*.3,r:Math.max(18,r)})}}))}
 function trapPop(o,x,y){const f=o.ref,i=o.i,el=$('mpop'),q=City.trapSt(f),boss=City.aBoss&&City.aBoss(),lead=City.aLead&&City.aLead(),L=f.ev?City.bearRank(f.ev):[];el.style.width='min(290px,calc(92*var(--vw)))';el.oninput=null;
  el.innerHTML=`<div class="mpt"><div><b>🐻 فخ الصيد ${i+1}</b><small>X:${Math.round(f.x)} Y:${Math.round(f.y)}</small></div></div><div class="mpr"><span>الحالة</span><b>${q.tx}</b></div>`
