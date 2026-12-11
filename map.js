@@ -379,8 +379,8 @@ function terrDraw(){const _t=terr(),C=_t&&_t.fort&&_t.fort.st==='done'?[[_t.fort
  const sh=lw*.5/Math.max(.1,cam.s);c.globalCompositeOperation='destination-out';c.beginPath();for(const [cx,cy,r] of C)path(c,poly(cx,cy,Math.max(.1,r-sh)));c.fill('nonzero');c.globalCompositeOperation='source-over';
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(TBC,0,0);ctx.restore()}
 function terrObjs(L){const t=terr();if(!t||!t.fort)return;const s=cam.s,now=Date.now();
- const one=(o,kind)=>L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y);const im=img(kind==='fort'?'al_fort.webp':'al_flagb.webp'),h=(kind==='fort'?13.5:3)*s*k,bld=o.st!=='done';
-  if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(bld)ctx.globalAlpha=.55;if(!(window.flagCanvas&&flagCanvas(ctx,kind==='fort'?'al_fort.webp':'al_flagb.webp',X-w/2,Y-h*.85,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.85,w,h);else FXON=1;ctx.restore()}
+ const one=(o,kind)=>L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y);const im=img(kind==='fort'?'al_fort.webp?v=2':'al_flagb.webp'),h=(kind==='fort'?13.5:3)*s*k,bld=o.st!=='done';
+  if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(bld)ctx.globalAlpha=.55;if(!(window.flagCanvas&&flagCanvas(ctx,kind==='fort'?'al_fort.webp?v=2':'al_flagb.webp',X-w/2,Y-h*.85,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.85,w,h);else FXON=1;ctx.restore()}
   /* الصورة لسا تتحمّل: ما نرسم مربع بدالها */
   if(bld){const q=Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-h-10,q,'بناء');need=true}
   hits.push({o:{k:kind==='fort'?'afort':'aflag',ref:o,x:o.x,y:o.y},x:X,y:Y-h*.4,r:Math.max(18,h*.5)})}});
