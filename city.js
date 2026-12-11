@@ -1900,7 +1900,9 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
  W.innerHTML=`<div class="abox" data-v="${view}" role="dialog" aria-label="${title}"><div class="ahead"><button class="aback" data-a="nav" data-v="${back}" aria-label="رجوع">➜</button><b>${title}</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">${h}</div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
  {const q=$('alyQ');if(q){q.oninput=()=>{RA.q=q.value;clearTimeout(RA.qt);RA.qt=setTimeout(()=>{const p=q.selectionStart;allyWin(view);const q2=$('alyQ');if(q2){q2.focus();try{q2.setSelectionRange(p,p)}catch(e){}}},350)}}}
- if(view==='chat'){const L=$('chList');if(L)L.scrollTop=L.scrollHeight;const i=$('chIn');if(i)i.onkeydown=e=>{if(e.key==='Enter'){const v=i.value;i.value='';chatSend(v)}}}
+ if(view==='chat'){const L=$('chList');if(L)L.scrollTop=L.scrollHeight;const i=$('chIn');if(i)i.onkeydown=e=>{if(e.key==='Enter'){const v=i.value;i.value='';chatSend(v)}};
+  /* كيبورد اللعبة بالعرض (لما الجوال بالطول) */
+  if(window.VKB)VKB.bind('chIn',x=>{const v=x.value;if(!v.trim())return;x.value='';chatSend(v);const L2=$('chList');if(L2)L2.scrollTop=L2.scrollHeight},'إرسال')}
  W.querySelector('.abox').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||b.classList.contains('ax'))return;const a=b.dataset.a;if(!a)return;if(a==='trdu')return tradeWin(b.dataset.k);const inn=W.querySelector('.ain'),sc=inn.scrollTop,A=S.ally,now=Date.now();let go=view;
   if(a==='nav'){if(b.dataset.v==='castle'){closeWin();return}allyWin(b.dataset.v);return}
   if(a==='new'&&!b._ok&&window.CloudSave&&CloudSave.claim){const v=($('alyNm').value||'').trim().slice(0,16),tg=($('alyTg').value||'').trim().slice(0,4);if(v.length>=2&&tg.length>=2){(async()=>{if(!await nameOk('anames',v))return;if(!await nameOk('atags',tg)){CloudSave.release('anames',v);return}b._ok=1;b.click()})();return}}
