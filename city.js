@@ -28,7 +28,7 @@ const IC={
 
 /* المباني */
 const T={
- th:{nm:'قاعة المدينة',ds:'قلب مدينتك. ترقيتها تفتح مباني جديدة وترفع حد مستوى باقي المباني.',n:23,cat:null,w:'#efe2c4',h:58,r:56,pw:7,base:{food:1500,wood:1500},
+ th:{nm:'قاعة المدينة',ds:'قلب مدينتك. ترقيتها تفتح مباني جديدة وترفع حد مستوى باقي المباني.',n:25,cat:null,w:'#efe2c4',h:58,r:56,pw:7,base:{food:1500,wood:1500},
   stats:l=>[['سعة الجيش',2000+1000*(l-1)],['قائمة إرسال الجيوش',1+Math.floor(l/5)]]},
  wall:{nm:'الجدار',ds:'يحمي مدينتك من الهجمات. كل مستوى يزيد صموده ودفاعه.',pw:5,base:{food:1200,wood:1500},
   stats:l=>[['الحد الأقصى لصمود الجدار',15000+500*(l-1)],['دفاع الجدار',5+10*(l-1)]]},
@@ -1178,6 +1178,8 @@ function open(c){
   const t=S.blds.find(b=>b.t==='th');if(t){t.i=Math.max(1,t.i-2);t.j=Math.max(1,t.j-2);for(const b of S.blds){if(b===t||!occTh(b,t))continue;const k=S.blds.indexOf(b);S.blds.splice(k,1);const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}S.blds.splice(k,0,b)}}S.szB3=1}
  /* ٨:٥١ م: الثكنات والمباني ٩←٧ (نفس الوسط) */
  if(!S.szB4){for(const b of S.blds)if(["bar", "arc", "sta", "sie", "farm", "saw", "qua", "gold", "tav", "hos", "sto"].includes(b.t)){b.i+=1;b.j+=1}S.szB4=1}
+ /* ٩:١٥ م: القاعة ٢٣←٢٥ (نفس الوسط، واللي يتداخل معها يتنقل) */
+ if(!S.szB5){const t=S.blds.find(b=>b.t==='th');if(t){t.i=Math.max(1,t.i-1);t.j=Math.max(1,t.j-1);for(const b of S.blds){if(b===t||!occTh(b,t))continue;const k=S.blds.indexOf(b);S.blds.splice(k,1);const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}S.blds.splice(k,0,b)}}S.szB5=1}
  if(!S.shieldInit){S.shield=Date.now()+3*864e5;S.shieldInit=1}
  S.blds=S.blds.filter(b=>T[b.t]);fixAll();
  /* إنتاج وقت الغياب */
