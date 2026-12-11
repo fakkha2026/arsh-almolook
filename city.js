@@ -636,7 +636,7 @@ function fits(b,skip){const n=T[b.t].n;if(GROVES.some(([a0,a1,b0,b1])=>b.i<a1&&b
 function fixAll(){for(const b of [...S.blds]){const k=S.blds.indexOf(b);S.blds.splice(k,1);if(!fits(b)){const sp=freeSpot({...b,i:Math.round(N/2-T[b.t].n/2),j:Math.round(N/2-T[b.t].n/2)})||freeSpot(b);if(sp){b.i=sp.i;b.j=sp.j}}S.blds.splice(k,0,b)}}
 function freeSpot(b){const n=T[b.t].n;for(let r=0;r<N;r++)for(let di=-r;di<=r;di++)for(let dj=-r;dj<=r;dj++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const c={...b,i:b.i+di,j:b.j+dj};if(fits(c))return c}return null}
 function confirmPlace(){
- const b=place.b,d=T[b.t];if(place.mv){const m=place.mv;if(!fits(b,m))return G.toast('المكان مو مناسب');m.i=b.i;m.j=b.j;place=null;$('placebar').classList.remove('on');root.classList.remove('placing');sel=m;save();refresh();G.toast('تم النقل');return}
+ const b=place.b,d=T[b.t];if(place.mv){const m=place.mv;if(!fits(b,m))return G.toast('المكان مو مناسب');m.i=b.i;m.j=b.j;place=null;$('placebar').classList.remove('on');root.classList.remove('placing');sel=m;save();try{window.CloudSave&&CloudSave.push()}catch(e){}refresh();G.toast('تم النقل');return}
  if(!fits(b))return G.toast('المكان مو مناسب');
  if(!can(d.base))return G.toast('مواردك ما تكفي');
  pay(d.base);
@@ -644,6 +644,9 @@ function confirmPlace(){
  if(d.flr&&can(d.base)&&S.blds.filter(x=>x.t===b.t).length<d.max(th())){const nb={id:++S.nid,t:b.t,i:b.i+d.n,j:b.j,lv:1};if(!fits(nb)){nb.i=b.i;nb.j=b.j+d.n}place={b:nb};save();refresh();drawBlds();$('ptxt').textContent='حط القطعة الجاية، أو ✕ إذا خلصت';return}
  place=null;$('placebar').classList.remove('on');root.classList.remove('placing');sel=b;refresh();tev('placed');
 }
+/* لو قفل اللعبة وهو ينقل مبنى والمكان مناسب، ينحفظ النقل */
+function autoKeep(){try{if(place&&place.mv&&S&&fits(place.b,place.mv)){const m=place.mv;m.i=place.b.i;m.j=place.b.j;save();window.CloudSave&&CloudSave.push()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoKeep()});window.addEventListener('pagehide',autoKeep);
 function cancelPlace(){place=null;$('placebar').classList.remove('on');root.classList.remove('placing');drawBlds()}
 
 
