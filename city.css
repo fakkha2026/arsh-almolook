@@ -1098,3 +1098,12 @@ span.tic{overflow:hidden;flex:none}
 span.tic>img{display:block;max-width:100%;max-height:100%;min-width:0;min-height:0}
 span.tic.big>img{width:80px!important;height:80px!important}
 .ttree .tcard span.tic>img{width:46px!important;height:46px!important}
+/* الأكاديمية وأبحاث التحالف: كل الأيقونات بحجم ثابت موحد (أيقونات الموارد داخل النص كانت تكبر بعرض النافذة) */
+.abox[data-acv] .atx .ic,.abox[data-acv] .anote .ic,.abox[data-acv] .trun .ic,.abox[data-acv] .tbar .ic,.abox[data-acv] .tpts .ic,
+.ain .atx span .ic,.ain .anote .ic,.ain .trun .ic,.ain .tbar .ic,.ain .tpts .ic{display:inline-block!important;width:20px!important;height:20px!important;max-width:20px;vertical-align:-4px;margin:0 2px;object-fit:contain}
+.abox[data-acv] .abt .ic,.ain .tdet~.abt .ic{width:20px!important;height:20px!important}
+.aic .ic{width:30px!important;height:30px!important}
+.abox[data-acv] .tcard span.tic,.ttree .tcard span.tic{width:46px!important;height:46px!important}
+.abox[data-acv] .tcard span.tic>img,.ttree .tcard span.tic>img{width:40px!important;height:40px!important;object-fit:contain}
+.tdet span.tic.big{width:80px!important;height:80px!important}
+.tdet span.tic.big>img{width:72px!important;height:72px!important;object-fit:contain}
