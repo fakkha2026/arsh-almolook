@@ -577,14 +577,16 @@ function upWin(){
   <p class="lvl">مستوى ${l} <span class="ar">⬅</span> ${nx}</p>${statRows(k,l,nx)}
   ${need?`<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> ${need}</div>`:''}${busy&&!need?`<div class="need">البنّاؤون مشغولين (٢ من ٢)</div>`:''}
   ${costHtml(c)}
-  <div class="btns"><button class="bt gold" id="uNow" ${need?'disabled':''}>فوري<small>${IC.gem}${g+Math.ceil(Object.values(c).reduce((a,b)=>a+b,0)/2000)}</small></button>
+  <div class="btns"><button class="bt gold" id="uNow" ${need?'disabled':''}>فوري<small>${IC.gem}${g+upMissG(c)}</small></button>
   <button class="bt blue" id="uGo" ${need||busy||!can(c)?'disabled':''}>ترقية<small>⌛ ${tfmt(t)}</small></button></div></div></div>`);
  $('uGo').onclick=()=>{pay(c);startBuild(sel,t);closeWin();tev('upgraded',k)};
  tev('upwin',k);
- $('uNow').onclick=()=>{const gg=g+Math.ceil(Object.values(c).reduce((a,b)=>a+b,0)/2000),miss=Object.entries(c).some(([r,v])=>S.res[r]<v);
-  if(S.gems<gg)return G.toast('ما عندك جواهر كافية');if(miss)return G.toast('مواردك ما تكفي');
-  S.gems-=gg;pay(c);const pw0=power(),ub=sel;if(sel==='wall')S.wall++;else sel.lv++;closeWin();G.toast(`${T[k].nm} صار مستوى ${nx}`);refresh();upFx(ub,Math.max(0,power()-pw0));tev('upgraded',k);tev('built',k)};
+ $('uNow').onclick=()=>{const gg=g+upMissG(c);
+  if(S.gems<gg)return G.toast('ما عندك جواهر كافية');
+  S.gems-=gg;for(const r in c)S.res[r]=Math.max(0,(S.res[r]||0)-c[r]);const pw0=power(),ub=sel;if(sel==='wall')S.wall++;else sel.lv++;closeWin();G.toast(`${T[k].nm} صار مستوى ${nx}`);refresh();upFx(ub,Math.max(0,power()-pw0));tev('upgraded',k);tev('built',k)};
 }
+/* فوري: الجواهر تغطي الوقت + الموارد الناقصة بس (نفس السعر القديم: ٢٠٠٠ مورد = جوهرة) */
+function upMissG(c){let m=0;for(const r in c)m+=Math.max(0,c[r]-(S.res[r]||0));return Math.ceil(m/2000)}
 function startBuild(b,t){const bid=b==='wall'?'wall':b.id;S.jobs.push({key:'b:'+bid,kind:'build',bid,end:Date.now()+t*1000,dur:t});refresh()}
 function trainWin(){
  const b=sel,u=T[b.t].unit,U=UNITS[u],cap=Math.round(T[b.t].stats(b.lv)[0][1]*(1+bon('army')));syncTiers();let ti=0;for(let i=4;i>=0;i--)if(b.lv>=TIER[i].lv&&(!i||acLv('t'+(i+1)+'_'+u))){ti=i;break}let n=Math.min(cap,Math.floor(Math.min(S.res.food/U.cost.food,S.res.wood/U.cost.wood)));n=Math.max(1,n);
@@ -1001,6 +1003,17 @@ const SHPO=[{h:8,g:300,nm:'درع ٨ ساعات'},{h:24,g:750,nm:'درع ٢٤ س
 const UPG=[['gkey',1000],['book',200],['rp_food3',600],['rp_wood3',600],['rp_stone3',750],['rp_gold3',900],['rp_food2',250],['rp_wood2',250],['rp_stone2',300],['rp_gold2',350]];
 const HBADGE=[10,1000];
 function shGo(it){if(it.g>S.gems){G.toast('جواهرك ما تكفي');shopWin('gem');return false}S.gems-=it.g;return true}
+/* نافذة العدد: تختار من ١ لين ١٠٠ ويطلع لك المجموع بالجواهر */
+function shQty(W,id,g,done,nm){const box=W.querySelector('.shbox');if(!box)return;const o=box.querySelector('.shq');if(o)o.remove();
+ const mx=100;let n=1;const d=document.createElement('div');d.className='shq';
+ d.innerHTML=`<div class="shqb" role="dialog" aria-label="اختر العدد"><button class="ax shqx" aria-label="إغلاق">✕</button><b class="shqn">${nm||itNm(id)}</b>${id?`<div class="shqi">${itTile(id,itInfo(id)||{nm:id},1)}</div>`:''}<p class="shqp">${IC.gem} ${fmt(g)} للحزمة</p>
+ <div class="slide"><button class="qm" aria-label="أقل">−</button><input type="range" class="qr" min="1" max="${mx}" value="1" aria-label="العدد"><button class="qp" aria-label="أكثر">+</button><output class="qo">1</output></div>
+ <p class="shqt">المجموع: ${IC.gem} <b class="qt">${fmt(g)}</b></p><button class="abt big gem qb">ادفع ${IC.gem} <b class="qb2">${fmt(g)}</b></button></div>`;
+ box.appendChild(d);const $q=s=>d.querySelector(s),R=$q('.qr');
+ const up=()=>{R.value=n;$q('.qo').textContent=n;$q('.qt').textContent=fmt(g*n);$q('.qb2').textContent=fmt(g*n);$q('.shqt').classList.toggle('no',g*n>S.gems)};
+ R.oninput=()=>{n=+R.value;up()};$q('.qm').onclick=()=>{n=Math.max(1,n-1);up()};$q('.qp').onclick=()=>{n=Math.min(mx,n+1);up()};
+ const cl=()=>d.remove();$q('.shqx').onclick=cl;d.onclick=e=>{if(e.target===d)cl()};
+ $q('.qb').onclick=()=>{if(!shGo({g:g*n}))return;cl();done(n)};up()}
 function shCard(img,nm,sub,btn){return `<div class="shc"><div class="shi">${img}</div><b>${nm}</b>${sub?`<small>${sub}</small>`:''}${btn}</div>`}
 const shGemBtn=(g,a)=>`<button class="abt gem" ${a}>${IC.gem}<b>${fmt(g)}</b></button>`;
 /* تحديث النافذة بدون إعادة بنائها (عشان ما تهتز) */
@@ -1035,10 +1048,10 @@ function shopWin(tab){if(tab)shTab=tab;const W=$('cwin'),sc=W.querySelector('.ai
  Q('[data-st]',b=>shopWin(b.dataset.st));
  Q('[data-gp]',()=>G.toast('الدفع الحقيقي يشتغل بعد إطلاق اللعبة على آبل 🍎'));
  if(shTab==='bun')bnBind(W);
- Q('[data-sp]',b=>{if(!shGo({g:+b.dataset.g}))return;itAdd(b.dataset.sp,1);save();hud();G.toast('انضاف '+itNm(b.dataset.sp)+' للعناصر ⚡');shopWin()});
- Q('[data-up]',b=>{if(!shGo({g:+b.dataset.g}))return;itAdd(b.dataset.up,1);save();hud();G.toast('انضاف '+itNm(b.dataset.up)+' للعناصر');shopWin()});
+ Q('[data-sp]',b=>shQty(W,b.dataset.sp,+b.dataset.g,n=>{itAdd(b.dataset.sp,n);save();hud();G.toast(`انضاف ${n>1?n+' × ':''}${itNm(b.dataset.sp)} للعناصر ⚡`);shopWin()}));
+ Q('[data-up]',b=>shQty(W,b.dataset.up,+b.dataset.g,n=>{itAdd(b.dataset.up,n);save();hud();G.toast(`انضاف ${n>1?n+' × ':''}${itNm(b.dataset.up)} للعناصر`);shopWin()}));
  Q('[data-shp]',b=>{const o=SHPO[+b.dataset.shp];if(!shGo(o))return;S.shield=Date.now()+o.h*36e5;save();hud();shUI();G.toast('تفعّل '+o.nm+' 🛡️');shopWin()});
- Q('[data-hb]',b=>{if(!shGo({g:HBADGE[1]}))return;const k=b.dataset.hb;S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+HBADGE[0];save();hud();G.toast(`انضافت ${HBADGE[0]} شارات لـ${HEROES[k].nm}`);shopWin()});
+ Q('[data-hb]',b=>{const k=b.dataset.hb;shQty(W,null,HBADGE[1],n=>{S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+HBADGE[0]*n;save();hud();G.toast(`انضافت ${HBADGE[0]*n} شارة لـ${HEROES[k].nm}`);shopWin()},`${HBADGE[0]} شارات لـ${HEROES[k].nm}`)});
  const skB=(id,perm)=>{const k=SKINS.find(x=>x.id===id),K=skinS(),pr=perm?k.pp:k.p30;if(!shGo({g:pr}))return;const cur=K.own[id];K.own[id]=perm?'p':Math.max(Date.now(),typeof cur==='number'?cur:0)+30*864e5;save();hud();G.toast(`اشتريت ${k.nm} 🎉 استخدمها من مظاهر القلعة`);shopWin()};
  Q('[data-sk30]',b=>skB(b.dataset.sk30,0));Q('[data-skp]',b=>skB(b.dataset.skp,1));
  Q('[data-rn]',async()=>{const v=($('shNm').value||'').trim().slice(0,16);if(v.length<2)return G.toast('اكتب اسم من حرفين أو أكثر');if(S.gems<500){shGo({g:500});return}if(CloudSave&&CloudSave.norm&&CloudSave.norm(v)===CloudSave.norm(S.name))return G.toast('هذا اسمك الحين');if(!await nameOk('names',v,S.name))return;if(!shGo({g:500}))return;S.name=v;save();hud();G.toast('صار اسمك '+S.name);shopWin()});
