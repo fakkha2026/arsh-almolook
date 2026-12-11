@@ -1579,7 +1579,7 @@ function landHtml(row,ttl){const A=S.ally,T=A.terr||{},now=Date.now();
  let h=`<div class="gtabs"><button class="${LTAB==='ter'?'on':''}" data-a="ltab" data-v="ter">مباني الأرض</button><button class="${LTAB==='sp'?'on':''}" data-a="ltab" data-v="sp">المباني الخاصة</button></div>`;
  if(!T.fort)return h+card('al_fort.webp?v=2','🏰 حصن التحالف',null,'<span>ما عندكم حصن للحين — افتح الخريطة واضغط أرض فاضية قريبة منك</span>',aBoss()?put:'')+`<p class="anote">الحصن يعطيكم أرض حوله، وبعدها تبنون رايات ومباني خاصة. داخل الأرض: الجمع أسرع ٢٥٪ والهجوم أقوى ٥٪.</p>`;
  const ready=T.fort.st==='done'&&aBoss();
- if(LTAB==='sp'){const tr=T.traps||[],F=T.farm,TI='al_trap.webp';
+ if(LTAB==='sp'){const tr=T.traps||[],F=T.farm,TI='al_trap.webp?v=2';
   h+=`<div class="lhead"><b>🐻 مباني الأحداث</b><span>المبنية ${tr.length}/2</span></div>`;
   h+=tr.map((f,i)=>{const q=trapSt(f),L=f.ev?bearRank(f.ev):[];return card(TI,`فخ الصيد ${i+1}`,f,`<em class="${q.k==='cd'?'lcd':q.k==='on'?'lon':q.k==='bld'?'lbd':'lav'}">${q.tx}</em>${L.length?`<span>🥇 ${escA(L[0].nm)} · ${fmt(L[0].d)}</span>`:''}`,go(f))}).join('');
   if(tr.length<2)h+=card(TI,'فخ الصيد',null,`<span>تقدر تبني: ${2-tr.length}</span><span>كل يومين صيد دب ٣٠ دقيقة، والجوائز حسب الضرر</span>`,ready?put:'');
