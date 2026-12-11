@@ -1111,3 +1111,14 @@ span.tic.big>img{width:80px!important;height:80px!important}
 /* نافذة القادة: الخانات (سعة الجيش، المهارة، النبذة) ما تنضغط وتنقص — النافذة تنسحب بدالها */
 .hinfo>*{flex:none!important;min-height:min-content}
 .hrow{align-items:flex-start;line-height:1.5}.hrow span{flex:none}.hrow b{min-width:0;overflow-wrap:anywhere}
+
+/* شاشة مباني أرض التحالف */
+.lcard{display:flex;align-items:center;gap:10px;padding:8px;margin:6px 0;border-radius:12px;background:linear-gradient(90deg,#cfe6fb,#b5d6f5);border:2px solid #7fb3e6;color:#173a63}
+.lim{position:relative;flex:none;width:84px;height:72px;border-radius:9px;background:linear-gradient(#8fc3f0,#5f9fdc);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lim img{width:74px;height:62px;object-fit:contain}
+.lim small{position:absolute;bottom:1px;left:0;right:0;text-align:center;font:900 10px Cairo,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000;direction:ltr}
+.ltx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ltx b{font:900 15px Cairo,sans-serif;color:#173a63}
+.ltx span{font:700 12px Cairo,sans-serif;color:#3d6694}.ltx em{font:800 13px Cairo,sans-serif;font-style:normal}.ltx .lok{color:#1f8a3a}.ltx .lbd{color:#c08a12}
+.lcard .abt{background:linear-gradient(#6fb2ff,#2f74c9);border-color:#bfe0ff;color:#fff;box-shadow:0 3px 0 #1a4c8c;min-width:64px}
+.lhead{display:flex;align-items:center;justify-content:space-between;margin:10px 0 2px;padding:7px 12px;border-radius:10px;background:linear-gradient(#3b86d6,#2765ad);color:#fff}
+.lhead b{font:900 14px Cairo,sans-serif}.lhead span{font:800 13px Cairo,sans-serif}

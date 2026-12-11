@@ -1543,14 +1543,21 @@ function terrDel(k,ref){const A=S&&S.ally,T=A&&A.terr;if(!T||!T.fort)return 'م�
  if(A.aid)return raSrv('tdel',{k:kk,x:ref&&ref.x,y:ref&&ref.y}).then(j=>{RA.terrRaw=j.terr||null;terrTick();return msg}).catch(raErr);
  if(kk==='fort')A.terr={flags:[],ar:T.ar||0};else if(kk==='farm')T.farm=null;else{const i=(T.flags||[]).indexOf(ref);if(i<0)return 'الراية مو موجودة';T.flags.splice(i,1)}
  save();return msg}
-function landHtml(row,ttl){const A=S.ally,T=A.terr,now=Date.now();let h='';
- if(!T||!T.fort)return `<div class="tdet"><span class="tic big">🏰</span><b>ما عندكم أرض للحين</b><span>افتح الخريطة واضغط على أرض فاضية قريبة منك ← «ابنِ حصن التحالف»</span></div><p class="anote">الحصن يعطيكم أرض حوله، وبعدها تبنون رايات توسّعها. داخل الأرض: الجمع أسرع ٢٥٪، والجيش هجومه أقوى، والأرض تنتج موارد للتحالف.</p>`;
- const fl=T.flags||[],done=fl.filter(f=>f.st==='done').length,rate=Math.round((2000+500*done)*(1+bon('ares')));
- h+=row('🏰 حصن التحالف',`X:${T.fort.x} Y:${T.fort.y} · ${T.fort.st==='done'?'مكتمل':'ينبني · باقي '+ttl(T.fort.end-now)}`,'','',1,'🏰').replace(/<button[^>]*><\/button>/,'');
- h+=row('🚩 الرايات',`${fl.length}/${flagCap()} · كل راية ${fmt(FLAG_COST)} من موارد التحالف`,'','',1,'🚩').replace(/<button[^>]*><\/button>/,'');
- h+=row('🌾 مزرعة التحالف',T.farm?`X:${T.farm.x} Y:${T.farm.y} · ${T.farm.st==='done'?'مكتملة — كل الأعضاء يجمعون منها':'تنبني · باقي '+ttl(T.farm.end-now)}`:'ما فيه — القائد أو النائب يبنيها من الخريطة داخل أرضكم','','',1,'🌾').replace(/<button[^>]*><\/button>/,'');
+/* شاشة مباني أرض التحالف (مثل رايز): بطاقة لكل مبنى بإحداثياته وحالته وزر «اذهب» */
+function landHtml(row,ttl){const A=S.ally,T=A.terr||{},now=Date.now();
+ const st=o=>o.st==='done'?'<em class="lok">مكتمل</em>':`<em class="lbd">ينبني · باقي ${ttl(o.end-now)}</em>`;
+ const card=(im,nm,o,sub,btn)=>`<div class="lcard"><div class="lim"><img src="${im}" alt="">${o?`<small>X:${Math.round(o.x)} Y:${Math.round(o.y)}</small>`:''}</div><div class="ltx"><b>${nm}</b>${sub}</div>${btn}</div>`;
+ const go=o=>`<button class="abt" data-a="tgo" data-x="${Math.round(o.x)}" data-y="${Math.round(o.y)}">اذهب</button>`,put=`<button class="abt" data-a="tgo">ضع</button>`;
+ let h='';
+ if(!T.fort)return card('al_fort.webp','🏰 حصن التحالف',null,'<span>ما عندكم حصن للحين — افتح الخريطة واضغط أرض فاضية قريبة منك</span>',aBoss()?put:'')+`<p class="anote">الحصن يعطيكم أرض حوله، وبعدها تبنون رايات توسّعها. داخل الأرض: الجمع أسرع ٢٥٪ والهجوم أقوى ٥٪.</p>`;
+ const fl=T.flags||[],done=fl.filter(f=>f.st==='done').length,rate=Math.round((2000+500*done)*(1+bon('ares'))),can=Math.max(0,Math.min(flagCap()-fl.length,Math.floor((T.ar||0)/FLAG_COST)));
+ h+=card('al_fort.webp','🏰 حصن التحالف',T.fort,st(T.fort),go(T.fort));
+ h+=`<div class="lhead"><b>🚩 رايات التحالف</b><span>المبنية ${fl.length}/${flagCap()}</span></div>`;
+ h+=card('al_flagb.webp','🚩 راية التحالف',null,`<span>تقدر تبني: ${can}</span><span>كل راية ${fmt(FLAG_COST)} من موارد التحالف</span>`,T.fort.st==='done'&&aBoss()?put:'');
+ h+=fl.map(f=>card('al_flagb.webp','🚩 راية التحالف',f,st(f),go(f))).join('');
+ h+=`<div class="lhead"><b>🌾 مزرعة التحالف</b><span>${T.farm?1:0}/1</span></div>`;
+ h+=T.farm?card('b_farm3.webp','🌾 مزرعة التحالف',T.farm,st(T.farm)+'<span>نقطة جمع قمح لكل الأعضاء</span>',go(T.farm)):card('b_farm3.webp','🌾 مزرعة التحالف',null,'<span>تنبني داخل أرض التحالف، ويجمع منها كل الأعضاء</span>',T.fort.st==='done'&&aBoss()?put:'');
  h+=row('💰 موارد التحالف',`${fmt(Math.floor(T.ar||0))} · +${fmt(rate)} بالساعة`,'','',1,'💰').replace(/<button[^>]*><\/button>/,'');
- h+=`<p class="anote">تبني الرايات من الخريطة: اضغط أرض فاضية لاصقة بأرضكم ← «ابنِ راية هنا». داخل الأرض: الجمع أسرع ٢٥٪ والهجوم أقوى ٥٪.</p>`;
  return h}
 
 /* ===== حرب التحالف: حشدك + حشود الأعضاء تنضم لها ===== */
@@ -1968,6 +1975,7 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
   if(a==='join'){raDo('join',{aid:b.dataset.k},j=>j.req?'أرسلت طلب انضمام ✉️ — انتظر موافقة القائد':'انضميت للتحالف 🤝',j=>{if(j.aid){S.ally=null;raSub(j.aid);closeWin()}else{RA.list=null;allyWin(view)}});return}
   if(a==='unreq'){raDo('unreq',{aid:b.dataset.k},'لغيت الطلب',()=>{RA.list=null;allyWin(view)});return}
   if(a==='acc'||a==='rej'){raDo(a==='acc'?'accept':'reject',{u:b.dataset.u},a==='acc'?'قبلت العضو 🤝':'رفضت الطلب');return}
+  if(a==='tgo'){const x=+b.dataset.x,y=+b.dataset.y;closeWin();goMap();if(x&&window.WMap&&WMap.fly)setTimeout(()=>WMap.fly(x,y),800);return}
   if(a==='rk'){raDo('rank',{u:b.dataset.u,r:+b.dataset.r},+b.dataset.r===5?'سلّمت القيادة 👑':'تغيّرت الرتبة ✅',()=>allyWin('mem'));return}
   if(a==='opn'){raDo('set',{open:b.dataset.v==='1'},b.dataset.v==='1'?'صار التحالف مفتوح 🔓':'صار الانضمام بطلب 🔐');return}
   if(a==='kick'&&A&&A.aid){raDo('kick',{u:b.dataset.u},'انطرد من التحالف',()=>allyWin('mem'));return}
