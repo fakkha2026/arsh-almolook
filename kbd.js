@@ -52,7 +52,7 @@
   else if(k==='ent'){const f=B[cur]&&B[cur].enter;if(f)f(i)}
   mark()}
  function mark(){show();D.querySelectorAll('input.vkbf').forEach(x=>{if(x.id!==cur)x.classList.remove('vkbf')});const i=el();if(i)i.classList.add('vkbf')}
- function open(id){cur=id;draw();R.classList.add('vkbon');mark();setTimeout(()=>{D.querySelectorAll('.chlist').forEach(x=>x.scrollTop=x.scrollHeight)},60)}
+ function open(id){cur=id;R.classList.add('vkbon');draw();mark();requestAnimationFrame(()=>{if(box)R.style.setProperty('--kbh',box.offsetHeight+'px')});setTimeout(()=>{D.querySelectorAll('.chlist').forEach(x=>x.scrollTop=x.scrollHeight)},60)}
  function close(){R.classList.remove('vkbon');clearTimeout(repT);D.querySelectorAll('input.vkbf').forEach(x=>x.classList.remove('vkbf'));cur=null}
  /* نجهّز الخانة: لو اللعبة ملفوفة نمنع كيبورد الجوال ونفتح كيبوردنا */
  function prep(i){if(!i)return;const r=rotOn();if(r){i.setAttribute('readonly','');i.setAttribute('inputmode','none')}else{i.removeAttribute('readonly');i.removeAttribute('inputmode')}
