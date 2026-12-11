@@ -1499,8 +1499,21 @@ function chatProfile(n){const A=S.ally,W=$('cwin'),bx=W.querySelector('.abox');i
   <div class="chpft"><div class="chpfa"><img src="${me?`lf_${cv}.webp`:chAv(nm,cv)}" alt=""></div><div class="chpfi"><b>${A.tg?'['+escA(A.tg)+'] ':''}${escA(nm)}</b><span><img src="ban_${cv}.webp" alt="">${escA(C.nm||'')}</span><span class="chpfr">${me?(S.ally.aid?raRk(RA.myR):'R5 · قائد التحالف'):m?(m.r?raRk(m.r):'R1 · عضو'):'لاعب سابق بالتحالف'}</span></div></div>
   <div class="chpfs"><div><small><img class="tic" src="ic_power.webp" alt=""> القوة</small><b>${fmt(pw)}</b></div><div><small><img class="tic" src="ic_th.webp" alt=""> مستوى القاعة</small><b>${lv}</b></div><div><small><img class="tic" src="ic_kp.webp" alt=""> نقاط القتل</small><b>${fmt(kp)}</b></div></div></div>`;
  o.onclick=e=>{if(e.target===o||e.target.closest('.chpx'))o.remove()};bx.appendChild(o)}
-function terrTick(){const A=S&&S.ally;if(!A||!A.terr)return;const T=A.terr,now=Date.now();let ch=0;
- for(const o of [T.fort,...(T.flags||[])])if(o&&o.st!=='done'&&now>=o.end){o.st='done';ch=1;G.toast(o===T.fort?'🏰 اكتمل حصن التحالف! صارت لكم أرض':'🚩 اكتملت راية جديدة');chatSys(o===T.fort?'اكتمل حصن التحالف 🏰':'اكتملت راية تحالف جديدة 🚩')}
+/* أرض التحالف الحقيقي من السيرفر (RA.terrRaw)، ونحسب الحالة وموارد التحالف من الوقت */
+function tView(R,now){const st=o=>o?Object.assign({},o,{st:o.end<=now?'done':'build'}):null;if(!R||!R.fort)return {flags:[],farm:null,ar:0,srv:1};
+ const T={fort:st(R.fort),flags:(R.flags||[]).map(st),farm:st(R.farm),ar:+R.ar||0,at:+R.at||now,srv:1};
+ if(T.fort.st==='done'){const from=Math.max(T.at,T.fort.end),dt=Math.min(24*3600,Math.max(0,(now-from)/1000));T.ar+=(2000+500*T.flags.filter(f=>f.st==='done').length)*(1+(+R.rb||0))*dt/3600}return T}
+function tDoneMsg(P,T){if(!P||!T)return;if(P.fort&&P.fort.st!=='done'&&T.fort&&T.fort.st==='done'){G.toast('🏰 اكتمل حصن التحالف! صارت لكم أرض');chatSys('اكتمل حصن التحالف 🏰')}
+ const n=L=>(L||[]).filter(f=>f.st==='done').length;if(P.fort&&T.fort&&n(T.flags)>n(P.flags)){G.toast('🚩 اكتملت راية جديدة');chatSys('اكتملت راية تحالف جديدة 🚩')}
+ if(P.farm&&P.farm.st!=='done'&&T.farm&&T.farm.st==='done'){G.toast('🌾 اكتملت مزرعة التحالف! الأعضاء يقدرون يجمعون منها');chatSys('اكتملت مزرعة التحالف 🌾')}}
+function terrTick(){const A=S&&S.ally;if(!A)return;const now=Date.now();
+ if(A.aid){if(!RA.meta)return;
+  if(RA.terrRaw){const T=tView(RA.terrRaw,now);tDoneMsg(A.terr,T);A.terr=T;return}
+  /* أرض قديمة محفوظة بالجوال: القائد أو النائب ينقلها للسيرفر مرة وحدة */
+  if(A.terr&&A.terr.fort&&!A.terr.srv){if(RA.myR>=4&&!RA.migT){RA.migT=1;const L=A.terr;raSrv('tmig',{fort:L.fort,flags:L.flags||[],ar:L.ar||0,rb:bon('ares')}).then(j=>{if(j.terr!==undefined)RA.terrRaw=j.terr;terrTick()}).catch(()=>{RA.migT=0})}if(RA.myR>=4||!RA.myR)return}
+  A.terr=tView(null,now);return}
+ if(!A.terr)return;const T=A.terr;let ch=0;
+ for(const o of [T.fort,...(T.flags||[]),T.farm])if(o&&o.st!=='done'&&now>=o.end){o.st='done';ch=1;G.toast(o===T.fort?'🏰 اكتمل حصن التحالف! صارت لكم أرض':o===T.farm?'🌾 اكتملت مزرعة التحالف':'🚩 اكتملت راية جديدة');chatSys(o===T.fort?'اكتمل حصن التحالف 🏰':o===T.farm?'اكتملت مزرعة التحالف 🌾':'اكتملت راية تحالف جديدة 🚩')}
  if(T.fort&&T.fort.st==='done'){const dt=Math.min(24*3600,(now-(T.at||now))/1000);const rate=(2000+500*(T.flags||[]).filter(f=>f.st==='done').length)*(1+bon('ares'));T.ar=(T.ar||0)+rate*dt/3600}T.at=now;
  if(ch)save()}
 setInterval(()=>{try{terrTick()}catch(e){}},2000);
@@ -1510,20 +1523,32 @@ const FORT_T=1800,FLAG_T=600,FLAG_BASE=5,FLAG_COST=10000;
 const tAt2=()=>S&&S.ally?S.ally.terr||null:null;
 function flagNear(x,y){const T=tAt2();if(!T||!T.fort)return false;const C=[[T.fort.x,T.fort.y,20],...(T.flags||[]).map(f=>[f.x,f.y,9])];
  if(Math.hypot(x-T.fort.x,y-T.fort.y)<9||(T.flags||[]).some(f=>Math.hypot(x-f.x,y-f.y)<4))return false;return C.some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<=r+4)}
-function terrBuild(k,x,y){const A=S&&S.ally;if(!A)return 'لازم يكون عندك تحالف';if(!aBoss())return 'بناء الحصن والرايات للقائد R5 والنواب R4 بس';A.terr=A.terr||{flags:[],ar:0};const T=A.terr,now=Date.now(),sp=1-Math.min(.6,bon('tbuild'));
- if(k==='fort'){if(T.fort)return 'عندكم حصن من قبل';const d=Math.round(FORT_T*sp);T.fort={x,y,st:'build',end:now+d*1000,dur:d};T.ar=20000;T.at=now;save();return '🏰 بدأ بناء حصن التحالف'}
- if(!T.fort||T.fort.st!=='done')return 'لازم الحصن يكتمل أول';if(T.flags.length>=flagCap())return `وصلت حد الرايات (${flagCap()}) — طوّر بحث «عدد الرايات»`;
- if((T.ar||0)<FLAG_COST)return 'موارد التحالف ما تكفي';if(!flagNear(x,y))return 'الراية لازم تكون لاصقة بأرض التحالف';
- const d=Math.round(FLAG_T*sp);T.ar-=FLAG_COST;T.flags.push({x,y,st:'build',end:now+d*1000,dur:d});save();return '🚩 بدأ بناء الراية'}
-/* هدم مباني التحالف: للقائد R5 بس. هدم الحصن يهدم الرايات كلها معه */
+/* المزرعة لازم تكون داخل أرض مكتملة، ومو لاصقة بالحصن أو راية */
+function farmOk(x,y){const T=tAt2();if(!T||!T.fort||T.fort.st!=='done')return false;if(Math.hypot(x-T.fort.x,y-T.fort.y)<9||(T.flags||[]).some(f=>Math.hypot(x-f.x,y-f.y)<4))return false;
+ return Math.hypot(x-T.fort.x,y-T.fort.y)<=20||(T.flags||[]).some(f=>f.st==='done'&&Math.hypot(x-f.x,y-f.y)<=9)}
+const T_MSG={fort:'🏰 بدأ بناء حصن التحالف',flag:'🚩 بدأ بناء الراية',farm:'🌾 بدأ بناء مزرعة التحالف'};
+function terrBuild(k,x,y){const A=S&&S.ally;if(!A)return 'لازم يكون عندك تحالف';if(!aBoss())return 'بناء مباني التحالف للقائد R5 والنواب R4 بس';A.terr=A.terr||{flags:[],ar:0};const T=A.terr,now=Date.now(),sp=1-Math.min(.6,bon('tbuild'));
+ if(k==='fort'){if(T.fort)return 'عندكم حصن من قبل'}
+ else{if(!T.fort||T.fort.st!=='done')return 'لازم الحصن يكتمل أول';
+  if(k==='flag'){if((T.flags||[]).length>=flagCap())return `وصلت حد الرايات (${flagCap()}) — طوّر بحث «عدد الرايات»`;if((T.ar||0)<FLAG_COST)return 'موارد التحالف ما تكفي';if(!flagNear(x,y))return 'الراية لازم تكون لاصقة بأرض التحالف'}
+  else{if(T.farm)return 'عندكم مزرعة تحالف من قبل';if(!farmOk(x,y))return 'المزرعة لازم تكون داخل أرض التحالف، بعيدة شوي عن الحصن والرايات'}}
+ if(A.aid)return raSrv('terr',{k,x,y,sp,cap:flagCap(),rb:bon('ares')}).then(j=>{RA.terrRaw=j.terr||null;terrTick();return T_MSG[k]}).catch(raErr);
+ if(k==='fort'){const d=Math.round(FORT_T*sp);T.fort={x,y,st:'build',end:now+d*1000,dur:d};T.ar=20000;T.at=now}
+ else if(k==='flag'){const d=Math.round(FLAG_T*sp);T.ar-=FLAG_COST;T.flags.push({x,y,st:'build',end:now+d*1000,dur:d})}
+ else{const d=Math.round(FLAG_T*sp);T.farm={x,y,st:'build',end:now+d*1000,dur:d}}
+ save();return T_MSG[k]}
+/* هدم مباني التحالف: للقائد R5 بس. هدم الحصن يهدم الرايات والمزرعة معه */
 function terrDel(k,ref){const A=S&&S.ally,T=A&&A.terr;if(!T||!T.fort)return 'ما فيه شي ينهدم';if(!aLead())return 'هدم مباني التحالف للقائد R5 بس';
- if(k==='afort'){A.terr={flags:[],ar:T.ar||0};save();return '🧨 انهدم حصن التحالف والرايات'}
- const i=(T.flags||[]).indexOf(ref);if(i<0)return 'الراية مو موجودة';T.flags.splice(i,1);save();return '🧨 انهدمت الراية'}
+ const kk=k==='afort'?'fort':k==='afarm'?'farm':'flag',msg={fort:'🧨 انهدم حصن التحالف ومبانيه كلها',farm:'🧨 انهدمت مزرعة التحالف',flag:'🧨 انهدمت الراية'}[kk];
+ if(A.aid)return raSrv('tdel',{k:kk,x:ref&&ref.x,y:ref&&ref.y}).then(j=>{RA.terrRaw=j.terr||null;terrTick();return msg}).catch(raErr);
+ if(kk==='fort')A.terr={flags:[],ar:T.ar||0};else if(kk==='farm')T.farm=null;else{const i=(T.flags||[]).indexOf(ref);if(i<0)return 'الراية مو موجودة';T.flags.splice(i,1)}
+ save();return msg}
 function landHtml(row,ttl){const A=S.ally,T=A.terr,now=Date.now();let h='';
  if(!T||!T.fort)return `<div class="tdet"><span class="tic big">🏰</span><b>ما عندكم أرض للحين</b><span>افتح الخريطة واضغط على أرض فاضية قريبة منك ← «ابنِ حصن التحالف»</span></div><p class="anote">الحصن يعطيكم أرض حوله، وبعدها تبنون رايات توسّعها. داخل الأرض: الجمع أسرع ٢٥٪، والجيش هجومه أقوى، والأرض تنتج موارد للتحالف.</p>`;
  const fl=T.flags||[],done=fl.filter(f=>f.st==='done').length,rate=Math.round((2000+500*done)*(1+bon('ares')));
  h+=row('🏰 حصن التحالف',`X:${T.fort.x} Y:${T.fort.y} · ${T.fort.st==='done'?'مكتمل':'ينبني · باقي '+ttl(T.fort.end-now)}`,'','',1,'🏰').replace(/<button[^>]*><\/button>/,'');
  h+=row('🚩 الرايات',`${fl.length}/${flagCap()} · كل راية ${fmt(FLAG_COST)} من موارد التحالف`,'','',1,'🚩').replace(/<button[^>]*><\/button>/,'');
+ h+=row('🌾 مزرعة التحالف',T.farm?`X:${T.farm.x} Y:${T.farm.y} · ${T.farm.st==='done'?'مكتملة — كل الأعضاء يجمعون منها':'تنبني · باقي '+ttl(T.farm.end-now)}`:'ما فيه — القائد أو النائب يبنيها من الخريطة داخل أرضكم','','',1,'🌾').replace(/<button[^>]*><\/button>/,'');
  h+=row('💰 موارد التحالف',`${fmt(Math.floor(T.ar||0))} · +${fmt(rate)} بالساعة`,'','',1,'💰').replace(/<button[^>]*><\/button>/,'');
  h+=`<p class="anote">تبني الرايات من الخريطة: اضغط أرض فاضية لاصقة بأرضكم ← «ابنِ راية هنا». داخل الأرض: الجمع أسرع ٢٥٪ والهجوم أقوى ٥٪.</p>`;
  return h}
@@ -1723,7 +1748,7 @@ const raDB=()=>{try{return window.firebase&&firebase.firestore()}catch(e){return
 const raMode=a=>a.mode||(a.open?'open':'req');
 const raCond=a=>{const m=raMode(a);return m==='open'?'🔓 مفتوح للكل':m==='req'?'🔐 بطلب وموافقة':'📋 بشروط: '+[a.mlv?'قاعة '+a.mlv+'+':'',a.mpw?'قوة '+fmt(a.mpw)+'+':''].filter(Boolean).join(' · ')};
 const raRk=r=>({5:'R5 · القائد',4:'R4 · نائب',3:'R3 · ضابط',2:'R2 · عضو',1:'R1 · عضو جديد'})[r|0]||'R1 · عضو';
-const RA_ERR={not_mem:'هذا اللاعب مو في تحالفك',cap:'تعديت سعة الإرسال',cap50:'أقصى دعم ٥٠ ألف بالمرة',slow:'أرسلت تجار كثير، انتظر شوي وجرب',in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف',cond:'ما تنطبق عليك شروط التحالف',no_inv:'الدعوة انتهت',in_ally_t:'اللاعب داخل تحالف',not_found:'السيرفر ما تحدّث للحين، جرّب بعد دقايق'};
+const RA_ERR={not_mem:'هذا اللاعب مو في تحالفك',cap:'تعديت سعة الإرسال',cap50:'أقصى دعم ٥٠ ألف بالمرة',slow:'أرسلت تجار كثير، انتظر شوي وجرب',in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف',cond:'ما تنطبق عليك شروط التحالف',no_inv:'الدعوة انتهت',t_has:'عندكم حصن من قبل',t_fort:'لازم الحصن يكتمل أول',t_cap:'وصلت حد الرايات',t_ar:'موارد التحالف ما تكفي',t_near:'قريب مرة من الحصن أو راية',t_far:'الراية لازم تكون لاصقة بأرض التحالف',t_farm:'عندكم مزرعة تحالف من قبل',t_out:'المزرعة لازم تكون داخل أرض التحالف',bad:'صار خطأ، جرّب مرة ثانية',in_ally_t:'اللاعب داخل تحالف',not_found:'السيرفر ما تحدّث للحين، جرّب بعد دقايق'};
 const raErr=e=>RA_ERR[e&&e.message]||('صار خطأ: '+((e&&e.message)||e));
 async function raSrv(op,body){const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u)throw new Error('auth');const t=await u.getIdToken();
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const r=await fetch(RA_SRV+'/aly/'+op,{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})}).finally(()=>clearTimeout(tm));const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
@@ -1732,7 +1757,7 @@ async function raPub(uid){const c=RA.pubC[uid];if(c&&Date.now()-c.t<120e3)return
  try{const s=await db.collection('pub').doc(uid).get();const d=s.exists?s.data():null;RA.pubC[uid]={t:Date.now(),d};return d}catch(e){return c?c.d:null}}
 function raRe(){try{hud()}catch(e){}const W=$('cwin');if(!W||!W.classList.contains('on'))return;const bx=W.querySelector('.abox');if(!bx)return;const v=bx.dataset.v;if(v==='chat'||bx.querySelector('.chpf'))return;
  if(['hub','mem','add','set','new','sup','help','gift','war'].includes(v)||/^mm:/.test(v)){const sc=W.querySelector('.ain').scrollTop;allyWin(v);const q=W.querySelector('.ain');if(q)q.scrollTop=sc}}
-function raOff(){for(const f of RA.un)try{f()}catch(e){}RA.un=[];RA.aid='';RA.help=[];RA.gifts=[];RA.mem={};RA.myR=0;RA.meta=null;RA.reqs=[];RA.chat=[]}
+function raOff(){for(const f of RA.un)try{f()}catch(e){}RA.un=[];RA.aid='';RA.help=[];RA.gifts=[];RA.mem={};RA.myR=0;RA.meta=null;RA.reqs=[];RA.chat=[];RA.terrRaw=null;RA.migT=0}
 function raGone(msg){raOff();setTimeout(raWatch,1500);if(S&&S.ally){S.ally=null;save()}if(msg)G.toast(msg);raRe();const W=$('cwin');if(W&&W.classList.contains('on')&&W.querySelector('.abox'))allyWin('hub')}
 async function raMembers(){const me=raUid(),A=S&&S.ally;if(!A||!A.aid)return;const ids=Object.keys(RA.mem).filter(u=>u!==me),now=Date.now();
  const L=await Promise.all(ids.map(async u=>{const p=await raPub(u)||{};return {id:u,nm:String(p.nm||'حاكم').slice(0,20),civ:p.civ||'ar',lv:p.th|0||1,pw:p.pw|0,kp:p.kp|0,r:RA.mem[u].r|0,j:RA.mem[u].j||0,on:p.at&&now-p.at<15*60e3}}));
@@ -1744,7 +1769,7 @@ function raChat(){const A=S&&S.ally;if(!A||!A.aid)return;const me=raUid();
 function raSay(tx){const db=raDB(),u=raUid();if(!db||!u||!RA.aid)return G.toast('ما فيه اتصال');
  db.collection('alliances').doc(RA.aid).collection('chat').add({u,nm:S.name,civ:civ.id,tx,t:Date.now()}).catch(()=>G.toast('ما انرسلت الرسالة'))}
 function raSub(aid){const db=raDB(),me=raUid();if(!db||!me||!aid)return;if(RA.aid===aid&&RA.un.length)return;raOff();RA.aid=aid;if(RA.w){RA.w();RA.w=null}raSrv('pw',{}).catch(()=>{});clearInterval(RA.pwT);RA.pwT=setInterval(()=>{if(RA.aid)raSrv('pw',{}).catch(()=>{})},10*60e3);const R=db.collection('alliances').doc(aid);
- RA.un.push(R.onSnapshot(s=>{if(!s.exists){raGone('التحالف انحل');return}const d=s.data();RA.meta=d;
+ RA.un.push(R.onSnapshot(s=>{if(!s.exists){raGone('التحالف انحل');return}const d=s.data();RA.meta=d;RA.terrRaw=d.terr||null;
   if(!S.ally||S.ally.aid!==aid)S.ally={nm:d.nm,tg:d.tg,aid,mem:[],sup:{},cd:{}};else{S.ally.nm=d.nm;S.ally.tg=d.tg}save();raRe()},()=>{}));
  RA.un.push(R.collection('mem').onSnapshot(q=>{const M={};q.forEach(d=>M[d.id]=d.data());if(!M[me]){if(Object.keys(RA.mem).length||q.size)raGone('طلعت من التحالف');return}
   const was=RA.mem;RA.mem=M;RA.myR=M[me].r|0;
@@ -2492,5 +2517,5 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
 }
 
 function dvInfo(r){let m;if((m=/^tr_(\w+)_(\d)$/.exec(r)))return {nm:DVNM(r),rar:+m[2]+1,img:'p_'+m[1]+(+m[2]?(+m[2]+1):'')+'.webp'};if((m=/^hs_(\w+)$/.exec(r)))return {nm:DVNM(r),rar:4,img:'lead_'+m[1]+'.webp'};return {nm:r,rar:1,img:''}}
-window.City={aBoss:()=>aBoss(),aLead:()=>aLead(),terrDel,aGift:(r,why)=>raGift(r,why),trade:u=>{if(S)tradeWin(u||null)},carts:()=>S&&S.trd?S.trd.filter(c=>c.t1>Date.now()):[],power:()=>S?power():0,raInfo,raJoin,raInvite,raMe:()=>({aid:RA.aid||'',r:RA.myR|0,has:!!(S&&S.ally)}),spyRep:r=>{if(!S)return;S.reports=S.reports||[];S.reports.unshift({...r,at:Date.now(),read:false});S.reports=S.reports.slice(0,30);hud();save()},thLv:()=>S?(S.blds.find(b=>b.t==='th')||{lv:1}).lv:1,__up:()=>{const b=S.blds.find(x=>x.t==='th')||S.blds[0];upFx(b,1234);return b.t},pay:n=>{const ok=shGo({g:n});if(ok){save();hud()}return ok},refund:n=>{S.gems+=n;save();hud()},busy:()=>!!(S&&S.away&&Object.values(S.away).some(v=>v>0)),pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
+window.City={aBoss:()=>aBoss(),aLead:()=>aLead(),terrDel,aGift:(r,why)=>raGift(r,why),trade:u=>{if(S)tradeWin(u||null)},carts:()=>S&&S.trd?S.trd.filter(c=>c.t1>Date.now()):[],power:()=>S?power():0,raInfo,raJoin,raInvite,raMe:()=>({aid:RA.aid||'',r:RA.myR|0,has:!!(S&&S.ally)}),spyRep:r=>{if(!S)return;S.reports=S.reports||[];S.reports.unshift({...r,at:Date.now(),read:false});S.reports=S.reports.slice(0,30);hud();save()},thLv:()=>S?(S.blds.find(b=>b.t==='th')||{lv:1}).lv:1,__up:()=>{const b=S.blds.find(x=>x.t==='th')||S.blds[0];upFx(b,1234);return b.t},pay:n=>{const ok=shGo({g:n});if(ok){save();hud()}return ok},refund:n=>{S.gems+=n;save();hud()},busy:()=>!!(S&&S.away&&Object.values(S.away).some(v=>v>0)),pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,farmOk,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
 }

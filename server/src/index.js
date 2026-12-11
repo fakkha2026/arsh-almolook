@@ -195,6 +195,11 @@ async function myAly(env, uid) {
   const a = await getDoc(env, 'alliances/' + aid, true); if (!a) return null;
   return { aid, a, m, r: m.r | 0 };
 }
+/* موارد التحالف تزيد بالساعة بعد ما يكتمل الحصن: ٢٠٠٠ + ٥٠٠ لكل راية مكتملة */
+function tAcc(T, now) {
+  if (T.fort && T.fort.end <= now) { const from = Math.max(T.at || now, T.fort.end), dt = Math.min(24 * 3600, Math.max(0, (now - from) / 1000)); const rate = (2000 + 500 * T.flags.filter(f => f.end <= now).length) * (1 + (T.rb || 0)); T.ar = (T.ar || 0) + rate * dt / 3600; }
+  T.at = now;
+}
 const pubAly = (uid, aid, r, a) => wSet('pub/' + uid, { aid: aid || '', ar: r || 0, al: a ? a.tg : '', an: a ? a.nm : '' }, ['aid', 'ar', 'al', 'an']);
 async function apiAly(env, uid, op, b) {
   const now = Date.now();
@@ -296,6 +301,50 @@ async function apiAly(env, uid, op, b) {
     }
     await commit(env, [wSet(`alliances/${aid}/mem/${u}`, { r: nr }, ['r']), wSet('pub/' + u, { ar: nr }, ['ar'])]);
     return {};
+  }
+  /* أرض التحالف (الحصن والرايات والمزرعة) محفوظة بالسيرفر عشان كل الأعضاء يشوفونها */
+  if (op === 'terr' || op === 'tdel' || op === 'tmig') {
+    const T0 = a.terr || null;
+    const T = T0 ? { fort: T0.fort || null, flags: Array.isArray(T0.flags) ? T0.flags : [], farm: T0.farm || null, ar: +T0.ar || 0, at: +T0.at || now, rb: +T0.rb || 0 } : null;
+    const save = async t => { const ok = await commit(env, [wSet('alliances/' + aid, { terr: t }, ['terr'], { updateTime: a._t })]); if (!ok) throw new Error('busy'); return { terr: t }; };
+    if (T) tAcc(T, now);
+    const xy = v => Math.max(1, Math.min(MS - 1, Math.round(+v || 0)));
+    if (op === 'tmig') {
+      if (r < 4) throw new Error('rank'); if (T && T.fort) return { terr: T };
+      const f = b.fort; if (!f) throw new Error('bad');
+      const it = o => ({ x: xy(o.x), y: xy(o.y), end: Math.min(now + 3600e3, +o.end || now), dur: Math.max(1, +o.dur | 0) });
+      return save({ fort: it(f), flags: (Array.isArray(b.flags) ? b.flags : []).slice(0, 25).map(it), farm: null, ar: Math.max(0, Math.min(5e6, +b.ar || 0)), at: now, rb: Math.max(0, Math.min(1, +b.rb || 0)) });
+    }
+    if (op === 'tdel') {
+      if (r !== 5) throw new Error('rank'); if (!T || !T.fort) throw new Error('bad');
+      if (b.k === 'fort') return save(null);
+      if (b.k === 'farm') { T.farm = null; return save(T); }
+      const i = T.flags.findIndex(f => f.x === (b.x | 0) && f.y === (b.y | 0)); if (i < 0) throw new Error('bad');
+      T.flags.splice(i, 1); return save(T);
+    }
+    if (r < 4) throw new Error('rank');
+    const k = b.k, x = xy(b.x), y = xy(b.y), sp = Math.max(0.4, Math.min(1, +b.sp || 1)), t = T || { fort: null, flags: [], farm: null, ar: 0, at: now, rb: 0 };
+    if (Number.isFinite(+b.rb)) t.rb = Math.max(0, Math.min(1, +b.rb));
+    if (k === 'fort') {
+      if (t.fort) throw new Error('t_has');
+      const d = Math.round(1800 * sp); t.fort = { x, y, end: now + d * 1000, dur: d }; t.ar = 20000; t.at = now; return save(t);
+    }
+    if (!t.fort || t.fort.end > now) throw new Error('t_fort');
+    const near = (cx, cy, rr) => Math.hypot(x - cx, y - cy) <= rr;
+    if (k === 'flag') {
+      const cap = Math.max(5, Math.min(25, b.cap | 0));
+      if (t.flags.length >= cap) throw new Error('t_cap'); if (t.ar < 10000) throw new Error('t_ar');
+      if (near(t.fort.x, t.fort.y, 9) || t.flags.some(f => near(f.x, f.y, 4))) throw new Error('t_near');
+      if (!(near(t.fort.x, t.fort.y, 24) || t.flags.some(f => near(f.x, f.y, 13)))) throw new Error('t_far');
+      const d = Math.round(600 * sp); t.ar -= 10000; t.flags.push({ x, y, end: now + d * 1000, dur: d }); return save(t);
+    }
+    if (k === 'farm') {
+      if (t.farm) throw new Error('t_farm');
+      if (near(t.fort.x, t.fort.y, 9) || t.flags.some(f => near(f.x, f.y, 4))) throw new Error('t_near');
+      if (!(near(t.fort.x, t.fort.y, 20) || t.flags.some(f => f.end <= now && near(f.x, f.y, 9)))) throw new Error('t_out');
+      const d = Math.round(600 * sp); t.farm = { x, y, end: now + d * 1000, dur: d }; return save(t);
+    }
+    throw new Error('bad');
   }
   /* المساعدة: صاحب الشغل يطلب، وكل عضو يساعد مرة وحدة بس، وما أحد يساعد نفسه */
   if (op === 'ask') {

@@ -384,21 +384,26 @@ function terrObjs(L){const t=terr();if(!t||!t.fort)return;const s=cam.s,now=Date
   /* الصورة لسا تتحمّل: ما نرسم مربع بدالها */
   if(bld){const q=Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-h-10,q,'بناء');need=true}
   hits.push({o:{k:kind==='fort'?'afort':'aflag',ref:o,x:o.x,y:o.y},x:X,y:Y-h*.4,r:Math.max(18,h*.5)})}});
- one(t.fort,'fort');(t.flags||[]).forEach(f=>one(f,'flag'))}
+ one(t.fort,'fort');(t.flags||[]).forEach(f=>one(f,'flag'));
+ /* مزرعة التحالف: نقطة جمع قمح لكل أعضاء التحالف */
+ if(t.farm){const o=t.farm;L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y);const im=img('b_farm3.webp'),h=4.5*s*k,bld=o.st!=='done';
+  if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(bld)ctx.globalAlpha=.55;ctx.drawImage(im,X-w/2,Y-h*.8,w,h);ctx.restore()}
+  if(bld){const q=Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-h-10,q,'بناء');need=true}
+  hits.push({o:{k:'afarm',ref:o,x:o.x,y:o.y},x:X,y:Y-h*.4,r:Math.max(18,h*.5)})}})}}
 function landPop(wx,wy,sx,sy){const x=Math.round(wx),y=Math.round(wy),ally=!!(City.terr&&City.hasAlly&&City.hasAlly()),t=ally?terr():null;
  const gx=Math.floor(x/10)*10+5,gy=Math.floor(y/10)*10+5,near=Math.hypot(gx-WD.me.x,gy-WD.me.y)<6||WD.cities.some(c=>Math.hypot(gx-c.x,gy-c.y)<6)||WD.bars.some(c=>!c.dead&&Math.hypot(gx-c.x,gy-c.y)<3)||WD.res.some(c=>Math.hypot(gx-c.x,gy-c.y)<3);
  let h=`<div class="mpt"><div><b>📍 أرض فاضية</b><small>X:${x} Y:${y}${ally&&inTerr(x,y)?' · داخل أرض التحالف':''}</small></div></div>`;
  if(ally){const big=!t||!t.fort,tooClose=Math.hypot(x-WD.me.x,y-WD.me.y)<(big?15:7)||WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<(big?11:5))||WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3);
-  if(City.aBoss&&!City.aBoss())h+=`<p class="mrp">بناء الحصن والرايات للقائد R5 والنواب R4 بس</p>`;
+  if(City.aBoss&&!City.aBoss())h+=`<p class="mrp">بناء مباني التحالف للقائد R5 والنواب R4 بس</p>`;
   else if(!t||!t.fort)h+=tooClose?`<p class="mrp">قريب مرة من مدينة، اختار مكان أبعد شوي لحصن التحالف</p>`:`<p class="mrp">ابنِ حصن التحالف هنا، والأرض حوله تصير لتحالفكم</p><button class="bt gold" data-x="bf">🏰 ابنِ حصن التحالف</button>`;
   else if(t.fort.st!=='done')h+=`<p class="mrp">الحصن ينبني، الرايات تنفتح لما يكتمل</p>`;
-  else{const c=City.flagInfo();h+=`<div class="mpr"><span>الرايات</span><b>${c.n}/${c.cap}</b></div><div class="mpr"><span>موارد التحالف</span><b>${c.ar.toLocaleString('en')} / ${c.cost.toLocaleString('en')}</b></div>`+(tooClose?`<p class="mrp">قريب مرة من مدينة أو برابرة، اختار مكان ثاني</p>`:c.near(x,y)?`<button class="bt blue" data-x="bg">🚩 ابنِ راية هنا</button>`:`<p class="mrp">الراية لازم تكون لاصقة بأرض التحالف</p>`)}}
+  else{const c=City.flagInfo();h+=`<div class="mpr"><span>الرايات</span><b>${c.n}/${c.cap}</b></div><div class="mpr"><span>موارد التحالف</span><b>${c.ar.toLocaleString('en')} / ${c.cost.toLocaleString('en')}</b></div>`+(tooClose?`<p class="mrp">قريب مرة من مدينة أو برابرة، اختار مكان ثاني</p>`:c.near(x,y)?`<button class="bt blue" data-x="bg">🚩 ابنِ راية هنا</button>`:`<p class="mrp">الراية لازم تكون لاصقة بأرض التحالف</p>`)+(!t.farm&&!tooClose&&City.farmOk&&City.farmOk(x,y)?`<button class="bt gold" data-x="bm">🌾 ابنِ مزرعة التحالف هنا</button>`:'')}}
  const n=INV.tpA|0;
  h+=`<button class="bt blue" data-x="tpa">📍 نقل متقدم ${n>0?`(عندك ${n})`:`(${TP_PRICE.adv.toLocaleString('en')} 💎)`}</button>`;
  const el=$('mpop');el.style.width='min(280px,calc(90*var(--vw)))';el.oninput=null;el.innerHTML=h;el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,sx-w/2))+'px';el.style.top=Math.max(60,sy-hh-10)+'px';
  el.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;
   if(a==='tpa'){closePop();tpSet(gx,gy);return}
-  const r=City.terrBuild(a==='bf'?'fort':'flag',x,y);G.toast(r);closePop();need=true}}
+  closePop();Promise.resolve(City.terrBuild(a==='bf'?'fort':a==='bm'?'farm':'flag',x,y)).then(m=>{G.toast(m);need=true})}}
 /* ===== الحشد (حرب التحالف): تجمّع وقت، الأعضاء ينضمون، بعدها الكل يمشي مع بعض ===== */
 let RL=null,RLW=5;
 const allyMem=()=>window.City&&City.allyMem?City.allyMem():[];
@@ -953,7 +958,12 @@ function tap(e){
 }
 const RN={food:'حقل قمح',wood:'غابة خشب',stone:'محجر حجر',gold:'منجم ذهب'};
 function pop(o,x,y){
- if(o.k==='afort'||o.k==='aflag'){const f=o.ref,now=Date.now(),el=$('mpop');el.style.width='min(260px,calc(90*var(--vw)))';el.oninput=null;el.innerHTML=`<div class="mpt"><div><b>${o.k==='afort'?'🏰 حصن التحالف':'🚩 راية التحالف'}</b><small>X:${Math.round(f.x)} Y:${Math.round(f.y)}</small></div></div><div class="mpr"><span>الحالة</span><b>${f.st==='done'?'مكتمل':'ينبني · باقي '+mmss(f.end-now)}</b></div><div class="mpr"><span>الأرض</span><b>نصف قطر ${o.k==='afort'?TR_F:TR_G}</b></div>`+(City.aLead&&City.aLead()?`<button class="bt red" data-x="del">🧨 ${o.k==='afort'?'اهدم الحصن (والرايات كلها)':'اهدم الراية'}</button>`:'');el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';el.onclick=e=>{const b=e.target.closest('[data-x="del"]');if(!b)return;if(!confirm(o.k==='afort'?'متأكد تهدم الحصن؟ الرايات كلها تنهدم معه':'متأكد تهدم الراية؟'))return;G.toast(City.terrDel(o.k,f));closePop();need=true};return}
+ if(o.k==='afarm'){const f=o.ref,now=Date.now(),el=$('mpop'),done=f.st==='done',lead=City.aLead&&City.aLead();el.style.width='min(260px,calc(90*var(--vw)))';el.oninput=null;
+  el.innerHTML=`<div class="mpt"><div><b>🌾 مزرعة التحالف</b><small>X:${Math.round(f.x)} Y:${Math.round(f.y)}</small></div></div><div class="mpr"><span>الحالة</span><b>${done?'مكتملة':'تنبني · باقي '+mmss(f.end-now)}</b></div><p class="mrp">نقطة جمع قمح لكل أعضاء التحالف</p>`+(done?'<button class="bt gold" data-x="gat">🌾 اجمع</button>':'')+(lead?'<button class="bt red" data-x="del">🧨 اهدم المزرعة</button>':'');
+  el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';
+  el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='gat'){closePop();gatherWin({k:'res',t:'food',lv:5,amt:1e8,x:f.x,y:f.y,af:1});return}
+   if(!confirm('متأكد تهدم مزرعة التحالف؟'))return;Promise.resolve(City.terrDel('afarm',f)).then(m=>{G.toast(m);need=true});closePop()};return}
+ if(o.k==='afort'||o.k==='aflag'){const f=o.ref,now=Date.now(),el=$('mpop');el.style.width='min(260px,calc(90*var(--vw)))';el.oninput=null;el.innerHTML=`<div class="mpt"><div><b>${o.k==='afort'?'🏰 حصن التحالف':'🚩 راية التحالف'}</b><small>X:${Math.round(f.x)} Y:${Math.round(f.y)}</small></div></div><div class="mpr"><span>الحالة</span><b>${f.st==='done'?'مكتمل':'ينبني · باقي '+mmss(f.end-now)}</b></div><div class="mpr"><span>الأرض</span><b>نصف قطر ${o.k==='afort'?TR_F:TR_G}</b></div>`+(City.aLead&&City.aLead()?`<button class="bt red" data-x="del">🧨 ${o.k==='afort'?'اهدم الحصن (والرايات كلها)':'اهدم الراية'}</button>`:'');el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';el.onclick=e=>{const b=e.target.closest('[data-x="del"]');if(!b)return;if(!confirm(o.k==='afort'?'متأكد تهدم الحصن؟ الرايات كلها تنهدم معه':'متأكد تهدم الراية؟'))return;Promise.resolve(City.terrDel(o.k,f)).then(m=>{G.toast(m);need=true});closePop()};return}
  const C=o.k==='city'?G.CIVS.find(c=>c.id===o.civ):null;let h='';
  if(o.k==='city'&&o.real)h=`<div class="mpt"><img src="ban_${o.civ}.webp" alt=""><div><b>👤 ${esc(o.nm)}</b><small>${esc(C.nm)} · قاعة ${o.lv}</small></div></div>${o.al?`<div class="mpr mpal" data-x="aly"><span>التحالف</span><b>[${esc(o.al)}] ${esc(o.an)} ›</b></div>`:''}<div class="mpr"><span>القوة</span><b>${(o.pw|0).toLocaleString('en')}</b></div>${o.sh?'<div class="mpr"><span>🛡️ درع السلام</span><b>محمية</b></div>':''}<div class="mpr"><span>⚔️ الهجوم على اللاعبين</span><b>ينفتح قريب</b></div><div class="mbb"><button class="bt" data-x="spy">🔍 تجسس</button>${(()=>{const M=City.raMe?City.raMe():{};return (M.aid&&M.r>=4&&!o.aid?'<button class="bt gold" data-x="inv">📨 ادعه للتحالف</button>':'')+(M.aid&&o.aid===M.aid?'<button class="bt gold" data-x="trd">🐪 دعم موارد</button>':'')})()}</div>`;
  else if(o.k==='city')h=`<div class="mpt"><img src="ban_${o.civ}.webp" alt=""><div><b>${o.nm}</b><small>${C.nm} · مستوى ${o.lv}</small></div></div><div class="mpr"><span>القوة</span><b>${o.pw.toLocaleString('en')}</b></div>${o.sh?'<div class="mpr"><span>🛡️ درع السلام</span><b>محمية، ما تنهاجم</b></div>':'<div class="mbb"><button class="bt blue" data-x="att">هجوم</button>'+ralBtn()+'<button class="bt" data-x="spy">🔍 تجسس</button></div>'}`;
