@@ -1107,3 +1107,6 @@ span.tic.big>img{width:80px!important;height:80px!important}
 .abox[data-acv] .tcard span.tic>img,.ttree .tcard span.tic>img{width:40px!important;height:40px!important;object-fit:contain}
 .tdet span.tic.big{width:80px!important;height:80px!important}
 .tdet span.tic.big>img{width:72px!important;height:72px!important;object-fit:contain}
+/* نافذة القادة: الخانات (سعة الجيش، المهارة، النبذة) ما تنضغط وتنقص — النافذة تنسحب بدالها */
+.hinfo>*{flex:none!important;min-height:min-content}
+.hrow{align-items:flex-start;line-height:1.5}.hrow span{flex:none}.hrow b{min-width:0;overflow-wrap:anywhere}
