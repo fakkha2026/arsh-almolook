@@ -135,7 +135,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="city.css?v=1795957000">
+<link rel="stylesheet" href="city.css?v=1795958000">
 <link rel="stylesheet" href="map.css?v=1795922000">
 <script>(function(){/* تثبيت الشاشة: ما تقرّب لما تكتب، وترجع مكانها بعد الكيبورد */
 var fix=function(){setTimeout(function(){window.scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0},60)};
@@ -384,7 +384,29 @@ window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of documen
 }
 </script>
 <script src="kbd.js?v=1795954000"></script>
-<script src="city.js?v=1795952000"></script>
+<script src="city.js?v=1795958000"></script>
 <script src="map.js?v=1795955000"></script>
+<script>
+/* توحيد أحجام صور النوافذ بالكود نفسه (مو بس CSS) — عشان تطلع مضبوطة بكل الأجهزة حتى القديمة */
+(function(){
+ const SZ=(el,n)=>{if(!el)return;const s=el.style;if(s.width===n+'px')return;s.width=s.height=n+'px';s.maxWidth=s.maxHeight=n+'px';s.minWidth=s.minHeight='0';s.objectFit='contain';s.flex='none'};
+ const BOX=(el,n)=>{if(!el)return;const s=el.style;if(s.width===n+'px')return;s.width=s.height=n+'px';s.overflow='hidden';s.flex='none';s.display='inline-flex';s.alignItems=s.justifyContent='center'};
+ const R=[['.tdet .tic',80,72],['.ttree .tcard .tic',46,40],['.tcard .tic',46,40],['.aic',44,30]];
+ function fix(){const W=document.getElementById('cwin');if(!W)return;
+  R.forEach(([q,b,i])=>W.querySelectorAll(q).forEach(e=>{BOX(e,b);e.querySelectorAll('img').forEach(m=>SZ(m,i))}));
+  W.querySelectorAll('.atx img,.anote img,.trun img,.tbar img,.tpts img,.abt img,.arow .atx span img').forEach(m=>SZ(m,m.classList.contains('lk')?16:20));
+ }
+ const mo=new MutationObserver(fix);let tied=null;const tie=()=>{const W=document.getElementById('cwin');if(W&&W!==tied){mo.disconnect();mo.observe(W,{childList:true,subtree:true});tied=W;fix()}};
+ new MutationObserver(tie).observe(document.body,{childList:true});setInterval(tie,2000);
+})();
+/* لو فيه نسخة أحدث من اللعبة على السيرفر، الجهاز يحمّلها لحاله (بعض الأجوال تحتفظ بالنسخة القديمة) */
+(function(){
+ const cur=(document.querySelector('script[src^="city.js?v="]')||{}).getAttribute?.('src')||'';
+ function chk(){fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/city\.js\?v=(\d+)/);if(!m||cur.includes(m[1]))return;
+  let k='';try{k=sessionStorage.getItem('upv')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('upv',m[1])}catch(e){}
+  location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})}
+ setTimeout(chk,3000);
+})();
+</script>
 </body>
 </html>
