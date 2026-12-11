@@ -195,6 +195,22 @@ async function myAly(env, uid) {
   const a = await getDoc(env, 'alliances/' + aid, true); if (!a) return null;
   return { aid, a, m, r: m.r | 0 };
 }
+/* صيد الدب: كل ضربة تنحسب لصاحبها (أقصى ضربة ٣ أضعاف قوته، وضربة كل ٢٠ ثانية) */
+const BEAR_T = 30 * 60e3, BEAR_CD = 2 * 864e5;
+async function bearHit(env, uid, aid, b, now) {
+  const pub = await getDoc(env, 'pub/' + uid) || {};
+  const dmg = Math.max(0, Math.min(Math.max(2e5, (pub.pw | 0) * 3), Math.round(+b.dmg || 0)));
+  for (let k = 0; k < 4; k++) {
+    const a = await getDoc(env, 'alliances/' + aid, true); const tr = a && a.terr && Array.isArray(a.terr.traps) ? a.terr.traps[b.i | 0] : null;
+    const ev = tr && tr.ev; if (!ev || now < ev.s || now > ev.e + 120e3) throw new Error('b_off');
+    ev.d = ev.d || {}; ev.n = ev.n || {}; ev.l = ev.l || {};
+    if (now - (ev.l[uid] || 0) < 20e3) throw new Error('slow');
+    ev.d[uid] = (ev.d[uid] || 0) + dmg; ev.n[uid] = String(pub.nm || 'حاكم').slice(0, 20); ev.l[uid] = now;
+    const ok = await commit(env, [wSet('alliances/' + aid, { terr: a.terr }, ['terr'], { updateTime: a._t })]);
+    if (ok) return { dmg, tot: ev.d[uid] };
+  }
+  throw new Error('busy');
+}
 /* موارد التحالف تزيد بالساعة بعد ما يكتمل الحصن: ٢٠٠٠ + ٥٠٠ لكل راية مكتملة */
 function tAcc(T, now) {
   if (T.fort && T.fort.end <= now) { const from = Math.max(T.at || now, T.fort.end), dt = Math.min(24 * 3600, Math.max(0, (now - from) / 1000)); const rate = (2000 + 500 * T.flags.filter(f => f.end <= now).length) * (1 + (T.rb || 0)); T.ar = (T.ar || 0) + rate * dt / 3600; }
@@ -303,9 +319,10 @@ async function apiAly(env, uid, op, b) {
     return {};
   }
   /* أرض التحالف (الحصن والرايات والمزرعة) محفوظة بالسيرفر عشان كل الأعضاء يشوفونها */
-  if (op === 'terr' || op === 'tdel' || op === 'tmig') {
+  if (op === 'bhit') return bearHit(env, uid, aid, b, now);
+  if (op === 'terr' || op === 'tdel' || op === 'tmig' || op === 'bstart') {
     const T0 = a.terr || null;
-    const T = T0 ? { fort: T0.fort || null, flags: Array.isArray(T0.flags) ? T0.flags : [], farm: T0.farm || null, ar: +T0.ar || 0, at: +T0.at || now, rb: +T0.rb || 0 } : null;
+    const T = T0 ? { fort: T0.fort || null, flags: Array.isArray(T0.flags) ? T0.flags : [], farm: T0.farm || null, traps: Array.isArray(T0.traps) ? T0.traps : [], ar: +T0.ar || 0, at: +T0.at || now, rb: +T0.rb || 0 } : null;
     const save = async t => { const ok = await commit(env, [wSet('alliances/' + aid, { terr: t }, ['terr'], { updateTime: a._t })]); if (!ok) throw new Error('busy'); return { terr: t }; };
     if (T) tAcc(T, now);
     const xy = v => Math.max(1, Math.min(MS - 1, Math.round(+v || 0)));
@@ -313,18 +330,25 @@ async function apiAly(env, uid, op, b) {
       if (r < 4) throw new Error('rank'); if (T && T.fort) return { terr: T };
       const f = b.fort; if (!f) throw new Error('bad');
       const it = o => ({ x: xy(o.x), y: xy(o.y), end: Math.min(now + 3600e3, +o.end || now), dur: Math.max(1, +o.dur | 0) });
-      return save({ fort: it(f), flags: (Array.isArray(b.flags) ? b.flags : []).slice(0, 25).map(it), farm: null, ar: Math.max(0, Math.min(5e6, +b.ar || 0)), at: now, rb: Math.max(0, Math.min(1, +b.rb || 0)) });
+      return save({ fort: it(f), flags: (Array.isArray(b.flags) ? b.flags : []).slice(0, 25).map(it), farm: null, traps: [], ar: Math.max(0, Math.min(5e6, +b.ar || 0)), at: now, rb: Math.max(0, Math.min(1, +b.rb || 0)) });
     }
     if (op === 'tdel') {
       if (r !== 5) throw new Error('rank'); if (!T || !T.fort) throw new Error('bad');
       if (b.k === 'fort') return save(null);
       if (b.k === 'farm') { T.farm = null; return save(T); }
+      if (b.k === 'trap') { const j = T.traps.findIndex(f => f.x === (b.x | 0) && f.y === (b.y | 0)); if (j < 0) throw new Error('bad'); T.traps.splice(j, 1); return save(T); }
       const i = T.flags.findIndex(f => f.x === (b.x | 0) && f.y === (b.y | 0)); if (i < 0) throw new Error('bad');
       T.flags.splice(i, 1); return save(T);
     }
     if (r < 4) throw new Error('rank');
-    const k = b.k, x = xy(b.x), y = xy(b.y), sp = Math.max(0.4, Math.min(1, +b.sp || 1)), t = T || { fort: null, flags: [], farm: null, ar: 0, at: now, rb: 0 };
+    const k = b.k, x = xy(b.x), y = xy(b.y), sp = Math.max(0.4, Math.min(1, +b.sp || 1)), t = T || { fort: null, flags: [], farm: null, traps: [], ar: 0, at: now, rb: 0 };
     if (Number.isFinite(+b.rb)) t.rb = Math.max(0, Math.min(1, +b.rb));
+    /* صيد الدب: القائد أو النائب يبدأه، ٣٠ دقيقة، والفخ يرتاح يومين */
+    if (op === 'bstart') {
+      const tr = t.traps[b.i | 0]; if (!tr || tr.end > now) throw new Error('bad');
+      if ((tr.cd || 0) > now) throw new Error('b_cd');
+      tr.ev = { s: now, e: now + BEAR_T, d: {}, n: {} }; tr.cd = now + BEAR_CD; return save(t);
+    }
     if (k === 'fort') {
       if (t.fort) throw new Error('t_has');
       const d = Math.round(1800 * sp); t.fort = { x, y, end: now + d * 1000, dur: d }; t.ar = 20000; t.at = now; return save(t);
@@ -338,11 +362,18 @@ async function apiAly(env, uid, op, b) {
       if (!(near(t.fort.x, t.fort.y, 24) || t.flags.some(f => near(f.x, f.y, 13)))) throw new Error('t_far');
       const d = Math.round(600 * sp); t.ar -= 10000; t.flags.push({ x, y, end: now + d * 1000, dur: d }); return save(t);
     }
+    if (k === 'trap') {
+      if (t.traps.length >= 2) throw new Error('t_trap');
+      if (near(t.fort.x, t.fort.y, 9) || t.flags.some(f => near(f.x, f.y, 4)) || (t.farm && near(t.farm.x, t.farm.y, 5)) || t.traps.some(f => near(f.x, f.y, 5))) throw new Error('t_near');
+      if (!(near(t.fort.x, t.fort.y, 20) || t.flags.some(f => f.end <= now && near(f.x, f.y, 9)))) throw new Error('t_out');
+      const d = Math.round(600 * sp); t.traps.push({ x, y, end: now + d * 1000, dur: d, cd: 0 }); return save(t);
+    }
     if (k === 'farm') {
       if (t.farm) throw new Error('t_farm');
+      if (t.traps.some(f => near(f.x, f.y, 5))) throw new Error('t_near');
       if (near(t.fort.x, t.fort.y, 9) || t.flags.some(f => near(f.x, f.y, 4))) throw new Error('t_near');
       if (!(near(t.fort.x, t.fort.y, 20) || t.flags.some(f => f.end <= now && near(f.x, f.y, 9)))) throw new Error('t_out');
-      const d = Math.round(600 * sp); t.farm = { x, y, end: now + d * 1000, dur: d }; return save(t);
+      const d = Math.round(600 * sp); t.farm = { x, y, t: ['food', 'wood', 'stone', 'gold'].includes(b.t) ? b.t : 'food', end: now + d * 1000, dur: d }; return save(t);
     }
     throw new Error('bad');
   }

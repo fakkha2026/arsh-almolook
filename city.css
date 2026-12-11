@@ -1122,3 +1122,5 @@ span.tic.big>img{width:80px!important;height:80px!important}
 .lcard .abt{background:linear-gradient(#6fb2ff,#2f74c9);border-color:#bfe0ff;color:#fff;box-shadow:0 3px 0 #1a4c8c;min-width:64px}
 .lhead{display:flex;align-items:center;justify-content:space-between;margin:10px 0 2px;padding:7px 12px;border-radius:10px;background:linear-gradient(#3b86d6,#2765ad);color:#fff}
 .lhead b{font:900 14px Cairo,sans-serif}.lhead span{font:800 13px Cairo,sans-serif}
+
+.lemo{font-size:44px;line-height:1}.ltx .lcd{color:#e0552d}.ltx .lon{color:#c0281a}.ltx .lav{color:#3d6694}

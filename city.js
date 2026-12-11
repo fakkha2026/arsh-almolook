@@ -1500,23 +1500,26 @@ function chatProfile(n){const A=S.ally,W=$('cwin'),bx=W.querySelector('.abox');i
   <div class="chpfs"><div><small><img class="tic" src="ic_power.webp" alt=""> القوة</small><b>${fmt(pw)}</b></div><div><small><img class="tic" src="ic_th.webp" alt=""> مستوى القاعة</small><b>${lv}</b></div><div><small><img class="tic" src="ic_kp.webp" alt=""> نقاط القتل</small><b>${fmt(kp)}</b></div></div></div>`;
  o.onclick=e=>{if(e.target===o||e.target.closest('.chpx'))o.remove()};bx.appendChild(o)}
 /* أرض التحالف الحقيقي من السيرفر (RA.terrRaw)، ونحسب الحالة وموارد التحالف من الوقت */
-function tView(R,now){const st=o=>o?Object.assign({},o,{st:o.end<=now?'done':'build'}):null;if(!R||!R.fort)return {flags:[],farm:null,ar:0,srv:1};
- const T={fort:st(R.fort),flags:(R.flags||[]).map(st),farm:st(R.farm),ar:+R.ar||0,at:+R.at||now,srv:1};
+function tView(R,now){const st=o=>o?Object.assign({},o,{st:o.end<=now?'done':'build'}):null;if(!R||!R.fort)return {flags:[],farm:null,traps:[],ar:0,srv:1};
+ const T={fort:st(R.fort),flags:(R.flags||[]).map(st),farm:st(R.farm),traps:(R.traps||[]).map(st),ar:+R.ar||0,at:+R.at||now,srv:1};
  if(T.fort.st==='done'){const from=Math.max(T.at,T.fort.end),dt=Math.min(24*3600,Math.max(0,(now-from)/1000));T.ar+=(2000+500*T.flags.filter(f=>f.st==='done').length)*(1+(+R.rb||0))*dt/3600}return T}
 function tDoneMsg(P,T){if(!P||!T)return;if(P.fort&&P.fort.st!=='done'&&T.fort&&T.fort.st==='done'){G.toast('🏰 اكتمل حصن التحالف! صارت لكم أرض');chatSys('اكتمل حصن التحالف 🏰')}
  const n=L=>(L||[]).filter(f=>f.st==='done').length;if(P.fort&&T.fort&&n(T.flags)>n(P.flags)){G.toast('🚩 اكتملت راية جديدة');chatSys('اكتملت راية تحالف جديدة 🚩')}
- if(P.farm&&P.farm.st!=='done'&&T.farm&&T.farm.st==='done'){G.toast('🌾 اكتملت مزرعة التحالف! الأعضاء يقدرون يجمعون منها');chatSys('اكتملت مزرعة التحالف 🌾')}}
-function terrTick(){const A=S&&S.ally;if(!A)return;const now=Date.now();
+ if(P.farm&&P.farm.st!=='done'&&T.farm&&T.farm.st==='done'){const n=NODES[T.farm.t||'food'][0];G.toast(`✅ اكتملت ${n}! الأعضاء يقدرون يجمعون منها`);chatSys(`اكتملت ${n} للتحالف`)}
+ if((T.traps||[]).filter(f=>f.st==='done').length>(P.traps||[]).filter(f=>f.st==='done').length){G.toast('🐻 اكتمل فخ الصيد');chatSys('اكتمل فخ صيد الدب 🐻')}
+ (T.traps||[]).forEach((f,i)=>{const o=(P.traps||[])[i];if(f.ev&&(!o||!o.ev||o.ev.s!==f.ev.s)&&Date.now()<f.ev.e){G.toast('🐻 بدأ صيد الدب! هاجموه قبل ما يخلص الوقت');chatSys('🐻 بدأ صيد الدب — ٣٠ دقيقة')}})}
+function terrTick(){const A=S&&S.ally;if(!A)return;const now=Date.now();try{bearClaim()}catch(e){}
  if(A.aid){if(!RA.meta)return;
   if(RA.terrRaw){const T=tView(RA.terrRaw,now);tDoneMsg(A.terr,T);A.terr=T;return}
   /* أرض قديمة محفوظة بالجوال: القائد أو النائب ينقلها للسيرفر مرة وحدة */
   if(A.terr&&A.terr.fort&&!A.terr.srv){if(RA.myR>=4&&!RA.migT){RA.migT=1;const L=A.terr;raSrv('tmig',{fort:L.fort,flags:L.flags||[],ar:L.ar||0,rb:bon('ares')}).then(j=>{if(j.terr!==undefined)RA.terrRaw=j.terr;terrTick()}).catch(()=>{RA.migT=0})}if(RA.myR>=4||!RA.myR)return}
   A.terr=tView(null,now);return}
  if(!A.terr)return;const T=A.terr;let ch=0;
- for(const o of [T.fort,...(T.flags||[]),T.farm])if(o&&o.st!=='done'&&now>=o.end){o.st='done';ch=1;G.toast(o===T.fort?'🏰 اكتمل حصن التحالف! صارت لكم أرض':o===T.farm?'🌾 اكتملت مزرعة التحالف':'🚩 اكتملت راية جديدة');chatSys(o===T.fort?'اكتمل حصن التحالف 🏰':o===T.farm?'اكتملت مزرعة التحالف 🌾':'اكتملت راية تحالف جديدة 🚩')}
+ for(const o of [T.fort,...(T.flags||[]),T.farm,...(T.traps||[])])if(o&&o.st!=='done'&&now>=o.end){o.st='done';ch=1;G.toast(o===T.fort?'🏰 اكتمل حصن التحالف! صارت لكم أرض':o===T.farm?'🌾 اكتملت مزرعة التحالف':'🚩 اكتملت راية جديدة');chatSys(o===T.fort?'اكتمل حصن التحالف 🏰':o===T.farm?'اكتملت مزرعة التحالف 🌾':'اكتملت راية تحالف جديدة 🚩')}
  if(T.fort&&T.fort.st==='done'){const dt=Math.min(24*3600,(now-(T.at||now))/1000);const rate=(2000+500*(T.flags||[]).filter(f=>f.st==='done').length)*(1+bon('ares'));T.ar=(T.ar||0)+rate*dt/3600}T.at=now;
  if(ch)save()}
 setInterval(()=>{try{terrTick()}catch(e){}},2000);
+setInterval(()=>{try{const W=$('cwin'),bx=W&&W.classList.contains('on')&&W.querySelector('.abox');if(bx&&bx.dataset.v==='land'){const q=W.querySelector('.ain'),sc=q?q.scrollTop:0;allyWin('land');const q2=W.querySelector('.ain');if(q2)q2.scrollTop=sc}}catch(e){}},1000);
 const flagCap=()=>FLAG_BASE+bon('flags');
 /* حصن التحالف والرايات: وقت البناء بالثواني، عدد الرايات الأساسي، وسعر الراية من موارد التحالف */
 const FORT_T=1800,FLAG_T=600,FLAG_BASE=5,FLAG_COST=10000;
@@ -1524,39 +1527,70 @@ const tAt2=()=>S&&S.ally?S.ally.terr||null:null;
 function flagNear(x,y){const T=tAt2();if(!T||!T.fort)return false;const C=[[T.fort.x,T.fort.y,20],...(T.flags||[]).map(f=>[f.x,f.y,9])];
  if(Math.hypot(x-T.fort.x,y-T.fort.y)<9||(T.flags||[]).some(f=>Math.hypot(x-f.x,y-f.y)<4))return false;return C.some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<=r+4)}
 /* المزرعة لازم تكون داخل أرض مكتملة، ومو لاصقة بالحصن أو راية */
-function farmOk(x,y){const T=tAt2();if(!T||!T.fort||T.fort.st!=='done')return false;if(Math.hypot(x-T.fort.x,y-T.fort.y)<9||(T.flags||[]).some(f=>Math.hypot(x-f.x,y-f.y)<4))return false;
+function farmOk(x,y,trap){const T=tAt2();if(!T||!T.fort||T.fort.st!=='done')return false;if(Math.hypot(x-T.fort.x,y-T.fort.y)<9||(T.flags||[]).some(f=>Math.hypot(x-f.x,y-f.y)<4))return false;
+ if((trap&&T.farm&&Math.hypot(x-T.farm.x,y-T.farm.y)<5)||(T.traps||[]).some(f=>Math.hypot(x-f.x,y-f.y)<5))return false;
  return Math.hypot(x-T.fort.x,y-T.fort.y)<=20||(T.flags||[]).some(f=>f.st==='done'&&Math.hypot(x-f.x,y-f.y)<=9)}
-const T_MSG={fort:'🏰 بدأ بناء حصن التحالف',flag:'🚩 بدأ بناء الراية',farm:'🌾 بدأ بناء مزرعة التحالف'};
-function terrBuild(k,x,y){const A=S&&S.ally;if(!A)return 'لازم يكون عندك تحالف';if(!aBoss())return 'بناء مباني التحالف للقائد R5 والنواب R4 بس';A.terr=A.terr||{flags:[],ar:0};const T=A.terr,now=Date.now(),sp=1-Math.min(.6,bon('tbuild'));
+/* نقاط جمع التحالف (وحدة بس بالوقت) — صورها من مباني المدينة حقته */
+const NODES={food:['المزرعة الكبرى','b_farm3.webp','🌾'],wood:['المنشرة الكبرى','b_saw3.webp','🪵'],stone:['المحجر الكبير','b_qua3.webp','🪨'],gold:['منجم الذهب الكبير','b_gold3.webp','🪙']};
+const T_MSG={fort:'🏰 بدأ بناء حصن التحالف',flag:'🚩 بدأ بناء الراية',farm:'🔨 بدأ بناء نقطة الجمع',trap:'🐻 بدأ بناء فخ الصيد'};
+function terrBuild(k,x,y,nt){const A=S&&S.ally;if(!A)return 'لازم يكون عندك تحالف';if(!aBoss())return 'بناء مباني التحالف للقائد R5 والنواب R4 بس';A.terr=A.terr||{flags:[],ar:0};const T=A.terr,now=Date.now(),sp=1-Math.min(.6,bon('tbuild'));
  if(k==='fort'){if(T.fort)return 'عندكم حصن من قبل'}
  else{if(!T.fort||T.fort.st!=='done')return 'لازم الحصن يكتمل أول';
   if(k==='flag'){if((T.flags||[]).length>=flagCap())return `وصلت حد الرايات (${flagCap()}) — طوّر بحث «عدد الرايات»`;if((T.ar||0)<FLAG_COST)return 'موارد التحالف ما تكفي';if(!flagNear(x,y))return 'الراية لازم تكون لاصقة بأرض التحالف'}
-  else{if(T.farm)return 'عندكم مزرعة تحالف من قبل';if(!farmOk(x,y))return 'المزرعة لازم تكون داخل أرض التحالف، بعيدة شوي عن الحصن والرايات'}}
- if(A.aid)return raSrv('terr',{k,x,y,sp,cap:flagCap(),rb:bon('ares')}).then(j=>{RA.terrRaw=j.terr||null;terrTick();return T_MSG[k]}).catch(raErr);
+  else if(k==='trap'){if((T.traps||[]).length>=2)return 'عندكم فخين (الحد الأقصى)';if(!farmOk(x,y,1))return 'الفخ لازم يكون داخل أرض التحالف، بعيد شوي عن باقي المباني'}
+  else{if(T.farm)return 'عندكم نقطة جمع من قبل — وحدة بس بالوقت';if(!farmOk(x,y))return 'نقطة الجمع لازم تكون داخل أرض التحالف، بعيدة شوي عن باقي المباني'}}
+ if(A.aid)return raSrv('terr',{k,x,y,t:nt,sp,cap:flagCap(),rb:bon('ares')}).then(j=>{RA.terrRaw=j.terr||null;terrTick();return T_MSG[k]}).catch(raErr);
  if(k==='fort'){const d=Math.round(FORT_T*sp);T.fort={x,y,st:'build',end:now+d*1000,dur:d};T.ar=20000;T.at=now}
  else if(k==='flag'){const d=Math.round(FLAG_T*sp);T.ar-=FLAG_COST;T.flags.push({x,y,st:'build',end:now+d*1000,dur:d})}
- else{const d=Math.round(FLAG_T*sp);T.farm={x,y,st:'build',end:now+d*1000,dur:d}}
+ else if(k==='trap'){const d=Math.round(FLAG_T*sp);(T.traps=T.traps||[]).push({x,y,st:'build',end:now+d*1000,dur:d,cd:0})}
+ else{const d=Math.round(FLAG_T*sp);T.farm={x,y,t:NODES[nt]?nt:'food',st:'build',end:now+d*1000,dur:d}}
  save();return T_MSG[k]}
 /* هدم مباني التحالف: للقائد R5 بس. هدم الحصن يهدم الرايات والمزرعة معه */
 function terrDel(k,ref){const A=S&&S.ally,T=A&&A.terr;if(!T||!T.fort)return 'ما فيه شي ينهدم';if(!aLead())return 'هدم مباني التحالف للقائد R5 بس';
- const kk=k==='afort'?'fort':k==='afarm'?'farm':'flag',msg={fort:'🧨 انهدم حصن التحالف ومبانيه كلها',farm:'🧨 انهدمت مزرعة التحالف',flag:'🧨 انهدمت الراية'}[kk];
+ const kk=k==='afort'?'fort':k==='afarm'?'farm':k==='atrap'?'trap':'flag',msg={fort:'🧨 انهدم حصن التحالف ومبانيه كلها',farm:'🧨 انهدمت نقطة الجمع',trap:'🧨 انهدم الفخ',flag:'🧨 انهدمت الراية'}[kk];
  if(A.aid)return raSrv('tdel',{k:kk,x:ref&&ref.x,y:ref&&ref.y}).then(j=>{RA.terrRaw=j.terr||null;terrTick();return msg}).catch(raErr);
- if(kk==='fort')A.terr={flags:[],ar:T.ar||0};else if(kk==='farm')T.farm=null;else{const i=(T.flags||[]).indexOf(ref);if(i<0)return 'الراية مو موجودة';T.flags.splice(i,1)}
+ if(kk==='fort')A.terr={flags:[],ar:T.ar||0};else if(kk==='farm')T.farm=null;else if(kk==='trap'){const i=(T.traps||[]).indexOf(ref);if(i>=0)T.traps.splice(i,1)}else{const i=(T.flags||[]).indexOf(ref);if(i<0)return 'الراية مو موجودة';T.flags.splice(i,1)}
  save();return msg}
-/* شاشة مباني أرض التحالف (مثل رايز): بطاقة لكل مبنى بإحداثياته وحالته وزر «اذهب» */
+/* ===== صيد الدب: فخين، القائد أو النائب يبدأ الصيد ٣٠ دقيقة والفخ يرتاح يومين، والجوائز حسب الضرر ===== */
+const BEAR_T=30*60e3,BEAR_CD=2*864e5;
+const bearMe=()=>S&&S.ally&&S.ally.aid?raUid():'me';
+function bearRank(ev){return Object.entries((ev&&ev.d)||{}).sort((a,b)=>b[1]-a[1]).map(([u,d])=>({u,d,nm:(ev.n||{})[u]||'حاكم'}))}
+function bearStart(i){const A=S&&S.ally,T=A&&A.terr,f=T&&(T.traps||[])[i];if(!f)return 'الفخ مو موجود';if(!aBoss())return 'بدء الصيد للقائد R5 والنواب R4 بس';if(f.st!=='done')return 'الفخ للحين ينبني';
+ const now=Date.now();if((f.cd||0)>now)return 'الفخ يرتاح — يتاح بعد '+ttlS(f.cd-now);
+ if(A.aid)return raSrv('bstart',{i}).then(j=>{RA.terrRaw=j.terr||null;terrTick();return '🐻 بدأ صيد الدب!'}).catch(raErr);
+ f.ev={s:now,e:now+BEAR_T,d:{},n:{}};f.cd=now+BEAR_CD;save();return '🐻 بدأ صيد الدب!'}
+function bearHit(i,dmg){const A=S&&S.ally,T=A&&A.terr,f=T&&(T.traps||[])[i];dmg=Math.round(dmg||0);if(!f||!f.ev)return Promise.resolve();
+ if(A.aid)return raSrv('bhit',{i,dmg}).then(j=>G.toast(`🐻 ضربت الدب ${fmt(j.dmg)} — مجموعك ${fmt(j.tot)}`)).catch(e=>G.toast(raErr(e)));
+ const ev=f.ev;ev.d.me=(ev.d.me||0)+dmg;ev.n.me=S.name;save();G.toast(`🐻 ضربت الدب ${fmt(dmg)} — مجموعك ${fmt(ev.d.me)}`);return Promise.resolve()}
+/* جوائز الصيد حسب الترتيب (العتاد بعدين) */
+function bearRw(n){return n===1?{food:300000,wood:300000,stone:150000,gold:80000,sp_g480:3,sp_t480:2,gem:500}:n<=3?{food:200000,wood:200000,stone:100000,gold:50000,sp_g480:2,sp_t480:1,gem:300}:n<=10?{food:120000,wood:120000,stone:60000,gold:30000,sp_g60:5,gem:150}:{food:60000,wood:60000,stone:30000,gold:15000,sp_g60:2,gem:50}}
+function bearClaim(){const A=S&&S.ally,T=A&&A.terr;if(!T||!T.traps)return;const now=Date.now(),me=bearMe();S.bearC=S.bearC||{};
+ for(const f of T.traps){const ev=f.ev;if(!ev||now<ev.e+150e3||S.bearC[ev.s])continue;S.bearC[ev.s]=1;const L=bearRank(ev),n=L.findIndex(x=>x.u===me)+1;if(!n){save();continue}
+  const R=bearRw(n);evGive(R);G.toast(`🐻 خلص صيد الدب — ترتيبك #${n} من ${L.length}`);try{chOpen(n<=3?2:n<=10?1:0,R)}catch(e){}}
+ const ks=Object.keys(S.bearC);if(ks.length>20)for(const k of ks.slice(0,ks.length-20))delete S.bearC[k]}
+const ttlS=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),q=t%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(q).padStart(2,'0')}`};
+const trapSt=f=>{const now=Date.now();if(f.st!=='done')return {k:'bld',tx:'ينبني · باقي '+ttlS(f.end-now)};if(f.ev&&now<f.ev.e)return {k:'on',tx:'🐻 الصيد شغّال · باقي '+ttlS(f.ev.e-now)};if((f.cd||0)>now)return {k:'cd',tx:'يرتاح: '+ttlS(f.cd-now)};return {k:'ok',tx:'متاح'}};
+/* شاشة مباني أرض التحالف (مثل رايز): تبويب مباني الأرض وتبويب المباني الخاصة */
+let LTAB='ter';
 function landHtml(row,ttl){const A=S.ally,T=A.terr||{},now=Date.now();
  const st=o=>o.st==='done'?'<em class="lok">مكتمل</em>':`<em class="lbd">ينبني · باقي ${ttl(o.end-now)}</em>`;
- const card=(im,nm,o,sub,btn)=>`<div class="lcard"><div class="lim"><img src="${im}" alt="">${o?`<small>X:${Math.round(o.x)} Y:${Math.round(o.y)}</small>`:''}</div><div class="ltx"><b>${nm}</b>${sub}</div>${btn}</div>`;
+ const card=(im,nm,o,sub,btn)=>`<div class="lcard"><div class="lim">${im[0]==='<'?im:`<img src="${im}" alt="">`}${o?`<small>X:${Math.round(o.x)} Y:${Math.round(o.y)}</small>`:''}</div><div class="ltx"><b>${nm}</b>${sub}</div>${btn}</div>`;
  const go=o=>`<button class="abt" data-a="tgo" data-x="${Math.round(o.x)}" data-y="${Math.round(o.y)}">اذهب</button>`,put=`<button class="abt" data-a="tgo">ضع</button>`;
- let h='';
- if(!T.fort)return card('al_fort.webp?v=2','🏰 حصن التحالف',null,'<span>ما عندكم حصن للحين — افتح الخريطة واضغط أرض فاضية قريبة منك</span>',aBoss()?put:'')+`<p class="anote">الحصن يعطيكم أرض حوله، وبعدها تبنون رايات توسّعها. داخل الأرض: الجمع أسرع ٢٥٪ والهجوم أقوى ٥٪.</p>`;
+ let h=`<div class="gtabs"><button class="${LTAB==='ter'?'on':''}" data-a="ltab" data-v="ter">مباني الأرض</button><button class="${LTAB==='sp'?'on':''}" data-a="ltab" data-v="sp">المباني الخاصة</button></div>`;
+ if(!T.fort)return h+card('al_fort.webp?v=2','🏰 حصن التحالف',null,'<span>ما عندكم حصن للحين — افتح الخريطة واضغط أرض فاضية قريبة منك</span>',aBoss()?put:'')+`<p class="anote">الحصن يعطيكم أرض حوله، وبعدها تبنون رايات ومباني خاصة. داخل الأرض: الجمع أسرع ٢٥٪ والهجوم أقوى ٥٪.</p>`;
+ const ready=T.fort.st==='done'&&aBoss();
+ if(LTAB==='sp'){const tr=T.traps||[],F=T.farm,TI='<span class="lemo">🐻</span>';
+  h+=`<div class="lhead"><b>🐻 مباني الأحداث</b><span>المبنية ${tr.length}/2</span></div>`;
+  h+=tr.map((f,i)=>{const q=trapSt(f),L=f.ev?bearRank(f.ev):[];return card(TI,`فخ الصيد ${i+1}`,f,`<em class="${q.k==='cd'?'lcd':q.k==='on'?'lon':q.k==='bld'?'lbd':'lav'}">${q.tx}</em>${L.length?`<span>🥇 ${escA(L[0].nm)} · ${fmt(L[0].d)}</span>`:''}`,go(f))}).join('');
+  if(tr.length<2)h+=card(TI,'فخ الصيد',null,`<span>تقدر تبني: ${2-tr.length}</span><span>كل يومين صيد دب ٣٠ دقيقة، والجوائز حسب الضرر</span>`,ready?put:'');
+  h+=`<div class="lhead"><b>⛏️ نقطة جمع التحالف</b><span>المبنية ${F?1:0}/1</span></div>`;
+  h+=Object.entries(NODES).map(([k,[nm,im]])=>F&&(F.t||'food')===k?card(im,nm,F,st(F)+'<span>كل الأعضاء يجمعون منها</span>',go(F)):card(im,nm,null,'<span>تقدر تحط نقطة جمع وحدة بس بنفس الوقت</span>',!F&&ready?put:'')).join('');
+  return h}
  const fl=T.flags||[],done=fl.filter(f=>f.st==='done').length,rate=Math.round((2000+500*done)*(1+bon('ares'))),can=Math.max(0,Math.min(flagCap()-fl.length,Math.floor((T.ar||0)/FLAG_COST)));
  h+=card('al_fort.webp?v=2','🏰 حصن التحالف',T.fort,st(T.fort),go(T.fort));
  h+=`<div class="lhead"><b>🚩 رايات التحالف</b><span>المبنية ${fl.length}/${flagCap()}</span></div>`;
- h+=card('al_flagb.webp','🚩 راية التحالف',null,`<span>تقدر تبني: ${can}</span><span>كل راية ${fmt(FLAG_COST)} من موارد التحالف</span>`,T.fort.st==='done'&&aBoss()?put:'');
+ h+=card('al_flagb.webp','🚩 راية التحالف',null,`<span>تقدر تبني: ${can}</span><span>كل راية ${fmt(FLAG_COST)} من موارد التحالف</span>`,ready?put:'');
  h+=fl.map(f=>card('al_flagb.webp','🚩 راية التحالف',f,st(f),go(f))).join('');
- h+=`<div class="lhead"><b>🌾 مزرعة التحالف</b><span>${T.farm?1:0}/1</span></div>`;
- h+=T.farm?card('b_farm3.webp','🌾 مزرعة التحالف',T.farm,st(T.farm)+'<span>نقطة جمع قمح لكل الأعضاء</span>',go(T.farm)):card('b_farm3.webp','🌾 مزرعة التحالف',null,'<span>تنبني داخل أرض التحالف، ويجمع منها كل الأعضاء</span>',T.fort.st==='done'&&aBoss()?put:'');
  h+=row('💰 موارد التحالف',`${fmt(Math.floor(T.ar||0))} · +${fmt(rate)} بالساعة`,'','',1,'💰').replace(/<button[^>]*><\/button>/,'');
  return h}
 
@@ -1755,7 +1789,7 @@ const raDB=()=>{try{return window.firebase&&firebase.firestore()}catch(e){return
 const raMode=a=>a.mode||(a.open?'open':'req');
 const raCond=a=>{const m=raMode(a);return m==='open'?'🔓 مفتوح للكل':m==='req'?'🔐 بطلب وموافقة':'📋 بشروط: '+[a.mlv?'قاعة '+a.mlv+'+':'',a.mpw?'قوة '+fmt(a.mpw)+'+':''].filter(Boolean).join(' · ')};
 const raRk=r=>({5:'R5 · القائد',4:'R4 · نائب',3:'R3 · ضابط',2:'R2 · عضو',1:'R1 · عضو جديد'})[r|0]||'R1 · عضو';
-const RA_ERR={not_mem:'هذا اللاعب مو في تحالفك',cap:'تعديت سعة الإرسال',cap50:'أقصى دعم ٥٠ ألف بالمرة',slow:'أرسلت تجار كثير، انتظر شوي وجرب',in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف',cond:'ما تنطبق عليك شروط التحالف',no_inv:'الدعوة انتهت',t_has:'عندكم حصن من قبل',t_fort:'لازم الحصن يكتمل أول',t_cap:'وصلت حد الرايات',t_ar:'موارد التحالف ما تكفي',t_near:'قريب مرة من الحصن أو راية',t_far:'الراية لازم تكون لاصقة بأرض التحالف',t_farm:'عندكم مزرعة تحالف من قبل',t_out:'المزرعة لازم تكون داخل أرض التحالف',bad:'صار خطأ، جرّب مرة ثانية',in_ally_t:'اللاعب داخل تحالف',not_found:'السيرفر ما تحدّث للحين، جرّب بعد دقايق'};
+const RA_ERR={not_mem:'هذا اللاعب مو في تحالفك',cap:'تعديت سعة الإرسال',cap50:'أقصى دعم ٥٠ ألف بالمرة',slow:'أرسلت تجار كثير، انتظر شوي وجرب',in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف',cond:'ما تنطبق عليك شروط التحالف',no_inv:'الدعوة انتهت',t_has:'عندكم حصن من قبل',t_fort:'لازم الحصن يكتمل أول',t_cap:'وصلت حد الرايات',t_ar:'موارد التحالف ما تكفي',t_near:'قريب مرة من الحصن أو راية',t_far:'الراية لازم تكون لاصقة بأرض التحالف',t_farm:'عندكم مزرعة تحالف من قبل',t_out:'لازم يكون داخل أرض التحالف',t_farm:'عندكم نقطة جمع من قبل',t_trap:'عندكم فخين (الحد الأقصى)',b_cd:'الفخ يرتاح للحين',b_off:'صيد الدب مو شغّال الحين',bad:'صار خطأ، جرّب مرة ثانية',in_ally_t:'اللاعب داخل تحالف',not_found:'السيرفر ما تحدّث للحين، جرّب بعد دقايق'};
 const raErr=e=>RA_ERR[e&&e.message]||('صار خطأ: '+((e&&e.message)||e));
 async function raSrv(op,body){const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u)throw new Error('auth');const t=await u.getIdToken();
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const r=await fetch(RA_SRV+'/aly/'+op,{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})}).finally(()=>clearTimeout(tm));const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
@@ -1975,6 +2009,7 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
   if(a==='join'){raDo('join',{aid:b.dataset.k},j=>j.req?'أرسلت طلب انضمام ✉️ — انتظر موافقة القائد':'انضميت للتحالف 🤝',j=>{if(j.aid){S.ally=null;raSub(j.aid);closeWin()}else{RA.list=null;allyWin(view)}});return}
   if(a==='unreq'){raDo('unreq',{aid:b.dataset.k},'لغيت الطلب',()=>{RA.list=null;allyWin(view)});return}
   if(a==='acc'||a==='rej'){raDo(a==='acc'?'accept':'reject',{u:b.dataset.u},a==='acc'?'قبلت العضو 🤝':'رفضت الطلب');return}
+  if(a==='ltab'){LTAB=b.dataset.v;allyWin('land');return}
   if(a==='tgo'){const x=+b.dataset.x,y=+b.dataset.y;closeWin();goMap();if(x&&window.WMap&&WMap.fly)setTimeout(()=>WMap.fly(x,y),800);return}
   if(a==='rk'){raDo('rank',{u:b.dataset.u,r:+b.dataset.r},+b.dataset.r===5?'سلّمت القيادة 👑':'تغيّرت الرتبة ✅',()=>allyWin('mem'));return}
   if(a==='opn'){raDo('set',{open:b.dataset.v==='1'},b.dataset.v==='1'?'صار التحالف مفتوح 🔓':'صار الانضمام بطلب 🔐');return}
@@ -2525,5 +2560,5 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
 }
 
 function dvInfo(r){let m;if((m=/^tr_(\w+)_(\d)$/.exec(r)))return {nm:DVNM(r),rar:+m[2]+1,img:'p_'+m[1]+(+m[2]?(+m[2]+1):'')+'.webp'};if((m=/^hs_(\w+)$/.exec(r)))return {nm:DVNM(r),rar:4,img:'lead_'+m[1]+'.webp'};return {nm:r,rar:1,img:''}}
-window.City={aBoss:()=>aBoss(),aLead:()=>aLead(),terrDel,aGift:(r,why)=>raGift(r,why),trade:u=>{if(S)tradeWin(u||null)},carts:()=>S&&S.trd?S.trd.filter(c=>c.t1>Date.now()):[],power:()=>S?power():0,raInfo,raJoin,raInvite,raMe:()=>({aid:RA.aid||'',r:RA.myR|0,has:!!(S&&S.ally)}),spyRep:r=>{if(!S)return;S.reports=S.reports||[];S.reports.unshift({...r,at:Date.now(),read:false});S.reports=S.reports.slice(0,30);hud();save()},thLv:()=>S?(S.blds.find(b=>b.t==='th')||{lv:1}).lv:1,__up:()=>{const b=S.blds.find(x=>x.t==='th')||S.blds[0];upFx(b,1234);return b.t},pay:n=>{const ok=shGo({g:n});if(ok){save();hud()}return ok},refund:n=>{S.gems+=n;save();hud()},busy:()=>!!(S&&S.away&&Object.values(S.away).some(v=>v>0)),pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,farmOk,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
+window.City={aBoss:()=>aBoss(),aLead:()=>aLead(),terrDel,aGift:(r,why)=>raGift(r,why),trade:u=>{if(S)tradeWin(u||null)},carts:()=>S&&S.trd?S.trd.filter(c=>c.t1>Date.now()):[],power:()=>S?power():0,raInfo,raJoin,raInvite,raMe:()=>({aid:RA.aid||'',r:RA.myR|0,has:!!(S&&S.ally)}),spyRep:r=>{if(!S)return;S.reports=S.reports||[];S.reports.unshift({...r,at:Date.now(),read:false});S.reports=S.reports.slice(0,30);hud();save()},thLv:()=>S?(S.blds.find(b=>b.t==='th')||{lv:1}).lv:1,__up:()=>{const b=S.blds.find(x=>x.t==='th')||S.blds[0];upFx(b,1234);return b.t},pay:n=>{const ok=shGo({g:n});if(ok){save();hud()}return ok},refund:n=>{S.gems+=n;save();hud()},busy:()=>!!(S&&S.away&&Object.values(S.away).some(v=>v>0)),pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,farmOk,NODES,bearStart,bearHit,bearRank,trapSt,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
 }
