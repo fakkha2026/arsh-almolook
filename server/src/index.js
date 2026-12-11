@@ -3,6 +3,7 @@
    السر FIREBASE_SA (مفتاح حساب الخدمة) ينحط من إعدادات Cloudflare، ما ينكتب هنا أبداً. */
 const PID = 'arsh-almolook';
 const ADMIN = 'o5js8T8pWJPMcrik4ny4H00LjZK2';
+const SUP_MAX = 50000, SUP_WEEK = 7 * 864e5; /* حد دعم الموارد للاعبين */
 const ORIGINS = ['https://fakkha2026.github.io'];
 const FS = `https://firestore.googleapis.com/v1/projects/${PID}/databases/(default)/documents`;
 const MS = 600, REG = 100, CELL = 10;                 /* الخريطة ٦٠٠×٦٠٠، كل لاعب ياخذ خانة ١٠×١٠ */
@@ -341,14 +342,18 @@ async function apiAly(env, uid, op, b) {
     const R = {}; let tot = 0;
     for (const k of ['food', 'wood', 'stone', 'gold']) { const v = Math.max(0, Math.floor(+((b.r || {})[k]) || 0)); if (v) { R[k] = v; tot += v; } }
     if (!tot) throw new Error('bad'); if (tot > 1250000) throw new Error('cap');
+    const dev = uid === ADMIN;
+    /* اللاعبين (غير المطوّر): أقصى شي ٥٠ ألف بالمرة، ودعم وحد بالأسبوع */
+    if (!dev && tot > SUP_MAX) throw new Error('cap50');
     const sv = await inv(env, uid), q = (sv.sq || []).filter(t => t > now - 3600e3);
+    if (!dev && sv.sw && now - sv.sw < SUP_WEEK) throw new Error('week:' + (SUP_WEEK - (now - sv.sw)));
     if (q.length >= 30) throw new Error('slow');
     const p1 = await getDoc(env, 'pub/' + uid) || {}, p2 = await getDoc(env, 'pub/' + to) || {};
     const d = Math.hypot((p1.x | 0) - (p2.x | 0), (p1.y | 0) - (p2.y | 0));
     const dur = Math.round(Math.max(6, Math.min(360, d * 0.4))) * 1000, arr = now + dur;
     const id = 'tr' + now + Math.floor(Math.random() * 1000);
-    await commit(env, [wSet(`users/${to}/inbox/${id}`, { cmd: 'res', r: R, from: String(p1.nm || 'حاكم').slice(0, 20), arr, at: now }), wSet('srv/' + uid, { sq: [...q, now] }, ['sq'])]);
-    return { dur, a: [p1.x | 0, p1.y | 0], b: [p2.x | 0, p2.y | 0] };
+    await commit(env, [wSet(`users/${to}/inbox/${id}`, { cmd: 'res', r: R, from: String(p1.nm || 'حاكم').slice(0, 20), arr, at: now }), wSet('srv/' + uid, dev ? { sq: [...q, now] } : { sq: [...q, now], sw: now }, dev ? ['sq'] : ['sq', 'sw'])]);
+    return { dur, a: [p1.x | 0, p1.y | 0], b: [p2.x | 0, p2.y | 0], sw: dev ? 0 : now };
   }
   if (op === 'pw') {
     if (a.pwAt && now - a.pwAt < 5 * 60e3) return { pw: a.pw | 0 };

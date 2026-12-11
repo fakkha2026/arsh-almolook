@@ -53,7 +53,7 @@ const T={
  sto:{nm:'المستودع',ds:'يحمي جزء من مواردك إذا انهجمت مدينتك.',n:5,cat:'eco',req:2,max:()=>1,w:'#d8c08e',h:28,r:24,pw:2,base:{food:500,wood:500},
   stats:l=>[['الموارد المحمية',5000*l]]},
  trade:{nm:'مركز التجارة',ds:'ترسل منه موارد لأعضاء تحالفك. كل ما طوّرته زادت سعة الإرسال ونقصت الضريبة.',n:15,cat:'eco',req:5,max:()=>1,w:'#e2c896',h:28,r:24,pw:3,base:{food:600,wood:600},
-  stats:l=>[['سعة الإرسال',trCap(l)],['الضريبة',trTax(l)+'%']]},
+  stats:l=>[['سعة الإرسال',supCap(l)],['الضريبة',trTax(l)+'%']]},
  qua:{nm:'المحجر',ds:'يستخرج الحجر من الأرض.',n:5,cat:'eco',req:6,max:()=>2,prod:'stone',w:'#b9b2a6',h:18,r:0,pw:2,base:{food:2000,wood:2000},
   rate:l=>600+300*(l-1),stats:l=>[['إنتاج الحجر بالساعة',600+300*(l-1)]]},
  gold:{nm:'منجم الذهب',ds:'يستخرج الذهب لعمل عملات قيّمة.',n:5,cat:'eco',req:10,max:()=>2,prod:'gold',w:'#a99a7d',h:20,r:0,pw:2,base:{food:5000,wood:5000},
@@ -1701,7 +1701,7 @@ const raDB=()=>{try{return window.firebase&&firebase.firestore()}catch(e){return
 const raMode=a=>a.mode||(a.open?'open':'req');
 const raCond=a=>{const m=raMode(a);return m==='open'?'🔓 مفتوح للكل':m==='req'?'🔐 بطلب وموافقة':'📋 بشروط: '+[a.mlv?'قاعة '+a.mlv+'+':'',a.mpw?'قوة '+fmt(a.mpw)+'+':''].filter(Boolean).join(' · ')};
 const raRk=r=>({5:'R5 · القائد',4:'R4 · نائب',3:'R3 · ضابط',2:'R2 · عضو',1:'R1 · عضو جديد'})[r|0]||'R1 · عضو';
-const RA_ERR={not_mem:'هذا اللاعب مو في تحالفك',cap:'تعديت سعة الإرسال',slow:'أرسلت تجار كثير، انتظر شوي وجرب',in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف',cond:'ما تنطبق عليك شروط التحالف',no_inv:'الدعوة انتهت',in_ally_t:'اللاعب داخل تحالف',not_found:'السيرفر ما تحدّث للحين، جرّب بعد دقايق'};
+const RA_ERR={not_mem:'هذا اللاعب مو في تحالفك',cap:'تعديت سعة الإرسال',cap50:'أقصى دعم ٥٠ ألف بالمرة',slow:'أرسلت تجار كثير، انتظر شوي وجرب',in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف',cond:'ما تنطبق عليك شروط التحالف',no_inv:'الدعوة انتهت',in_ally_t:'اللاعب داخل تحالف',not_found:'السيرفر ما تحدّث للحين، جرّب بعد دقايق'};
 const raErr=e=>RA_ERR[e&&e.message]||('صار خطأ: '+((e&&e.message)||e));
 async function raSrv(op,body){const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u)throw new Error('auth');const t=await u.getIdToken();
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const r=await fetch(RA_SRV+'/aly/'+op,{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})}).finally(()=>clearTimeout(tm));const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
@@ -1774,6 +1774,13 @@ async function raList(){const db=raDB();if(!db)return;try{const q=await db.colle
  const me=raUid();await Promise.all(L.map(async a=>{const s=await db.collection('alliances').doc(a.id).collection('req').doc(me).get().catch(()=>null);a.mine=!!(s&&s.exists);const p=await raPub(a.lead);a.ldr=p?p.nm:''}));RA.list=L}catch(e){RA.list=RA.list||[]}raRe()}
 /* ===== مركز التجارة: دعم موارد لأعضاء التحالف (مثل رايز) ===== */
 function trCap(l){return 50000*Math.max(1,l|0)}
+/* حد الدعم للاعبين (المطوّر مستثنى): أقصى ٥٠ ألف بالمرة، ودعم وحد كل أسبوع */
+const SUP_MAX=50000,SUP_WEEK=7*864e5;
+function supCap(l){return isDev()?trCap(l):Math.min(trCap(l),SUP_MAX)}
+function supLeft(){return isDev()||!S||!S.trW?0:Math.max(0,S.trW+SUP_WEEK-Date.now())}
+function supLeftTxt(ms){const w=(n,a,b,c,d)=>n===1?a:n===2?b:n<=10?n+' '+c:n+' '+d,dd=Math.floor(ms/864e5),h=Math.floor(ms%864e5/3600e3),m=Math.ceil(ms%3600e3/60e3);
+ return dd?w(dd,'يوم','يومين','أيام','يوم')+(h?' و'+w(h,'ساعة','ساعتين','ساعات','ساعة'):''):h?w(h,'ساعة','ساعتين','ساعات','ساعة')+(m?' و'+w(m,'دقيقة','دقيقتين','دقايق','دقيقة'):''):w(Math.max(1,m),'دقيقة','دقيقتين','دقايق','دقيقة')}
+function supLockHtml(){const l=supLeft();return l?`<div class="need">⏳ الدعم القادم متاح بعد ${supLeftTxt(l)}</div>`:''}
 function trTax(l){return Math.max(8,20-Math.floor(((l|0)-1)/2))}
 function trBld(){return S&&S.blds.find(b=>b.t==='trade'&&b.lv>0)}
 let TRS={u:null,r:{}};
@@ -1781,11 +1788,11 @@ const TR_R=[['food','الطعام'],['wood','الخشب'],['stone','الحجر']
 function tradeWin(u){const W=$('cwin'),A=S.ally;
  if(!A||!A.aid)return G.toast('لازم تكون في تحالف عشان ترسل موارد');
  const tb=trBld();if(!tb)return G.toast('ابنِ مركز التجارة أول (يفتح عند القاعة ٥)');
- const cap=trCap(tb.lv),tax=trTax(tb.lv);let h='';
+ const cap=supCap(tb.lv),tax=trTax(tb.lv),lk=supLeft();let h='';
  if(u===undefined&&TRS.u)u=null;
  if(!u){TRS={u:null,r:{}};const ML=A.mem||[];
-  h=`<p class="anote">🐪 سعة الإرسال <b>${fmt(cap)}</b> · الضريبة <b>${tax}%</b> · طوّر المركز تزيد السعة وتنقص الضريبة</p>`+(ML.length?ML.map(m=>`<div class="arow"><div class="aic">👤</div><div class="atx"><b>${escA(m.nm)}</b><span>القوة ${fmt(m.pw)} · قاعة ${m.lv}</span></div><button class="abt" data-tu="${m.id}">🐪 دعم</button></div>`).join(''):'<p class="anote">ما فيه أعضاء غيرك بالتحالف للحين.</p>');
- }else{const m=(A.mem||[]).find(x=>x.id===u);if(!m){TRS.u=null;return tradeWin(null)}
+  h=`<p class="anote">🐪 سعة الإرسال <b>${fmt(cap)}</b> · الضريبة <b>${tax}%</b>${isDev()?' · طوّر المركز تزيد السعة وتنقص الضريبة':' · دعم وحد كل أسبوع'}</p>${supLockHtml()}`+(ML.length?ML.map(m=>`<div class="arow"><div class="aic">👤</div><div class="atx"><b>${escA(m.nm)}</b><span>القوة ${fmt(m.pw)} · قاعة ${m.lv}</span></div><button class="abt" data-tu="${m.id}" ${lk?'disabled':''}>🐪 دعم</button></div>`).join(''):'<p class="anote">ما فيه أعضاء غيرك بالتحالف للحين.</p>');
+ }else{const m=(A.mem||[]).find(x=>x.id===u);if(!m){TRS.u=null;return tradeWin(null)}if(lk){TRS.u=null;G.toast('⏳ الدعم القادم متاح بعد '+supLeftTxt(lk));return tradeWin(null)}
   if(TRS.u!==u)TRS={u,r:{}};const R=TRS.r;let sum=0;for(const [k] of TR_R)sum+=R[k]|0;
   const need=k=>(R[k]|0)+Math.ceil((R[k]|0)*tax/100);
   h=`<div class="arow"><div class="aic">👤</div><div class="atx"><b>ترسل إلى: ${escA(m.nm)}</b><span>القوة ${fmt(m.pw)} · قاعة ${m.lv}</span></div></div>`+
@@ -1804,10 +1811,10 @@ function tradeWin(u){const W=$('cwin'),A=S.ally;
   if(b.dataset.tsend){const R={},tx={};let sum=0;for(const [k] of TR_R){const v=TRS.r[k]|0;if(v>0){R[k]=v;tx[k]=v+Math.ceil(v*tax/100);sum+=v}}
    if(!sum)return;if(sum>cap)return G.toast('تعديت سعة الإرسال');if(!can(tx))return G.toast('مواردك ما تكفي مع الضريبة');
    b.disabled=true;b.textContent='جاري الإرسال…';
-   try{const j=await raSrv('send',{u,r:R});pay(tx);const m=(A.mem||[]).find(x=>x.id===u);
+   try{const j=await raSrv('send',{u,r:R});pay(tx);if(j.sw)S.trW=j.sw;const m=(A.mem||[]).find(x=>x.id===u);
     S.trd=(S.trd||[]).filter(c=>c.t1>Date.now());if(j.a&&j.b)S.trd.push({a:j.a,b:j.b,t0:Date.now(),t1:Date.now()+(j.dur||60e3),nm:m?m.nm:''});
     save();hud();TRS={u:null,r:{}};G.toast(`🐪 التاجر طلع لـ${m?m.nm:'عضو التحالف'} — يوصل بعد ${Math.ceil((j.dur||60e3)/60e3)} دقيقة`);closeWin()}
-   catch(err){b.disabled=false;b.textContent='🐪 إرسال التاجر';G.toast(raErr(err))}}};
+   catch(err){const wm=/^week:(\d+)/.exec(err&&err.message||'');if(wm){S.trW=Date.now()-(SUP_WEEK-(+wm[1]));save();closeWin();return G.toast('⏳ الدعم القادم متاح بعد '+supLeftTxt(+wm[1]))}b.disabled=false;b.textContent='🐪 إرسال التاجر';G.toast(raErr(err))}}};
 }
 /* الموارد اللي جاية لي من أعضاء التحالف: توصل بالبريد لما يوصل التاجر */
 function incTick(){const now=Date.now(),L=S.inc;let ch=0;
@@ -1840,8 +1847,8 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
    h+=`<div class="agrid">`+ALY_TILES.map(([k,ic,nm,soon])=>`<button class="atile ${soon?'soon':''}" data-a="nav" data-v="${k}"><img src="al_${k}.webp" alt=""><b>${nm}</b>${soon?'<small>قريباً</small>':k==='sup'&&act?`<em>${act}</em>`:k==='gift'&&gcount?`<em>${gcount}</em>`:k==='help'&&alyHelpN()?`<em>${alyHelpN()}</em>`:k==='tech'&&techReadyN()?`<em>${techReadyN()}</em>`:k==='war'&&warN()?`<em>${warN()}</em>`:k==='chat'&&chatUnread()?`<em>${chatUnread()}</em>`:''}</button>`).join('')+`</div>`;
   }else{back='hub';title=(ALY_TILES.find(t=>t[0]===view)||[,,'التحالف'])[2];if(/^td:/.test(view)){back='tech';title=TK[view.slice(3)].nm}if(/^wr:/.test(view)){back='war';title='الانضمام للحشد'}if(/^ed:/.test(view)){back='war';title='الدفاع'}
    if(view==='sup'&&A.aid){const tb=trBld(),ML=(A.mem||[]);
-    h=(tb?`<p class="anote">🐪 مركز التجارة مستوى ${tb.lv} · سعة الإرسال ${fmt(trCap(tb.lv))} · الضريبة ${trTax(tb.lv)}%</p>`:`<p class="anote">🐪 تحتاج تبني <b>مركز التجارة</b> عشان ترسل موارد لأعضاء تحالفك (يفتح عند القاعة ٥).</p>`)+
-     (ML.length?ML.map(m=>row(escA(m.nm),`القوة ${fmt(m.pw)} · قاعة ${m.lv}`,'🐪 دعم',`data-a="trdu" data-k="${m.id}"`,!tb,'👤')).join(''):'<p class="anote">ما فيه أعضاء غيرك للحين.</p>');
+    const lk=supLeft();h=(tb?`<p class="anote">🐪 مركز التجارة مستوى ${tb.lv} · سعة الإرسال ${fmt(supCap(tb.lv))} · الضريبة ${trTax(tb.lv)}%${isDev()?'':' · دعم وحد كل أسبوع'}</p>${supLockHtml()}`:`<p class="anote">🐪 تحتاج تبني <b>مركز التجارة</b> عشان ترسل موارد لأعضاء تحالفك (يفتح عند القاعة ٥).</p>`)+
+     (ML.length?ML.map(m=>row(escA(m.nm),`القوة ${fmt(m.pw)} · قاعة ${m.lv}`,'🐪 دعم',`data-a="trdu" data-k="${m.id}"`,!tb||!!lk,'👤')).join(''):'<p class="anote">ما فيه أعضاء غيرك للحين.</p>');
    }else if(view==='sup'){const r=A.sup.res,rc=(A.cd.res||0)-now;
     h=row('دعم موارد',r?`في الطريق، يوصل بعد ${ttl(r.at-now)}`:rc>0?`تقدر تطلب بعد ${ttl(rc)}`:'الأعضاء يرسلون لك طعام وخشب وحجر وذهب','اطلب','data-a="res"',!!r||rc>0||!A.mem.length,'🌾');
     for(const [k,nm,ds,ic] of [['atk','دعم هجوم','جيوش الأعضاء تهجم معك وتزيد قوة هجومك','⚔️'],['def','دعم دفاع','جيوش الأعضاء توقف في مدينتك وتزيد قوتك','🛡️']]){const x=alySup(k),cd=(A.cd[k]||0)-now;
