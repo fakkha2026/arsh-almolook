@@ -48,11 +48,11 @@ const T={
   rate:l=>800+400*(l-1),stats:l=>[['إنتاج الطعام بالساعة',800+400*(l-1)]]},
  saw:{nm:'المنشرة',ds:'تنتج الخشب من الأشجار.',n:5,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'wood',w:'#cfa36a',h:22,r:22,pw:2,base:{food:250,wood:200},
   rate:l=>800+400*(l-1),stats:l=>[['إنتاج الخشب بالساعة',800+400*(l-1)]]},
- aca:{nm:'الأكاديمية',ds:'هنا تبحث العلوم الاقتصادية والعسكرية: تطوّر مدينتك وتفتح جنود أقوى.',n:17,cat:'eco',req:3,max:()=>1,w:'#e6dcc6',h:32,r:26,pw:3,base:{food:800,wood:800},
+ aca:{nm:'الأكاديمية',ds:'هنا تبحث العلوم الاقتصادية والعسكرية: تطوّر مدينتك وتفتح جنود أقوى.',n:12,cat:'eco',req:3,max:()=>1,w:'#e6dcc6',h:32,r:26,pw:3,base:{food:800,wood:800},
   stats:l=>[['سرعة البحث','+'+(l-1)+'%']]},
  sto:{nm:'المستودع',ds:'يحمي جزء من مواردك إذا انهجمت مدينتك.',n:5,cat:'eco',req:2,max:()=>1,w:'#d8c08e',h:28,r:24,pw:2,base:{food:500,wood:500},
   stats:l=>[['الموارد المحمية',5000*l]]},
- trade:{nm:'مركز التجارة',ds:'ترسل منه موارد لأعضاء تحالفك. كل ما طوّرته زادت سعة الإرسال ونقصت الضريبة.',n:15,cat:'eco',req:5,max:()=>1,w:'#e2c896',h:28,r:24,pw:3,base:{food:600,wood:600},
+ trade:{nm:'مركز التجارة',ds:'ترسل منه موارد لأعضاء تحالفك. كل ما طوّرته زادت سعة الإرسال ونقصت الضريبة.',n:12,cat:'eco',req:5,max:()=>1,w:'#e2c896',h:28,r:24,pw:3,base:{food:600,wood:600},
   stats:l=>[['سعة الإرسال',supCap(l)],['الضريبة',trTax(l)+'%']]},
  qua:{nm:'المحجر',ds:'يستخرج الحجر من الأرض.',n:5,cat:'eco',req:6,max:()=>2,prod:'stone',w:'#b9b2a6',h:18,r:0,pw:2,base:{food:2000,wood:2000},
   rate:l=>600+300*(l-1),stats:l=>[['إنتاج الحجر بالساعة',600+300*(l-1)]]},
@@ -1167,6 +1167,8 @@ function open(c){
  if((S.thBig|0)<5){const t=S.blds.find(b=>b.t==='th');if(t){t.i=Math.round(N/2-7.5);t.j=Math.round(N/2-7.5);for(const b of S.blds){if(b===t||!occTh(b,t))continue;const k=S.blds.indexOf(b);S.blds.splice(k,1);const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}S.blds.splice(k,0,b)}}S.thBig=5}
  if((S.thBig|0)<6){const t=S.blds.find(b=>b.t==='th');if(t){t.i=Math.max(1,t.i-2);t.j=Math.max(1,t.j-2);if(!fits(t,t)){t.i=Math.round(N/2-9.5);t.j=Math.round(N/2-9.5)}for(const b of S.blds){if(b===t||!occTh(b,t))continue;const k=S.blds.indexOf(b);S.blds.splice(k,1);const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}S.blds.splice(k,0,b)}}S.thBig=6}
  if(!S.acaBig){const a=S.blds.find(b=>b.t==='aca');if(a){a.i=Math.max(1,a.i-6);a.j=Math.max(1,a.j-6)}S.acaBig=1}
+ /* تصغير الأكاديمية (١٧) ومركز التجارة (١٥) لـ١٢ — نفس مكان الوسط */
+ if(!S.smB1){for(const [k,o] of [['aca',17],['trade',15]]){const b=S.blds.find(x=>x.t===k);if(b){const d=Math.floor((o-12)/2);b.i+=d;b.j+=d}}S.smB1=1}
  if(!S.shieldInit){S.shield=Date.now()+3*864e5;S.shieldInit=1}
  S.blds=S.blds.filter(b=>T[b.t]);fixAll();
  /* إنتاج وقت الغياب */
@@ -1420,6 +1422,8 @@ const TECH=[];{const A=(id,tr,t,nm,ic,mx,ef,v,ds,req)=>TECH.push({id,tr,t,nm,ic,
  A('guard2','ter',6,'حارس الأرض II','🛡️',5,'tatk',.02,'هجوم الجيش داخل أرض التحالف +{p}','guard1')}
 const TK=Object.fromEntries(TECH.map(x=>[x.id,x]));
 const tIc=x=>`<img src="at_${x.id.replace(/[12]$/,'')}.webp" alt="">`;
+/* صلاحيات التحالف: البحث والبناء لـ R4 وR5 بس (التحالف الوهمي = أنت القائد) */
+const aBoss=()=>!(S&&S.ally&&S.ally.aid)||(RA.myR|0)>=4;const A_NOR='بدء الأبحاث والتوصية والبناء للقائد R5 والنواب R4 بس';
 const TDN_MAX=20,TDN_CD=30*60e3;
 const tAt=()=>{const A=S&&S.ally;if(!A)return null;A.tech=A.tech||{lv:{},pts:{},rs:{}};return A.tech};
 const tLv=id=>{const t=tAt();return t?(t.lv[id]|0):0};
@@ -1492,7 +1496,7 @@ const FORT_T=1800,FLAG_T=600,FLAG_BASE=5,FLAG_COST=10000;
 const tAt2=()=>S&&S.ally?S.ally.terr||null:null;
 function flagNear(x,y){const T=tAt2();if(!T||!T.fort)return false;const C=[[T.fort.x,T.fort.y,20],...(T.flags||[]).map(f=>[f.x,f.y,9])];
  if(Math.hypot(x-T.fort.x,y-T.fort.y)<9||(T.flags||[]).some(f=>Math.hypot(x-f.x,y-f.y)<4))return false;return C.some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<=r+4)}
-function terrBuild(k,x,y){const A=S&&S.ally;if(!A)return 'لازم يكون عندك تحالف';A.terr=A.terr||{flags:[],ar:0};const T=A.terr,now=Date.now(),sp=1-Math.min(.6,bon('tbuild'));
+function terrBuild(k,x,y){const A=S&&S.ally;if(!A)return 'لازم يكون عندك تحالف';if(!aBoss())return 'بناء الحصن والرايات للقائد R5 والنواب R4 بس';A.terr=A.terr||{flags:[],ar:0};const T=A.terr,now=Date.now(),sp=1-Math.min(.6,bon('tbuild'));
  if(k==='fort'){if(T.fort)return 'عندكم حصن من قبل';const d=Math.round(FORT_T*sp);T.fort={x,y,st:'build',end:now+d*1000,dur:d};T.ar=20000;T.at=now;save();return '🏰 بدأ بناء حصن التحالف'}
  if(!T.fort||T.fort.st!=='done')return 'لازم الحصن يكتمل أول';if(T.flags.length>=flagCap())return `وصلت حد الرايات (${flagCap()}) — طوّر بحث «عدد الرايات»`;
  if((T.ar||0)<FLAG_COST)return 'موارد التحالف ما تكفي';if(!flagNear(x,y))return 'الراية لازم تكون لاصقة بأرض التحالف';
@@ -1687,9 +1691,9 @@ function techHtml(view,ttl){const A=S.ally,t=tAt(),now=Date.now(),dn=tDn(),nx=A.
  const need=tNeed(x,l+1),pts=Math.min(need,t.pts[x.id]|0);
  h+=`<div class="tpts"><span>نقاط البحث ${fmt(pts)}/${fmt(need)}</span><div class="jb"><i style="width:${pts/need*100}%"></i></div></div>`;
  if(run)h+=`<div class="trun">⏳ يبحث الحين · باقي ${ttl(t.run.end-now)}</div>`;
- else if(full)h+=t.run?`<p class="anote">النقاط كاملة — تقدر تبدأه لما يخلص بحث ${TK[t.run.id].nm}</p>`:`<button class="abt big" data-a="tstart" data-k="${x.id}">ابدأ البحث ⌛ ${tfmt(120*x.t*(l+1))}</button>`;
+ else if(full)h+=t.run?`<p class="anote">النقاط كاملة — تقدر تبدأه لما يخلص بحث ${TK[t.run.id].nm}</p>`:!aBoss()?`<p class="anote">النقاط كاملة — ينتظر القائد أو النواب (R4/R5) يبدأونه</p>`:`<button class="abt big" data-a="tstart" data-k="${x.id}">ابدأ البحث ⌛ ${tfmt(120*x.t*(l+1))}</button>`;
  else{const c=tCost(x,l+1);h+=`<button class="abt big ${dn?'':'off'}" data-a="tdon" data-k="${x.id}" ${dn?'':'disabled'}>تبرّع ${IC[c.r]}${fmt(c.n)} <small>(+${fmt(60*x.t)} نقطة بحث · +١٠٠ نقطة لك)</small></button>`}
- h+=`<button class="abt big ${t.rec===x.id?'off':''}" data-a="trec" data-k="${x.id}">${t.rec===x.id?'👍 موصى به (اضغط للإلغاء)':'👍 حطه موصى به'}</button><p class="anote" style="margin:4px 0">الأعضاء يتبرعون من نفسهم للبحث الموصى به</p>`;
+ h+=!aBoss()?(t.rec===x.id?`<p class="anote">👍 هذا البحث موصى به من القيادة</p>`:'')+`<p class="anote">${A_NOR}</p>`:`<button class="abt big ${t.rec===x.id?'off':''}" data-a="trec" data-k="${x.id}">${t.rec===x.id?'👍 موصى به (اضغط للإلغاء)':'👍 حطه موصى به'}</button><p class="anote" style="margin:4px 0">الأعضاء يتبرعون من نفسهم للبحث الموصى به</p>`;
  return h}
 
 
@@ -1938,8 +1942,8 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
   else if(a==='tdon'){const x=TK[b.dataset.k];if(!x||!tCanDon(x)||tDn()<1)return;const l=tLv(x.id),c=tCost(x,l+1);if(!devOn()&&(S.res[c.r]||0)<c.n)return G.toast('مواردك ما تكفي');if(!devOn())S.res[c.r]-=c.n;
    const r=Math.random(),cr=r<.03?3:r<.13?2:1,t=tAt();t.pts[x.id]=Math.min(tNeed(x,l+1),(t.pts[x.id]|0)+60*x.t*cr);A.cr=(A.cr|0)+100*cr;if(A.dn>=TDN_MAX)A.dnT=now;A.dn--;delete t.rs[x.id];
    G.toast(cr>1?`تبرّع مضاعف ×${cr}! +${100*cr} نقطة لك 🎉`:'تبرّعت، +١٠٠ نقطة لك');if(tFull(x))G.toast('النقاط كاملة — تقدر تبدأ البحث 📜')}
-  else if(a==='tstart'){const x=TK[b.dataset.k],t=tAt();if(!x||t.run||!tFull(x))return;const d=120*x.t*(tLv(x.id)+1);t.run={id:x.id,end:now+d*1000,dur:d};G.toast('بدأ بحث '+x.nm)}
-  else if(a==='trec'){const t=tAt(),k=b.dataset.k;t.rec=t.rec===k?null:k;G.toast(t.rec?'صار موصى به 👍':'شلت التوصية')}
+  else if(a==='tstart'){const x=TK[b.dataset.k],t=tAt();if(!aBoss())return G.toast(A_NOR);if(!x||t.run||!tFull(x))return;const d=120*x.t*(tLv(x.id)+1);t.run={id:x.id,end:now+d*1000,dur:d};G.toast('بدأ بحث '+x.nm)}
+  else if(a==='trec'){if(!aBoss())return G.toast(A_NOR);const t=tAt(),k=b.dataset.k;t.rec=t.rec===k?null:k;G.toast(t.rec?'صار موصى به 👍':'شلت التوصية')}
   else if(a==='tbuy'){const it=SHOP[+b.dataset.i];if(!it||(A.cr|0)<it[2])return;A.cr-=it[2];const [k,n]=it;
    if(k==='gems')S.gems+=n;else if(k==='gkey')S.items.gkey=(S.items.gkey||0)+n;else if(k==='shard'){const own=(S.heroes||[]).filter(h=>HEROES[h]),h=own[Math.floor(Math.random()*own.length)];if(h){S.hsh=S.hsh||{};S.hsh[h]=(S.hsh[h]||0)+n;G.toast(`${n} شارات لـ${HEROES[h].nm} ⭐`)}}else S.res[k]=(S.res[k]||0)+n;if(k!=='shard')G.toast('اشتريت '+it[3]+' ✅')}
   else if(a==='gtab'){giftTab=+b.dataset.v;allyWin('gift');return}
@@ -2469,5 +2473,5 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
 }
 
 function dvInfo(r){let m;if((m=/^tr_(\w+)_(\d)$/.exec(r)))return {nm:DVNM(r),rar:+m[2]+1,img:'p_'+m[1]+(+m[2]?(+m[2]+1):'')+'.webp'};if((m=/^hs_(\w+)$/.exec(r)))return {nm:DVNM(r),rar:4,img:'lead_'+m[1]+'.webp'};return {nm:r,rar:1,img:''}}
-window.City={aGift:(r,why)=>raGift(r,why),trade:u=>{if(S)tradeWin(u||null)},carts:()=>S&&S.trd?S.trd.filter(c=>c.t1>Date.now()):[],power:()=>S?power():0,raInfo,raJoin,raInvite,raMe:()=>({aid:RA.aid||'',r:RA.myR|0,has:!!(S&&S.ally)}),spyRep:r=>{if(!S)return;S.reports=S.reports||[];S.reports.unshift({...r,at:Date.now(),read:false});S.reports=S.reports.slice(0,30);hud();save()},thLv:()=>S?(S.blds.find(b=>b.t==='th')||{lv:1}).lv:1,__up:()=>{const b=S.blds.find(x=>x.t==='th')||S.blds[0];upFx(b,1234);return b.t},pay:n=>{const ok=shGo({g:n});if(ok){save();hud()}return ok},refund:n=>{S.gems+=n;save();hud()},busy:()=>!!(S&&S.away&&Object.values(S.away).some(v=>v>0)),pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
+window.City={aBoss:()=>aBoss(),aGift:(r,why)=>raGift(r,why),trade:u=>{if(S)tradeWin(u||null)},carts:()=>S&&S.trd?S.trd.filter(c=>c.t1>Date.now()):[],power:()=>S?power():0,raInfo,raJoin,raInvite,raMe:()=>({aid:RA.aid||'',r:RA.myR|0,has:!!(S&&S.ally)}),spyRep:r=>{if(!S)return;S.reports=S.reports||[];S.reports.unshift({...r,at:Date.now(),read:false});S.reports=S.reports.slice(0,30);hud();save()},thLv:()=>S?(S.blds.find(b=>b.t==='th')||{lv:1}).lv:1,__up:()=>{const b=S.blds.find(x=>x.t==='th')||S.blds[0];upFx(b,1234);return b.t},pay:n=>{const ok=shGo({g:n});if(ok){save();hud()}return ok},refund:n=>{S.gems+=n;save();hud()},busy:()=>!!(S&&S.away&&Object.values(S.away).some(v=>v>0)),pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),tierF:u=>tierF(u),sendOut,returnHome,reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
 }

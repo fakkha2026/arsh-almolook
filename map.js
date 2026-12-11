@@ -389,7 +389,8 @@ function landPop(wx,wy,sx,sy){const x=Math.round(wx),y=Math.round(wy),ally=!!(Ci
  const gx=Math.floor(x/10)*10+5,gy=Math.floor(y/10)*10+5,near=Math.hypot(gx-WD.me.x,gy-WD.me.y)<6||WD.cities.some(c=>Math.hypot(gx-c.x,gy-c.y)<6)||WD.bars.some(c=>!c.dead&&Math.hypot(gx-c.x,gy-c.y)<3)||WD.res.some(c=>Math.hypot(gx-c.x,gy-c.y)<3);
  let h=`<div class="mpt"><div><b>📍 أرض فاضية</b><small>X:${x} Y:${y}${ally&&inTerr(x,y)?' · داخل أرض التحالف':''}</small></div></div>`;
  if(ally){const big=!t||!t.fort,tooClose=Math.hypot(x-WD.me.x,y-WD.me.y)<(big?15:7)||WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<(big?11:5))||WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3);
-  if(!t||!t.fort)h+=tooClose?`<p class="mrp">قريب مرة من مدينة، اختار مكان أبعد شوي لحصن التحالف</p>`:`<p class="mrp">ابنِ حصن التحالف هنا، والأرض حوله تصير لتحالفكم</p><button class="bt gold" data-x="bf">🏰 ابنِ حصن التحالف</button>`;
+  if(City.aBoss&&!City.aBoss())h+=`<p class="mrp">بناء الحصن والرايات للقائد R5 والنواب R4 بس</p>`;
+  else if(!t||!t.fort)h+=tooClose?`<p class="mrp">قريب مرة من مدينة، اختار مكان أبعد شوي لحصن التحالف</p>`:`<p class="mrp">ابنِ حصن التحالف هنا، والأرض حوله تصير لتحالفكم</p><button class="bt gold" data-x="bf">🏰 ابنِ حصن التحالف</button>`;
   else if(t.fort.st!=='done')h+=`<p class="mrp">الحصن ينبني، الرايات تنفتح لما يكتمل</p>`;
   else{const c=City.flagInfo();h+=`<div class="mpr"><span>الرايات</span><b>${c.n}/${c.cap}</b></div><div class="mpr"><span>موارد التحالف</span><b>${c.ar.toLocaleString('en')} / ${c.cost.toLocaleString('en')}</b></div>`+(tooClose?`<p class="mrp">قريب مرة من مدينة أو برابرة، اختار مكان ثاني</p>`:c.near(x,y)?`<button class="bt blue" data-x="bg">🚩 ابنِ راية هنا</button>`:`<p class="mrp">الراية لازم تكون لاصقة بأرض التحالف</p>`)}}
  const n=INV.tpA|0;
