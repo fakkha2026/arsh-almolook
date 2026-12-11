@@ -21,7 +21,12 @@
   '.vkb button.dn{transform:translateY(2px);box-shadow:none;filter:brightness(.85)}'+
   'html.vkbon .win{place-items:start center;padding-bottom:calc(var(--kbh,200px) + 4px)}'+
   'html.vkbon .win .abox{height:100%!important;max-height:100%}'+
-  'input.vkbf{box-shadow:0 0 0 2px #ffd54a}';
+  'input.vkbf{box-shadow:0 0 0 2px #ffd54a}'+
+  '.vkb .vtx{display:flex;align-items:center;gap:2px;direction:rtl;height:38px;padding:0 14px;border-radius:19px;border:2px solid #c9a25a;background:#f4ead4;color:#3a2408;font:700 16px Cairo,sans-serif;overflow:hidden;white-space:nowrap}'+
+  '.vkb .vtt{overflow:hidden;text-overflow:clip;direction:rtl;unicode-bidi:plaintext;display:flex;justify-content:flex-end;min-width:0}'+
+  '.vkb .vtt.ph{color:#8a6a3a;font-weight:600}'+
+  '.vkb .vcar{flex:none;width:2px;height:22px;background:#3a2408;animation:vcb 1s steps(1) infinite}'+
+  '@keyframes vcb{50%{opacity:0}}';
  D.head.appendChild(st);
  function build(){if(box)return;box=D.createElement('div');box.className='vkb';box.setAttribute('role','group');box.setAttribute('aria-label','لوحة المفاتيح');
   (D.body||R).appendChild(box);
@@ -33,8 +38,10 @@
   if(mode==='en')rows[2].unshift(`<button class="k2 ${up?'on':''}" data-k="sh" aria-label="حروف كبيرة">⇧</button>`);
   rows[2].push('<button class="k2" data-k="bs" aria-label="مسح">⌫</button>');
   const last=`<button class="k2" data-k="hide" aria-label="إخفاء">⌄</button><button class="k2" data-k="m:${mode==='num'?'ar':'num'}">${mode==='num'?'أبج':'123 😀'}</button><button class="k2" data-k="m:${mode==='en'?'ar':'en'}">${mode==='en'?'عربي':'EN'}</button><button class="sp" data-k="c: ">${mode==='en'?'space':'مسافة'}</button><button class="go" data-k="ent">${B[cur]&&B[cur].lab||'إرسال'}</button>`;
-  box.innerHTML=rows.map(r=>`<div class="vr" ${mode==='ar'?'dir="rtl"':''}>${r.join('')}</div>`).join('')+`<div class="vr">${last}</div>`;
-  R.style.setProperty('--kbh',box.offsetHeight+'px')}
+  box.innerHTML='<div class="vtx"><span class="vtt"></span><i class="vcar"></i></div>'+rows.map(r=>`<div class="vr" ${mode==='ar'?'dir="rtl"':''}>${r.join('')}</div>`).join('')+`<div class="vr">${last}</div>`;
+  show();R.style.setProperty('--kbh',box.offsetHeight+'px')}
+ /* نعرض اللي تكتبه فوق الكيبورد عشان تشوفه */
+ function show(){if(!box)return;const t=box.querySelector('.vtt'),i=el();if(!t)return;const v=i?i.value:'';t.classList.toggle('ph',!v);const A=[...v];t.textContent=v?(A.length>55?'…'+A.slice(-55).join(''):v):((i&&i.placeholder)||'');const x=box.querySelector('.vtx');if(x)x.scrollLeft=0}
  const el=()=>cur&&D.getElementById(cur);
  function press(k){const i=el();if(!i){close();return}
   if(k.startsWith('c:')){const c=k.slice(2),mx=+i.getAttribute('maxlength')||1e4;if([...i.value].length<mx){i.value+=c;i.dispatchEvent(new Event('input',{bubbles:true}))}if(up&&mode==='en'){up=false;draw()}}
@@ -44,7 +51,7 @@
   else if(k==='hide')close();
   else if(k==='ent'){const f=B[cur]&&B[cur].enter;if(f)f(i)}
   mark()}
- function mark(){D.querySelectorAll('input.vkbf').forEach(x=>{if(x.id!==cur)x.classList.remove('vkbf')});const i=el();if(i)i.classList.add('vkbf')}
+ function mark(){show();D.querySelectorAll('input.vkbf').forEach(x=>{if(x.id!==cur)x.classList.remove('vkbf')});const i=el();if(i)i.classList.add('vkbf')}
  function open(id){cur=id;draw();R.classList.add('vkbon');mark();setTimeout(()=>{D.querySelectorAll('.chlist').forEach(x=>x.scrollTop=x.scrollHeight)},60)}
  function close(){R.classList.remove('vkbon');clearTimeout(repT);D.querySelectorAll('input.vkbf').forEach(x=>x.classList.remove('vkbf'));cur=null}
  /* نجهّز الخانة: لو اللعبة ملفوفة نمنع كيبورد الجوال ونفتح كيبوردنا */
