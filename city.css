@@ -80,6 +80,7 @@
 .bt small svg{width:18px;height:18px}
 .bt.blue{background:linear-gradient(#3fd0ff,#0b8fd6)}
 .bt.gold{background:linear-gradient(#ffd54a,#f29d12);color:#7a3c00}
+.bt.red{background:linear-gradient(#f26b5b,#c0281a);color:#fff}
 .bt:disabled{filter:grayscale(1);opacity:.6;cursor:not-allowed}
 .desc{margin:0 0 12px;font-weight:600;opacity:.92}
 .tiers{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}

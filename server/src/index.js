@@ -285,9 +285,11 @@ async function apiAly(env, uid, op, b) {
     if (!ok) throw new Error('busy'); return {};
   }
   if (op === 'rank') {
-    if (r !== 5) throw new Error('rank');
+    if (r < 4) throw new Error('rank');
     const u = String(b.u || ''), nr = b.r | 0; if (u === uid || nr < 1 || nr > 5) throw new Error('bad');
     const t = await getDoc(env, `alliances/${aid}/mem/${u}`); if (!t) throw new Error('no_mem');
+    /* R4: يرقّي R1–R2 بس لين R3، وما ينزّل */
+    if (r === 4 && ((t.r | 0) >= 3 || nr > 3 || nr <= (t.r | 0))) throw new Error('rank');
     if (nr === 5) {
       await commit(env, [wSet(`alliances/${aid}/mem/${u}`, { r: 5 }, ['r']), wSet(`alliances/${aid}/mem/${uid}`, { r: 4 }, ['r']), wSet('alliances/' + aid, { lead: u }, ['lead']), wSet('pub/' + u, { ar: 5 }, ['ar']), wSet('pub/' + uid, { ar: 4 }, ['ar'])]);
       return {};
