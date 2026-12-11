@@ -310,8 +310,7 @@ function troopWin(o,kind,keepHs){
   (hrow?`<div class="hrow">${hrow}</div>`+(atk&&FH.length>1?`<div class="mrow"><button class="bt" data-x="allh">كل القادة يهجمون</button></div>`:'')+`<div class="hsk" id="hsk"></div>`:'')+
   `<div class="mpr"><span id="hcapl">سعة القائد</span><b id="hcap"></b></div>`+
   keys.map(u=>`<div class="msl"><div><span>${NM[u]} <small style="opacity:.7">(عندك ${T[u].toLocaleString('en')})</small></span><b id="sv_${u}">0</b></div><input type="range" min="0" max="${T[u]}" value="0" data-u="${u}" aria-label="${NM[u]}"></div>`).join('')+
-  `<div class="mrow mrow2">${keys.map(u=>`<button class="bt" data-p="${u}">كلهم ${NM[u]}</button>`).join('')}</div>
-   <div class="mrow"><button class="bt" data-p="eq">متساوي من كل فئة</button><button class="bt" data-p="max">الأقوى</button><button class="bt" data-p="0">صفر</button></div>`+
+  `<div class="mrow"><button class="bt" data-p="eq">متساوي من كل فئة</button><button class="bt" data-p="max">الأقوى</button><button class="bt" data-p="0">صفر</button></div>`+
   (atk?`<div class="mpr"><span>قوة جيشك</span><b id="apw"></b></div>`:`<div class="mpr"><span>يقدرون يشيلون</span><b id="gcap"></b></div><div class="mpr"><span>وقت الجمع</span><b id="gtm"></b></div>`)+
   `<button class="bt blue" data-x="go">${atk?'إرسال الجيش':'إرسال للجمع'}</button>`;
  el.classList.add('on');
