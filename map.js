@@ -232,7 +232,9 @@ const PCN=80;let PCL=null;
 function pcList(){if(PCL)return PCL;PCL=[];const r=rng(8080),H=P?P.home:[-99,-99],C=[[H[0],H[1]],...REAL.map(p=>[p.x,p.y])],M=Math.ceil(MS/PCN),T=[];
  for(let j=0;j<M;j++)for(let i=0;i<M;i++){let t=PCK[Math.floor(r()*PCK.length)];const fx=r()<.5,up=j?T[(j-1)*M+i]:'',lf=i?T[j*M+i-1]:'';
   for(let k=0;k<PCK.length&&(t===up||t===lf);k++)t=PCK[(PCK.indexOf(t)+1)%PCK.length];T.push(t);PCL.push({t,x0:i*PCN,y0:j*PCN,fx,fy:false})}
- PCL=PCL.filter(o=>!C.some(([cx,cy])=>pcHit1(o,cx,cy,4)));return PCL}
+ /* القطعة اللي تحت قلعة (أشجار/صخور/مويّة) ما تنشال كاملة (كانت تخلّي مربع فاضي): نجرّب نوع ثاني أو نقلبها لين ما يصير شي تحت القلعة */
+ const hitC=o=>C.some(([cx,cy])=>pcHit1(o,cx,cy,4));
+ PCL=PCL.filter(o=>{if(!hitC(o))return true;const t0=o.t,f0=o.fx;for(let a=0;a<PCK.length;a++)for(const fx of [f0,!f0]){o.t=PCK[(PCK.indexOf(t0)+a)%PCK.length];o.fx=fx;if(!hitC(o))return true}o.t=t0;o.fx=f0;return false});return PCL}
 function pcHit1(o,x,y,d){if(x<o.x0-d||x>o.x0+PCN+d||y<o.y0-d||y>o.y0+PCN+d)return false;const G=PCT[o.t].g,N=Math.round(Math.sqrt(G.length)),c=PCN/N;
  for(let j=Math.floor((y-d-o.y0)/c);j<=Math.floor((y+d-o.y0)/c);j++)for(let i=Math.floor((x-d-o.x0)/c);i<=Math.floor((x+d-o.x0)/c);i++){if(i<0||j<0||i>=N||j>=N)continue;const ii=o.fx?N-1-i:i,jj=o.fy?N-1-j:j;if(G.charCodeAt(jj*N+ii)===49)return true}return false}
 function pcHit(x,y,d){for(const o of pcList())if(pcHit1(o,x,y,d))return true;return false}
