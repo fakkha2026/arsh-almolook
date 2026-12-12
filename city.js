@@ -1597,7 +1597,7 @@ function landHtml(row,ttl){const A=S.ally,T=A.terr||{},now=Date.now();
   h+=Object.entries(NODES).map(([k,[nm,im]])=>F&&(F.t||'food')===k?card(im,nm,F,st(F)+'<span>كل الأعضاء يجمعون منها</span>',go(F)):card(im,nm,null,'<span>تقدر تحط نقطة جمع وحدة بس بنفس الوقت</span>',!F&&ready?put:'')).join('');
   return h}
  const fl=T.flags||[],done=fl.filter(f=>f.st==='done').length,rate=Math.round((2000+500*done)*(1+bon('ares'))),can=Math.max(0,Math.min(flagCap()-fl.length,Math.floor((T.ar||0)/FLAG_COST)));
- h+=card('al_fort.webp?v=2','🏰 حصن التحالف',T.fort,st(T.fort),go(T.fort));
+ h+=card('al_fort.webp?v=2','🏰 حصن التحالف',T.fort,st(T.fort),`<div class="lbtns">${go(T.fort)}<button class="abt blue" data-a="tmove" data-x="${Math.round(T.fort.x)}" data-y="${Math.round(T.fort.y)}">🤝 انقل جنب تحالفي</button></div>`);
  h+=`<div class="lhead"><b>🚩 رايات التحالف</b><span>المبنية ${fl.length}/${flagCap()}</span></div>`;
  h+=card('al_flagb.webp','🚩 راية التحالف',null,`<span>تقدر تبني: ${can}</span><span>كل راية ${fmt(FLAG_COST)} من موارد التحالف</span>`,ready?put:'');
  h+=fl.map(f=>card('al_flagb.webp','🚩 راية التحالف',f,st(f),go(f))).join('');
@@ -2022,6 +2022,7 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
   if(a==='unreq'){raDo('unreq',{aid:b.dataset.k},'لغيت الطلب',()=>{RA.list=null;allyWin(view)});return}
   if(a==='acc'||a==='rej'){raDo(a==='acc'?'accept':'reject',{u:b.dataset.u},a==='acc'?'قبلت العضو 🤝':'رفضت الطلب');return}
   if(a==='ltab'){LTAB=b.dataset.v;allyWin('land');return}
+  if(a==='tmove'){const x=+b.dataset.x,y=+b.dataset.y;closeWin();goMap();setTimeout(()=>{if(window.WMap&&WMap.tele)WMap.tele('near',x,y).then(ok=>{if(ok&&WMap.fly)WMap.fly(x,y)})},900);return}
   if(a==='tgo'){const x=+b.dataset.x,y=+b.dataset.y;closeWin();goMap();if(x&&window.WMap&&WMap.fly)setTimeout(()=>WMap.fly(x,y),800);return}
   if(a==='rk'){raDo('rank',{u:b.dataset.u,r:+b.dataset.r},+b.dataset.r===5?'سلّمت القيادة 👑':'تغيّرت الرتبة ✅',()=>allyWin('mem'));return}
   if(a==='opn'){raDo('set',{open:b.dataset.v==='1'},b.dataset.v==='1'?'صار التحالف مفتوح 🔓':'صار الانضمام بطلب 🔐');return}

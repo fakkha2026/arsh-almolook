@@ -13,6 +13,8 @@ function hsh(x,y,k=0){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Ma
 const AR=n=>String(n);
 
 /* ---------- حفظ ---------- */
+/* مناطق الحضارات: ٥ بحيرات كبيرة على شكل نجمة حول نص الخريطة (النص للقصر الكبير). مكان البحيرة = نص القطعة (الخانة ٨٠×٨٠) */
+const ZCELL={ar:[3,1],fr:[5,2],es:[5,5],mn:[1,5],vk:[1,2]},ZONE={};for(const k in ZCELL)ZONE[k]=[ZCELL[k][0]*80+40.6,ZCELL[k][1]*80+40.7];
 function loadMap(){try{return JSON.parse(localStorage.getItem('sahra_map')||'null')}catch(e){return null}}
 function saveMap(){try{localStorage.setItem('sahra_map',JSON.stringify(P))}catch(e){}}
 
@@ -235,11 +237,12 @@ const PCT={"stumps":{"im":"p8_stumps.webp?v=3","g":"0000000000000000000000000000
 /* قطع الخريطة (تصاميمه على أرض اللعبة نفسها): كل قطعة ٨٠×٨٠ وتغطي العالم كله ٨×٨ */
 const PCN=80;let PCL=null;
 function pcList(){if(PCL)return PCL;PCL=[];const r=rng(8080),H=P?P.home:[-99,-99],C=[[H[0],H[1]],...REAL.map(p=>[p.x,p.y])],M=Math.ceil(MS/PCN),T=[];
- for(let j=0;j<M;j++)for(let i=0;i<M;i++){let t=PCK[Math.floor(r()*PCK.length)];const fx=r()<.5,up=j?T[(j-1)*M+i]:'',lf=i?T[j*M+i-1]:'';
-  for(let k=0;k<PCK.length&&(t===up||t===lf);k++)t=PCK[(PCK.indexOf(t)+1)%PCK.length];T.push(t);PCL.push({t,x0:i*PCN,y0:j*PCN,fx,fy:false})}
+ const PK=PCK.filter(k=>k!=='pond'&&k!=='ponds'),ZC=new Set(Object.values(ZCELL).map(([a,b])=>a+','+b));
+ for(let j=0;j<M;j++)for(let i=0;i<M;i++){let t=PK[Math.floor(r()*PK.length)];const fx=r()<.5,up=j?T[(j-1)*M+i]:'',lf=i?T[j*M+i-1]:'';
+  for(let k=0;k<PK.length&&(t===up||t===lf);k++)t=PK[(PK.indexOf(t)+1)%PK.length];if(ZC.has(i+','+j))t='pond';T.push(t);PCL.push({t,x0:i*PCN,y0:j*PCN,fx:t==='pond'?false:fx,fy:false})}
  /* القطعة اللي تحت قلعة (أشجار/صخور/مويّة) ما تنشال كاملة (كانت تخلّي مربع فاضي): نجرّب نوع ثاني أو نقلبها لين ما يصير شي تحت القلعة */
  const hitC=o=>C.some(([cx,cy])=>pcHit1(o,cx,cy,4));
- PCL=PCL.filter(o=>{if(!hitC(o))return true;const t0=o.t,f0=o.fx;for(let a=0;a<PCK.length;a++)for(const fx of [f0,!f0]){o.t=PCK[(PCK.indexOf(t0)+a)%PCK.length];o.fx=fx;if(!hitC(o))return true}o.t=t0;o.fx=f0;return false});return PCL}
+ PCL=PCL.filter(o=>{if(!hitC(o))return true;const t0=o.t,f0=o.fx;const PK2=t0==='pond'?['pond']:PK;for(let a=0;a<PK2.length;a++)for(const fx of [f0,!f0]){o.t=PK2[(Math.max(0,PK2.indexOf(t0))+a)%PK2.length];o.fx=fx;if(!hitC(o))return true}o.t=t0;o.fx=f0;return false});return PCL}
 function pcHit1(o,x,y,d){if(x<o.x0-d||x>o.x0+PCN+d||y<o.y0-d||y>o.y0+PCN+d)return false;const G=PCT[o.t].g,N=Math.round(Math.sqrt(G.length)),c=PCN/N;
  for(let j=Math.floor((y-d-o.y0)/c);j<=Math.floor((y+d-o.y0)/c);j++)for(let i=Math.floor((x-d-o.x0)/c);i<=Math.floor((x+d-o.x0)/c);i++){if(i<0||j<0||i>=N||j>=N)continue;const ii=o.fx?N-1-i:i,jj=o.fy?N-1-j:j;if(G.charCodeAt(jj*N+ii)===49)return true}return false}
 function pcHit(x,y,d){for(const o of pcList())if(pcHit1(o,x,y,d))return true;return false}
@@ -1087,7 +1090,7 @@ function leave(){if(!on)return;closePop();SIDE.pick=null;SIDE.open=false;TPG=nul
 let SNAP=null;
 function open(c,level,ringPx){
  civ=c;lv=level||1;SNAP=window.City&&City.snapshot?City.snapshot():null;if(SNAP){img(SNAP.ring.b);img(SNAP.ring.f);SNAP.blds.forEach(o=>img(o.src))}
- if(!P){P=loadMap();if(!P){const r=rng(Date.now()&0xffff);const hx=205+Math.floor(r()*60),hy=320+Math.floor(r()*60);P={home:[hx,hy],name:'الحاكم'+(238480000+Math.floor(r()*9999)),exp:[[hx-34,hy-24,hx+30,hy+16],[hx-6,hy+16,hx+30,hy+30],[hx-34,hy-34,hx-10,hy-24]]};saveMap()}}
+ if(!P){P=loadMap();if(!P){const r=rng(Date.now()&0xffff),Z=ZONE[(civ&&civ.id)||'ar']||ZONE.ar,za=r()*6.283,zd=30+r()*16;const hx=Math.round(Z[0]+Math.cos(za)*zd),hy=Math.round(Z[1]+Math.sin(za)*zd*.8);P={home:[hx,hy],name:'الحاكم'+(238480000+Math.floor(r()*9999)),exp:[[hx-34,hy-24,hx+30,hy+16],[hx-6,hy+16,hx+30,hy+30],[hx-34,hy-34,hx-10,hy-24]]};saveMap()}}
  if(window.City&&City.name){P.name=City.name();saveMap()}
  if(!WD){build()}
  realSync().then(ch=>{if(ch&&on&&!MARCHES.length){WD=null;build();cam.x=WD.me.x;cam.y=WD.me.y;need=true}else if(ch)WD=null});

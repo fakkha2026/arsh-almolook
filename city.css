@@ -1131,3 +1131,5 @@ span.tic.big>img{width:80px!important;height:80px!important}
 .gpres{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;line-height:1.6}
 .gpres p{flex:none}
 .gpbox{width:min(calc(92*var(--vw)),520px)}.gpres .gch b{font-size:14px;line-height:1.5}
+.lbtns{display:flex;flex-direction:column;gap:6px;align-items:stretch}.lbtns .abt{white-space:nowrap}
+.abt.blue{background:linear-gradient(#4a8fd8,#255d9e);color:#fff;border-color:#9fd0ff}
