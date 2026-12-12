@@ -103,8 +103,13 @@ function explored(x,y){if(x<0||y<0||x>=MS||y>=MS)return 0;return maskD[((y/2)|0)
 function buildMask(){
  mask=document.createElement('canvas');mask.width=mask.height=300;const m=mask.getContext('2d'),id=m.createImageData(300,300);maskD=new Uint8ClampedArray(90000);
  const R=P.exp;
- for(let py=0;py<300;py++)for(let px=0;px<300;px++){const x=px*2+1,y=py*2+1;let best=-99;
-  for(const [x0,y0,x1,y1] of R){const dx=Math.max(x0-x,0,x-x1),dy=Math.max(y0-y,0,y-y1),out=Math.hypot(dx,dy),inn=Math.min(x-x0,x1-x,y-y0,y1-y);best=Math.max(best,out>0?-out:inn)}
+ /* المسافة لحافة المنطقة المكتشفة كلها (مو لحافة كل مستطيل لحاله) — قبل كانت تبقى خطوط وبقع سحاب بين المناطق المكتشفة اللي جنب بعض */
+ const IN=new Uint8Array(90000);for(let py=0;py<300;py++)for(let px=0;px<300;px++){const x=px*2+1,y=py*2+1;for(const [x0,y0,x1,y1] of R)if(x>=x0&&x<=x1&&y>=y0&&y<=y1){IN[py*300+px]=1;break}}
+ const dt=v=>{const D=new Float32Array(90000);for(let i=0;i<90000;i++)D[i]=IN[i]===v?1e6:0;const Q=1.4142;
+  for(let y=0;y<300;y++)for(let x=0;x<300;x++){const i=y*300+x;let d=D[i];if(!d)continue;if(x)d=Math.min(d,D[i-1]+1);if(y){d=Math.min(d,D[i-300]+1);if(x)d=Math.min(d,D[i-301]+Q);if(x<299)d=Math.min(d,D[i-299]+Q)}D[i]=d}
+  for(let y=299;y>=0;y--)for(let x=299;x>=0;x--){const i=y*300+x;let d=D[i];if(!d)continue;if(x<299)d=Math.min(d,D[i+1]+1);if(y<299){d=Math.min(d,D[i+300]+1);if(x<299)d=Math.min(d,D[i+301]+Q);if(x)d=Math.min(d,D[i+299]+Q)}D[i]=d}return D};
+ const DI=dt(1),DO=dt(0);
+ for(let py=0;py<300;py++)for(let px=0;px<300;px++){const i0=py*300+px,best=IN[i0]?Math.min(DI[i0]*2-1,99):-Math.min(DO[i0]*2-1,99);
   const n=(hsh(px,py,9)-.5)*2.2,a=Math.max(0,Math.min(1,(best+n+3)/6));const i=py*300+px;maskD[i]=a*255;id.data[i*4+3]=a*255}
  m.putImageData(id,0,0);
  cloud=document.createElement('canvas');cloud.width=cloud.height=512;const c=cloud.getContext('2d');c.fillStyle='#d9e6f2';c.fillRect(0,0,512,512);
