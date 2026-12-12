@@ -864,7 +864,7 @@ function objects(L){
   if(o.k==='res'&&!filt.res)continue;if(o.k==='bar'&&!filt.bar)continue;if(o.k!=='me'&&explored(o.x,o.y)<.5)continue;
   L.push({y:o.y,f(){let [X,Y,k]=PJ(o.x,o.y);X+=shk(o);Y+=shk(o)*.4;const sk=s*k;
    if(o.k==='me'||o.k==='city'){
-    const mine=o.k==='me',nm=mine?P.name:o.nm,col=mine?'#5bff6a':'#fff',l=mine?lv:o.lv;
+    const mine=o.k==='me',atg=mine?(window.City&&City.aTag?City.aTag():''):(o.al||''),nm=(atg?'['+String(atg).slice(0,4)+'] ':'')+(mine?P.name:o.nm),col=mine?'#5bff6a':'#fff',l=mine?lv:o.lv;
     /* مدينتك: من بعيد قلعة، وإذا قرّبت تتحول لسورك وقاعتك ومبانيك */
     const ta=0;
     if(ta>0){const f=sk*9/SNAP.W,R=SNAP.ring,dr=(src,x,y,w,h)=>{const im=img(src);if(ready(im))ctx.drawImage(im,X+x*f,Y+y*f,w*f,h*f)};
