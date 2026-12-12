@@ -305,7 +305,7 @@ function healWin(keep){
  const W=S.wounded||{},tot=woundTot();if(!tot)return G.toast('ما عندك جنود جرحى');
  if(!keep||!HSEL){HSEL={};for(const [u] of U4N)HSEL[u]=W[u]|0}
  for(const [u] of U4N)HSEL[u]=Math.max(0,Math.min(W[u]|0,HSEL[u]|0));
- const sel=U4N.reduce((a,[u])=>a+HSEL[u],0),c={food:sel*15,wood:sel*10},t=sel*.3*(1-bon('heal')),g=gemsFor(t),cap=hosCap(),pc=Math.min(100,100*tot/Math.max(1,cap));
+ const sel=U4N.reduce((a,[u])=>a+HSEL[u],0),c={food:sel*15,wood:sel*10},t=sel*.3*(1-bon('heal')),g=gemsFor(t)+upMissG(c),cap=hosCap(),pc=Math.min(100,100*tot/Math.max(1,cap));
  const Wn=$('cwin'),sc=keep&&Wn.querySelector('.ain')?Wn.querySelector('.ain').scrollTop:0;
  Wn.innerHTML=`<div class="abox hosbox" role="dialog" aria-label="المستشفى"><div class="ahead"><span class="gsp"></span><b>المستشفى</b><button class="ax" aria-label="إغلاق">✕</button></div>
  <div class="hoshd"><div class="hosic">⛑️</div><div class="hosc"><span>سعة المستشفى</span><div class="spbar hcap"><i style="width:${pc}%"></i><span>${fmt(tot)} / ${fmt(cap)}</span></div><small>${tot>=cap?'⚠️ المستشفى ممتلئ — الجرحى الزايدين يموتون':'عالج جرحاك قبل المعركة الجاية'}</small></div></div>
@@ -321,7 +321,7 @@ function healWin(keep){
  Wn.querySelectorAll('[data-ha]').forEach(x=>x.onclick=()=>{for(const [u] of U4N)HSEL[u]=x.dataset.ha==='all'?(W[u]|0):0;healWin(1)});
  const take=()=>{const T={};for(const [u] of U4N){const n=Math.min(W[u]|0,HSEL[u]|0);if(n>0){T[u]=n;W[u]-=n}}return T};
  $('hGo').onclick=()=>{if(!sel)return;if(!can(c))return G.toast('مواردك ما تكفي');pay(c);const T=take();S.jobs.push({key:'h:'+b.id,kind:'heal',bid:b.id,T,end:Date.now()+t*1000,dur:t});HSEL=null;closeWin();refresh();G.toast(`بدأ علاج ${fmt(sel)} جندي`)};
- $('hNow').onclick=()=>{if(!sel)return;if(S.gems<g)return G.toast('ما عندك جواهر كافية');if(!can(c))return G.toast('مواردك ما تكفي');S.gems-=g;pay(c);const T=take();for(const u in T)S.troops[u]=(S.troops[u]||0)+T[u];stA('heal',sel);HSEL=null;closeWin();G.toast(`تعالج ${fmt(sel)} جندي ورجعوا للجيش`);refresh()};
+ $('hNow').onclick=()=>{if(!sel)return;if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);const T=take();for(const u in T)S.troops[u]=(S.troops[u]||0)+T[u];stA('heal',sel);HSEL=null;closeWin();G.toast(`تعالج ${fmt(sel)} جندي ورجعوا للجيش`);refresh()};
 }
 /* ===== تفاصيل القوات ===== */
 let trTab='all';
@@ -583,15 +583,17 @@ function upWin(){
  tev('upwin',k);
  $('uNow').onclick=()=>{const gg=g+upMissG(c);
   if(S.gems<gg)return G.toast('ما عندك جواهر كافية');
-  S.gems-=gg;for(const r in c)S.res[r]=Math.max(0,(S.res[r]||0)-c[r]);const pw0=power(),ub=sel;if(sel==='wall')S.wall++;else sel.lv++;closeWin();G.toast(`${T[k].nm} صار مستوى ${nx}`);refresh();upFx(ub,Math.max(0,power()-pw0));tev('upgraded',k);tev('built',k)};
+  S.gems-=gg;payInst(c);const pw0=power(),ub=sel;if(sel==='wall')S.wall++;else sel.lv++;closeWin();G.toast(`${T[k].nm} صار مستوى ${nx}`);refresh();upFx(ub,Math.max(0,power()-pw0));tev('upgraded',k);tev('built',k)};
 }
 /* فوري: الجواهر تغطي الوقت + الموارد الناقصة بس (نفس السعر القديم: ٢٠٠٠ مورد = جوهرة) */
-function upMissG(c){let m=0;for(const r in c)m+=Math.max(0,c[r]-(S.res[r]||0));return Math.ceil(m/2000)}
+function upMissG(c){if(devOn())return 0;let m=0;for(const r in c)m+=Math.max(0,c[r]-(S.res[r]||0));return Math.ceil(m/2000)}
+/* فوري: يخصم اللي عنده من الموارد، والناقص انحسب جواهر بـ upMissG */
+function payInst(c){if(devOn())return;for(const r in c)S.res[r]=Math.max(0,(S.res[r]||0)-c[r])}
 function startBuild(b,t){const bid=b==='wall'?'wall':b.id;S.jobs.push({key:'b:'+bid,kind:'build',bid,end:Date.now()+t*1000,dur:t});refresh()}
 function trainWin(){
  const b=sel,u=T[b.t].unit,U=UNITS[u],cap=Math.round(T[b.t].stats(b.lv)[0][1]*(1+bon('army')));syncTiers();let ti=0;for(let i=4;i>=0;i--)if(b.lv>=TIER[i].lv&&(!i||acLv('t'+(i+1)+'_'+u))){ti=i;break}let n=Math.min(cap,Math.floor(Math.min(S.res.food/U.cost.food,S.res.wood/U.cost.wood)));n=Math.max(1,n);
  const fig=`<img id="tpic" src="p_${u}${ti?ti+1:''}.webp" alt="${U.nm}" style="max-width:100%;max-height:100%;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))">`;
- const body=()=>{const F=TIER[ti].f,c={food:Math.round(U.cost.food*n*F),wood:Math.round(U.cost.wood*n*F)},t=U.t*n*F*(1-0.02*(b.lv-1))*(1-bon('trs')),g=gemsFor(t)+Math.ceil(n/20);return {c,t,g}};
+ const body=()=>{const F=TIER[ti].f,c={food:Math.round(U.cost.food*n*F),wood:Math.round(U.cost.wood*n*F)},t=U.t*n*F*(1-0.02*(b.lv-1))*(1-bon('trs')),g=gemsFor(t)+Math.ceil(n/20)+upMissG(c);return {c,t,g}};
  win(`تدريب ${U.nm}`,`<div class="two"><div class="pic" style="height:300px">${fig}</div><div>
   <div class="tiers" id="tiers">${TIER.map((T_,i)=>`<button class="tier ${i===ti?'on':''} ${b.lv<T_.lv||(i&&!acLv('t'+(i+1)+'_'+u))?'lk':''}" data-ti="${i}" aria-label="مستوى ${T_.r}">${T_.r}${b.lv<T_.lv?`<small>مستوى ${T_.lv}</small>`:i&&!acLv('t'+(i+1)+'_'+u)?'<small>بحث <img class="tic lk" src="ic_lock.webp" alt=""></small>':''}</button>`).join('')}</div><p class="desc" id="tinf"></p>
   <p class="lvl">${U.nm} <span id="tnm"></span> <small style="font-size:14px;opacity:.8">— عندك ${fmt(S.troops[u])}</small></p><p class="desc">${U.ds}</p>
@@ -602,7 +604,7 @@ function trainWin(){
  $('tr').oninput=e=>{n=+e.target.value;upd()};$('tiers').onclick=e=>{const x=e.target.closest('[data-ti]');if(!x)return;const i=+x.dataset.ti;if(b.lv<TIER[i].lv)return G.toast(`المستوى ${TIER[i].r} يفتح لما يوصل ${T[b.t].nm} مستوى ${TIER[i].lv}`);if(i&&!acLv('t'+(i+1)+'_'+u))return G.toast(`المستوى ${TIER[i].r} يحتاج بحث «${AK['t'+(i+1)+'_'+u].nm}» من الأكاديمية`);ti=i;upd()};
  $('tm').onclick=()=>{n=Math.max(1,n-1);$('tr').value=n;upd()};$('tp').onclick=()=>{n=Math.min(cap,n+1);$('tr').value=n;upd()};
  $('tGo').onclick=()=>{const {c,t}=body();pay(c);S.jobs.push({key:'t:'+b.id,kind:'train',bid:b.id,u,n,ti,end:Date.now()+t*1000,dur:t});closeWin();refresh();tev('trained')};
- $('tNow').onclick=()=>{const {c,g}=body();if(S.gems<g)return G.toast('ما عندك جواهر كافية');if(!can(c))return G.toast('مواردك ما تكفي');S.gems-=g;pay(c);syncTiers();S.troops[u]+=n;S.tiers[u][ti]+=n;closeWin();G.toast(`تدرّب ${n} من ${U.nm}`);refresh();tev('trained')};
+ $('tNow').onclick=()=>{const {c,g}=body();if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);syncTiers();S.troops[u]+=n;S.tiers[u][ti]+=n;closeWin();G.toast(`تدرّب ${n} من ${U.nm}`);refresh();tev('trained')};
  upd();tev('trainwin');
 }
 
@@ -1732,7 +1734,7 @@ function acadWin(view){view=view||'tree';const W=$('cwin'),now=Date.now(),R=acRu
   else if(mx)h+=`<p class="anote">⭐ أعلى مستوى</p>`;
   else if(run)h+=`<div class="trun">⏳ يبحث الحين · باقي ${ttl(R.end-now)}</div><button class="abt big" data-a="aspd">تسريع ${IC.gem}${gemsFor((R.end-now)/1000)}</button>`;
   else{const c=acCost(x,l+1),t=acTime(x,l+1),ok=can(c);h+=`<div class="arow"><div class="atx"><b>التكلفة</b><span>${Object.keys(c).filter(r=>c[r]).map(r=>`${IC[r]}${fmt(c[r])}`).join(' ')}</span></div></div>`;
-   h+=R?`<p class="anote">فيه بحث شغّال (${AK[R.rid].nm}) — انتظره يخلص أو سرّعه</p>`:`<button class="abt big ${ok?'':'off'}" data-a="ago" data-k="${x.id}" ${ok?'':'disabled'}>ابحث ⌛ ${tfmt(t)}</button><button class="abt big" data-a="anow" data-k="${x.id}">فوري ${IC.gem}${gemsFor(t)}</button>`}}
+   h+=R?`<p class="anote">فيه بحث شغّال (${AK[R.rid].nm}) — انتظره يخلص أو سرّعه</p>`:`<button class="abt big ${ok?'':'off'}" data-a="ago" data-k="${x.id}" ${ok?'':'disabled'}>ابحث ⌛ ${tfmt(t)}</button><button class="abt big" data-a="anow" data-k="${x.id}">فوري ${IC.gem}${gemsFor(t)+upMissG(c)}</button>`}}
  W.innerHTML=`<div class="abox" data-acv="${view}" role="dialog" aria-label="${title}"><div class="ahead">${back?`<button class="aback" data-a="anav" data-v="${back}" aria-label="رجوع">➜</button>`:'<span style="width:44px"></span>'}<b>${title}</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">${h}</div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
  W.querySelector('.abox').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;if(!a)return;
@@ -1740,7 +1742,7 @@ function acadWin(view){view=view||'tree';const W=$('cwin'),now=Date.now(),R=acRu
   if(a==='anav'){acadWin(b.dataset.v);return}
   const x=AK[b.dataset.k],B=acaB();
   if(a==='ago'||a==='anow'){if(!x||!B||acRun()||!acOpen(x)||acLv(x.id)>=x.mx)return;const l=acLv(x.id)+1,c=acCost(x,l),t=acTime(x,l);
-   if(a==='anow'){const g=gemsFor(t);if(S.gems<g)return G.toast('ما عندك جواهر كافية');if(!can(c))return G.toast('مواردك ما تكفي');S.gems-=g;pay(c);S.acad=S.acad||{};S.acad[x.id]=l;G.toast(`خلص بحث ${x.nm} 📜`)}
+   if(a==='anow'){const g=gemsFor(t)+upMissG(c);if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);S.acad=S.acad||{};S.acad[x.id]=l;G.toast(`خلص بحث ${x.nm} 📜`)}
    else{if(!can(c))return G.toast('مواردك ما تكفي');pay(c);S.jobs.push({key:'r:'+B.id,kind:'res',bid:B.id,rid:x.id,end:Date.now()+t*1000,dur:t});G.toast('بدأ بحث '+x.nm)}
    refresh();acadWin(view);return}
   if(a==='aspd'){const R2=acRun();if(!R2)return;return speedWin(R2,()=>acadWin(view))}}}
