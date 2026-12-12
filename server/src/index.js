@@ -92,7 +92,7 @@ const wDel = (path, pre) => Object.assign({ delete: docName(path) }, pre ? { cur
 const cellOf = (x, y) => [Math.floor(x / CELL), Math.floor(y / CELL)];
 const ckey = (cx, cy) => cx + '_' + cy;
 const ctr = c => c * CELL + CELL / 2;
-const okCell = (cx, cy) => cx >= 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1;
+const okCell = (cx, cy) => cx >= 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1 && Math.hypot(ctr(cx) - 281, ctr(cy) - 281) > 22; /* حول قصر الملوك محجوز */
 const inZone = (cx, cy) => ctr(cx) >= ZONE.x0 && ctr(cx) <= ZONE.x1 && ctr(cy) >= ZONE.y0 && ctr(cy) <= ZONE.y1;
 
 /* يحجز خانة للاعب ويكتب مكانه بملفه العام، ويحرر خانته القديمة */
@@ -211,6 +211,28 @@ async function bearHit(env, uid, aid, b, now) {
   }
   throw new Error('busy');
 }
+/* قصر الملوك بنص الخريطة: يفتح كل خميس ٧ المغرب (بتوقيت السعودية) لين الجمعة ١ الفجر.
+   التحالف اللي يكسر الحامية يحتله، وأعضاؤه يعزّزونه، واللي ماسكه وقت القفل هو ملك الأسبوع */
+const PAL = { x: 281, y: 281, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
+const palWk = now => Math.floor((now - PAL_AT) / WK) * WK + PAL_AT; /* بداية آخر فتح (الخميس ١٦:٠٠ UTC) */
+async function palHit(env, uid, aid, a, b, now) {
+  const ws = palWk(now); if (now - ws > PAL_DUR + 60e3) throw new Error('p_off');
+  const pub = await getDoc(env, 'pub/' + uid) || {};
+  const n = Math.max(1, Math.min(30, b.n | 0 || 1)), ap = Math.max(0, Math.min(Math.max(3e5, (pub.pw | 0) * 3) * n, Math.round(+b.ap || 0)));
+  for (let k = 0; k < 4; k++) {
+    const d = await getDoc(env, 'config/palace', true), P = d ? { ...d } : {}, pre = d ? { updateTime: d._t } : { exists: false };
+    if (P.wk !== ws) { if (P.h && P.wk) P.win = { ...P.h, wk: P.wk }; P.wk = ws; P.g = P.h ? Math.max(+P.g || 0, PAL_G0 / 2) : PAL_G0; P.l = {}; }
+    P.l = P.l || {}; if (now - (P.l[uid] || 0) < 30e3) throw new Error('slow');
+    P.l[uid] = now; let res;
+    const mine = P.h && P.h.aid === aid;
+    if (mine) { P.g = Math.min(PAL_G0 * 20, Math.round((+P.g || 0) + ap * .5)); res = 'reinf'; }
+    else if (ap > (+P.g || 0)) { P.h = { aid, tg: String(a.tg || ''), nm: String(a.nm || ''), at: now, by: String(pub.nm || 'حاكم').slice(0, 20) }; P.g = Math.round(Math.max(PAL_G0 / 4, ap * .6)); res = 'cap'; }
+    else { P.g = Math.max(Math.round(PAL_G0 / 10), Math.round((+P.g || 0) - ap * .5)); res = 'fail'; }
+    const ok = await commit(env, [wSet('config/palace', P, null, pre)]);
+    if (ok) return { res, pal: P };
+  }
+  throw new Error('busy');
+}
 /* موارد التحالف تزيد بالساعة بعد ما يكتمل الحصن: ٢٠٠٠ + ٥٠٠ لكل راية مكتملة */
 function tAcc(T, now) {
   if (T.fort && T.fort.end <= now) { const from = Math.max(T.at || now, T.fort.end), dt = Math.min(24 * 3600, Math.max(0, (now - from) / 1000)); const rate = (2000 + 500 * T.flags.filter(f => f.end <= now).length) * (1 + (T.rb || 0)); T.ar = (T.ar || 0) + rate * dt / 3600; }
@@ -320,6 +342,7 @@ async function apiAly(env, uid, op, b) {
   }
   /* أرض التحالف (الحصن والرايات والمزرعة) محفوظة بالسيرفر عشان كل الأعضاء يشوفونها */
   if (op === 'bhit') return bearHit(env, uid, aid, b, now);
+  if (op === 'pal') return palHit(env, uid, aid, a, b, now);
   if (op === 'terr' || op === 'tdel' || op === 'tmig' || op === 'bstart') {
     const T0 = a.terr || null;
     const T = T0 ? { fort: T0.fort || null, flags: Array.isArray(T0.flags) ? T0.flags : [], farm: T0.farm || null, traps: Array.isArray(T0.traps) ? T0.traps : [], ar: +T0.ar || 0, at: +T0.at || now, rb: +T0.rb || 0 } : null;
