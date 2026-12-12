@@ -221,12 +221,15 @@ async function palHit(env, uid, aid, a, b, now) {
   const n = Math.max(1, Math.min(30, b.n | 0 || 1)), ap = Math.max(0, Math.min(Math.max(3e5, (pub.pw | 0) * 3) * n, Math.round(+b.ap || 0)));
   for (let k = 0; k < 4; k++) {
     const d = await getDoc(env, 'config/palace', true), P = d ? { ...d } : {}, pre = d ? { updateTime: d._t } : { exists: false };
-    if (P.wk !== ws) { if (P.h && P.wk) P.win = { ...P.h, wk: P.wk }; P.wk = ws; P.g = P.h ? Math.max(+P.g || 0, PAL_G0 / 2) : PAL_G0; P.l = {}; }
+    if (P.wk !== ws) { if (P.wk) P.last = { wk: P.wk, h: P.h || null, d: P.d || {}, n: P.n || {}, a: P.a || {} }; if (P.h && P.wk) P.win = { ...P.h, wk: P.wk }; P.wk = ws; P.g = P.h ? Math.max(+P.g || 0, PAL_G0 / 2) : PAL_G0; P.l = {}; P.d = {}; P.n = {}; P.a = {}; }
     P.l = P.l || {}; if (now - (P.l[uid] || 0) < 30e3) throw new Error('slow');
     P.l[uid] = now; let res;
+    /* المساهمة بالحرب (هجوم + تعزيز) لكل لاعب: الجوائز حسب الترتيب */
+    P.d = P.d || {}; P.n = P.n || {}; P.a = P.a || {};
+    P.d[uid] = (P.d[uid] || 0) + ap; P.n[uid] = String(pub.nm || 'حاكم').slice(0, 20); P.a[uid] = aid;
     const mine = P.h && P.h.aid === aid;
     if (mine) { P.g = Math.min(PAL_G0 * 20, Math.round((+P.g || 0) + ap * .5)); res = 'reinf'; }
-    else if (ap > (+P.g || 0)) { P.h = { aid, tg: String(a.tg || ''), nm: String(a.nm || ''), at: now, by: String(pub.nm || 'حاكم').slice(0, 20) }; P.g = Math.round(Math.max(PAL_G0 / 4, ap * .6)); res = 'cap'; }
+    else if (ap > (+P.g || 0)) { P.h = { aid, tg: String(a.tg || ''), nm: String(a.nm || ''), at: now, by: String(pub.nm || 'حاكم').slice(0, 20), lu: String(a.lead || '') }; P.g = Math.round(Math.max(PAL_G0 / 4, ap * .6)); res = 'cap'; }
     else { P.g = Math.max(Math.round(PAL_G0 / 10), Math.round((+P.g || 0) - ap * .5)); res = 'fail'; }
     const ok = await commit(env, [wSet('config/palace', P, null, pre)]);
     if (ok) return { res, pal: P };
