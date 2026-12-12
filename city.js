@@ -72,7 +72,7 @@ const T={
  f_tile:{nm:'ممر حجري مزخرف',ds:'بلاط حجر بنقوش إسلامية. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الممر.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_tile.webp',base:{stone:60}},
  f_sand:{nm:'طريق رملي',ds:'رمل مدكوك بآثار أقدام. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الطريق.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_sand.webp',base:{food:40}},
  fount:{nm:'نافورة',ds:'زينة فخمة بوسط الساحات. ترقّيها ويتغير شكلها.',up:1,n:3,cat:'dec',req:2,max:()=>4,deco:1,base:{food:300,wood:300}},
- statue:{nm:'تمثال الحضارة',ds:'تمثال من تاريخ حضارتك. ترقّيه ويتغير شكله من حجر لبرونز لذهب.',up:1,n:7,cat:'dec',req:3,max:()=>2,deco:1,base:{wood:800}}
+ statue:{nm:'تمثال الحضارة',ds:'تمثال من تاريخ حضارتك. ترقّيه ويتغير شكله من حجر لبرونز لذهب.',up:1,n:9,cat:'dec',req:3,max:()=>2,deco:1,base:{wood:800}}
 };
 const UNITS={
  inf:{nm:'المشاة',ds:'وحدة قتال قريبة، تتحمّل الضرب وتحمي الصفوف.',pw:1,cost:{food:50,wood:50},t:.15},
@@ -1192,6 +1192,7 @@ function open(c){
  if(!S.szB5){const t=S.blds.find(b=>b.t==='th');if(t){t.i=Math.max(1,t.i-1);t.j=Math.max(1,t.j-1);for(const b of S.blds){if(b===t||!occTh(b,t))continue;const k=S.blds.indexOf(b);S.blds.splice(k,1);const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}S.blds.splice(k,0,b)}}S.szB5=1}
  /* ١٢ ديسمبر: تمثال الحاكم ٣←٧ بحجم الثكنات (نفس الوسط، ولو ما يركب يتنقل التمثال لأقرب مكان فاضي) */
  if(!S.stB7){for(const b of S.blds)if(b.t==='statue'){b.i=Math.max(1,b.i-2);b.j=Math.max(1,b.j-2);const k=S.blds.indexOf(b);S.blds.splice(k,1);if(!fits(b)){const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}}S.blds.splice(k,0,b)}S.stB7=1}
+if(!S.stB9){for(const b of S.blds)if(b.t==='statue'){b.i=Math.max(1,b.i-1);b.j=Math.max(1,b.j-1);const k=S.blds.indexOf(b);S.blds.splice(k,1);if(!fits(b)){const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}}S.blds.splice(k,0,b)}S.stB9=1}
  if(!S.shieldInit){S.shield=Date.now()+3*864e5;S.shieldInit=1}
  S.blds=S.blds.filter(b=>T[b.t]);fixAll();
  /* إنتاج وقت الغياب */
