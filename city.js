@@ -1697,6 +1697,8 @@ const ACT=[];{const A=(id,tr,t,nm,ic,mx,ef,v,ds)=>ACT.push({id,tr,t,nm,ic,mx,ef,
  A('medic','mil',12,'الفيلق الطبي','⛑️',10,'hos',.03,'سعة المستشفى +{p}');
  A('combined','mil',13,'الأسلحة المشتركة','⚜️',10,'all',.01,'هجوم كل الجيش +{p}');A('camp','mil',13,'المعسكر','⛺',10,'army',.03,'سعة التدريب +{p}');
  for(const [u,n,ic] of U4)A('t5_'+u,'mil',14,n+' V',ic,1,'unl',0,'يفتح تدريب '+n+' المستوى V')}
+/* الأبحاث العسكرية (هجوم، دفاع، تدريب، مسير، قيادة): أقصى شي ٣٪ بالبداية — نرفعه بتحديثات جاية. السعات (التدريب، المستشفى، الكشّاف) ما تغيّرت */
+const MILMAX=.03;for(const x of ACT)if(x.tr==='mil'&&x.ef!=='unl'&&!['army','hos','scout'].includes(x.ef))x.v=MILMAX/x.mx;
 const AK=Object.fromEntries(ACT.map(x=>[x.id,x]));
 const acIc=x=>{const m=x.ef==='unl'&&x.id.match(/^t(\d)_(\w+)$/);return m?`<img src="p_${m[2]}${m[1]}.webp" alt="" style="object-fit:cover;object-position:50% 15%">`:ACI.has(x.id)?`<img src="ac_${x.id}.webp" alt="">`:x.ic};
 const ACI=new Set('combined quarry irrig handsaw mason metal writing wheel plough saws chisel coin math carts cutpol tools arch disc blades bows mounted proj march1 fleet steeds axles call lead carto wootz bodkin stirrup ballist scale ashield plate hwheel medic camp'.split(' '));
