@@ -1124,3 +1124,10 @@ span.tic.big>img{width:80px!important;height:80px!important}
 .lhead b{font:900 14px Cairo,sans-serif}.lhead span{font:800 13px Cairo,sans-serif}
 
 .lemo{font-size:44px;line-height:1}.ltx .lcd{color:#e0552d}.ltx .lon{color:#c0281a}.ltx .lav{color:#3d6694}
+/* نافذة الهدايا ما تطلع برا الشاشة: الصندوق ينحصر بطول الشاشة والمحتوى ينسحب */
+.gpop{padding:10px;box-sizing:border-box}
+.gpbox{max-height:100%;box-sizing:border-box;padding:12px 16px;gap:8px;min-height:0}
+.gpbox>b{flex:none}.gpbox>.abt{flex:none}
+.gpres{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;line-height:1.6}
+.gpres p{flex:none}
+.gpbox{width:min(calc(92*var(--vw)),520px)}.gpres .gch b{font-size:14px;line-height:1.5}
