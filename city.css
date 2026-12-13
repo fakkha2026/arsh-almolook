@@ -1229,3 +1229,10 @@ span.tic.big>img{width:80px!important;height:80px!important}
 .tqb{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff8;background:radial-gradient(circle at 40% 35%,#9fe0ff,#2f9be6);color:#fff;font-size:20px;font-weight:900;box-shadow:0 3px 0 #1a5c96,0 4px 6px #0006}
 .tqb.tO{background:radial-gradient(circle at 40% 35%,#9dff8f,#2fbf3a);box-shadow:0 3px 0 #1d7a25,0 4px 6px #0006}
 .tqb.tR{background:radial-gradient(circle at 40% 35%,#ffe08a,#f0a020);box-shadow:0 3px 0 #a86a10,0 4px 6px #0006}
+/* الشريط العلوي بالطول (للمطوّر): الموارد صف كامل، والصورة والقوة تحته */
+html.tall #city .hud .res{position:absolute;left:calc(6px + var(--sl));right:calc(6px + var(--sr));top:calc(4px + var(--st));margin:0;max-width:none;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:3px;pointer-events:auto}
+html.tall #city .hud .rp{flex:1 1 0;min-width:0;overflow:hidden;font-size:12px;padding:1px 4px 1px 2px;gap:2px}
+html.tall #city .hud .rp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.tall #city .hud .rp .ic,html.tall #city .hud .rp svg,html.tall #city .hud .rp img{width:17px;height:17px;flex:none}
+html.tall #city .hud .me{margin-top:38px}
+html.tall #city .cside{top:calc(50px + var(--st))}
