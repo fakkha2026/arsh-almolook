@@ -1537,8 +1537,8 @@ function tView(R,now){const st=o=>o?Object.assign({},o,{st:o.end<=now?'done':'bu
 function tDoneMsg(P,T){if(!P||!T)return;if(P.fort&&P.fort.st!=='done'&&T.fort&&T.fort.st==='done'){G.toast('🏰 اكتمل حصن التحالف! صارت لكم أرض');chatSys('اكتمل حصن التحالف 🏰')}
  const n=L=>(L||[]).filter(f=>f.st==='done').length;if(P.fort&&T.fort&&n(T.flags)>n(P.flags)){G.toast('🚩 اكتملت راية جديدة');chatSys('اكتملت راية تحالف جديدة 🚩')}
  if(P.farm&&P.farm.st!=='done'&&T.farm&&T.farm.st==='done'){const n=NODES[T.farm.t||'food'][0];G.toast(`✅ اكتملت ${n}! الأعضاء يقدرون يجمعون منها`);chatSys(`اكتملت ${n} للتحالف`)}
- if((T.traps||[]).filter(f=>f.st==='done').length>(P.traps||[]).filter(f=>f.st==='done').length){G.toast('🐻 اكتمل فخ الصيد');chatSys('اكتمل فخ صيد الدب 🐻')}
- (T.traps||[]).forEach((f,i)=>{const o=(P.traps||[])[i];if(f.ev&&(!o||!o.ev||o.ev.s!==f.ev.s)&&Date.now()<f.ev.e){G.toast('🐻 بدأ صيد الدب! هاجموه قبل ما يخلص الوقت');chatSys('🐻 بدأ صيد الدب — ٣٠ دقيقة')}})}
+ if((T.traps||[]).filter(f=>f.st==='done').length>(P.traps||[]).filter(f=>f.st==='done').length){G.toast('👹 اكتمل فخ الصيد');chatSys('اكتمل فخ صيد الغول 👹')}
+ (T.traps||[]).forEach((f,i)=>{const o=(P.traps||[])[i];if(f.ev&&(!o||!o.ev||o.ev.s!==f.ev.s)&&Date.now()<f.ev.e){G.toast('👹 بدأ صيد الغول! هاجموه قبل ما يخلص الوقت');chatSys('👹 بدأ صيد الغول — ٣٠ دقيقة')}})}
 function terrTick(){const A=S&&S.ally;if(!A)return;const now=Date.now();try{bearClaim()}catch(e){}
  if(A.aid){if(!RA.meta)return;
   if(RA.terrRaw){const T=tView(RA.terrRaw,now);tDoneMsg(A.terr,T);A.terr=T;return}
@@ -1563,7 +1563,7 @@ function farmOk(x,y,trap){const T=tAt2();if(!T||!T.fort||T.fort.st!=='done')retu
  return Math.hypot(x-T.fort.x,y-T.fort.y)<=20||(T.flags||[]).some(f=>f.st==='done'&&Math.hypot(x-f.x,y-f.y)<=9)}
 /* نقاط جمع التحالف (وحدة بس بالوقت) — صورها من مباني المدينة حقته */
 const NODES={food:['المزرعة الكبرى','b_farm3.webp','🌾'],wood:['المنشرة الكبرى','b_saw3.webp','🪵'],stone:['المحجر الكبير','b_qua3.webp','🪨'],gold:['منجم الذهب الكبير','b_gold3.webp','🪙']};
-const T_MSG={fort:'🏰 بدأ بناء حصن التحالف',flag:'🚩 بدأ بناء الراية',farm:'🔨 بدأ بناء نقطة الجمع',trap:'🐻 بدأ بناء فخ الصيد'};
+const T_MSG={fort:'🏰 بدأ بناء حصن التحالف',flag:'🚩 بدأ بناء الراية',farm:'🔨 بدأ بناء نقطة الجمع',trap:'👹 بدأ بناء فخ الصيد'};
 function terrBuild(k,x,y,nt){const A=S&&S.ally;if(!A)return 'لازم يكون عندك تحالف';if(!aBoss())return 'بناء مباني التحالف للقائد R5 والنواب R4 بس';A.terr=A.terr||{flags:[],ar:0};const T=A.terr,now=Date.now(),sp=1-Math.min(.6,bon('tbuild'));
  if(k==='fort'){if(T.fort)return 'عندكم حصن من قبل'}
  else{if(!T.fort||T.fort.st!=='done')return 'لازم الحصن يكتمل أول';
@@ -1582,17 +1582,17 @@ function terrDel(k,ref){const A=S&&S.ally,T=A&&A.terr;if(!T||!T.fort)return 'م�
  if(A.aid)return raSrv('tdel',{k:kk,x:ref&&ref.x,y:ref&&ref.y}).then(j=>{RA.terrRaw=j.terr||null;terrTick();return msg}).catch(raErr);
  if(kk==='fort')A.terr={flags:[],ar:T.ar||0};else if(kk==='farm')T.farm=null;else if(kk==='trap'){const i=(T.traps||[]).indexOf(ref);if(i>=0)T.traps.splice(i,1)}else{const i=(T.flags||[]).indexOf(ref);if(i<0)return 'الراية مو موجودة';T.flags.splice(i,1)}
  save();return msg}
-/* ===== صيد الدب: فخين، القائد أو النائب يبدأ الصيد ٣٠ دقيقة والفخ يرتاح يومين، والجوائز حسب الضرر ===== */
+/* ===== صيد الغول: فخين، القائد أو النائب يبدأ الصيد ٣٠ دقيقة والفخ يرتاح يومين، والجوائز حسب الضرر ===== */
 const BEAR_T=30*60e3,BEAR_CD=2*864e5;
 const bearMe=()=>S&&S.ally&&S.ally.aid?raUid():'me';
 function bearRank(ev){return Object.entries((ev&&ev.d)||{}).sort((a,b)=>b[1]-a[1]).map(([u,d])=>({u,d,nm:(ev.n||{})[u]||'حاكم'}))}
 function bearStart(i){const A=S&&S.ally,T=A&&A.terr,f=T&&(T.traps||[])[i];if(!f)return 'الفخ مو موجود';if(!aBoss())return 'بدء الصيد للقائد R5 والنواب R4 بس';if(f.st!=='done')return 'الفخ للحين ينبني';
  const now=Date.now();if((f.cd||0)>now)return 'الفخ يرتاح — يتاح بعد '+ttlS(f.cd-now);
- if(A.aid)return raSrv('bstart',{i}).then(j=>{RA.terrRaw=j.terr||null;terrTick();return '🐻 بدأ صيد الدب!'}).catch(raErr);
- f.ev={s:now,e:now+BEAR_T,d:{},n:{}};f.cd=now+BEAR_CD;save();return '🐻 بدأ صيد الدب!'}
+ if(A.aid)return raSrv('bstart',{i}).then(j=>{RA.terrRaw=j.terr||null;terrTick();return '👹 بدأ صيد الغول!'}).catch(raErr);
+ f.ev={s:now,e:now+BEAR_T,d:{},n:{}};f.cd=now+BEAR_CD;save();return '👹 بدأ صيد الغول!'}
 function bearHit(i,dmg){const A=S&&S.ally,T=A&&A.terr,f=T&&(T.traps||[])[i];dmg=Math.round(dmg||0);if(!f||!f.ev)return Promise.resolve();
- if(A.aid)return raSrv('bhit',{i,dmg}).then(j=>G.toast(`🐻 ضربت الدب ${fmt(j.dmg)} — مجموعك ${fmt(j.tot)}`)).catch(e=>G.toast(raErr(e)));
- const ev=f.ev;ev.d.me=(ev.d.me||0)+dmg;ev.n.me=S.name;save();G.toast(`🐻 ضربت الدب ${fmt(dmg)} — مجموعك ${fmt(ev.d.me)}`);return Promise.resolve()}
+ if(A.aid)return raSrv('bhit',{i,dmg}).then(j=>G.toast(`👹 ضربت الغول ${fmt(j.dmg)} — مجموعك ${fmt(j.tot)}`)).catch(e=>G.toast(raErr(e)));
+ const ev=f.ev;ev.d.me=(ev.d.me||0)+dmg;ev.n.me=S.name;save();G.toast(`👹 ضربت الغول ${fmt(dmg)} — مجموعك ${fmt(ev.d.me)}`);return Promise.resolve()}
 /* جوائز الصيد حسب الترتيب (العتاد بعدين) */
 function bearRw(n){return n===1?{food:300000,wood:300000,stone:150000,gold:80000,sp_g480:3,sp_t480:2,gem:500}:n<=3?{food:200000,wood:200000,stone:100000,gold:50000,sp_g480:2,sp_t480:1,gem:300}:n<=10?{food:120000,wood:120000,stone:60000,gold:30000,sp_g60:5,gem:150}:{food:60000,wood:60000,stone:30000,gold:15000,sp_g60:2,gem:50}}
 /* جوائز قصر الملوك: حسب ترتيب المساهمة بالحرب + صندوق للتحالف الفائز (مرة وحدة لكل أسبوع) */
@@ -1600,10 +1600,10 @@ function palClaim(wk,R,msg,i){S.palC=S.palC||{};if(S.palC[wk])return false;S.pal
  evGive(R);G.toast(msg);try{chOpen(i,R)}catch(e){}return true}
 function bearClaim(){const A=S&&S.ally,T=A&&A.terr;if(!T||!T.traps)return;const now=Date.now(),me=bearMe();S.bearC=S.bearC||{};
  for(const f of T.traps){const ev=f.ev;if(!ev||now<ev.e+150e3||S.bearC[ev.s])continue;S.bearC[ev.s]=1;const L=bearRank(ev),n=L.findIndex(x=>x.u===me)+1;if(!n){save();continue}
-  const R=bearRw(n);evGive(R);G.toast(`🐻 خلص صيد الدب — ترتيبك #${n} من ${L.length}`);try{chOpen(n<=3?2:n<=10?1:0,R)}catch(e){}}
+  const R=bearRw(n);evGive(R);G.toast(`👹 خلص صيد الغول — ترتيبك #${n} من ${L.length}`);try{chOpen(n<=3?2:n<=10?1:0,R)}catch(e){}}
  const ks=Object.keys(S.bearC);if(ks.length>20)for(const k of ks.slice(0,ks.length-20))delete S.bearC[k]}
 const ttlS=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),q=t%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(q).padStart(2,'0')}`};
-const trapSt=f=>{const now=Date.now();if(f.st!=='done')return {k:'bld',tx:'ينبني · باقي '+ttlS(f.end-now)};if(f.ev&&now<f.ev.e)return {k:'on',tx:'🐻 الصيد شغّال · باقي '+ttlS(f.ev.e-now)};if((f.cd||0)>now)return {k:'cd',tx:'يرتاح: '+ttlS(f.cd-now)};return {k:'ok',tx:'متاح'}};
+const trapSt=f=>{const now=Date.now();if(f.st!=='done')return {k:'bld',tx:'ينبني · باقي '+ttlS(f.end-now)};if(f.ev&&now<f.ev.e)return {k:'on',tx:'👹 الصيد شغّال · باقي '+ttlS(f.ev.e-now)};if((f.cd||0)>now)return {k:'cd',tx:'يرتاح: '+ttlS(f.cd-now)};return {k:'ok',tx:'متاح'}};
 /* شاشة مباني أرض التحالف (مثل رايز): تبويب مباني الأرض وتبويب المباني الخاصة */
 let LTAB='ter';
 function landHtml(row,ttl){const A=S.ally,T=A.terr||{},now=Date.now();
@@ -1613,8 +1613,8 @@ function landHtml(row,ttl){const A=S.ally,T=A.terr||{},now=Date.now();
  let h=`<div class="gtabs"><button class="${LTAB==='ter'?'on':''}" data-a="ltab" data-v="ter">مباني الأرض</button><button class="${LTAB==='sp'?'on':''}" data-a="ltab" data-v="sp">المباني الخاصة</button></div>`;
  if(!T.fort)return h+card('al_fort.webp?v=2','🏰 حصن التحالف',null,'<span>ما عندكم حصن للحين — افتح الخريطة واضغط أرض فاضية قريبة منك</span>',aBoss()?put:'')+`<p class="anote">الحصن يعطيكم أرض حوله، وبعدها تبنون رايات ومباني خاصة. داخل الأرض: الجمع أسرع ٢٥٪ والهجوم أقوى ٥٪.</p>`;
  const ready=T.fort.st==='done'&&aBoss();
- if(LTAB==='sp'){const tr=T.traps||[],F=T.farm,TI='al_trap.webp?v=2';
-  h+=`<div class="lhead"><b>🐻 مباني الأحداث</b><span>المبنية ${tr.length}/2</span></div>`;
+ if(LTAB==='sp'){const tr=T.traps||[],F=T.farm,TI='al_trap.webp?v=3';
+  h+=`<div class="lhead"><b>👹 مباني الأحداث</b><span>المبنية ${tr.length}/2</span></div>`;
   h+=tr.map((f,i)=>{const q=trapSt(f),L=f.ev?bearRank(f.ev):[];return card(TI,`فخ الصيد ${i+1}`,f,`<em class="${q.k==='cd'?'lcd':q.k==='on'?'lon':q.k==='bld'?'lbd':'lav'}">${q.tx}</em>${L.length?`<span>🥇 ${escA(L[0].nm)} · ${fmt(L[0].d)}</span>`:''}`,go(f))}).join('');
   if(tr.length<2)h+=card(TI,'فخ الصيد',null,`<span>تقدر تبني: ${2-tr.length}</span><span>كل يومين صيد دب ٣٠ دقيقة، والجوائز حسب الضرر</span>`,ready?put:'');
   h+=`<div class="lhead"><b>⛏️ نقطة جمع التحالف</b><span>المبنية ${F?1:0}/1</span></div>`;
@@ -1825,7 +1825,7 @@ const raDB=()=>{try{return window.firebase&&firebase.firestore()}catch(e){return
 const raMode=a=>a.mode||(a.open?'open':'req');
 const raCond=a=>{const m=raMode(a);return m==='open'?'🔓 مفتوح للكل':m==='req'?'🔐 بطلب وموافقة':'📋 بشروط: '+[a.mlv?'قاعة '+a.mlv+'+':'',a.mpw?'قوة '+fmt(a.mpw)+'+':''].filter(Boolean).join(' · ')};
 const raRk=r=>({5:'R5 · القائد',4:'R4 · نائب',3:'R3 · ضابط',2:'R2 · عضو',1:'R1 · عضو جديد'})[r|0]||'R1 · عضو';
-const RA_ERR={not_mem:'هذا اللاعب مو في تحالفك',cap:'تعديت سعة الإرسال',cap50:'أقصى دعم ٥٠ ألف بالمرة',slow:'أرسلت تجار كثير، انتظر شوي وجرب',in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف',cond:'ما تنطبق عليك شروط التحالف',no_inv:'الدعوة انتهت',t_has:'عندكم حصن من قبل',t_fort:'لازم الحصن يكتمل أول',t_cap:'وصلت حد الرايات',t_ar:'موارد التحالف ما تكفي',t_near:'قريب مرة من الحصن أو راية',t_far:'الراية لازم تكون لاصقة بأرض التحالف',t_farm:'عندكم مزرعة تحالف من قبل',t_out:'لازم يكون داخل أرض التحالف',t_farm:'عندكم نقطة جمع من قبل',t_trap:'عندكم فخين (الحد الأقصى)',b_cd:'الفخ يرتاح للحين',b_off:'صيد الدب مو شغّال الحين',bad:'صار خطأ، جرّب مرة ثانية',in_ally_t:'اللاعب داخل تحالف',not_found:'السيرفر ما تحدّث للحين، جرّب بعد دقايق'};
+const RA_ERR={not_mem:'هذا اللاعب مو في تحالفك',cap:'تعديت سعة الإرسال',cap50:'أقصى دعم ٥٠ ألف بالمرة',slow:'أرسلت تجار كثير، انتظر شوي وجرب',in_ally:'أنت داخل تحالف من قبل',name_taken:'اسم التحالف مستخدم',tag_taken:'رمز التحالف مستخدم',full:'التحالف ممتلي',no_ally:'التحالف مو موجود',rank:'رتبتك ما تسمح',busy:'صار ضغط، جرّب مرة ثانية',no_req:'الطلب انلغى',auth:'سجّل دخول أول',self:'ما تقدر على نفسك',no_mem:'اللاعب مو بالتحالف',cond:'ما تنطبق عليك شروط التحالف',no_inv:'الدعوة انتهت',t_has:'عندكم حصن من قبل',t_fort:'لازم الحصن يكتمل أول',t_cap:'وصلت حد الرايات',t_ar:'موارد التحالف ما تكفي',t_near:'قريب مرة من الحصن أو راية',t_far:'الراية لازم تكون لاصقة بأرض التحالف',t_farm:'عندكم مزرعة تحالف من قبل',t_out:'لازم يكون داخل أرض التحالف',t_farm:'عندكم نقطة جمع من قبل',t_trap:'عندكم فخين (الحد الأقصى)',b_cd:'الفخ يرتاح للحين',b_off:'صيد الغول مو شغّال الحين',bad:'صار خطأ، جرّب مرة ثانية',in_ally_t:'اللاعب داخل تحالف',not_found:'السيرفر ما تحدّث للحين، جرّب بعد دقايق'};
 const raErr=e=>RA_ERR[e&&e.message]||('صار خطأ: '+((e&&e.message)||e));
 async function raSrv(op,body){const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u)throw new Error('auth');const t=await u.getIdToken();
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const r=await fetch(RA_SRV+'/aly/'+op,{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})}).finally(()=>clearTimeout(tm));const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
