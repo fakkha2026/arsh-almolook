@@ -254,7 +254,7 @@ function heavySnow(c,s){const im=img('g_hv.webp?v=1');if(!ready(im))return;if(!H
  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(HSC,0,0);c.restore()}
 
 /* فقاعة حماية قلعة الظلام (مؤقتة لين يجي تصميمك) */
-function palDome(X,Y,w){if(!(w>1)||w>W*6)return;const t=performance.now()/1000,R=w*.6,ry=R*.42,H=R*.95;ctx.save();
+function palDome(X,Y,w){if(!(w>1)||w>W*6)return;{const im=img('pal_dome.webp?v=1');if(ready(im)){const cw=256,ch=195,fr=Math.floor(performance.now()/110)%36,k=w*1.2/218.5;ctx.save();ctx.globalAlpha=.9;ctx.drawImage(im,(fr%6)*cw,Math.floor(fr/6)*ch,cw,ch,X-128*k,Y-131.6*k,cw*k,ch*k);ctx.restore();need=true;return}}const t=performance.now()/1000,R=w*.6,ry=R*.42,H=R*.95;ctx.save();
  ctx.beginPath();ctx.ellipse(X,Y,R,ry,0,0,Math.PI);ctx.ellipse(X,Y,R,H,0,Math.PI,0,false);ctx.closePath();
  const g=ctx.createRadialGradient(X,Y-H*.35,R*.1,X,Y-H*.2,R*1.05);g.addColorStop(0,'rgba(90,170,255,.10)');g.addColorStop(.7,'rgba(60,140,255,.28)');g.addColorStop(1,'rgba(150,210,255,.6)');ctx.fillStyle=g;ctx.fill();
  ctx.lineWidth=Math.max(2,R*.02);ctx.strokeStyle='rgba(190,230,255,.85)';ctx.shadowColor='#4fb0ff';ctx.shadowBlur=R*.08;ctx.stroke();ctx.shadowBlur=0;
