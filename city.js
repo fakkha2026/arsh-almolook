@@ -154,11 +154,11 @@ function art(t,lv,civRoof,bb){
   return {W,H:H2,svg:`<svg width="${W}" height="${H2}" viewBox="0 0 ${W} ${H2}" style="position:absolute;left:0;top:0;overflow:visible"><defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="512" height="512" patternTransform="matrix(${TW/2*k} ${TH/2*k} ${-TW/2*k} ${TH/2*k} ${ox} ${oy})"><image href="${d.flr}" width="512" height="512"/></pattern></defs><polygon points="${-.5},${cy2} ${W/2},${cy2-F/2-.5} ${W+.5},${cy2} ${W/2},${cy2+F/2+.5}" fill="url(#${id})"/></svg>`}}
  if(t==='road'){const H2=4+F,cy2=4+F/2;return {W,H:H2,svg:`<svg width="${W}" height="${H2}" viewBox="0 0 ${W} ${H2}" style="position:absolute;left:0;top:0;overflow:visible"><defs><pattern id="rdp" patternUnits="userSpaceOnUse" width="170" height="170"><image href="road2.webp" width="170" height="170"/></pattern></defs><polygon points="${-1},${cy2} ${W/2},${cy2-F/2-1} ${W+1},${cy2} ${W/2},${cy2+F/2+1}" fill="url(#rdp)"/></svg>`}}
  if(t==='th'&&false&&skinOn()){const sk=skinOn(),iw=W*1.05,ih=iw*sk.ar;return {W,H:Math.max(ih,F),img:1,src:sk.src,iw,ih,svg:`<img src="${sk.src}" alt="" style="width:${iw}px;left:${(W-iw)/2}px">`}}
- if(t==='th'){const st=lv>=20?3:lv>=10?2:1,ar=[245/265,769/900,772/900][st-1],src=`th_u${st}.webp`,iw=W*1.08,ih=iw*ar;return {W,H:Math.max(ih,F),img:1,src,iw,ih,svg:flagHtml(src,iw,(W-iw)/2,ih)||`<img src="${src}" alt="" style="width:${iw}px;left:${(W-iw)/2}px">`}}
+ if(t==='th'){const st=lv>=20?3:lv>=10?2:1,ar=[245/265,769/900,772/900][st-1],src=NSRC(`th_u${st}.webp`),iw=W*1.08,ih=iw*ar;return {W,H:Math.max(ih,F),img:1,src,iw,ih,svg:flagHtml(src,iw,(W-iw)/2,ih)||`<img src="${src}" alt="" style="width:${iw}px;left:${(W-iw)/2}px">`}}
  if(t==='th_old'){const st=lv>=20?3:lv>=10?2:1,CT={fr:[807,788,709],vk:[710,822,827],mn:[538,571,595],es:[722,796,802],ar:[561,631,715]}[civ.id],A=CT?{src:`b_th_${civ.id}${st}.webp`,ar:CT[st-1]/800,k:1.02}:{src:`b_th${st}.webp`,ar:[574,622,665][st-1]/640,k:1.02},iw=W*A.k,ih=iw*A.ar;return {W,H:Math.max(ih,F),img:1,src:A.src,iw,ih,svg:`<img src="${A.src}" alt="" style="width:${iw}px;left:${(W-iw)/2}px">${FTN[A.src]?`<div class="ftw" style="width:${iw}px;height:${ih}px;left:${(W-iw)/2}px">${FTN[A.src].map(([x,y,k])=>`<i class="ftn" style="left:${x}%;top:${y}%;--k:${k}"></i>`).join('')}</div>`:''}`}}
- const sk=t==='statue'?'st_'+civ.id:t;if(STG[sk]){const st=lv>=20?3:lv>=10?2:1,ar=STG[sk][st-1]/800,iw=W*1.02,ih=iw*ar;return {W,H:Math.max(ih,F),img:1,src:`b_${sk}${st}.webp`,iw,ih,svg:flagHtml(`b_${sk}${st}.webp`,iw,(W-iw)/2,ih)||`<img src="b_${sk}${st}.webp" alt="" style="width:${iw}px;left:${(W-iw)/2}px">`}}
+ const sk=t==='statue'?'st_'+civ.id:t;if(STG[sk]){const st=lv>=20?3:lv>=10?2:1,ar=STG[sk][st-1]/800,iw=W*1.02,ih=iw*ar,bs=NSRC(`b_${sk}${st}.webp`);return {W,H:Math.max(ih,F),img:1,src:bs,iw,ih,svg:flagHtml(bs,iw,(W-iw)/2,ih)||`<img src="${bs}" alt="" style="width:${iw}px;left:${(W-iw)/2}px">`}}
  if(t==='palm'){const PV=[[287,520],[311,520],[360,443]],v=PV[palmV],iw=W*(palmV===2?1.7:1.45),ih=iw*v[1]/v[0];return {W,H:Math.max(ih,F),img:1,src:`palm${palmV+1}.webp`,iw,ih,svg:`<img src="palm${palmV+1}.webp" alt="" style="width:${iw}px;left:${(W-iw)/2}px">`}}
- if(ART.blds[t]){const A=ART.blds[t],iw=W*(A.k||1),ih=iw*A.ar;return {W,H:Math.max(ih,F),img:1,src:A.src,iw,ih,svg:`<img src="${A.src}" alt="" style="width:${iw}px;left:${(W-iw)/2}px">`}}
+ if(ART.blds[t]){const A=ART.blds[t],iw=W*(A.k||1),ih=iw*A.ar,as=/^d_/.test(A.src)?NSRC(A.src):A.src;return {W,H:Math.max(ih,F),img:1,src:as,iw,ih,svg:`<img src="${as}" alt="" style="width:${iw}px;left:${(W-iw)/2}px">`}}
  let s=`<polygon points="${cx-a*.96},${cy} ${cx},${cy-b*.96} ${cx+a*.96},${cy} ${cx},${cy+b*.96}" fill="#c8a978" opacity=".9"/>`;
  const R=civRoof;
  if(t==='farm'){
@@ -204,6 +204,8 @@ function groundTex(){
 }
 /* ١٤ ديسمبر: المدينة بالطول (المطوّر) بنفس شكل الخريطة الليلية — أرض عشب بثلج خفيف + إضاءة ليل كحلية + أشجار وشجيرات ثلجية */
 const CTL=()=>document.documentElement.classList.contains('tall');
+/* نسخ الليل من تصاميمه (n_ قبل اسم الصورة) */
+const NSRC=src=>CTL()?'n_'+src.replace(/\?v=\d+/,''):src;
 const STR={0:['sn_cl.webp',436/520,1.9,.92],1:['sn_t1.webp',314/520,1.7,.92],2:['sn_t2.webp',330/520,1.4,.92],7:['sn_b1.webp',301/287,.64,.92],8:['sn_b2.webp',325/273,.61,.92],9:['sn_r3.webp',223/153,.47,.92]};
 function ground(){
  const P=(i,j)=>`${X(i,j)},${Y(i,j)}`;
