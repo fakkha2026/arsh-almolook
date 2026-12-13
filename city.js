@@ -705,6 +705,8 @@ function hXpTo(k,mx){let t=0;for(let l=1;l<mx;l++)t+=hXpNeed(l);return t}
 const hPow=k=>{const st=hLv(k),L=hLvl(k).l;return Math.round(st*4200+L*L*38+L*900)};
 let hSel=null,hTab='info',hGrid=1,hSort='pw';
 /* ١٣ ديسمبر: صفحة القادة مثل وايت آوت — بطاقات صغيرة جنب بعض، تضغط وحدة يفتح القائد */
+/* صور البطاقات الموحّدة (نفس مكان الوجه وحجمه) — أي قائد جديد نسوي له hc_ */
+const HCARD=['ar','batu','joan','bjorn','fr','es','mn','vk','roland','diego','ramon','subutai','othman'];
 const HRAR={'أسطوري':'lg','ملحمي':'ep','نادر':'rr'};
 const HTYP={cav:'at_atk_cav',inf:'at_atk_inf',arc:'at_atk_arc',sie:'at_atk_sie'};
 function heroGrid(){const W=$('cwin'),G0=W.querySelector('.hgrid'),gsc=G0?G0.scrollTop:0;
@@ -713,7 +715,7 @@ function heroGrid(){const W=$('cwin'),G0=W.querySelector('.hgrid'),gsc=G0?G0.scr
  const key={pw:k=>hPow(k),lv:k=>hLvl(k).l*10+hLv(k),st:k=>hLv(k)*1000+hLvl(k).l}[hSort]||(k=>hPow(k));
  const ks=Object.keys(HEROES),O=ks.filter(own).sort((a,b)=>key(b)-key(a)),L=ks.filter(k=>!own(k));
  const card=k=>{const H=HEROES[k],o=own(k),sl=o?hLv(k):0,ty=HTYP[(HD[k]&&HD[k].sk[0][0])]||'at_army';
-  return `<button class="hgc ${HRAR[H.rar]||'lg'} ${o?'':'lk'}" data-hg="${k}" aria-label="${H.nm}"><img class="hgi" src="lead_${k}.webp" alt="" loading="lazy"><img class="hgt" src="${ty}.webp" alt="">${TM.includes(k)?'<i class="hgw">⚔</i>':''}${canUp(k)?'<i class="hgd"></i>':''}<div class="hgb">${o?`<b>المستوى <span>${hLvl(k).l}</span></b><span class="hgs">${'<i class="on">★</i>'.repeat(sl)}${'<i>★</i>'.repeat(5-sl)}</span>`:`<b class="hgl"><img class="tic lk" src="ic_lock.webp" alt=""> مقفل</b>`}</div><em class="hgn">${H.nm}</em></button>`};
+  return `<button class="hgc ${HRAR[H.rar]||'lg'} ${o?'':'lk'}" data-hg="${k}" aria-label="${H.nm}"><img class="hgi" src="${HCARD.includes(k)?`hc_${k}.webp`:`lead_${k}.webp`}" alt="" loading="lazy"><img class="hgt" src="${ty}.webp" alt="">${TM.includes(k)?'<i class="hgw">⚔</i>':''}${canUp(k)?'<i class="hgd"></i>':''}<div class="hgb">${o?`<b>المستوى <span>${hLvl(k).l}</span></b><span class="hgs">${'<i class="on">★</i>'.repeat(sl)}${'<i>★</i>'.repeat(5-sl)}</span>`:`<b class="hgl"><img class="tic lk" src="ic_lock.webp" alt=""> مقفل</b>`}</div><em class="hgn">${H.nm}</em></button>`};
  W.innerHTML=`<div class="abox hbox hgbox" role="dialog" aria-label="القادة"><div class="ahead"><span class="gsp"></span><b>القادة</b><select class="hgsort" id="hgSort" aria-label="الترتيب"><option value="pw" ${hSort==='pw'?'selected':''}>القوة</option><option value="lv" ${hSort==='lv'?'selected':''}>المستوى</option><option value="st" ${hSort==='st'?'selected':''}>النجوم</option></select><button class="ax" aria-label="إغلاق">✕</button></div>
  <div class="hgrid">${[...O,...L].map(card).join('')}</div>
  <div class="hgfoot"><span>عندك <b>${O.length}</b> من ${ks.length} قائد</span><button class="abt big" id="hgTav">تجنيد قائد</button></div></div>`;

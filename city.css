@@ -1205,3 +1205,4 @@ span.tic.big>img{width:80px!important;height:80px!important}
 .hgrid{flex:1 1 0;min-height:0}
 .hgi{width:175%;top:2%}
 .hbox.hgbox .hgrid{max-height:none!important}
+.hgi{left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important;object-fit:cover;object-position:top center}
