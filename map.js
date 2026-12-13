@@ -961,7 +961,7 @@ function bubble(x,y,r){const g=ctx.createRadialGradient(x,y,r*.6,x,y,r);g.addCol
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;ctx.stroke();
  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,r,r*.35,0,0,7);ctx.stroke()}
 /* صورة القائد في دائرة ذهبية فوق جيشه (مثل رايز) */
-const HFACE={joan:[.5,.17,.16],roland:[.5,.15,.16],diego:[.48,.16,.17],ramon:[.5,.1,.15],batu:[.5,.12,.16],subutai:[.5,.12,.16],othman:[.5,.1,.15],bjorn:[.5,.14,.18],fr:[.5,.3,.3],es:[.5,.3,.3],mn:[.5,.3,.3],ar:[.5,.3,.3],vk:[.5,.3,.3]};
+const HFACE={joan:[.5,.17,.16],roland:[.5,.15,.16],diego:[.48,.16,.17],ramon:[.5,.1,.15],batu:[.5,.12,.16],subutai:[.5,.12,.16],othman:[.5,.1,.15],bjorn:[.5,.14,.18],fr:[.5,.3,.3],es:[.5,.3,.3],mn:[.5,.3,.3],ar:[.5,.3,.3],vk:[.5,.3,.3],khawla:[.576,.091,.114],lagertha:[.437,.102,.147],khutulun:[.61,.144,.145],isabella:[.583,.113,.128]};
 function hBadge(x,y,h){const im=img(`lead_${h}.webp`),r=22;ctx.save();ctx.beginPath();ctx.arc(x,y,r+4,0,7);ctx.fillStyle='#8a5a12';ctx.fill();ctx.beginPath();ctx.arc(x,y,r+2,0,7);ctx.fillStyle='#ffd54a';ctx.fill();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle='#1d3f72';ctx.fill();ctx.clip();
  if(ready(im)){const [cx,cy,f]=HFACE[h]||[.5,.25,.3],sw=im.width*f*2,sx=im.width*cx-sw/2,sy=Math.max(0,im.height*cy-sw/2);ctx.drawImage(im,sx,sy,sw,sw,x-r,y-r,r*2,r*2)}ctx.restore()}
 function plate(x,y,t,col,l,k){ctx.save();ctx.font=`700 ${Math.round(15*k+2)}px Cairo,sans-serif`;ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';

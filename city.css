@@ -250,8 +250,8 @@
 .hsk2{font-size:12px;margin:0;min-height:32px}.hcp,.hsh,.hlk,.hmx{font-size:12px;margin:0}.hcp b{color:#9fe0ff}.hmx{color:#ffd54a;font-weight:800}
 .hcd .bt{min-height:40px;font-size:14px}
 
-.hcd .hpic img.full,.hpic img[src*='lead_joan'],.hpic img[src*='lead_roland'],.hpic img[src*='lead_diego'],.hpic img[src*='lead_ramon'],.hpic img[src*='lead_batu'],.hpic img[src*='lead_subutai'],.hpic img[src*='lead_othman'],.hpic img[src*='lead_bjorn']{object-fit:contain!important;object-position:50% 100%!important}
-.hl img[src*='lead_joan'],.hl img[src*='lead_roland'],.hl img[src*='lead_diego'],.hl img[src*='lead_ramon'],.hl img[src*='lead_batu'],.hl img[src*='lead_subutai'],.hl img[src*='lead_othman'],.hl img[src*='lead_bjorn']{max-height:calc(78*var(--vh))}
+.hcd .hpic img.full,.hpic img[src*='lead_joan'],.hpic img[src*='lead_roland'],.hpic img[src*='lead_diego'],.hpic img[src*='lead_ramon'],.hpic img[src*='lead_batu'],.hpic img[src*='lead_subutai'],.hpic img[src*='lead_othman'],.hpic img[src*='lead_bjorn'],.hpic img[src*='lead_khawla'],.hpic img[src*='lead_lagertha'],.hpic img[src*='lead_khutulun'],.hpic img[src*='lead_isabella']{object-fit:contain!important;object-position:50% 100%!important}
+.hl img[src*='lead_joan'],.hl img[src*='lead_roland'],.hl img[src*='lead_diego'],.hl img[src*='lead_ramon'],.hl img[src*='lead_batu'],.hl img[src*='lead_subutai'],.hl img[src*='lead_othman'],.hl img[src*='lead_bjorn'],.hl img[src*='lead_khawla'],.hl img[src*='lead_lagertha'],.hl img[src*='lead_khutulun'],.hl img[src*='lead_isabella']{max-height:calc(78*var(--vh))}
 
 .fab.sm{width:58px;height:58px}
 .fab.qst{left:25px;bottom:calc(118px + var(--sb))}
@@ -279,7 +279,7 @@
 .qbt.off{background-image:url(q_btn_off.webp);color:#555;text-shadow:0 1px 0 #ddd}
 /* بطاقة القائد من الصندوق: الصورة كاملة داخل مكانها (الرأس ما ينقص) */
 .hl{min-height:0;overflow:visible}
-.hl img,.hl img[src*='lead_joan'],.hl img[src*='lead_roland'],.hl img[src*='lead_diego'],.hl img[src*='lead_ramon'],.hl img[src*='lead_batu'],.hl img[src*='lead_subutai'],.hl img[src*='lead_othman'],.hl img[src*='lead_bjorn']{max-height:100%!important;max-width:100%;height:auto;object-fit:contain}
+.hl img,.hl img[src*='lead_joan'],.hl img[src*='lead_roland'],.hl img[src*='lead_diego'],.hl img[src*='lead_ramon'],.hl img[src*='lead_batu'],.hl img[src*='lead_subutai'],.hl img[src*='lead_othman'],.hl img[src*='lead_bjorn'],.hl img[src*='lead_khawla'],.hl img[src*='lead_lagertha'],.hl img[src*='lead_khutulun'],.hl img[src*='lead_isabella']{max-height:100%!important;max-width:100%;height:auto;object-fit:contain}
 @media (max-aspect-ratio:1/1){.hin{padding-top:max(10px,var(--st))}.hl{height:calc(50*var(--vh))}}
 
 .gbtns{display:flex;gap:6px;width:100%;justify-content:center}.gbtns .bt{flex:1;min-width:0;padding-inline:4px;font-size:14px}.gbtns .bt small .ic{width:18px;height:18px;vertical-align:middle}

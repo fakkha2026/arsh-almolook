@@ -671,7 +671,11 @@ const HEROES={
  batu:{nm:'باتو خان',civ:'mn',rar:'أسطوري',st:5,tag:'سيد الرماة',bio:'حفيد الخانات، سهام رماته تغطي السماء.'},
  subutai:{nm:'سوبوتاي',civ:'mn',rar:'أسطوري',st:5,tag:'ذئب السهوب',bio:'خيّال لا يتعب، يغير على الأعداء ويرجع محمّل بالغنائم.'},
  othman:{nm:'عثمان',civ:'ar',rar:'أسطوري',st:5,tag:'صقر الصحراء',bio:'رامي من قلب الصحراء، سهامه ما تخطي ويرجع دايم بالغنائم.'},
- bjorn:{nm:'بيورن الحديدي',civ:'vk',rar:'أسطوري',st:5,tag:'محطم الأسوار',bio:'محارب من الشمال، مجانيقه تهد الحصون والبرابرة يهربون منه.'}
+ bjorn:{nm:'بيورن الحديدي',civ:'vk',rar:'أسطوري',st:5,tag:'محطم الأسوار',bio:'محارب من الشمال، مجانيقه تهد الحصون والبرابرة يهربون منه.'},
+ khawla:{nm:'خولة بنت الأزور',civ:'ar',rar:'أسطوري',st:5,tag:'الفارسة الملثّمة',bio:'فارسة ملثّمة تقتحم صفوف الأعداء بسيفها، والمشاة يتبعونها بلا خوف.'},
+ lagertha:{nm:'لاغيرثا',civ:'vk',rar:'أسطوري',st:5,tag:'درع الشمال',bio:'محاربة الدروع الأولى في الشمال، فأسها سريع وترسها ما ينكسر.'},
+ khutulun:{nm:'خوتولون',civ:'mn',rar:'أسطوري',st:5,tag:'أميرة السهوب',bio:'أميرة ما غلبها أحد، تجمع بين سرعة الخيل ودقة السهام.'},
+ isabella:{nm:'إيزابيلا',civ:'es',rar:'أسطوري',st:5,tag:'ملكة قشتالة',bio:'ملكة تقود فرسانها بنفسها، وتحت رايتها تتوحد الممالك.'}
 };
 /* ===== تطوير القادة: ٥ مستويات، السعة تبدأ ١٠ آلاف وتوصل لحد كل قائد، والمهارة تقوى ===== */
 const HD={fr:{cap:350000,sk:[['cav',.10,.30]],t:l=>`قوة الفرسان +${l.cav}٪`},
@@ -686,9 +690,13 @@ const HD={fr:{cap:350000,sk:[['cav',.10,.30]],t:l=>`قوة الفرسان +${l.c
  batu:{cap:320000,sk:[['arc',.12,.35]],t:l=>`قوة الرماة +${l.arc}٪`},
  subutai:{cap:300000,sk:[['cav',.08,.25],['lt',.10,.25]],t:l=>`قوة الفرسان +${l.cav}٪ · الغنائم +${l.lt}٪`},
  othman:{cap:280000,sk:[['arc',.08,.25],['lt',.10,.25]],t:l=>`قوة الرماة +${l.arc}٪ · الغنائم +${l.lt}٪`},
- bjorn:{cap:240000,sk:[['sie',.10,.30],['bar',.10,.30]],t:l=>`قوة المجانيق +${l.sie}٪ · ضد البرابرة +${l.bar}٪`}};
+ bjorn:{cap:240000,sk:[['sie',.10,.30],['bar',.10,.30]],t:l=>`قوة المجانيق +${l.sie}٪ · ضد البرابرة +${l.bar}٪`},
+ khawla:{cap:300000,sk:[['inf',.10,.30]],t:l=>`قوة المشاة +${l.inf}٪`},
+ lagertha:{cap:280000,sk:[['inf',.08,.25],['wd',.08,.20]],t:l=>`قوة المشاة +${l.inf}٪ · الجرحى أقل ${l.wd}٪`},
+ khutulun:{cap:300000,sk:[['cav',.08,.25],['arc',.08,.25]],t:l=>`قوة الفرسان +${l.cav}٪ · قوة الرماة +${l.arc}٪`},
+ isabella:{cap:350000,sk:[['cav',.10,.30]],t:l=>`قوة الفرسان +${l.cav}٪`}};
 /* القادة اللي يطلعون من الصندوق الذهبي (قائد حضارتك هو الأساسي) */
-const NEWH=['joan','roland','diego','ramon','batu','subutai','othman','bjorn'];
+const NEWH=['joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun','isabella'];
 function team(){S.team=(S.team||[]).filter(k=>S.heroes.includes(k)&&HEROES[k]);if(!S.team.length&&S.heroes.includes(civ.id))S.team=[civ.id];return S.team}
 const HCAPF=[0,.15,.35,.6,1],HUP=[[10,30000],[20,90000],[40,250000],[80,600000]];
 const hLv=k=>Math.min(5,Math.max(1,(S.hlv||{})[k]||1));
@@ -706,7 +714,7 @@ const hPow=k=>{const st=hLv(k),L=hLvl(k).l;return Math.round(st*4200+L*L*38+L*90
 let hSel=null,hTab='info',hGrid=1,hSort='pw';
 /* ١٣ ديسمبر: صفحة القادة مثل وايت آوت — بطاقات صغيرة جنب بعض، تضغط وحدة يفتح القائد */
 /* صور البطاقات الموحّدة (نفس مكان الوجه وحجمه) — أي قائد جديد نسوي له hc_ */
-const HCARD=['ar','batu','joan','bjorn','fr','es','mn','vk','roland','diego','ramon','subutai','othman'];
+const HCARD=['ar','batu','joan','bjorn','fr','es','mn','vk','roland','diego','ramon','subutai','othman','khawla','lagertha','khutulun','isabella'];
 const HRAR={'أسطوري':'lg','ملحمي':'ep','نادر':'rr'};
 const HTYP={cav:'at_atk_cav',inf:'at_atk_inf',arc:'at_atk_arc',sie:'at_atk_sie'};
 function heroGrid(){const W=$('cwin'),G0=W.querySelector('.hgrid'),gsc=G0?G0.scrollTop:0;

@@ -135,8 +135,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="city.css?v=1795993000">
-<link rel="stylesheet" href="map.css?v=1795922000">
+<link rel="stylesheet" href="city.css?v=1795995000">
+<link rel="stylesheet" href="map.css?v=1795995000">
 <script>(function(){/* تثبيت الشاشة: ما تقرّب لما تكتب، وترجع مكانها بعد الكيبورد */
 var fix=function(){setTimeout(function(){window.scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0},60)};
 document.addEventListener('focusout',function(e){if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))fix()});
@@ -231,7 +231,7 @@ document.addEventListener('pointercancel',()=>{d=null},true);
 document.addEventListener('pointerup',e=>{if(!d||e.pointerId!==d.id)return;const t=d.t,m=Math.hypot(e.clientX-d.x,e.clientY-d.y);d=null;if(m>10||!t.isConnected)return;const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||!t.contains(el))return;skipT=performance.now();t.click()},true);
 document.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-skipT<700){e.stopImmediatePropagation();e.preventDefault()}},true);
 /* تحميل صور النوافذ مسبقاً عشان تفتح فوراً */
-addEventListener('load',()=>setTimeout(()=>{const H=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn'],L=[];for(const k of H)L.push('lf_'+k+'.webp','lead_'+k+'.webp');for(const k of ['bag','book','food','wood','stone','gold','spg','spb','spt','spr','sph'])L.push('it_'+k+'.webp');for(const k of ['fr','es','mn','ar','vk'])L.push('ban_'+k+'.webp');let i=0;const nx=()=>{if(i>=L.length)return;const im=new Image();im.onload=im.onerror=nx;im.src=L[i++]};nx();nx();nx()},3000));
+addEventListener('load',()=>setTimeout(()=>{const H=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun','isabella'],L=[];for(const k of H)L.push('lf_'+k+'.webp','lead_'+k+'.webp');for(const k of ['bag','book','food','wood','stone','gold','spg','spb','spt','spr','sph'])L.push('it_'+k+'.webp');for(const k of ['fr','es','mn','ar','vk'])L.push('ban_'+k+'.webp');let i=0;const nx=()=>{if(i>=L.length)return;const im=new Image();im.onload=im.onerror=nx;im.src=L[i++]};nx();nx();nx()},3000));
 })();
 </script>
 <script src="fb.js?v=10125"></script>
@@ -384,8 +384,8 @@ window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of documen
 }
 </script>
 <script src="kbd.js?v=1795954000"></script>
-<script src="city.js?v=1795994000"></script>
-<script src="map.js?v=1795990000"></script>
+<script src="city.js?v=1795995000"></script>
+<script src="map.js?v=1795995000"></script>
 <script>
 /* توحيد أحجام صور النوافذ بالكود نفسه (مو بس CSS) — عشان تطلع مضبوطة بكل الأجهزة حتى القديمة */
 (function(){
