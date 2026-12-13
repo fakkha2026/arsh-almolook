@@ -43,6 +43,8 @@ window.CloudSave=(function(){
    user=await new Promise(res=>{const u=auth.onAuthStateChanged(x=>{u();res(x)})});
    for(let tr=0;!user&&tr<20;tr++){try{user=(await auth.signInAnonymously()).user}catch(e){await sleep(Math.min(15000,2000*(tr+1)))}}
    if(!user)return;
+   /* الواجهة بالطول: تجربة لحساب المطوّر بس */
+   try{const tw=user.uid===ADMIN,th=localStorage.getItem('tallUI')==='1';if(tw!==th){if(tw)localStorage.setItem('tallUI','1');else localStorage.removeItem('tallUI');location.reload();return}}catch(_){}
    const r=db.collection('users').doc(user.uid);
    /* نقل حساب قديم (رابط فيه ?xfer=الرمز) — مرة وحدة */
    let forceLocal=false;

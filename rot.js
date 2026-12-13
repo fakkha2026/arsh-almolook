@@ -17,12 +17,13 @@
  const gIH=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight');
  const nW=()=>gIW.get.call(window),nH=()=>gIH.get.call(window);
  const coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+ let TALL=false;try{TALL=localStorage.getItem('tallUI')==='1'}catch(e){}
  let on=false,rot=false,K=1,W=0,T=0,CW=0,CH=0,SB=0;
  /* نقيس الحواف الآمنة */
  const pr=D.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
  function inset(){if(!pr.isConnected)(D.body||R).appendChild(pr);const c=getComputedStyle(pr);return [parseFloat(c.paddingTop)||0,parseFloat(c.paddingBottom)||0]}
  function calc(){
-  const w=nW(),h=nH(),was=on+'|'+rot+'|'+K;rot=coarse&&h>w;
+  const w=nW(),h=nH(),was=on+'|'+rot+'|'+K;rot=coarse&&h>w&&!TALL;
   /* الجوال: نصغّر كل الواجهة شوي مثل رايز */
   K=coarse&&Math.min(w,h)<520?0.82:1;on=rot||K!==1;
   R.classList.toggle('rot',rot);R.classList.toggle('sc',on&&!rot);
