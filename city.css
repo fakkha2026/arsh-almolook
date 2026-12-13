@@ -1237,3 +1237,15 @@ html.tall #city .hud .rp .ic,html.tall #city .hud .rp svg,html.tall #city .hud .
 html.tall #city .hud .me{margin-top:38px}
 html.tall #city .cside{top:calc(50px + var(--st))}
 html.tall #city .hud .rp{justify-content:center;text-align:center}
+
+/* زر الجواهر وغيره: الأيقونة جنب الكلام مو فوقه */
+.abt.big{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.abt .ic{display:inline-block;width:22px;height:22px;flex:none}
+/* صورتك الشخصية */
+.ghex{position:relative}
+.ghi img{object-fit:cover}
+.avbtn{position:absolute;bottom:-4px;right:-4px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#5aa9ff,#2f6fd0);color:#fff;font-size:15px;display:grid;place-items:center;box-shadow:0 2px 4px #0007;z-index:3;padding:0}
+.avbtn.rs{right:auto;left:-4px;background:linear-gradient(#999,#555)}
+#cmeav{object-fit:cover}
+.chav img,.chpfa img{object-fit:cover}
+.avrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.avb2{border:1.5px solid #bfe0ff;border-radius:10px;padding:3px 10px;background:linear-gradient(#5aa9ff,#2f6fd0);color:#fff;font:800 13px Cairo,sans-serif;box-shadow:0 2px 0 #1a4c8c}.avb2.rs{background:linear-gradient(#8a8f99,#565b66);border-color:#ccc;box-shadow:0 2px 0 #333}
