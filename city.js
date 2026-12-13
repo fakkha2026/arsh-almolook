@@ -249,7 +249,7 @@ function trees(front){
  const ok=(i,j)=>{const x=X(i,j),y=Y(i,j);if(x<40||x>WW-40||y<120||y>WH-10)return false;
   if(i>-1.2&&i<N+.6&&j>-1.2&&j<N+.6)return false;if(Math.abs(j-GJ)<2.6&&i>N-2)return false;if(Math.hypot(i-N,j-GJ)<7)return false;if(Math.hypot(i-VI,j-VJ)<7.5)return false;return true};
  const RP=[[-251,-673],[252,-673],[809,-313],[814,154],[332,514],[-320,514],[-813,154],[-808,-291]],inP=(px,py)=>{let c=false;for(let a=0,b=RP.length-1;a<RP.length;b=a++){const [xa,ya]=RP[a],[xb,yb]=RP[b];if((ya>py)!==(yb>py)&&px<(xb-xa)*(py-ya)/(yb-ya)+xa)c=!c}return c},nearWall=(i,j,t)=>i>-9&&j>-9&&i<N+5&&j<N+5;
- const add=(i,j,t,sz)=>{if(!ok(i,j)||nearWall(i,j,t))return;if((i>N-1||j>N-1)!==front)return;L.push([i,j,t,sz])};
+ const add=(i,j,t,sz)=>{/* ١٣ ديسمبر بطلبه: نشيل البحيرات والصخور والصنوبر المتفرق عشان تصير الأرض أنعم */if(t===10||t===6||(t>=3&&t<=5))return;if(!ok(i,j)||nearWall(i,j,t))return;if((i>N-1||j>N-1)!==front)return;L.push([i,j,t,sz])};
  /* بساتين داخل القلعة */
  if(!front)for(const [a0,a1,b0,b1] of GROVES)for(let k=0;k<(a1-a0)*(b1-b0)*.9;k++){const i=a0+rnd()*(a1-a0),j=b0+rnd()*(b1-b0);if(inGrove(i,j)){const q=rnd();L.push([i,j,q<.7?0:q<.88?1:2,.8+rnd()*.35])}}
  /* أشجار متفرقة قريبة من السور */
