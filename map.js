@@ -165,7 +165,7 @@ function draw(){
  marches(L);scoutDraw(L);cartsDraw(L);
  L.sort((a,b)=>a.y-b.y);for(const d of L)d.f();
  if(s>=MID||(TL()&&s>=1.1))for(const f of labels)f();labels.length=0;
- if(TL())regLines();
+
  homeArrow();
  tpFxStep();tpFxDraw();
  if(TPG&&!TPFX){const [X,Y,k]=PJ(TPG.x,TPG.y);if(k>0){const r=Math.max(22,cam.s*5.5*k),t=performance.now()/450,col=TPG.ok?'47,220,106':'235,64,52';ctx.save();ctx.globalAlpha=.32+.1*Math.sin(t);ctx.fillStyle=`rgb(${col})`;ctx.beginPath();ctx.ellipse(X,Y,r,r*.55,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=3;ctx.setLineDash([9,6]);ctx.lineDashOffset=-t*8;ctx.stroke();ctx.restore();
@@ -205,7 +205,7 @@ function marksWin(){const el=$('mpop'),cx=Math.round(cam.x),cy=Math.round(cam.y)
   if(k==='go'){const o=L[i];closePop();if(o)flyTo(o.x,o.y,Math.max(cam.s,20))}
   if(k==='del'){L.splice(i,1);mksSave();need=true;marksWin()}}}
 /* شريط الموارد فوق */
-function mresUI(){const e=$('mres');if(!e||!TL())return;const R=window.City&&City.resNow?City.resNow():null;if(!R)return;const f=n=>{n=Math.floor(n||0);return n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':String(n)};
+function mresUI(){const e=$('mres');if(!e||!TL())return;const R=window.City&&City.resNow?City.resNow():null;if(!R)return;const f=n=>{n=Math.floor(n||0);if(n>=1e9){const U=['B','T','Qa','Qi','Sx'];let i=0;n/=1e9;while(n>=1000&&i<U.length-1){n/=1000;i++}return n.toFixed(1)+U[i]}return n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':String(n)};
  const h=[['rs_food','food'],['rs_wood','wood'],['rs_stone','stone'],['rs_gold','gold']].map(([i,k])=>`<span><img src="${i}.webp" alt="">${f(R[k])}</span>`).join('')+`<span class="gm"><img src="i_gem.webp" alt="">${f(R.gems)}</span>`;if(e.innerHTML!==h)e.innerHTML=h}
 /* خريطة العالم: كل الممالك */
 function worldWin(){let el=$('mworld');if(!el){el=document.createElement('div');el.id='mworld';$('map').appendChild(el)}

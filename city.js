@@ -5,7 +5,7 @@ const N=84,N0=66,TW=64,TH=37,M=3500;
 const OX=N*TW/2+M,OY=M,WW=N*TW+2*M,WH=N*TH+2*M;
 const X=(i,j)=>OX+(i-j)*TW/2,Y=(i,j)=>OY+(i+j)*TH/2;
 const $=id=>document.getElementById(id);
-const fmt=n=>{n=Math.floor(n);return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':n.toLocaleString('en')};
+const fmt=n=>{n=Math.floor(n);if(n>=1e9){const U=['B','T','Qa','Qi','Sx'];let i=0;n/=1e9;while(n>=1000&&i<U.length-1){n/=1000;i++}return n.toFixed(1)+U[i]}return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':n.toLocaleString('en')};
 const tfmt=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h,m,x].map(v=>String(v).padStart(2,'0')).join(':')};
 
 const IC={
