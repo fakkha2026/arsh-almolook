@@ -114,7 +114,7 @@ $('go').addEventListener('click',async()=>{
   const body={model:$('md').value.trim()||'gemini-omni-1.1-flash',input:[{type:'image',data:IMG.data,mime_type:IMG.mime},{type:'text',text:pr}],response_format:{type:'video',aspect_ratio:$('ar').value,resolution:$('rs').value}};
   const r=await fetch(API+'interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
   const txt=await r.text();let j;try{j=JSON.parse(txt)}catch(e){j=null}
-  if(!r.ok){const m=j&&j.error&&j.error.message||txt.slice(0,400);throw new Error('قوقل رفض الطلب ('+r.status+'):\n'+m)}
+  if(!r.ok){const e0=Array.isArray(j)?j[0]:j,m=e0&&e0.error&&e0.error.message||txt.slice(0,400);throw new Error('قوقل رفض الطلب ('+r.status+'):\n'+m)}
   let v=findVideo(j);
   if(!v&&j&&j.id){for(let i=0;i<60&&!v;i++){await new Promise(s=>setTimeout(s,5000));const q=await fetch(API+'interactions/'+j.id,{headers:{'x-goog-api-key':key}});v=findVideo(await q.json())}}
   if(!v)throw new Error('الرد ما فيه فيديو:\n'+txt.slice(0,400));
