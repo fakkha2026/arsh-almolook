@@ -105,7 +105,7 @@ const near=(x,y,d)=>{const out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){c
 
 /* ---------- المناطق المكتشفة والضباب ---------- */
 let mask,maskD,cloud;
-function explored(x,y){if(x<0||y<0||x>=MS||y>=MS)return 0;return maskD[((y/2)|0)*300+((x/2)|0)]/255}
+function explored(x,y){if(x<0||y<0||x>=MS||y>=MS)return 0;if(TL())return 1;return maskD[((y/2)|0)*300+((x/2)|0)]/255}
 function buildMask(){
  mask=document.createElement('canvas');mask.width=mask.height=300;const m=mask.getContext('2d'),id=m.createImageData(300,300);maskD=new Uint8ClampedArray(90000);
  const R=P.exp;
@@ -143,16 +143,16 @@ function draw(){
  need=false;hits=[];const s=cam.s;
  /* الأرض */
  /* الأداء: الأرض والضباب ما تنعاد إلا لو الكاميرا تحركت أو انكشفت منطقة */
- const g=img(TL()?'snow.webp?v=3':'ground3.webp'),tl={},gk=cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0)+(TL()?','+(palWar()?1:0):'');
+ const g=img(TL()?'g_lt.webp?v=1':'ground3.webp'),tl={},gk=cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0)+(TL()?','+(palWar()?1:0):'');
  if(gk!==GK||GM!==mask){GK=gk;GM=mask;
  const c=gctx;c.setTransform(gd,0,0,gd,0,0);c.fillStyle='#d9e6f2';c.fillRect(0,0,GW,GH);
  const x0=SX(0),y0=SY(0),x1=SX(MS),y1=SY(MS);
  c.save();c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.clip();
- if(TL()){c.fillStyle=ready(g)?gpat(g,Math.min(900,Math.max(160,s*26)),1024):'#e9f0f7'}else if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#c3c272';c.fillRect(0,0,GW,GH);
- if(TL())regGround(c);else pcDraw(c,s);
+ if(TL()){c.fillStyle=ready(g)?gpat(g,Math.min(900,Math.max(160,s*26)),1024):'#8fbf5a'}else if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#c3c272';c.fillRect(0,0,GW,GH);
+ if(TL()){heavySnow(c,s);regGround(c)}else pcDraw(c,s);
  c.restore();
  c.save();c.setLineDash([10,8]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.strokeRect(x0-4,y0-4,x1-x0+8,y1-y0+8);c.restore();
- fog(s);}
+ if(!TL())fog(s);else FOGON=false;}
  if(!TL())pcWater();
  /* فوق الأرض */
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
@@ -240,6 +240,18 @@ function snowScenery(L){const s=cam.s,C=7,[xa,xb,ya,yb]=view(2);
    if(near(x,y,3).length||palUnder(x,y,2)||nearPal(x,y,PHW*2.4))continue;const q=hsh(a,b,50+k),t=h<.05?(q<.25?0:q<.55?1:q<.8?2:3):(q<.3?4:q<.5?5:q<.65?6:q<.85?7:8),z=.85+hsh(a,b,70+k)*.35,fl=hsh(a,b,80+k)<.5;
    L.push({y,f(){const [src,ar,hh]=STREES[t],im=img(src);if(!ready(im))return;const [X,Y,kk]=PJ(x,y),hgt=hh*z*s*kk,w=hgt*ar;if(!(kk>0))return;
     ctx.save();ctx.translate(X,Y);if(fl)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-hgt*.92,w,hgt);ctx.restore()}})}}}
+
+/* الثلج الكثيف: بقع متفرقة كل ~٣٠ كم (١٢٠ وحدة) تندمج بنعومة مع الأرض الخفيفة */
+let HSM=null,HSC=null;
+function hsMask(){if(HSM)return HSM;const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d'),k=300/MS,G=120;
+ for(let gx=0;gx<=MS;gx+=G)for(let gy=0;gy<=MS;gy+=G){const cx=gx+(hsh(gx,gy,5)-.5)*70,cy=gy+(hsh(gx,gy,6)-.5)*70,r=32+hsh(gx,gy,7)*22;
+  for(let j=0;j<4;j++){const ox=cx+(hsh(gx,gy,10+j)-.5)*r*.9,oy=cy+(hsh(gx,gy,20+j)-.5)*r*.9,rr=r*(.55+hsh(gx,gy,30+j)*.45);const g=x.createRadialGradient(ox*k,oy*k,0,ox*k,oy*k,rr*k);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,300,300)}}
+ return HSM=c}
+function heavySnow(c,s){const im=img('g_hv.webp?v=1');if(!ready(im))return;if(!HSC||HSC.width!==gcv.width||HSC.height!==gcv.height){HSC=document.createElement('canvas');HSC.width=gcv.width;HSC.height=gcv.height}
+ const t=HSC.getContext('2d'),size=Math.min(900,Math.max(160,s*26)),p=t.createPattern(im,'repeat'),k=size/1024;p.setTransform(new DOMMatrix([k,0,0,k,SX(0)%size,SY(0)%size]));
+ t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.clearRect(0,0,HSC.width,HSC.height);t.setTransform(gd,0,0,gd,0,0);t.fillStyle=p;t.fillRect(0,0,GW,GH);
+ t.globalCompositeOperation='destination-in';t.imageSmoothingEnabled=true;t.drawImage(hsMask(),SX(0),SY(0),MS*s,MS*s);t.globalCompositeOperation='source-over';
+ c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(HSC,0,0);c.restore()}
 /* حلقة النار حول القصر وقت الحرب */
 function palFire(X,Y,w){const t=performance.now()/1000,rx=w*.5,ry=rx*.42;ctx.save();ctx.globalCompositeOperation='lighter';
  for(let j=0;j<3;j++){ctx.strokeStyle=`rgba(255,${90+j*60},${20+j*20},${.35-j*.08+.08*Math.sin(t*3+j)})`;ctx.lineWidth=(14-j*4)*Math.max(.4,w/300);ctx.shadowColor='#ff5a00';ctx.shadowBlur=20;ctx.beginPath();ctx.ellipse(X,Y,rx+j*3,ry+j*2,0,0,7);ctx.stroke()}
