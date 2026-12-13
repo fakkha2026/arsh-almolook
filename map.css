@@ -193,3 +193,4 @@ html.tall #map .mbtn.world{left:auto;right:calc(224px + var(--sr));bottom:calc(2
 html.tall #map .mpop .mfsr input{flex:1;min-width:0;height:38px;border-radius:8px;border:1px solid #5e8fd6;padding:0 8px;font:700 14px Cairo}
 html.tall #map .mpop .mfsr{display:flex;gap:6px;align-items:center;margin:8px 0}
 html.tall #map .mpop .mfsr .bt{flex:none;width:auto;margin:0;padding:6px 10px;font-size:13px}html.tall #map .mpop .mfsr input{flex:1 1 90px}
+html.tall #map .mres span{flex:1 1 0;min-width:0;justify-content:center;text-align:center;background:rgba(0,0,0,.35);border-radius:8px;padding:2px 2px}

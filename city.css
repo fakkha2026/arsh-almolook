@@ -1236,3 +1236,4 @@ html.tall #city .hud .rp span{overflow:hidden;text-overflow:ellipsis;white-space
 html.tall #city .hud .rp .ic,html.tall #city .hud .rp svg,html.tall #city .hud .rp img{width:17px;height:17px;flex:none}
 html.tall #city .hud .me{margin-top:38px}
 html.tall #city .cside{top:calc(50px + var(--st))}
+html.tall #city .hud .rp{justify-content:center;text-align:center}
