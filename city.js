@@ -843,6 +843,48 @@ function qPan(){const L=$('cqpl');if(!L||!S)return;const P=$('cqpan');P.classLis
  for(const [[k,nm,m],i] of D.slice(0,M?1:2)){const v=q.c[k]||0,ok=v>=m;h+=`<button class="qpi ${ok?'ok':''}">${nm}<small>${ok?'✓ استلم الجايزة':Math.min(v,m)+' / '+m}</small></button>`}
  if(!h)h='<button class="qpi">خلصت مهام اليوم ⭐</button>';
  if(L.innerHTML!==h)L.innerHTML=h}
+
+/* ===== قائمة الطوابير الجانبية (تجربة للمطوّر بالطول) ===== */
+let SQT='city',SQI=0;
+const SQPH={go:'رايح',fight:'يقاتل',gather:'يجمع',back:'راجع'};
+function sqRows(){const now=Date.now(),R=[];
+ const row=(sec,ic,nm,st,cls,act,j)=>R.push({sec,ic,nm,st,cls,act,j});
+ if(SQT==='city'){
+  const B=S.jobs.filter(j=>j.kind==='build');
+  for(let k=0;k<2;k++){const j=B[k];if(j){const b=j.bid==='wall'?null:S.blds.find(x=>x.id===j.bid),n=j.bid==='wall'?'السور':(b&&T[b.t]?T[b.t].nm:'مبنى');row('🏗️ طابور البناء','🔨',`طابور البناء ${k+1}`,`${n} · ${bttl(j.end-now)}`,'run','spd',j)}
+   else row('🏗️ طابور البناء','🔨',`طابور البناء ${k+1}`,'خامل','idle','build')}
+  for(const t of ['bar','arc','sta','sie']){const b=S.blds.find(x=>x.t===t&&x.lv>0);if(!b)continue;const j=S.jobs.find(x=>x.key==='t:'+b.id);
+   row('⚔️ التدريب',{bar:'🛡️',arc:'🏹',sta:'🐎',sie:'🪨'}[t],T[t].nm,j?`يدرّب ${fmt(j.n)} · ${bttl(j.end-now)}`:'خامل',j?'run':'idle',j?'spd':'train:'+b.id,j)}
+  const a=S.blds.find(x=>x.t==='aca'&&x.lv>0);if(a){const j=acRun();row('📜 البحث','🔬','الأكاديمية',j?'يبحث · '+bttl(j.end-now):'خامل',j?'run':'idle',j?'spd':'aca',j)}
+  const h=S.blds.find(x=>x.t==='hos'&&x.lv>0);if(h){const j=S.jobs.find(x=>x.kind==='heal');const w=Object.values(S.wounded||{}).reduce((a,b)=>a+(b|0),0);
+   row('🏥 العلاج','➕','المستشفى',j?'يعالج · '+bttl(j.end-now):(w?fmt(w)+' جريح ينتظر':'ما فيه جرحى'),j?'run':(w?'idle':'done'),j?'spd':'heal:'+h.id,j)}
+ }else if(SQT==='map'){
+  let M=[];try{M=(window.WMap&&WMap.mq)?WMap.mq():[]}catch(e){}
+  for(let k=0;k<4;k++){const m=M[k],hn=m&&m.h&&HEROES[m.h]?HEROES[m.h].nm:'';
+   row('🚩 طابور الجيوش','🚩',`الجيش ${k+1}`,m?((hn?hn+' · ':'')+(SQPH[m.ph]||'طالع')):'خامل',m?'run':'idle','map')}
+ }else{const q=qDay();
+  QD.forEach(([k,nm,mx],i)=>{const v=q.c[k]||0,got=q.got.includes(i),ok=v>=mx;
+   row('⭐ مهام اليوم','⭐',nm,got?'استلمت الجايزة':ok?'خلصت · استلم الجايزة':`${Math.min(v,mx)} / ${mx}`,got?'done':ok?'ok':'idle','quest')});
+ }
+ return R}
+function sqDraw(){const P=$('csq');if(!P||!P.classList.contains('on'))return;let h='',sec='';
+ sqRows().forEach((r,i)=>{if(r.sec!==sec){sec=r.sec;h+=`<h6>${sec}</h6>`}
+  h+=`<div class="tqr t-${r.cls}" data-sq="${i}"><i class="tqi">${r.ic}</i><div class="tqt"><b>${r.nm}</b><small>${r.st}</small></div><button class="tqb ${r.cls==='run'?'tR':r.cls==='ok'||r.cls==='done'?'tO':''}" aria-label="روح">${r.cls==='run'?'⚡':r.cls==='ok'||r.cls==='done'?'✓':'➜'}</button></div>`});
+ const L=$('csql');if(L.innerHTML!==h)L.innerHTML=h;
+ P.querySelectorAll('.tqtab').forEach(t=>t.classList.toggle('on',t.dataset.t===SQT))}
+function sqAct(r){const P=$('csq');P.classList.remove('on');clearInterval(SQI);const a=r.act;
+ if(a==='spd'&&r.j)return speedWin(r.j);
+ if(a==='build')return buildMenu();
+ if(a==='aca')return acadWin();
+ if(a==='quest')return questWin();
+ if(a==='map')return goMap();
+ const [k,id]=a.split(':');const b=S.blds.find(x=>x.id==id);if(!b)return;sel=b;try{const n=T[b.t].n||3;center(X(b.i+n/2,b.j+n/2),Y(b.i+n/2,b.j+n/2))}catch(e){}drawBlds();
+ if(k==='train')trainWin();else if(k==='heal')healWin()}
+function sqInit(){const P=$('csq');if(!P)return;if(!isDev()){P.remove();const t=$('csqt');if(t)t.remove();return}
+ $('csqt').onclick=()=>{P.classList.toggle('on');clearInterval(SQI);if(P.classList.contains('on')){sqDraw();SQI=setInterval(sqDraw,1000)}};
+ P.querySelector('.tqtabs').onclick=e=>{const t=e.target.closest('.tqtab');if(t){SQT=t.dataset.t;sqDraw()}};
+ $('csql').onclick=e=>{const r=e.target.closest('.tqr');if(!r)return;const R=sqRows()[+r.dataset.sq];if(R)sqAct(R)};
+ $('csqx').onclick=()=>{P.classList.remove('on');clearInterval(SQI)}}
 function qBadge(){setBdg('cqb',qReady());try{qPan()}catch(e){}try{allBadges()}catch(e){}}
 /* إشعارات الأزرار: رقم أحمر لكل شي جديد ينتظرك */
 const bNew=cat=>{const t=th();return Object.entries(T).filter(([k,d])=>d.cat===cat&&(d.req||1)<=t&&d.max&&S.blds.filter(b=>b.t===k).length<d.max(t)).length};
@@ -1234,11 +1276,12 @@ if(!S.stB9){for(const b of S.blds)if(b.t==='statue'){b.i=Math.max(1,b.i-1);b.j=M
  <div class="cside" id="cside"><button class="fab sm evb" id="cevt" aria-label="الفعاليات"><img class="bti" src="bt_event.webp" alt=""><small>الفعاليات</small><i class="bdg" id="ceb"></i></button><button class="fab sm mlb" id="cmail" aria-label="البريد"><img class="bti" src="bt_mail.webp" alt=""><small>البريد</small><i class="bdg" id="cmlb"></i></button></div>
  <button class="cchat" id="cchat" aria-label="دردشة التحالف"><span id="cchtx">💬 دردشة التحالف</span><i class="bdg" id="cchb"></i></button>
  <div class="qpan" id="cqpan"><button class="qph" id="cqph" aria-label="طي المهام"><b>المهام</b><em id="cqpn"></em><i>▲</i></button><div class="qpl" id="cqpl"></div></div>
+ <button class="tqtg" id="csqt" aria-label="الطوابير">◀</button><div class="tqp" id="csq"><div class="tqtabs"><button class="tqtab on" data-t="city">المدينة</button><button class="tqtab" data-t="map">البرية</button><button class="tqtab" data-t="day">يومي</button><button class="tqx" id="csqx" aria-label="إغلاق">✕</button></div><div class="tql" id="csql"></div></div>
  <button class="fab sm qst" id="cqst" aria-label="المهام"><img class="bti" src="bt_quest.webp" alt=""><small>المهام</small><i class="bdg" id="cqb"></i></button>
  <div class="placebar" id="placebar"><button class="hex r" id="pno" aria-label="إلغاء"><svg viewBox="0 0 32 32"><path d="M8 8l16 16M24 8L8 24" stroke="#e3263b" stroke-width="5" stroke-linecap="round"/></svg></button><span id="ptxt"></span><button class="hex g" id="pyes" aria-label="تأكيد"><svg viewBox="0 0 32 32"><path d="M6 17l7 7 13-15" stroke="#1f9d34" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
  <div class="bmenu" id="bmenu"><div class="dim" id="bdim"></div><div class="bpanel"><div class="tabs" id="btabs"></div><div class="cards" id="bcards"></div></div></div>
  <div class="win" id="cwin"></div>`;
- vp=$('cvp');world=$('cworld');
+ vp=$('cvp');world=$('cworld');try{setTimeout(sqInit,3500)}catch(e){}
  render();bindCam();
  const thb=S.blds.find(b=>b.t==='th');cam.s=Math.min(1,Math.max(minS(),vp.clientWidth/1100));
  center(X(thb.i+7.5,thb.j+7.5),Y(thb.i+7.5,thb.j+7.5)+40);
