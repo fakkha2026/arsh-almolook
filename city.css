@@ -1266,3 +1266,7 @@ html.tall #cwin .atile{border:3px solid #9fd0ff;background:linear-gradient(#4e9d
 html.tall #cwin .box .tt{padding:calc(10px + var(--st)) 64px 10px;background:#0a2f5c;color:#fff;text-align:right}
 html.tall #cwin .box .x{left:auto;right:8px;font-size:0;width:54px;height:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M4 16h30V3l27 21-27 21V32H4z' fill='%23d6edff' stroke='%235aa9e6' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 html.tall #cwin .box .bd{flex:1;overflow:auto}
+
+/* المدينة بالطول: ليل مثل الخريطة */
+html.tall #city{background:#2e4648}
+.ngt{position:absolute;left:0;top:0;z-index:8003;pointer-events:none;background:rgba(22,36,92,.16)}

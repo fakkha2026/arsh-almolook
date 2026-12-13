@@ -202,11 +202,14 @@ function groundTex(){
   blob(x,y,R*2.2,'150,190,70',.18);}
  GTEX=c.toDataURL('image/jpeg',.92);return GTEX;
 }
+/* ١٤ ديسمبر: المدينة بالطول (المطوّر) بنفس شكل الخريطة الليلية — أرض عشب بثلج خفيف + إضاءة ليل كحلية + أشجار وشجيرات ثلجية */
+const CTL=()=>document.documentElement.classList.contains('tall');
+const STR={0:['sn_cl.webp',436/520,1.9,.92],1:['sn_t1.webp',314/520,1.7,.92],2:['sn_t2.webp',330/520,1.4,.92],7:['sn_b1.webp',301/287,.64,.92],8:['sn_b2.webp',325/273,.61,.92],9:['sn_r3.webp',223/153,.47,.92]};
 function ground(){
  const P=(i,j)=>`${X(i,j)},${Y(i,j)}`;
  let s=`<svg width="${WW}" height="${WH}" viewBox="0 0 ${WW} ${WH}">
- <defs><radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2c4a12" stop-opacity=".18"/></radialGradient></defs>
- <defs><pattern id="gtx" patternUnits="userSpaceOnUse" width="900" height="900"><image href="ground3.webp" width="900" height="900"/></pattern></defs><rect width="${WW}" height="${WH}" fill="#bfd27a"/><rect width="${WW}" height="${WH}" fill="url(#gtx)"/>
+ <defs><radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="${CTL()?'#0a1530':'#2c4a12'}" stop-opacity="${CTL()?.35:.18}"/></radialGradient></defs>
+ <defs><pattern id="gtx" patternUnits="userSpaceOnUse" width="900" height="900"><image href="${CTL()?'gc_night.webp?v=1':'ground3.webp'}" width="900" height="900"/></pattern></defs><rect width="${WW}" height="${WH}" fill="${CTL()?'#334f50':'#bfd27a'}"/><rect width="${WW}" height="${WH}" fill="url(#gtx)"/>
  <rect width="${WW}" height="${WH}" fill="url(#vig)"/>
  <defs><pattern id="rds" patternUnits="userSpaceOnUse" width="150" height="150" patternTransform="scale(1 ${TH/TW*2}) rotate(45)"><image href="road2.webp" width="150" height="150"/></pattern>
  <filter id="rbl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
@@ -264,7 +267,8 @@ function trees(front){
  for(let k=0;k<60;k++){const [i,j]=pol(.55,1.3);add(i,j,7+Math.floor(rnd()*3),1.1+rnd()*.6)}
  for(let k=0;k<24;k++){const [i,j]=pol(.56,1.35);add(i,j,3+Math.floor(rnd()*3),1+rnd()*.6)}
  L.sort((a,b)=>(a[2]===10?-1e4:0)-(b[2]===10?-1e4:0)||(a[0]+a[1])-(b[0]+b[1]));
- return `<div class="walls">${L.map(([i,j,t,sz])=>{const [src,ar,k]=TREES[t],h=96*k*sz,w=h*ar,x=X(i,j),y=Y(i,j);
+ return `<div class="walls">${L.map(([i,j,t,sz],q)=>{if(CTL()&&STR[t]){const [src,ar,k,an]=STR[t],h=96*k*sz,w=h*ar,x=X(i,j),y=Y(i,j);return `<img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h*an}px;width:${w}px;height:${h}px${q%2?';transform:scaleX(-1)':''}">`}
+  const [src,ar,k]=TREES[t],h=96*k*sz,w=h*ar,x=X(i,j),y=Y(i,j);
   if(t===10)return `<img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px">`;if(t>=7)return `<img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h+6}px;width:${w}px;height:${h}px">`;
   return `<div style="position:absolute;left:${x-w*.45}px;top:${y-6}px;width:${w*.9}px;height:${w*.32}px;border-radius:50%;background:radial-gradient(#0005,#0000 70%)"></div><img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h+4}px;width:${w}px;height:${h}px">`}).join('')}</div>`;
 }
@@ -361,7 +365,7 @@ function returnHome(r){
 }
 /* ===== البناء ===== */
 function render(){
- world.innerHTML=ground()+trees(false)+village()+wallsBack()+'<div id="blds"></div><div id="wks"></div>'+front()+trees(true).replace('class="walls"','class="walls" style="z-index:8002"')+domePlate()+'<div id="ov"></div>';
+ world.innerHTML=ground()+trees(false)+village()+wallsBack()+'<div id="blds"></div><div id="wks"></div>'+front()+trees(true).replace('class="walls"','class="walls" style="z-index:8002"')+(CTL()?`<div class="ngt" style="width:${WW}px;height:${WH}px"></div>`:'')+domePlate()+'<div id="ov"></div>';
  drawBlds();
 }
 function bEl(b,ghost){
