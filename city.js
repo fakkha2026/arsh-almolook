@@ -5,6 +5,7 @@ const N=84,N0=66,TW=64,TH=37,M=3500;
 const OX=N*TW/2+M,OY=M,WW=N*TW+2*M,WH=N*TH+2*M;
 const X=(i,j)=>OX+(i-j)*TW/2,Y=(i,j)=>OY+(i+j)*TH/2;
 const $=id=>document.getElementById(id);
+const fmtR=n=>{n=Math.floor(n||0);if(n<1e3)return String(n);const U=['K','M','B','T','Qa','Qi','Sx'];let i=-1;while(n>=1000&&i<U.length-1){n/=1000;i++}const v=n<10?Math.floor(n*10)/10:Math.floor(n);return String(v)+U[i]};
 const fmt=n=>{n=Math.floor(n);if(n>=1e9){const U=['B','T','Qa','Qi','Sx'];let i=0;n/=1e9;while(n>=1000&&i<U.length-1){n/=1000;i++}return n.toFixed(1)+U[i]}return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':n.toLocaleString('en')};
 const tfmt=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h,m,x].map(v=>String(v).padStart(2,'0')).join(':')};
 
@@ -1140,7 +1141,7 @@ function shopWin(tab){if(tab)shTab=tab;const W=$('cwin'),sc=W.querySelector('.ai
 /* ===== الحلقة ===== */
 function hud(){try{chatBar()}catch(e){}
  const pw0=power();setTx($('cpw'),String(fmt(pw0)));setTx($('cviplv'),String(vipLv()));S.st=S.st||{};if(pw0>(S.st.hp|0))S.st.hp=pw0;qBadge();try{evBadge()}catch(e){}try{mlBadge()}catch(e){}
- {const h=['food','wood','stone','gold'].map(r=>`<div class="rp ${r==='stone'&&th()<6||r==='gold'&&th()<10?'lock':''}">${IC[r]}<span>${fmt(S.res[r])}</span></div>`).join('')+`<div class="rp gm">${IC.gem}<span>${fmt(S.gems)}</span></div>`,E=$('cres');if(E._h!==h){E.innerHTML=h;E._h=h}}
+ {const h=['food','wood','stone','gold'].map(r=>`<div class="rp ${r==='stone'&&th()<6||r==='gold'&&th()<10?'lock':''}">${IC[r]}<span>${fmtR(S.res[r])}</span></div>`).join('')+`<div class="rp gm">${IC.gem}<span>${fmtR(S.gems)}</span></div>`,E=$('cres');if(E._h!==h){E.innerHTML=h;E._h=h}}
 }
 
 /* ===== العمال: يمشون بين المباني، وأي مبنى ينبني يروح له عامل ويطرق بالمطرقة ===== */

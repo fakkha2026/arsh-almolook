@@ -205,7 +205,7 @@ function marksWin(){const el=$('mpop'),cx=Math.round(cam.x),cy=Math.round(cam.y)
   if(k==='go'){const o=L[i];closePop();if(o)flyTo(o.x,o.y,Math.max(cam.s,20))}
   if(k==='del'){L.splice(i,1);mksSave();need=true;marksWin()}}}
 /* شريط الموارد فوق */
-function mresUI(){const e=$('mres');if(!e||!TL())return;const R=window.City&&City.resNow?City.resNow():null;if(!R)return;const f=n=>{n=Math.floor(n||0);if(n>=1e9){const U=['B','T','Qa','Qi','Sx'];let i=0;n/=1e9;while(n>=1000&&i<U.length-1){n/=1000;i++}return n.toFixed(1)+U[i]}return n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':String(n)};
+function mresUI(){const e=$('mres');if(!e||!TL())return;const R=window.City&&City.resNow?City.resNow():null;if(!R)return;const f=n=>{n=Math.floor(n||0);if(n<1e3)return String(n);const U=['K','M','B','T','Qa','Qi','Sx'];let i=-1;while(n>=1000&&i<U.length-1){n/=1000;i++}const v=n<10?Math.floor(n*10)/10:Math.floor(n);return String(v)+U[i]};
  const h=[['rs_food','food'],['rs_wood','wood'],['rs_stone','stone'],['rs_gold','gold']].map(([i,k])=>`<span><img src="${i}.webp" alt="">${f(R[k])}</span>`).join('')+`<span class="gm"><img src="i_gem.webp" alt="">${f(R.gems)}</span>`;if(e.innerHTML!==h)e.innerHTML=h}
 /* خريطة العالم: كل الممالك */
 function worldWin(){let el=$('mworld');if(!el){el=document.createElement('div');el.id='mworld';$('map').appendChild(el)}
