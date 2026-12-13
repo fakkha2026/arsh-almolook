@@ -213,6 +213,9 @@ function worldWin(){let el=$('mworld');if(!el){el=document.createElement('div');
  for(let i=1;i<=N;i++){const me=i===KID;h+=`<button class="mwk ${me?'me':'lk'}" data-kd="${i}"><img src="palace.webp" alt=""><b>#${i}</b><small>${me?'مملكتك':'قريباً'}</small>${me?'<i>📍</i>':''}</button>`}
  h+='</div><p class="mwp">الممالك الجديدة تنفتح مع زيادة اللاعبين</p>';el.innerHTML=h;el.classList.add('on');
  $('mwx').onclick=()=>el.classList.remove('on');el.onclick=e=>{const b=e.target.closest('[data-kd]');if(!b)return;if(+b.dataset.kd===KID){el.classList.remove('on');flyTo(WD.me.x,WD.me.y,Math.max(cam.s,4))}else G.toast('المملكة #'+b.dataset.kd+' تنفتح قريباً')}}
+/* حلقة نار القصر من فيديوك: ٣٦ صورة، تنرسم ورا القصر وقدّامه */
+function palRing(X,Y,RW,front){const im=img('pal_fire.webp?v=3');if(!ready(im)){palFire(X,Y,RW/.98);return}const cw=320,ch=180,fr=Math.floor(performance.now()/110)%36,k=RW/270.4,dw=cw*k,dh=ch*k,dx=X-160*k,dy=Y-99.2*k;
+ ctx.save();ctx.globalCompositeOperation='source-over';if(front){ctx.beginPath();ctx.rect(dx,Y,dw,dh);ctx.clip()}ctx.drawImage(im,(fr%6)*cw,Math.floor(fr/6)*ch,cw,ch,dx,dy,dw,dh);ctx.restore();need=true}
 /* حلقة النار حول القصر وقت الحرب */
 function palFire(X,Y,w){const t=performance.now()/1000,rx=w*.5,ry=rx*.42;ctx.save();ctx.globalCompositeOperation='lighter';
  for(let j=0;j<3;j++){ctx.strokeStyle=`rgba(255,${90+j*60},${20+j*20},${.35-j*.08+.08*Math.sin(t*3+j)})`;ctx.lineWidth=(14-j*4)*Math.max(.4,w/300);ctx.shadowColor='#ff5a00';ctx.shadowBlur=20;ctx.beginPath();ctx.ellipse(X,Y,rx+j*3,ry+j*2,0,0,7);ctx.stroke()}
@@ -486,8 +489,9 @@ const palMy=()=>window.City&&City.raMe?City.raMe():{aid:''};
 const dhm=ms=>{const m=Math.ceil(Math.max(0,ms)/60e3),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return [d?d+' يوم':'',h?h+' ساعة':'',!d&&mi?mi+' دقيقة':''].filter(Boolean).join(' و')||'أقل من دقيقة'};
 const fmtN=n=>Math.round(n).toLocaleString('en');
 function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('palace.webp'),w=PHW*2.15*s*k,h=w*.954;
- const q0=palSt();if(TL()&&(q0.open||window.__palWar))palFire(X,Y+h*.12,w);
+ const q0=palSt(),war=TL()&&(q0.open||window.__palWar),fy=Y+h*.06;if(war)palRing(X,fy,w*.98,0);
  if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.66,w,h);
+ if(war)palRing(X,fy,w*.98,1);
  const q=palSt(),my=palMy().aid,H=q.h,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
  labels.push(()=>{const kk=Math.min(1.15,Math.max(.7,s*k/22));plate(X,Y+h*.34+6,H?`👑 [${H.tg}] ${H.nm}`:'👑 قصر الملوك',col,null,kk);
   if(q.open)plate(X,Y+h*.34+6+30*kk,'⚔️ الحرب شغالة · '+mmss(q.left).replace(/^(\d+):/,(a,m)=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'),'#ffb4a0',null,kk*.85)});
