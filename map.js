@@ -164,6 +164,7 @@ function draw(){
  terrObjs(L);palObjs(L);if(TL())markObjs(L);
  marches(L);scoutDraw(L);cartsDraw(L);
  L.sort((a,b)=>a.y-b.y);for(const d of L)d.f();
+ if(TL()){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(22,36,92,.36)';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}
  if(s>=MID||(TL()&&s>=1.1))for(const f of labels)f();labels.length=0;
 
  homeArrow();
