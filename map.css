@@ -163,3 +163,33 @@ input,textarea,select{font-size:16px!important}
 .msd-hx .hs{position:absolute;left:0;bottom:0;width:22px;height:22px;border-radius:50%;background:#2fa84a;border:2px solid #fff;font-size:11px;line-height:18px;text-align:center;box-shadow:0 1px 3px #0008}
 
 .mpal{cursor:pointer;color:#9fd3ff!important}.mpal b{color:#9fd3ff!important}
+
+/* ===== الخريطة بالطول (للمطوّر) ===== */
+html.tall #map .mres{position:absolute;top:calc(6px + var(--st));left:8px;right:8px;z-index:6;display:flex;gap:4px;justify-content:space-between;padding:5px 8px;border-radius:12px;background:linear-gradient(#1e3560e8,#142645e8);border:1px solid #4f7bc0;box-shadow:0 3px 10px #0006;direction:ltr}
+html.tall #map .mres span{display:flex;align-items:center;gap:3px;color:#fff;font:800 13px Cairo,sans-serif;white-space:nowrap}
+html.tall #map .mres img{width:22px;height:22px;object-fit:contain}
+html.tall #map .mres .gm{color:#d9b8ff}
+html.tall #map .mtop{top:auto;bottom:calc(112px + var(--sb))}
+html.tall #map .mtop .mco{background:rgba(20,30,50,.72);border:1px solid #ffffff30}
+html.tall #map .mstar{font-size:20px;padding:4px 10px;color:#ffd23a}
+html.tall #map .mmini{top:calc(52px + var(--st))}
+html.tall #map .mfilter{left:auto;right:calc(8px + var(--sr));top:calc(52px + var(--st))}
+html.tall #map .mmini.on~.mfilter{top:calc(230px + var(--st))}
+html.tall #map .mbtn.world{left:auto;right:calc(224px + var(--sr));bottom:calc(28px + var(--sb));width:54px;height:54px;font-size:30px;background:radial-gradient(circle at 50% 35%,#6fc4ff,#1f5fb8);box-shadow:0 0 0 3px #fff,0 6px 12px #0008}
+#mworld{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;background:radial-gradient(circle at 50% 30%,#e9d8ad,#b99a62);padding:calc(10px + var(--st)) 10px calc(10px + var(--sb));direction:rtl}
+#mworld.on{display:flex}
+.mwh{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 10px}
+.mwh b{font:900 20px Cairo,sans-serif;color:#3a2410}
+.mwx{width:38px;height:38px;border-radius:50%;border:0;background:#c0392b;color:#fff;font-size:18px;box-shadow:0 3px 0 #7a1f15}
+.mwg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;overflow:auto;padding:4px;background:repeating-linear-gradient(45deg,#0000 0 46px,#ffffff55 46px 49px),repeating-linear-gradient(-45deg,#0000 0 46px,#ffffff55 46px 49px);border-radius:14px}
+.mwk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:120px;border-radius:14px;border:2px solid #ffffff90;background:#00000018;font-family:Cairo,sans-serif}
+.mwk img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 4px 4px #0005)}
+.mwk b{font:900 16px Cairo;color:#fff;background:#1f3a66;padding:0 10px;border-radius:8px}
+.mwk small{font:700 12px Cairo;color:#3a2410}
+.mwk.lk img{filter:grayscale(.8) brightness(.8)}
+.mwk.me{border-color:#2fdc6a;box-shadow:0 0 0 3px #2fdc6a88,0 0 18px #2fdc6a}
+.mwk i{position:absolute;top:4px;left:6px;font-style:normal;font-size:20px}
+.mwp{text-align:center;font:700 13px Cairo;color:#3a2410;margin:8px 0 0}
+html.tall #map .mpop .mfsr input{flex:1;min-width:0;height:38px;border-radius:8px;border:1px solid #5e8fd6;padding:0 8px;font:700 14px Cairo}
+html.tall #map .mpop .mfsr{display:flex;gap:6px;align-items:center;margin:8px 0}
+html.tall #map .mpop .mfsr .bt{flex:none;width:auto;margin:0;padding:6px 10px;font-size:13px}html.tall #map .mpop .mfsr input{flex:1 1 90px}

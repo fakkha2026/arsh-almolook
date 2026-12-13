@@ -26,7 +26,7 @@
   const w=nW(),h=nH(),was=on+'|'+rot+'|'+K;rot=coarse&&h>w&&!TALL;
   /* الجوال: نصغّر كل الواجهة شوي مثل رايز */
   K=coarse&&Math.min(w,h)<520?0.82:1;on=rot||K!==1;
-  R.classList.toggle('rot',rot);R.classList.toggle('sc',on&&!rot);
+  R.classList.toggle('rot',rot);R.classList.toggle('tall',TALL);R.classList.toggle('sc',on&&!rot);
   if(on){const [t,b]=rot?inset():[0,0];W=w;T=t;SB=b;CW=(rot?h-t:w)/K;CH=(rot?w:h)/K;
    R.style.setProperty('--rw',CW+'px');R.style.setProperty('--rh',CH+'px');R.style.setProperty('--rtx',W+'px');R.style.setProperty('--rty',T+'px');R.style.setProperty('--rsb',(SB/K)+'px');R.style.setProperty('--rs',K)}
   media();return was!==on+'|'+rot+'|'+K}

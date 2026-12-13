@@ -4,7 +4,9 @@ const $=id=>document.getElementById(id);
 const MS=600,KID=1,REG=100;
 const DET=14,MID=3,CDET=5;               /* حدود الزوم: تفاصيل / أيقونات / بعيد */
 let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hits=[],P=null,mmCv,mmBg;
-let filt={ally:true,exp:false,res:true,mark:false,bar:true},fpOpen=true;
+let filt={ally:true,exp:false,res:true,mark:false,bar:true,elite:true},fpOpen=true;
+const TL=()=>document.documentElement.classList.contains('tall');
+let MKS=null;const mks=()=>{if(!MKS){try{MKS=JSON.parse(localStorage.getItem('sahra_marks')||'[]')}catch(e){MKS=[]}}return MKS},mksSave=()=>{try{localStorage.setItem('sahra_marks',JSON.stringify(MKS))}catch(e){}};
 const IMG={};
 function img(src){let i=IMG[src];if(!i){i=new Image();i.onload=()=>need=true;i.src=src;IMG[src]=i}return i}
 const ready=i=>i.complete&&i.naturalWidth>0;
@@ -158,11 +160,12 @@ function draw(){
  const L=[];
  mountains(L);
  if(s>=MID)scenery(L);
- if(s>=MID)objects(L);
- terrObjs(L);palObjs(L);
+ if(s>=MID||(TL()&&s>=1.1))objects(L);
+ terrObjs(L);palObjs(L);if(TL())markObjs(L);
  marches(L);scoutDraw(L);cartsDraw(L);
  L.sort((a,b)=>a.y-b.y);for(const d of L)d.f();
- if(s>=MID)for(const f of labels)f();labels.length=0;
+ if(s>=MID||(TL()&&s>=1.1))for(const f of labels)f();labels.length=0;
+ if(TL())regLines();
  homeArrow();
  tpFxStep();tpFxDraw();
  if(TPG&&!TPFX){const [X,Y,k]=PJ(TPG.x,TPG.y);if(k>0){const r=Math.max(22,cam.s*5.5*k),t=performance.now()/450,col=TPG.ok?'47,220,106':'235,64,52';ctx.save();ctx.globalAlpha=.32+.1*Math.sin(t);ctx.fillStyle=`rgb(${col})`;ctx.beginPath();ctx.ellipse(X,Y,r,r*.55,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=3;ctx.setLineDash([9,6]);ctx.lineDashOffset=-t*8;ctx.stroke();ctx.restore();
@@ -170,6 +173,52 @@ function draw(){
  if(s<MID){const [X,Y]=PJ(WD.me.x,WD.me.y);ctx.fillStyle='#2fdc6a';ctx.beginPath();ctx.arc(X,Y,4,0,7);ctx.fill();pin(X,Y-6,.8);hits.push({o:WD.me,x:X,y:Y-20,r:26})}
  hud();mini();
 }
+
+/* ===== أفكار الخريطة بالطول (للمطوّر) ===== */
+function homeBubble(){const [X,Y,k]=PJ(WD.me.x,WD.me.y),m=44,top=150,bot=H-190;if(k>0&&X>-10&&X<W+10&&Y>40&&Y<H)return;
+ const cx=W/2,cy=(top+bot)/2;let dx=X-cx,dy=Y-cy;if(!(k>0)){dx=(WD.me.x-cam.x);dy=(WD.me.y-cam.y)}
+ const t=Math.min(Math.abs((W/2-m)/(dx||1e-6)),Math.abs(((bot-top)/2)/(dy||1e-6))),ax=cx+dx*t,ay=cy+dy*t,an=Math.atan2(dy,dx);
+ const km=Math.max(1,Math.round(Math.hypot(WD.me.x-cam.x,WD.me.y-cam.y)/4)),r=27;
+ ctx.save();ctx.translate(ax,ay);
+ ctx.save();ctx.rotate(an);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(r+11,0);ctx.lineTo(r-2,-9);ctx.lineTo(r-2,9);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(0,3,r+3,0,7);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,r+3,0,7);ctx.fill();
+ const g=ctx.createRadialGradient(-6,-8,3,0,0,r);g.addColorStop(0,'#62b6ff');g.addColorStop(1,'#1f5fb8');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+ const im=img('bt_city.webp');if(ready(im))ctx.drawImage(im,-17,-22,34,34);
+ const tx=km+'km';ctx.font='900 12px Cairo,Tahoma,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='ltr';ctx.lineWidth=3;ctx.strokeStyle='#123b75';ctx.strokeText(tx,0,15);ctx.fillStyle='#fff';ctx.fillText(tx,0,15);
+ ctx.restore();hits.push({o:{k:'home'},x:ax,y:ay,r:30})}
+/* خطوط المناطق (مربعات مايلة) لما تبعّد */
+function regLines(){const s=cam.s;if(s>=9)return;const a=Math.min(.75,(9-s)/4);ctx.save();ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=2.5;ctx.lineCap='round';ctx.shadowColor='rgba(30,60,110,.85)';ctx.shadowBlur=4;
+ const D=REG,seg=(x0,y0,x1,y1)=>{const n=24;ctx.beginPath();for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n,[X,Y,k]=PJ(x,y);if(!(k>0))continue;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.stroke()};
+ for(let c=-MS;c<=2*MS;c+=D){/* x+y=c */const p=[];for(const [x,y] of [[0,c],[c,0],[MS,c-MS],[c-MS,MS]])if(x>=0&&x<=MS&&y>=0&&y<=MS)p.push([x,y]);if(p.length>=2)seg(p[0][0],p[0][1],p[1][0],p[1][1]);
+  /* x-y=c */const q=[];for(const [x,y] of [[0,-c],[c,0],[MS,MS-c],[MS+c,MS]])if(x>=0&&x<=MS&&y>=0&&y<=MS)q.push([x,y]);if(q.length>=2)seg(q[0][0],q[0][1],q[1][0],q[1][1])}
+ ctx.restore()}
+/* العلامات (النجمة) */
+function markObjs(L){if(!filt.mark)return;const s=cam.s;for(const o of mks())L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const z=Math.min(1.1,.5+s/18);
+ ctx.save();ctx.translate(X,Y-18*z);ctx.scale(z,z);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,20,10,4,0,0,7);ctx.fill();ctx.fillStyle='#ffd23a';ctx.strokeStyle='#8a5a12';ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<10;i++){const rr=i%2?7:16,an=-Math.PI/2+i*Math.PI/5;ctx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ if(s>=4)labels.push(()=>plate(X,Y+10,o.nm||'علامة','#ffd23a',null,.75));hits.push({o:{k:'mark',ref:o},x:X,y:Y-18*z,r:20})}})}
+function marksWin(){const el=$('mpop'),cx=Math.round(cam.x),cy=Math.round(cam.y),L=mks();el.style.width='min(320px,calc(92*var(--vw)))';el.oninput=null;
+ el.innerHTML=`<div class="mpt"><div><b>⭐ المفضلة</b><small>الأماكن اللي حفظتها</small></div></div><div class="mfsr"><input id="mkn" maxlength="20" placeholder="اسم المكان" autocomplete="off"><button class="bt gold" data-k="add">⭐ احفظ X:${cx} Y:${cy}</button></div><div class="mlist">${L.length?L.map((o,i)=>`<div class="mpr"><span>⭐ ${esc(o.nm||'علامة')} <small dir="ltr">X:${o.x} Y:${o.y}</small></span><b><button class="bt blue" data-k="go" data-i="${i}">روح</button> <button class="bt" data-k="del" data-i="${i}">🗑️</button></b></div>`).join(''):'<p class="mrp">ما حفظت أماكن للحين</p>'}</div>`;
+ el.classList.add('on');el.style.left=Math.max(8,(W-el.offsetWidth)/2)+'px';el.style.top='90px';
+ el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,i=+b.dataset.i;
+  if(k==='add'){const nm=($('mkn').value||'').trim()||('علامة '+(L.length+1));L.unshift({x:cx,y:cy,nm});MKS=L.slice(0,30);mksSave();filt.mark=true;need=true;G.toast('انحفظ المكان ⭐');marksWin()}
+  if(k==='go'){const o=L[i];closePop();if(o)flyTo(o.x,o.y,Math.max(cam.s,20))}
+  if(k==='del'){L.splice(i,1);mksSave();need=true;marksWin()}}}
+/* شريط الموارد فوق */
+function mresUI(){const e=$('mres');if(!e||!TL())return;const R=window.City&&City.resNow?City.resNow():null;if(!R)return;const f=n=>{n=Math.floor(n||0);return n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':String(n)};
+ const h=[['rs_food','food'],['rs_wood','wood'],['rs_stone','stone'],['rs_gold','gold']].map(([i,k])=>`<span><img src="${i}.webp" alt="">${f(R[k])}</span>`).join('')+`<span class="gm"><img src="i_gem.webp" alt="">${f(R.gems)}</span>`;if(e.innerHTML!==h)e.innerHTML=h}
+/* خريطة العالم: كل الممالك */
+function worldWin(){let el=$('mworld');if(!el){el=document.createElement('div');el.id='mworld';$('map').appendChild(el)}
+ const N=12;let h='<div class="mwh"><b>🌍 خريطة العالم</b><button class="mwx" id="mwx">✕</button></div><div class="mwg">';
+ for(let i=1;i<=N;i++){const me=i===KID;h+=`<button class="mwk ${me?'me':'lk'}" data-kd="${i}"><img src="palace.webp" alt=""><b>#${i}</b><small>${me?'مملكتك':'قريباً'}</small>${me?'<i>📍</i>':''}</button>`}
+ h+='</div><p class="mwp">الممالك الجديدة تنفتح مع زيادة اللاعبين</p>';el.innerHTML=h;el.classList.add('on');
+ $('mwx').onclick=()=>el.classList.remove('on');el.onclick=e=>{const b=e.target.closest('[data-kd]');if(!b)return;if(+b.dataset.kd===KID){el.classList.remove('on');flyTo(WD.me.x,WD.me.y,Math.max(cam.s,4))}else G.toast('المملكة #'+b.dataset.kd+' تنفتح قريباً')}}
+/* حلقة النار حول القصر وقت الحرب */
+function palFire(X,Y,w){const t=performance.now()/1000,rx=w*.5,ry=rx*.42;ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let j=0;j<3;j++){ctx.strokeStyle=`rgba(255,${90+j*60},${20+j*20},${.35-j*.08+.08*Math.sin(t*3+j)})`;ctx.lineWidth=(14-j*4)*Math.max(.4,w/300);ctx.shadowColor='#ff5a00';ctx.shadowBlur=20;ctx.beginPath();ctx.ellipse(X,Y,rx+j*3,ry+j*2,0,0,7);ctx.stroke()}
+ ctx.shadowBlur=0;const n=46;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+t*.25,fl=.5+.5*Math.sin(t*7+i*2.3),x=X+Math.cos(a)*rx,y=Y+Math.sin(a)*ry,hh=(10+fl*16)*Math.max(.4,w/300),g=ctx.createLinearGradient(x,y,x,y-hh);g.addColorStop(0,'rgba(255,120,20,.85)');g.addColorStop(1,'rgba(255,230,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-4,y);ctx.quadraticCurveTo(x,y-hh*1.2,x+4,y);ctx.fill()}
+ if(Math.sin(t*1.7)>.75){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;const a0=(t*2)%(Math.PI*2);ctx.beginPath();let px=X+Math.cos(a0)*rx,py=Y+Math.sin(a0)*ry;ctx.moveTo(px,py);for(let i=1;i<7;i++){const a=a0+i*.12;px=X+Math.cos(a)*rx+(Math.random()-.5)*10;py=Y+Math.sin(a)*ry-(Math.random()*18);ctx.lineTo(px,py)}ctx.stroke()}
+ ctx.restore();need=true}
 /* البحيرات والجسور (من تصميمك) */
 let LK=null;
 function lakeList(){if(LK)return LK;LK=[];return LK;const r=rng(4242);
@@ -437,6 +486,7 @@ const palMy=()=>window.City&&City.raMe?City.raMe():{aid:''};
 const dhm=ms=>{const m=Math.ceil(Math.max(0,ms)/60e3),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return [d?d+' يوم':'',h?h+' ساعة':'',!d&&mi?mi+' دقيقة':''].filter(Boolean).join(' و')||'أقل من دقيقة'};
 const fmtN=n=>Math.round(n).toLocaleString('en');
 function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('palace.webp'),w=PHW*2.15*s*k,h=w*.954;
+ const q0=palSt();if(TL()&&(q0.open||window.__palWar))palFire(X,Y+h*.12,w);
  if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.66,w,h);
  const q=palSt(),my=palMy().aid,H=q.h,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
  labels.push(()=>{const kk=Math.min(1.15,Math.max(.7,s*k/22));plate(X,Y+h*.34+6,H?`👑 [${H.tg}] ${H.nm}`:'👑 قصر الملوك',col,null,kk);
@@ -929,7 +979,7 @@ function cliffSprites(L){
 function objects(L){
  const s=cam.s,[xa,xb,ya,yb]=view(6),det=s>=DET;
  for(let a=Math.floor(xa/20);a<=Math.floor(xb/20);a++)for(let b=Math.floor(ya/20);b<=Math.floor(yb/20);b++){const B=WD.B.get(a+','+b);if(B)for(const o of B){
-  if(o.k==='res'&&!filt.res)continue;if(o.k==='bar'&&!filt.bar)continue;if(o.k!=='me'&&explored(o.x,o.y)<.5)continue;
+  if(o.k==='res'&&!filt.res)continue;if(o.k==='bar'&&!filt.bar)continue;if(o.k==='bar'&&o.f&&!filt.elite)continue;if(o.k!=='me'&&explored(o.x,o.y)<.5)continue;
   L.push({y:o.y,f(){let [X,Y,k]=PJ(o.x,o.y);X+=shk(o);Y+=shk(o)*.4;const sk=s*k;
    if(o.k==='me'||o.k==='city'){
     const mine=o.k==='me',atg=mine?(window.City&&City.aTag?City.aTag():''):(o.al||''),nm=(palKing(mine?(window.CloudSave&&CloudSave.uid&&CloudSave.uid()):o.uid)?'👑 ملك · ':'')+(atg?'['+String(atg).slice(0,4)+'] ':'')+(mine?P.name:o.nm),myTg=window.City&&City.aTag?City.aTag():'',col=mine||(atg&&atg===myTg)?'#5cc8ff':atg?'#ff6b6b':'#fff',l=mine?lv:o.lv;
@@ -950,11 +1000,11 @@ function objects(L){
      if(s>=8.5||mine)labels.push(()=>{plate(X,Y+12,nm,col,l,.8);if(mine&&shOn)shTag(X,Y+36)});hits.push({o,x:X,y:Y-12,r:22})}
    }else if(o.k==='bar'){
     if(det){if(o.dead&&Date.now()<o.dead)return;if(o.f){const st=fortSt(o),im=img(`bf${st}.webp`),FS=[[597,477],[700,662],[700,625]][st-1],w=sk*(3.6+st*.9),h=w*FS[1]/FS[0];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);barbGroup(o,X,Y+h*.3,sk,k);labels.push(()=>badge(X,Y+h*.42,o.lv));hits.push({o,x:X,y:Y-h*.2,r:w*.45})}else{barbGroup(o,X,Y,sk,k);labels.push(()=>badge(X,Y+sk*.6,o.lv));hits.push({o,x:X,y:Y-sk*.8,r:sk*1.6})}}
-    else{if(o.dead&&Date.now()<o.dead)return;axe(X,Y,Math.min(1.1,.55+s/24));labels.push(()=>badge(X,Y+12,o.lv));hits.push({o,x:X,y:Y-6,r:18})}
+    else{if(o.dead&&Date.now()<o.dead)return;const zz=TL()?Math.min(1.1,.42+s/20):Math.min(1.1,.55+s/24);if(TL()&&o.f){ctx.save();ctx.fillStyle='rgba(225,40,40,.9)';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-14*zz,15*zz,0,7);ctx.fill();ctx.stroke();ctx.restore()}axe(X,Y,zz);labels.push(()=>badge(X,Y+12*zz,o.lv,TL()?Math.max(.55,zz*.85):.85,TL()&&o.f));hits.push({o,x:X,y:Y-6,r:18})}
    }else{if(o.dead&&Date.now()<o.dead)return;if(o.dead){o.dead=0;o.amt=o.lv*20000+5000}
     const RI={food:['rs_food.webp',233/360,3.2],wood:['rs_wood.webp',261/360,3],stone:['rs_stone.webp',258/360,2.8],gold:['rs_gold.webp',282/360,2.6]}[o.t];
     if(det){const im=img(RI[0]),w=sk*RI[2],h=w*RI[1];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.75,w,h);labels.push(()=>badge(X,Y+h*.3,o.lv));hits.push({o,x:X,y:Y-h*.3,r:w*.45})}
-    else{resIcon(X,Y,o.t,Math.min(1.1,.55+s/24));labels.push(()=>badge(X,Y+12,o.lv));hits.push({o,x:X,y:Y-8,r:18})}
+    else{const zz=TL()?Math.min(1.1,.42+s/20):Math.min(1.1,.55+s/24);resIcon(X,Y,o.t,zz);labels.push(()=>badge(X,Y+12*zz,o.lv,TL()?Math.max(.55,zz*.85):.85));hits.push({o,x:X,y:Y-8,r:18})}
    }}})}}
 }
 function bubble(x,y,r){const g=ctx.createRadialGradient(x,y,r*.6,x,y,r);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.85,'rgba(235,255,240,.12)');g.addColorStop(1,'rgba(255,255,255,.55)');
@@ -967,8 +1017,8 @@ function hBadge(x,y,h){const im=img(`lead_${h}.webp`),r=22;ctx.save();ctx.beginP
 function plate(x,y,t,col,l,k){ctx.save();ctx.font=`700 ${Math.round(15*k+2)}px Cairo,sans-serif`;ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
  const w=ctx.measureText(t).width+28*k,h=24*k;ctx.fillStyle='rgba(20,28,24,.78)';ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+h/2,y-h/2);ctx.lineTo(x+w/2-h/2,y-h/2);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w/2-h/2,y+h/2);ctx.lineTo(x-w/2+h/2,y+h/2);ctx.closePath();ctx.fill();
  ctx.fillStyle=col;ctx.fillText(t,x,y+1);ctx.restore();if(l!=null)badge(x,y+h*.5+9*k,l,k)}
-function badge(x,y,n,k=.85){ctx.save();const w=26*k,h=17*k;ctx.fillStyle='#e9ecef';ctx.strokeStyle='#59606b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+5,y-h/2);ctx.lineTo(x+w/2-5,y-h/2);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w/2-5,y+h/2);ctx.lineTo(x-w/2+5,y+h/2);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#1d232b';ctx.font=`800 ${Math.round(13*k+1)}px Cairo,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+1);ctx.restore()}
+function badge(x,y,n,k=.85,red){ctx.save();const w=26*k,h=17*k;ctx.fillStyle=red?'#e33b3b':'#e9ecef';ctx.strokeStyle=red?'#fff':'#59606b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+5,y-h/2);ctx.lineTo(x+w/2-5,y-h/2);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w/2-5,y+h/2);ctx.lineTo(x-w/2+5,y+h/2);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle=red?'#fff':'#1d232b';ctx.font=`800 ${Math.round(13*k+1)}px Cairo,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+1);ctx.restore()}
 /* فقاعة الحماية */
 function shTag(X,Y){const ms=City.shield(),t=Math.floor(ms/1000),d=Math.floor(t/86400),hh=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),tx='🛡️ '+`${d*24+hh}:${String(m).padStart(2,'0')}`;ctx.save();ctx.font='800 12px Cairo';const w=ctx.measureText(tx).width+16;ctx.fillStyle='rgba(20,70,140,.85)';ctx.beginPath();ctx.roundRect(X-w/2,Y-10,w,20,10);ctx.fill();ctx.fillStyle='#bfe6ff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tx,X,Y+1);ctx.restore()}
 function shieldDome(X,Y,r){/* درع السلام من تصميمه */const im=img('fx_shield.webp');if(!ready(im))return;const t=performance.now()/1000,w=r*2.08,h=w*531/700,ry=r*CT*.62;
@@ -977,7 +1027,7 @@ function rook(x,y,c,k){const im=img(c==='#28c25a'?'rook_g.webp':'rook.webp');if(
  ctx.fillStyle=c;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(13,0);ctx.lineTo(10,-6);ctx.lineTo(8,-24);ctx.lineTo(11,-27);ctx.lineTo(11,-36);ctx.lineTo(6,-36);ctx.lineTo(6,-32);ctx.lineTo(2,-32);ctx.lineTo(2,-37);ctx.lineTo(-2,-37);ctx.lineTo(-2,-32);ctx.lineTo(-6,-32);ctx.lineTo(-6,-36);ctx.lineTo(-11,-36);ctx.lineTo(-11,-27);ctx.lineTo(-8,-24);ctx.lineTo(-10,-6);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-7,-24,4,18);ctx.restore()}
 /* سهم أخضر على طرف الشاشة يوري اتجاه مدينتك وكم تبعد */
-function homeArrow(){const [X,Y,k]=PJ(WD.me.x,WD.me.y),m=46,top=96,bot=H-110;if(k>0&&X>-10&&X<W+10&&Y>40&&Y<H)return;
+function homeArrow(){if(TL())return homeBubble();const [X,Y,k]=PJ(WD.me.x,WD.me.y),m=46,top=96,bot=H-110;if(k>0&&X>-10&&X<W+10&&Y>40&&Y<H)return;
  const cx=W/2,cy=(top+bot)/2;let dx=X-cx,dy=Y-cy;if(!(k>0)){dx=(WD.me.x-cam.x);dy=(WD.me.y-cam.y)}
  const t=Math.min(Math.abs((W/2-m)/(dx||1e-6)),Math.abs(((bot-top)/2)/(dy||1e-6))),ax=cx+dx*t,ay=cy+dy*t,an=Math.atan2(dy,dx);
  const km=Math.max(1,Math.round(Math.hypot(WD.me.x-cam.x,WD.me.y-cam.y)/4));
@@ -1016,8 +1066,8 @@ let fogC=null,fx=null,GK='',GM=null;
 /* ---------- الواجهة ---------- */
 function hud(){
  sideRender();
- const cx=Math.round(cam.x),cy=Math.round(cam.y);$('mcoord').textContent=`#${KID} X:${cx} Y:${cy}`;
- const s=cam.s;$('mfilter').classList.toggle('on',s<MID+1);$('mmini').classList.toggle('on',s<8);
+ const cx=Math.round(cam.x),cy=Math.round(cam.y);$('mcoord').textContent=`#${KID} X:${cx} Y:${cy}`;mresUI();
+ const s=cam.s;$('mfilter').classList.toggle('on',s<(TL()?8:MID+1));$('mmini').classList.toggle('on',s<8);
 }
 function mini(){
  if(cam.s>=8)return;const m=mmCv.getContext('2d'),k=150/MS;m.clearRect(0,0,150,150);m.drawImage(mmBg,0,0);
@@ -1057,6 +1107,7 @@ function tap(e){
  if(TPG&&!TPFX){const [wx,wy]=unPJ(x,y);tpSet(wx,wy);return}
  closePop();if(!best){const [wx,wy]=unPJ(x,y);if(wx>2&&wy>2&&wx<MS-2&&wy<MS-2&&explored(wx,wy)<.4)scoutWin(wx,wy,x,y);else if(wx>2&&wy>2&&wx<MS-2&&wy<MS-2)landPop(wx,wy,x,y);return}const o=best.o;
  if(o.k==='home'){flyTo(WD.me.x,WD.me.y,Math.max(cam.s,30),900);return}
+ if(o.k==='mark'){marksWin();return}
  if(o.k==='me'){leave();return}
  pop(o,best.x,best.y-best.r*.6);
 }
@@ -1104,9 +1155,10 @@ function ui(){
  const root=$('map');
  root.innerHTML=`<canvas id="mgcv"></canvas><canvas id="mwcv"></canvas><div class="msky"></div><canvas id="mcv"></canvas>
  <div class="mtop"><button class="mco" id="mco"><span id="mcoord"></span><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 15l6 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button><button class="mco mfr" id="mfr" aria-label="بحث عن صديق">👤🔍</button></div>
+ ${TL()?'<div class="mres" id="mres"></div><button class="mco mstar" id="mstar" aria-label="المفضلة">⭐</button><button class="mbtn world" id="mworldb" aria-label="خريطة العالم">🌍</button>':''}
  <div class="mmini" id="mmini"><canvas id="mmcv" width="150" height="150"></canvas></div>
  <div class="mfilter on" id="mfilter"><button class="mfh" id="mfh"><span>تصفية</span><b id="mfa">▲</b></button><div class="mfb" id="mfb">
-  ${[['ally','تحالف'],['exp','اكتشاف'],['res','موارد'],['mark','علامات'],['bar','معقل بربري']].map(([k,n])=>`<label class="mfc"><input type="checkbox" data-f="${k}" ${filt[k]?'checked':''}><i></i>${n}</label>`).join('')}
+  ${[['ally','تحالف'],['exp','اكتشاف'],['res','موارد'],['mark','علامات'],['bar','معقل بربري'],...(TL()?[['elite','النخبة']]:[])].map(([k,n])=>`<label class="mfc"><input type="checkbox" data-f="${k}" ${filt[k]?'checked':''}><i></i>${n}</label>`).join('')}
   <div class="mleg"><span><em style="--c:#c34bd6"></em>القائد</span><span><em style="--c:#2f86e8"></em>حليف</span><span><em style="--c:#28c25a"></em>قلعتي</span></div></div></div>
  <button class="mbtn home" id="mhome" aria-label="قلعتي"><img class="bti" src="bt_search.webp" alt=""></button>
  <button class="mbtn city" id="mcity" aria-label="المدينة"><img class="bti" src="bt_city.webp" alt=""></button>
@@ -1118,6 +1170,7 @@ function ui(){
   <div class="btns"><button class="bt gold" id="mfc">إغلاق</button></div></div></div>
  <div class="mgo" id="mgo"><div class="mgb"><b>انتقل إلى</b><label>X <input id="mgx" type="number" inputmode="numeric" min="0" max="${MS}"></label><label>Y <input id="mgy" type="number" inputmode="numeric" min="0" max="${MS}"></label><div class="btns"><button class="bt gold" id="mgc">إلغاء</button><button class="bt blue" id="mgk">انتقل</button></div></div></div>`;
  cv=$('mcv');ctx=cv.getContext('2d');gcv=$('mgcv');gctx=gcv.getContext('2d');$('mside').addEventListener('click',sideClick);wcv=$('mwcv');wctx=wcv.getContext('2d');mmCv=$('mmcv');
+ if(TL()){filt.mark=true;$('mstar').onclick=marksWin;$('mworldb').onclick=worldWin;const s0=$('mstar'),mt=document.querySelector('#map .mtop');if(mt&&s0)mt.appendChild(s0)}
  $('mcity').onclick=leave;$('mral').onclick=rallyInfo;$('mmail').onclick=mailWin;mailBadge();$('mhome').onclick=()=>flyTo(WD.me.x,WD.me.y,Math.max(cam.s,30));
  $('mfh').onclick=()=>{fpOpen=!fpOpen;$('mfb').style.display=fpOpen?'':'none';$('mfa').textContent=fpOpen?'▲':'▼'};
  $('mfb').onchange=e=>{const f=e.target.dataset.f;if(f){filt[f]=e.target.checked;need=true}};
