@@ -30,7 +30,7 @@ const TP_PRICE={adv:1500,rnd:500};
 let TPFX=null,ME_A=1;
 /* النقل المتقدم: دايرة تسحبها بيدك، خضرا = متاح، حمرا = مو متاح */
 const snap=v=>Math.floor(v/10)*10+5;
-function tpOk(x,y){if(x<10||y<10||x>MS-10||y>MS-10)return false;if(nearPal(x,y,22))return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(mtHit(x,y,4))return false;
+function tpOk(x,y){if(x<10||y<10||x>MS-10||y>MS-10)return false;if(nearPal(x,y,TL()?(palWar()?17:44):22))return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(mtHit(x,y,4))return false;
  if(WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<6.5))return false;if(WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3.5))return false;if(WD.res.some(c=>Math.hypot(x-c.x,y-c.y)<3.5))return false;
  return explored(x,y)>=.4}
 function tpSet(x,y){TPG={x:snap(Math.max(5,Math.min(MS-5,x))),y:snap(Math.max(5,Math.min(MS-5,y)))};TPG.ok=tpOk(TPG.x,TPG.y);tpBar();need=true}
@@ -143,23 +143,23 @@ function draw(){
  need=false;hits=[];const s=cam.s;
  /* الأرض */
  /* الأداء: الأرض والضباب ما تنعاد إلا لو الكاميرا تحركت أو انكشفت منطقة */
- const g=img('ground3.webp'),tl={},gk=cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0);
+ const g=img(TL()?'snow.webp?v=2':'ground3.webp'),tl={},gk=cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0)+(TL()?','+(palWar()?1:0):'');
  if(gk!==GK||GM!==mask){GK=gk;GM=mask;
  const c=gctx;c.setTransform(gd,0,0,gd,0,0);c.fillStyle='#d9e6f2';c.fillRect(0,0,GW,GH);
  const x0=SX(0),y0=SY(0),x1=SX(MS),y1=SY(MS);
  c.save();c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.clip();
- if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#c3c272';c.fillRect(0,0,GW,GH);
- pcDraw(c,s);
+ if(TL()){c.fillStyle=ready(g)?gpat(g,Math.min(900,Math.max(160,s*26)),1024):'#e9f0f7'}else if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#c3c272';c.fillRect(0,0,GW,GH);
+ if(TL())regGround(c);else pcDraw(c,s);
  c.restore();
  c.save();c.setLineDash([10,8]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.strokeRect(x0-4,y0-4,x1-x0+8,y1-y0+8);c.restore();
  fog(s);}
- pcWater();
+ if(!TL())pcWater();
  /* فوق الأرض */
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  terrDraw();
  const L=[];
- mountains(L);
- if(s>=MID)scenery(L);
+ if(!TL())mountains(L);
+ if(s>=MID&&!TL())scenery(L);
  if(s>=MID||(TL()&&s>=1.1))objects(L);
  terrObjs(L);palObjs(L);if(TL())markObjs(L);
  marches(L);scoutDraw(L);cartsDraw(L);
@@ -216,6 +216,20 @@ function worldWin(){let el=$('mworld');if(!el){el=document.createElement('div');
 /* حلقة نار القصر من فيديوك: ٣٦ صورة، تنرسم ورا القصر وقدّامه */
 function palRing(X,Y,RW,front){const im=img('pal_fire.webp?v=3');if(!ready(im)){palFire(X,Y,RW/.98);return}const cw=320,ch=180,fr=Math.floor(performance.now()/110)%36,k=RW/270.4,dw=cw*k,dh=ch*k,dx=X-160*k,dy=Y-99.2*k;
  ctx.save();ctx.globalCompositeOperation='source-over';if(front){ctx.beginPath();ctx.rect(dx,Y,dw,dh);ctx.clip()}ctx.drawImage(im,(fr%6)*cw,Math.floor(fr/6)*ch,cw,ch,dx,dy,dw,dh);ctx.restore();need=true}
+
+const palWar=()=>{try{return palSt().open||!!window.__palWar}catch(e){return false}};
+/* خطوط المناطق المايلة على الأرض نفسها (تحت السحاب) */
+function regGround(c){const D=REG,L=[];for(let k=-MS;k<=2*MS;k+=D){for(const sgn of [1,-1]){const p=[];
+  const pts=sgn>0?[[0,k],[k,0],[MS,k-MS],[k-MS,MS]]:[[0,-k],[k,0],[MS,MS-k],[MS+k,MS]];for(const [x,y] of pts)if(x>=0&&x<=MS&&y>=0&&y<=MS&&!p.some(q=>Math.abs(q[0]-x)<.01&&Math.abs(q[1]-y)<.01))p.push([x,y]);if(p.length>=2)L.push(p)}}
+ c.save();c.lineCap='round';for(const [w,col] of [[4,'rgba(120,150,190,.35)'],[1.6,'rgba(255,255,255,.95)']]){c.strokeStyle=col;c.lineWidth=w;for(const p of L){c.beginPath();c.moveTo(SX(p[0][0]),SY(p[0][1]));c.lineTo(SX(p[1][0]),SY(p[1][1]));c.stroke()}}c.restore()}
+/* قلعة الظلام: مغطاة بالسحاب لين يبدأ الحدث */
+function palHidden(L){const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;const R=PHW*2.3*s*k;
+ if(cloud){if(!CPAT)CPAT=ctx.createPattern(cloud,'repeat');const kc=Math.max(.25,s*30/512);CPAT.setTransform(new DOMMatrix([kc,0,0,kc,0,0]));
+  ctx.save();ctx.fillStyle=CPAT;ctx.shadowColor='rgba(80,95,125,.6)';ctx.shadowBlur=R*.25;
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2,rr=R*(.55+.25*hsh(i,7,3)),cx=X+Math.cos(a)*R*.55,cy=Y-R*.25+Math.sin(a)*R*.28;ctx.beginPath();ctx.arc(cx,cy,rr*.6,0,7);ctx.fill()}
+  ctx.beginPath();ctx.ellipse(X,Y-R*.3,R*.8,R*.55,0,0,7);ctx.fill();ctx.fillStyle='rgba(60,70,100,.18)';ctx.beginPath();ctx.ellipse(X,Y-R*.3,R*.8,R*.55,0,0,7);ctx.fill();ctx.restore()}
+ const q=palSt();labels.push(()=>{const kk=Math.min(1.2,Math.max(.75,s*k/16));plate(X,Y-R*.45,'🏰 قلعة الظلام','#e6c3ff',null,kk);plate(X,Y-R*.45+28*kk,'🔒 تنفتح بعد '+dhm(q.left),'#ffffff',null,kk*.8)});
+ hits.push({o:PALO,x:X,y:Y-R*.4,r:R*.8})}})}
 /* حلقة النار حول القصر وقت الحرب */
 function palFire(X,Y,w){const t=performance.now()/1000,rx=w*.5,ry=rx*.42;ctx.save();ctx.globalCompositeOperation='lighter';
  for(let j=0;j<3;j++){ctx.strokeStyle=`rgba(255,${90+j*60},${20+j*20},${.35-j*.08+.08*Math.sin(t*3+j)})`;ctx.lineWidth=(14-j*4)*Math.max(.4,w/300);ctx.shadowColor='#ff5a00';ctx.shadowBlur=20;ctx.beginPath();ctx.ellipse(X,Y,rx+j*3,ry+j*2,0,0,7);ctx.stroke()}
@@ -488,7 +502,7 @@ async function palSync(force){if(palBusy||(!force&&Date.now()-palAt<30e3))return
 const palMy=()=>window.City&&City.raMe?City.raMe():{aid:''};
 const dhm=ms=>{const m=Math.ceil(Math.max(0,ms)/60e3),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return [d?d+' يوم':'',h?h+' ساعة':'',!d&&mi?mi+' دقيقة':''].filter(Boolean).join(' و')||'أقل من دقيقة'};
 const fmtN=n=>Math.round(n).toLocaleString('en');
-function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('palace.webp'),w=PHW*2.15*s*k,h=w*.954;
+function palObjs(L){palSync();const s=cam.s;if(TL()&&!palWar())return palHidden(L);L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('palace.webp'),w=PHW*2.15*s*k,h=w*.954;
  const q0=palSt(),war=TL()&&(q0.open||window.__palWar),fy=Y+h*.06;if(war)palRing(X,fy,w*.98,0);
  if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.66,w,h);
  if(war)palRing(X,fy,w*.98,1);
@@ -1062,6 +1076,7 @@ function fog(s){
  FOGON=false;if(x0<=0&&y0<=0&&x0+w>=GW&&y0+w>=GH){let all=true;for(let y=sy0;y<sy1&&all;y++){const r=y*300;for(let x=sx0;x<sx1;x++)if(maskD[r+x]!==255){all=false;break}}if(all)return}
  fx.setTransform(1,0,0,1,0,0);fx.globalCompositeOperation='source-over';fx.clearRect(0,0,fogC.width,fogC.height);fx.setTransform(gd,0,0,gd,0,0);
  const src=cloud,T=512;const p=fx.createPattern(src,'repeat'),k=Math.max(.3,s*34/T);p.setTransform(new DOMMatrix([k,0,0,k,x0%(T*k),y0%(T*k)]));fx.fillStyle=p;fx.fillRect(0,0,GW,GH);
+ if(TL()){fx.globalCompositeOperation='source-atop';fx.fillStyle='rgba(55,72,105,.55)';fx.fillRect(0,0,GW,GH)}
  fx.globalCompositeOperation='destination-out';fx.imageSmoothingEnabled=true;if(sx1>sx0&&sy1>sy0)fx.drawImage(mask,sx0,sy0,sx1-sx0,sy1-sy0,x0+sx0*sc,y0+sy0*sc,(sx1-sx0)*sc,(sy1-sy0)*sc);
  gctx.save();gctx.setTransform(1,0,0,1,0,0);gctx.drawImage(fogC,0,0);gctx.restore();FOGON=true;
 }
