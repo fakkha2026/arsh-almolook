@@ -415,11 +415,11 @@ function terrObjs(L){const t=terr();if(!t||!t.fort)return;const s=cam.s,now=Date
  /* فخاخ الصيد والغول وقت الصيد (تصاميمه al_trap وbear) */
  (t.traps||[]).forEach((o,i)=>L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y),h=6*s*k,r=h*.45,bld=o.st!=='done',on=o.ev&&now<o.ev.e,im=img('al_trap.webp?v=3');
   if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(bld)ctx.globalAlpha=.55;ctx.drawImage(im,X-w/2,Y-h*.6,w,h);ctx.restore()}
-  if(on){const bi=img('ghoul_sheet.webp?v=1');if(ready(bi)){const tn=performance.now(),fw=bi.naturalWidth/8,fh=bi.naturalHeight/2,bh=h*.42,ch=bh*360/283,cw=ch*fw/fh,bot=Y+bh*.22;
+  if(on){const bi=img('ghoul_sheet.webp?v=2');if(ready(bi)){const tn=performance.now(),fw=bi.naturalWidth/8,fh=bi.naturalHeight/2,bh=h*.42,ch=bh*1.25,cw=ch*fw/fh,bot=Y+bh*.22;
    /* الغول: الصف الأول وقفة (يتنفس ويزمجر)، والصف الثاني هجوم لما جيش يقاتله أو يوصل ضرر جديد */
    const tot=Object.values(o.ev.d||{}).reduce((a,b)=>a+b,0);if(BEARD[i]!=null&&tot>BEARD[i])BEARA[i]=tn;BEARD[i]=tot;
    const fight=MARCHES.some(M=>M.tg&&M.tg.bear&&M.tg.i===i&&M.ph==='fight'),att=fight||tn-(BEARA[i]||-1e9)<8*110,fr=att?Math.floor(tn/110)%8:Math.floor(tn/170)%8;
-   ctx.drawImage(bi,fr*fw,(att?1:0)*fh,fw,fh,X-cw*174.5/340,bot-ch*350/360,cw,ch);need=true}}
+   ctx.drawImage(bi,fr*fw,(att?1:0)*fh,fw,fh,X-cw/2,bot-ch,cw,ch);need=true}}
   if(bld){const q=Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-h*.6-14,q,'بناء');need=true}
   else if(on){const q=Math.max(0,(o.ev.e-now)/(30*60e3));gBar(X,Y-h*.6-14,q,'👹 صيد');need=true}
   hits.push({o:{k:'atrap',i,ref:o,x:o.x,y:o.y},x:X,y:Y-r*.3,r:Math.max(18,r)})}}))}
