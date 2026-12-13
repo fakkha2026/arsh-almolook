@@ -703,8 +703,25 @@ const BOOK_XP=1000;
 function hLvl(k){S.hxp=S.hxp||{};let xp=S.hxp[k]|0,l=1;const mx=HMAXL(hLv(k));while(l<mx&&xp>=hXpNeed(l)){xp-=hXpNeed(l);l++}return {l,xp:l>=mx?0:xp,need:l>=mx?0:hXpNeed(l),mx}}
 function hXpTo(k,mx){let t=0;for(let l=1;l<mx;l++)t+=hXpNeed(l);return t}
 const hPow=k=>{const st=hLv(k),L=hLvl(k).l;return Math.round(st*4200+L*L*38+L*900)};
-let hSel=null,hTab='info';
+let hSel=null,hTab='info',hGrid=1,hSort='pw';
+/* ١٣ ديسمبر: صفحة القادة مثل وايت آوت — بطاقات صغيرة جنب بعض، تضغط وحدة يفتح القائد */
+const HRAR={'أسطوري':'lg','ملحمي':'ep','نادر':'rr'};
+const HTYP={cav:'at_atk_cav',inf:'at_atk_inf',arc:'at_atk_arc',sie:'at_atk_sie'};
+function heroGrid(){const W=$('cwin'),G0=W.querySelector('.hgrid'),gsc=G0?G0.scrollTop:0;
+ const own=k=>S.heroes.includes(k),TM=team();
+ const canUp=k=>{const sl=hLv(k);return own(k)&&sl<5&&((S.hsh||{})[k]||0)>=HUP[sl-1][0]&&S.res.gold>=HUP[sl-1][1]};
+ const key={pw:k=>hPow(k),lv:k=>hLvl(k).l*10+hLv(k),st:k=>hLv(k)*1000+hLvl(k).l}[hSort]||(k=>hPow(k));
+ const ks=Object.keys(HEROES),O=ks.filter(own).sort((a,b)=>key(b)-key(a)),L=ks.filter(k=>!own(k));
+ const card=k=>{const H=HEROES[k],o=own(k),sl=o?hLv(k):0,ty=HTYP[(HD[k]&&HD[k].sk[0][0])]||'at_army';
+  return `<button class="hgc ${HRAR[H.rar]||'lg'} ${o?'':'lk'}" data-hg="${k}" aria-label="${H.nm}"><img class="hgi" src="lead_${k}.webp" alt="" loading="lazy"><img class="hgt" src="${ty}.webp" alt="">${TM.includes(k)?'<i class="hgw">⚔</i>':''}${canUp(k)?'<i class="hgd"></i>':''}<div class="hgb">${o?`<b>المستوى <span>${hLvl(k).l}</span></b><span class="hgs">${'<i class="on">★</i>'.repeat(sl)}${'<i>★</i>'.repeat(5-sl)}</span>`:`<b class="hgl"><img class="tic lk" src="ic_lock.webp" alt=""> مقفل</b>`}</div><em class="hgn">${H.nm}</em></button>`};
+ W.innerHTML=`<div class="abox hbox hgbox" role="dialog" aria-label="القادة"><div class="ahead"><span class="gsp"></span><b>القادة</b><select class="hgsort" id="hgSort" aria-label="الترتيب"><option value="pw" ${hSort==='pw'?'selected':''}>القوة</option><option value="lv" ${hSort==='lv'?'selected':''}>المستوى</option><option value="st" ${hSort==='st'?'selected':''}>النجوم</option></select><button class="ax" aria-label="إغلاق">✕</button></div>
+ <div class="hgrid">${[...O,...L].map(card).join('')}</div>
+ <div class="hgfoot"><span>عندك <b>${O.length}</b> من ${ks.length} قائد</span><button class="abt big" id="hgTav">تجنيد قائد</button></div></div>`;
+ W.classList.add('on');W.querySelector('.ax').onclick=closeWin;W.querySelector('.hgrid').scrollTop=gsc;
+ $('hgSort').onchange=e=>{hSort=e.target.value;heroGrid()};$('hgTav').onclick=()=>{closeWin();chestWin()};
+ W.querySelectorAll('[data-hg]').forEach(b=>b.onclick=()=>{hTab='info';heroesWin(0,b.dataset.hg)});}
 function heroesWin(keep,sel){S.hlv=S.hlv||{};S.hsh=S.hsh||{};S.hxp=S.hxp||{};
+ if(sel)hGrid=0;else if(!keep)hGrid=1;if(hGrid)return heroGrid();
  const W=$('cwin'),L0=W.querySelector('.hlist'),lsc=keep&&L0?L0.scrollTop:0;
  const TM=team(),own=k=>S.heroes.includes(k);
  const LIST=[civ.id,...S.heroes.filter(k=>HEROES[k]&&k!==civ.id),...NEWH.filter(k=>HEROES[k]&&!S.heroes.includes(k)&&k!==civ.id),...Object.keys(HEROES).filter(k=>k!==civ.id&&!S.heroes.includes(k)&&!NEWH.includes(k))];
@@ -721,7 +738,7 @@ function heroesWin(keep,sel){S.hlv=S.hlv||{};S.hsh=S.hsh||{};S.hxp=S.hxp||{};
   <div class="hbk"><img src="it_book.webp" alt=""><span>عندك: <b>${fmt(books)}</b></span></div>
   ${LV.l>=LV.mx?`<p class="hmx2">وصل أقصى مستوى لنجومه — طوّر النجوم عشان يكمل</p>`:`<div class="hbtns"><button class="abt" data-ha="b1" ${books?'':'disabled'}>استخدم ١</button><button class="abt" data-ha="b10" ${books>=2?'':'disabled'}>استخدم ${Math.min(10,books,need)}</button><button class="abt" data-ha="bmax" ${books?'':'disabled'}>للأقصى (${fmt(Math.min(books,need))})</button></div>`}</div>`}
  if(o&&hTab==='star')pane=`<div class="hpane"><b>نجوم ${H.nm}</b>${sl>=5?'<p class="hmx2">⭐ وصل أعلى نجوم</p>':`<p>النجمة الجاية تفتح أقصى مستوى ${HMAXL(sl+1)} وتقوّي مهارته وسعة جيشه.</p><div class="hbk"><span>الشارات: <b>${sh}/${up[0]}</b></span><span>${IC.gold}<b>${fmt(up[1])}</b></span></div><button class="abt big" data-ha="sup">تطوير النجوم</button>`}</div>`;
- W.innerHTML=`<div class="abox hbox" role="dialog" aria-label="القادة"><div class="ahead"><span class="gsp"></span><b>القادة</b><button class="ax" aria-label="إغلاق">✕</button></div>
+ W.innerHTML=`<div class="abox hbox" role="dialog" aria-label="القادة"><div class="ahead"><button class="hback" id="hBack" aria-label="رجوع لكل القادة">➜</button><b>القادة</b><button class="ax" aria-label="إغلاق">✕</button></div>
  <div class="hstage" style="--hb:url(ban_${H.civ}.webp)">
   <div class="hlist">${LIST.map(card).join('')}</div>
   <div class="hfig ${o?'':'lk'}"><img src="lead_${k}.webp" alt="${H.nm}"></div>
@@ -735,7 +752,7 @@ function heroesWin(keep,sel){S.hlv=S.hlv||{};S.hsh=S.hsh||{};S.hxp=S.hxp||{};
   <p class="hbio">${H.bio}</p>
   ${act}${pane}
  </div></div>`;
- W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
+ W.classList.add('on');W.querySelector('.ax').onclick=closeWin;$('hBack').onclick=()=>{hGrid=1;heroGrid()};
  const L1=W.querySelector('.hlist');if(L1)L1.scrollTop=lsc;
  W.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{hTab='info';heroesWin(1,b.dataset.hs)});
  W.querySelectorAll('[data-ha]').forEach(b=>b.onclick=()=>{const a=b.dataset.ha;
@@ -2259,7 +2276,7 @@ function itUse(id,x,q){
   const W=$('cwin');W.innerHTML=`<div class="abox bagbox" role="dialog" aria-label="تأكيد"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>عندك تعزيز شغّال</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain"><p class="anote">عندك ${BSTK[x.bk]} ${Math.round(cur.v*100)}٪ شغّال، باقي ${bttl(cur.e-now)}. لو استخدمت هذا بيحل محله.</p><button class="abt big" id="bstOk">استخدم وبدّل</button></div></div>`;
   W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>bagWin();$('bstOk').onclick=go;return}
  if(id==='gkey'){closeWin();return chestWin()}
- if(id==='book'){hTab='xp';return heroesWin(0)}
+ if(id==='book'){hTab='xp';return heroesWin(0,hSel||civ.id)}
  if(x.cat==='sp'){const J=S.jobs.filter(j=>spFits(x.k,j));
   if(!J.length)return G.toast(x.k==='g'?'ما فيه شي شغّال يحتاج تسريع':`ما فيه ${SPKD.find(k=>k[0]===x.k)[1]} شغّال الحين`);
   if(J.length===1)return speedWin(J[0],()=>bagWin());
