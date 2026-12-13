@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صانع فيديوهات الشخصيات</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#141019;--card:#1f1927;--ink:#f3eef7;--mut:#b4a8c2;--acc:#ff5fb7;--ok:#5fd48a;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:26px;margin:6px 0 4px}
+p.sub{color:var(--mut);margin:0 0 16px}
+section{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input[type=text],input[type=password],textarea,select{width:100%;font:16px/1.5 inherit;color:var(--ink);background:#120e17;border:1px solid #3a3045;border-radius:10px;padding:10px}
+textarea{min-height:170px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+button{font:600 17px/1 inherit;border:0;border-radius:12px;padding:14px 16px;min-height:48px;cursor:pointer;background:var(--acc);color:#1a0f1f;width:100%}
+button.sec{background:#33293f;color:var(--ink)}
+button:disabled{opacity:.5}
+#prev{max-width:100%;max-height:240px;border-radius:10px;display:none;margin-top:10px;background:#ff00ff}
+video{width:100%;border-radius:12px;background:#000;margin-top:10px}
+#st{white-space:pre-wrap;color:var(--mut);font-size:14px;margin-top:10px}
+.ok{color:var(--ok)!important}.bad{color:var(--bad)!important}
+small{color:var(--mut)}
+details summary{cursor:pointer;font-weight:600}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>صانع فيديوهات الشخصيات</h1>
+<p class="sub">ترفع صورة الشخصية، تلصق الوصف، وتطلع لك الفيديو من نموذج قوقل للفيديو.</p>
+
+<section>
+<label for="key">مفتاح Gemini API</label>
+<input id="key" type="password" autocomplete="off" placeholder="الصق المفتاح هنا (ينحفظ على جهازك بس)">
+<small>ينحفظ بهذا الجهاز بس، وما ينرسل لأي مكان غير قوقل.</small>
+<details style="margin-top:8px"><summary>كيف أطلع المفتاح؟</summary>
+<ol>
+<li>افتح <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a> وسجّل بحساب قوقل.</li>
+<li>اضغط «Create API key» وانسخ المفتاح.</li>
+<li>الفيديو يحتاج حساب مدفوع: اربط بطاقة من «Billing» بنفس الصفحة.</li>
+</ol></details>
+</section>
+
+<section>
+<label for="img">صورة الشخصية</label>
+<input id="img" type="file" accept="image/png,image/jpeg">
+<img id="prev" alt="">
+</section>
+
+<section>
+<label for="pre">الوصف</label>
+<select id="pre" style="margin-bottom:8px">
+<option value="lead">قائد (مشي تحت + فوق + هجوم بفيديو واحد)</option>
+<option value="free">وصف من عندي</option>
+</select>
+<textarea id="pr"></textarea>
+<div class="row" style="margin-top:8px">
+<div><label for="ar">الشكل</label><select id="ar"><option value="16:9">عرضي 16:9</option><option value="9:16">طولي 9:16</option></select></div>
+<div><label for="rs">الدقة</label><select id="rs"><option>720p</option><option>1080p</option><option>360p</option></select></div>
+</div>
+<details style="margin-top:10px"><summary>إعدادات متقدمة</summary>
+<label for="md" style="margin-top:8px">اسم النموذج</label>
+<input id="md" type="text" value="gemini-omni-1.1-flash" dir="ltr">
+</details>
+</section>
+
+<button id="go">اصنع الفيديو</button>
+<div id="st"></div>
+<video id="out" controls playsinline loop style="display:none"></video>
+<div class="row" style="margin-top:10px">
+<button id="dl" class="sec" style="display:none">حفظ الفيديو</button>
+</div>
+<small id="dlh" style="display:none">لو ما نزل: اضغط مطوّل على الفيديو واختر «حفظ» أو «مشاركة».</small>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const P={lead:'هذا القائد بنفس الشكل والألوان واللبس والسلاح بالضبط، والكاميرا من فوق بزاوية مايلة مثل ألعاب الاستراتيجية، وهو يمشي بمكانه (كأنه على جهاز مشي) طول الفيديو بدون ما يتحرك من نص الصورة. الفيديو ٣ أجزاء واضحة بالترتيب: أول ٣ ثواني يمشي مشية واقعية باتجاه تحت يمين والرجلين تتحرك خطوة خطوة. بعدها يلف ويعطينا ظهره ويمشي ٣ ثواني مبتعد باتجاه فوق يمين. آخر جزء يلف لتحت يمين ويهاجم عدو قدامه بسلاحه ويكرر الضربة مرتين. الكاميرا ثابتة تماماً بدون أي حركة أو تقريب، القائد بنفس الحجم والجسم كامل ظاهر طول الوقت. الخلفية وردي سادة #FF00FF، بدون ظل وبدون أرض وبدون أي شي ثاني',free:''};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+$('key').value=ls('vk_key')||'';
+$('pr').value=ls('vk_pr')||P.lead;
+$('key').addEventListener('change',()=>ls('vk_key',$('key').value.trim()));
+$('pr').addEventListener('input',()=>ls('vk_pr',$('pr').value));
+$('pre').addEventListener('change',()=>{$('pr').value=P[$('pre').value];ls('vk_pr',$('pr').value)});
+let IMG=null,URL0=null,NAME='video';
+$('img').addEventListener('change',()=>{const f=$('img').files[0];if(!f)return;NAME=f.name.replace(/\.[^.]+$/,'');
+ const r=new FileReader();r.onload=()=>{const s=String(r.result);IMG={mime:f.type||'image/png',data:s.slice(s.indexOf(',')+1)};$('prev').src=s;$('prev').style.display='block'};r.readAsDataURL(f)});
+const st=(t,c)=>{$('st').textContent=t;$('st').className=c||''};
+const API='https://generativelanguage.googleapis.com/v1beta/';
+function findVideo(o){if(!o||typeof o!=='object')return null;
+ if((o.type==='video'||String(o.mime_type||o.mimeType||'').startsWith('video'))&&(o.data||o.uri||o.bytesBase64Encoded))return o;
+ for(const k in o){const r=findVideo(o[k]);if(r)return r}return null}
+async function getBlob(v,key){
+ const b64=v.data||v.bytesBase64Encoded;
+ if(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'video/mp4'})}
+ const m=String(v.uri).match(/files\/([^/:?]+)/);
+ if(m){for(let i=0;i<60;i++){const r=await fetch(API+'files/'+m[1],{headers:{'x-goog-api-key':key}});const j=await r.json();if(j.state==='ACTIVE'||!j.state)break;st('الفيديو يجهز… '+(i+1));await new Promise(s=>setTimeout(s,5000))}
+  const r=await fetch(API+'files/'+m[1]+':download?alt=media',{headers:{'x-goog-api-key':key}});if(!r.ok)throw new Error('ما قدرت أنزل الفيديو ('+r.status+')');return await r.blob()}
+ const r=await fetch(v.uri,{headers:{'x-goog-api-key':key}});if(!r.ok)throw new Error('ما قدرت أنزل الفيديو ('+r.status+')');return await r.blob()}
+$('go').addEventListener('click',async()=>{
+ const key=$('key').value.trim();ls('vk_key',key);
+ if(!key)return st('حط مفتاح Gemini API أول.','bad');
+ if(!IMG)return st('اختر صورة الشخصية أول.','bad');
+ const pr=$('pr').value.trim();if(!pr)return st('اكتب الوصف.','bad');
+ $('go').disabled=true;$('out').style.display='none';$('dl').style.display='none';$('dlh').style.display='none';
+ const t0=Date.now(),tm=setInterval(()=>st('جاري صنع الفيديو… '+Math.round((Date.now()-t0)/1000)+' ثانية (عادة ١–٣ دقايق، لا تقفل الصفحة)'),1000);
+ try{
+  const body={model:$('md').value.trim()||'gemini-omni-1.1-flash',input:[{type:'image',data:IMG.data,mime_type:IMG.mime},{type:'text',text:pr}],response_format:{type:'video',aspect_ratio:$('ar').value,resolution:$('rs').value}};
+  const r=await fetch(API+'interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+  const txt=await r.text();let j;try{j=JSON.parse(txt)}catch(e){j=null}
+  if(!r.ok){const m=j&&j.error&&j.error.message||txt.slice(0,400);throw new Error('قوقل رفض الطلب ('+r.status+'):\n'+m)}
+  let v=findVideo(j);
+  if(!v&&j&&j.id){for(let i=0;i<60&&!v;i++){await new Promise(s=>setTimeout(s,5000));const q=await fetch(API+'interactions/'+j.id,{headers:{'x-goog-api-key':key}});v=findVideo(await q.json())}}
+  if(!v)throw new Error('الرد ما فيه فيديو:\n'+txt.slice(0,400));
+  const blob=await getBlob(v,key);
+  if(URL0)URL.revokeObjectURL(URL0);URL0=URL.createObjectURL(blob);
+  $('out').src=URL0;$('out').style.display='block';$('dl').style.display='block';$('dlh').style.display='block';
+  clearInterval(tm);st('✓ جاهز خلال '+Math.round((Date.now()-t0)/1000)+' ثانية. احفظه وأرسله لي.','ok');
+ }catch(e){clearInterval(tm);st(String(e.message||e),'bad')}
+ $('go').disabled=false});
+$('dl').addEventListener('click',async()=>{if(!URL0)return;const f=new File([await (await fetch(URL0)).blob()],NAME+'_فيديو.mp4',{type:'video/mp4'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){}
+ const a=document.createElement('a');a.href=URL0;a.download=f.name;document.body.appendChild(a);a.click();a.remove()});
+}
+</script>
+</body>
+</html>
