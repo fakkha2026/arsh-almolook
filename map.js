@@ -148,8 +148,8 @@ function draw(){
  const c=gctx;c.setTransform(gd,0,0,gd,0,0);c.fillStyle='#d9e6f2';c.fillRect(0,0,GW,GH);
  const x0=SX(0),y0=SY(0),x1=SX(MS),y1=SY(MS);
  c.save();c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.clip();
- if(TL()){c.fillStyle=ready(g)?gpat(g,Math.min(900,Math.max(160,s*26)),1024):'#8fbf5a'}else if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#c3c272';c.fillRect(0,0,GW,GH);
- if(TL()){heavySnow(c,s);regGround(c)}else pcDraw(c,s);
+ if(TL()){c.fillStyle=ready(g)?gpat(g,s*26,1024):'#8fbf5a'}else if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#c3c272';c.fillRect(0,0,GW,GH);
+ if(TL()){heavySnow(c,s);c.save();c.globalCompositeOperation='multiply';c.fillStyle='#5b6fa8';c.fillRect(0,0,GW,GH);c.globalCompositeOperation='source-over';c.fillStyle='rgba(20,30,70,.18)';c.fillRect(0,0,GW,GH);c.restore()}else pcDraw(c,s);
  c.restore();
  c.save();c.setLineDash([10,8]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.strokeRect(x0-4,y0-4,x1-x0+8,y1-y0+8);c.restore();
  if(!TL())fog(s);else FOGON=false;}
@@ -248,7 +248,7 @@ function hsMask(){if(HSM)return HSM;const c=document.createElement('canvas');c.w
   for(let j=0;j<4;j++){const ox=cx+(hsh(gx,gy,10+j)-.5)*r*.9,oy=cy+(hsh(gx,gy,20+j)-.5)*r*.9,rr=r*(.55+hsh(gx,gy,30+j)*.45);const g=x.createRadialGradient(ox*k,oy*k,0,ox*k,oy*k,rr*k);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,300,300)}}
  return HSM=c}
 function heavySnow(c,s){const im=img('g_hv.webp?v=1');if(!ready(im))return;if(!HSC||HSC.width!==gcv.width||HSC.height!==gcv.height){HSC=document.createElement('canvas');HSC.width=gcv.width;HSC.height=gcv.height}
- const t=HSC.getContext('2d'),size=Math.min(900,Math.max(160,s*26)),p=t.createPattern(im,'repeat'),k=size/1024;p.setTransform(new DOMMatrix([k,0,0,k,SX(0)%size,SY(0)%size]));
+ const t=HSC.getContext('2d'),size=s*26,p=t.createPattern(im,'repeat'),k=size/1024;p.setTransform(new DOMMatrix([k,0,0,k,SX(0)%size,SY(0)%size]));
  t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.clearRect(0,0,HSC.width,HSC.height);t.setTransform(gd,0,0,gd,0,0);t.fillStyle=p;t.fillRect(0,0,GW,GH);
  t.globalCompositeOperation='destination-in';t.imageSmoothingEnabled=true;t.drawImage(hsMask(),SX(0),SY(0),MS*s,MS*s);t.globalCompositeOperation='source-over';
  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(HSC,0,0);c.restore()}
