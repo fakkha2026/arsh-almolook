@@ -1400,10 +1400,25 @@ function ui(){
  <div class="mgo" id="mfs"><div class="mgb mfsb"><b>🔍 بحث عن صديق</b><div class="mfsr"><input id="mfn" maxlength="24" placeholder="اسم الحاكم" autocomplete="off"><button class="bt blue" id="mfk">بحث</button></div>
   <div id="mfres"></div><div class="mfsr"><label>X <input id="mfx" type="number" inputmode="numeric" min="0" max="${MS}"></label><label>Y <input id="mfy" type="number" inputmode="numeric" min="0" max="${MS}"></label><button class="bt blue" id="mfg">روح</button></div>
   <div class="btns"><button class="bt gold" id="mfc">إغلاق</button></div></div></div>
+ <div class="mgo" id="mbs"><div class="mgb mbsb"><b>🔍 بحث بالخريطة</b><div class="mbst" id="mbst">${[['bar','برابرة','barb.webp'],['elite','حصن','bf1.webp'],['food','طعام','rs_food.webp'],['wood','خشب','rs_wood.webp'],['stone','حجر','rs_stone.webp'],['gold','ذهب','rs_gold.webp']].map(([k,n,i])=>`<button data-t="${k}"><img src="${i}" alt="">${n}</button>`).join('')}</div>
+  <div class="mbsl"><button class="bt" id="mbsm">−</button><div><small>المستوى</small><b id="mbsv">1</b></div><button class="bt" id="mbsp">+</button></div><input type="range" id="mbsr" min="1" max="25" value="1">
+  <p class="mrp" id="mbsn"></p><div class="btns"><button class="bt gold" id="mbsc">إغلاق</button><button class="bt blue" id="mbsk">بحث</button></div></div></div>
  <div class="mgo" id="mgo"><div class="mgb"><b>انتقل إلى</b><label>X <input id="mgx" type="number" inputmode="numeric" min="0" max="${MS}"></label><label>Y <input id="mgy" type="number" inputmode="numeric" min="0" max="${MS}"></label><div class="btns"><button class="bt gold" id="mgc">إلغاء</button><button class="bt blue" id="mgk">انتقل</button></div></div></div>`;
  cv=$('mcv');ctx=cv.getContext('2d');gcv=$('mgcv');gctx=gcv.getContext('2d');$('mside').addEventListener('click',sideClick);wcv=$('mwcv');wctx=wcv.getContext('2d');mmCv=$('mmcv');
  if(TL()){filt.mark=true;$('mstar').onclick=marksWin;$('mworldb').onclick=worldWin;const s0=$('mstar'),mt=document.querySelector('#map .mtop');if(mt&&s0)mt.appendChild(s0)}
- $('mcity').onclick=leave;$('mral').onclick=rallyInfo;$('mmail').onclick=mailWin;mailBadge();$('mhome').onclick=()=>flyTo(WD.me.x,WD.me.y,Math.max(cam.s,30));
+ $('mcity').onclick=leave;$('mral').onclick=rallyInfo;$('mmail').onclick=mailWin;mailBadge();$('mhome').onclick=()=>bsOpen();
+ /* البحث بالخريطة: نوع (برابرة/حصن/موارد) + مستوى، ويودّيك لأقرب واحد، وكل ضغطة بحث تجيب اللي بعده */
+ const BS={t:'bar',lv:1,seen:new Set()},bsMax=t=>t==='bar'||t==='elite'?25:4;
+ const bsUI=()=>{for(const b of $('mbst').children)b.classList.toggle('on',b.dataset.t===BS.t);const m=bsMax(BS.t);BS.lv=Math.max(1,Math.min(m,BS.lv));$('mbsr').max=m;$('mbsr').value=BS.lv;$('mbsv').textContent=BS.lv;$('mbsn').textContent=''};
+ const bsList=()=>BS.t==='bar'?WD.bars.filter(o=>!o.dead&&!o.f&&o.lv===BS.lv):BS.t==='elite'?WD.bars.filter(o=>!o.dead&&o.f&&o.lv===BS.lv):WD.res.filter(o=>o.t===BS.t&&o.lv===BS.lv&&!(o.amt<=0));
+ window.bsOpen=()=>{BS.seen.clear();bsUI();$('mbs').classList.add('on')};
+ $('mbst').onclick=e=>{const b=e.target.closest('button');if(!b)return;BS.t=b.dataset.t;BS.seen.clear();bsUI()};
+ $('mbsm').onclick=()=>{BS.lv--;BS.seen.clear();bsUI()};$('mbsp').onclick=()=>{BS.lv++;BS.seen.clear();bsUI()};$('mbsr').oninput=e=>{BS.lv=+e.target.value;BS.seen.clear();bsUI()};
+ $('mbsc').onclick=()=>$('mbs').classList.remove('on');
+ $('mbsk').onclick=()=>{const L=bsList();if(!L.length){$('mbsn').textContent='ما لقيت شي بهالمستوى، جرّب مستوى ثاني';return}
+  const cx=WD.me.x,cy=WD.me.y;let best=null,bd=1e9;for(const o of L){const k=Math.round(o.x)+','+Math.round(o.y);if(BS.seen.has(k))continue;const d=Math.hypot(o.x-cx,o.y-cy);if(d<bd){bd=d;best=o}}
+  if(!best){BS.seen.clear();return $('mbsk').onclick()}BS.seen.add(Math.round(best.x)+','+Math.round(best.y));
+  $('mbs').classList.remove('on');flyTo(best.x,best.y,Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};
  $('mfh').onclick=()=>{fpOpen=!fpOpen;$('mfb').style.display=fpOpen?'':'none';$('mfa').textContent=fpOpen?'▲':'▼'};
  $('mfb').onchange=e=>{const f=e.target.dataset.f;if(f){filt[f]=e.target.checked;need=true}};
  $('mco').onclick=()=>{$('mgx').value=Math.round(cam.x);$('mgy').value=Math.round(cam.y);$('mgo').classList.add('on')};

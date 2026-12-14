@@ -194,3 +194,7 @@ html.tall #map .mpop .mfsr input{flex:1;min-width:0;height:38px;border-radius:8p
 html.tall #map .mpop .mfsr{display:flex;gap:6px;align-items:center;margin:8px 0}
 html.tall #map .mpop .mfsr .bt{flex:none;width:auto;margin:0;padding:6px 10px;font-size:13px}html.tall #map .mpop .mfsr input{flex:1 1 90px}
 html.tall #map .mres span{flex:1 1 0;min-width:0;justify-content:center;text-align:center;background:rgba(0,0,0,.35);border-radius:8px;padding:2px 2px}
+
+/* البحث بالخريطة */
+.mbsb{width:min(340px,92vw)}.mbst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mbst button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;border:2px solid #2d5a86;background:#0f2a45;color:#fff;font:inherit;font-size:13px}.mbst button img{width:36px;height:36px;object-fit:contain}.mbst button.on{border-color:#ffd54a;background:#1e4d7a}
+.mbsl{display:flex;align-items:center;justify-content:center;gap:14px}.mbsl .bt{min-width:44px;font-size:20px}.mbsl div{text-align:center;min-width:70px}.mbsl small{display:block;opacity:.75;font-size:12px}.mbsl b{font-size:24px}#mbsr{width:100%}
