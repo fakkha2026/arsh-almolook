@@ -548,8 +548,11 @@ function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(
  if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.66,w,h);
  if(war)palRing(X,fy,w*.98,1);
  if(TL()&&!war)palDome(X,fy,w);
+ /* عمود النور الأزرق فوق قلعة الظلام (فيديو كلينق) */
+ if(TL()){const bm=img('pal_beam.webp?v=1');if(ready(bm)){const tn=performance.now(),fw=240,fh=360,N=40,ft=tn/250,f0=Math.floor(ft)%N,f1=(f0+1)%N,t=ft-Math.floor(ft),bw=w*.3,bh=bw*1.5*1.5,bx=X-bw/2,by=Y-h*.66+h*.05-bh;
+  ctx.save();ctx.globalAlpha=1-t;ctx.drawImage(bm,(f0%8)*fw,Math.floor(f0/8)*fh,fw,fh,bx,by,bw,bh);ctx.globalAlpha=t;ctx.drawImage(bm,(f1%8)*fw,Math.floor(f1/8)*fh,fw,fh,bx,by,bw,bh);ctx.restore();need=true}}
  const q=palSt(),my=palMy().aid,H=q.h,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
- if(TL())labels.push(()=>{const kk=Math.min(1.1,Math.max(.7,s*k/22));palTag(X,Y-h*.74-44*kk,kk,q,H,col)});else labels.push(()=>{const kk=Math.min(1.15,Math.max(.7,s*k/22));plate(X,Y+h*.34+6,H?`👑 [${H.tg}] ${H.nm}`:'👑 قصر الملوك',col,null,kk);
+ if(TL())labels.push(()=>{const kk=Math.min(1.1,Math.max(.7,s*k/22));palTag(X,Y-h*.61-w*.3*2.25-4-44*kk,kk,q,H,col)});else labels.push(()=>{const kk=Math.min(1.15,Math.max(.7,s*k/22));plate(X,Y+h*.34+6,H?`👑 [${H.tg}] ${H.nm}`:'👑 قصر الملوك',col,null,kk);
   if(q.open)plate(X,Y+h*.34+6+30*kk,'⚔️ الحرب شغالة · '+mmss(q.left).replace(/^(\d+):/,(a,m)=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'),'#ffb4a0',null,kk*.85)});
  if(q.open)need=true;
  hits.push({o:PALO,x:X,y:Y-h*.25,r:w*.42})}})}
