@@ -6,8 +6,8 @@ const ADMIN = 'o5js8T8pWJPMcrik4ny4H00LjZK2';
 const SUP_MAX = 50000, SUP_WEEK = 7 * 864e5; /* حد دعم الموارد للاعبين */
 const ORIGINS = ['https://fakkha2026.github.io'];
 const FS = `https://firestore.googleapis.com/v1/projects/${PID}/databases/(default)/documents`;
-const MS = 800, REG = 100, CELL = 10;                 /* الخريطة ٨٠٠×٨٠٠، كل لاعب ياخذ خانة ١٠×١٠ */
-const ZONE = { x0: 225, x1: 452, y0: 372, y1: 599 };  /* منطقة البداية (نفس اللي باللعبة) */
+const MS = 2000, REG = 100, CELL = 10;                 /* الخريطة ٢٠٠٠×٢٠٠٠، كل لاعب ياخذ خانة ١٠×١٠ */
+const ZONE = { x0: 562, x1: 1130, y0: 930, y1: 1497 };  /* منطقة البداية (نفس اللي باللعبة) */
 
 const cors = o => ({
   'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
@@ -245,7 +245,7 @@ async function bearHit(env, uid, aid, b, now) {
 }
 /* قصر الملوك بنص الخريطة: يفتح كل خميس ٧ المغرب (بتوقيت السعودية) لين الجمعة ١ الفجر.
    التحالف اللي يكسر الحامية يحتله، وأعضاؤه يعزّزونه، واللي ماسكه وقت القفل هو ملك الأسبوع */
-const PAL = { x: 400, y: 400, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
+const PAL = { x: 1000, y: 1000, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
 const palWk = now => Math.floor((now - PAL_AT) / WK) * WK + PAL_AT; /* بداية آخر فتح (الخميس ١٦:٠٠ UTC) */
 async function palHit(env, uid, aid, a, b, now) {
   const ws = palWk(now); if (now - ws > PAL_DUR + 60e3) throw new Error('p_off');
