@@ -6,8 +6,8 @@ const ADMIN = 'o5js8T8pWJPMcrik4ny4H00LjZK2';
 const SUP_MAX = 50000, SUP_WEEK = 7 * 864e5; /* حد دعم الموارد للاعبين */
 const ORIGINS = ['https://fakkha2026.github.io'];
 const FS = `https://firestore.googleapis.com/v1/projects/${PID}/databases/(default)/documents`;
-const MS = 3600, REG = 100, CELL = 10;                 /* الخريطة ٦٠٠×٦٠٠، كل لاعب ياخذ خانة ١٠×١٠ */
-const ZONE = { x0: 1014, x1: 2034, y0: 1674, y1: 2694 };  /* منطقة البداية (نفس اللي باللعبة) */
+const MS = 800, REG = 100, CELL = 10;                 /* الخريطة ٨٠٠×٨٠٠، كل لاعب ياخذ خانة ١٠×١٠ */
+const ZONE = { x0: 225, x1: 452, y0: 372, y1: 599 };  /* منطقة البداية (نفس اللي باللعبة) */
 
 const cors = o => ({
   'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
@@ -111,8 +111,8 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 async function place(env, uid, want, old, avoid, extra, exact, near) {
   const tries = [];
   if (want) for (const c of ring(want[0], want[1], exact ? 0 : near ? 4 : 6)) tries.push(c);
-  if (!exact && !near) for (let i = 0; i < 40; i++) { const c = [rnd(Math.ceil(ZONE.x0 / CELL), Math.floor((ZONE.x1 - CELL / 2) / CELL)), rnd(Math.ceil(ZONE.y0 / CELL), Math.floor((ZONE.y1 - CELL / 2) / CELL))]; if (!avoid || Math.hypot(ctr(c[0]) - avoid[0], ctr(c[1]) - avoid[1]) >= 40) tries.push(c); }
-  if (!exact && !near) for (let i = 0; i < 40; i++) tries.push([rnd(2, MS / CELL - 3), rnd(2, MS / CELL - 3)]);
+  if (!exact && !near) for (let i = 0; i < 40; i++) { const c = [rnd(Math.ceil(ZONE.x0 / CELL), Math.floor((ZONE.x1 - CELL / 2) / CELL)), rnd(Math.ceil(ZONE.y0 / CELL), Math.floor((ZONE.y1 - CELL / 2) / CELL))]; if (Math.hypot(ctr(c[0]) - MS / 2, ctr(c[1]) - MS / 2) < 110) continue; if (!avoid || Math.hypot(ctr(c[0]) - avoid[0], ctr(c[1]) - avoid[1]) >= 40) tries.push(c); }
+  if (!exact && !near) for (let i = 0; i < 40; i++) { const c = [rnd(2, MS / CELL - 3), rnd(2, MS / CELL - 3)]; if (Math.hypot(ctr(c[0]) - MS / 2, ctr(c[1]) - MS / 2) >= 110) tries.push(c); }
   const seen = new Set();
   for (const [cx, cy] of tries) {
     const k = ckey(cx, cy); if (seen.has(k) || !okCell(cx, cy)) continue; seen.add(k);
@@ -146,12 +146,12 @@ async function remap(env) {
   if (!lock) return;
   const old = w && w.ms ? w.ms : 600, mul = MS / old, add = old === 600 ? 38 : 0;
   const f = v => Math.max(1, Math.min(MS - 1, Math.round((+v || 0) * mul + add)));
-  const out = (x, y) => { const c = MS / 2, dx = x - c, dy = y - c, d = Math.hypot(dx, dy); if (d >= 140) return [x, y]; const a = d ? Math.atan2(dy, dx) : 1; return [Math.round(c + Math.cos(a) * 142), Math.round(c + Math.sin(a) * 142)]; };
+  const out = (x, y) => { const c = MS / 2, dx = x - c, dy = y - c, d = Math.hypot(dx, dy); if (d >= 108) return [x, y]; const a = d ? Math.atan2(dy, dx) : 1; return [Math.round(c + Math.cos(a) * 112), Math.round(c + Math.sin(a) * 112)]; };
   const cells = await listIds(env, 'cells'), used = new Set(), sets = [];
   for (const c of cells) {
     if (!c.uid) continue;
     let [cx, cy] = cellOf(...out(f(c.x), f(c.y)));
-    for (const [a, bb] of ring(cx, cy, 3)) { if (!used.has(ckey(a, bb)) && okCell(a, bb)) { cx = a; cy = bb; break; } }
+    for (const [a, bb] of ring(cx, cy, 8)) { if (Math.hypot(ctr(a) - MS / 2, ctr(bb) - MS / 2) < 108) continue; if (!used.has(ckey(a, bb)) && okCell(a, bb)) { cx = a; cy = bb; break; } }
     used.add(ckey(cx, cy));
     sets.push(wSet('cells/' + ckey(cx, cy), { uid: c.uid, x: ctr(cx), y: ctr(cy), t: Date.now() }), wSet('pub/' + c.uid, { x: ctr(cx), y: ctr(cy) }, ['x', 'y']));
   }
@@ -245,7 +245,7 @@ async function bearHit(env, uid, aid, b, now) {
 }
 /* قصر الملوك بنص الخريطة: يفتح كل خميس ٧ المغرب (بتوقيت السعودية) لين الجمعة ١ الفجر.
    التحالف اللي يكسر الحامية يحتله، وأعضاؤه يعزّزونه، واللي ماسكه وقت القفل هو ملك الأسبوع */
-const PAL = { x: 1800, y: 1800, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
+const PAL = { x: 400, y: 400, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
 const palWk = now => Math.floor((now - PAL_AT) / WK) * WK + PAL_AT; /* بداية آخر فتح (الخميس ١٦:٠٠ UTC) */
 async function palHit(env, uid, aid, a, b, now) {
   const ws = palWk(now); if (now - ws > PAL_DUR + 60e3) throw new Error('p_off');
