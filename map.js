@@ -537,15 +537,14 @@ function terrObjs(L){const t=terr();if(!t||!t.fort)return;const s=cam.s,now=Date
 const BEARA={},BEARD={};
 
 /* عمود نور طويل فوق قلعة الظلام والعروش: فيديو كلينق تحت + عمود ممتد لفوق + نجمة بالرأس (يبين حتى لو بعّدت) */
-function beamDraw(src,X,baseY,w,rgb){const bm=img(src);if(!ready(bm))return;const tn=performance.now(),fw=240,fh=360,N=40,ft=tn/250,f0=Math.floor(ft)%N,f1=(f0+1)%N,t=ft-Math.floor(ft),
- bw=Math.max(w*.28,16),sh=bw*2.25,TH=Math.max(sh*1.7,Math.min(H*.32,280)),top=baseY-TH,cw=bw*.34;
+function beamDraw(src,X,baseY,w,rgb,star){const bm=img(src);if(!ready(bm))return;const tn=performance.now(),fw=240,fh=360,N=40,ft=tn/250,f0=Math.floor(ft)%N,f1=(f0+1)%N,t=ft-Math.floor(ft),
+ bw=Math.max(w*.28,16),sh=bw*2.25,TH=Math.max(sh,Math.min(H*.16,140)),top=baseY-TH,cw=bw*.34;
  ctx.save();const g=ctx.createLinearGradient(0,baseY-sh*.6,0,top);g.addColorStop(0,`rgba(${rgb},.55)`);g.addColorStop(.75,`rgba(${rgb},.28)`);g.addColorStop(1,`rgba(${rgb},.05)`);
  ctx.fillStyle=g;ctx.fillRect(X-cw/2,top,cw,TH-sh*.6);const g2=ctx.createLinearGradient(X-cw*1.6,0,X+cw*1.6,0);g2.addColorStop(0,`rgba(${rgb},0)`);g2.addColorStop(.5,`rgba(${rgb},.16)`);g2.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=g2;ctx.fillRect(X-cw*1.6,top,cw*3.2,TH-sh*.6);
  ctx.globalAlpha=1-t;ctx.drawImage(bm,(f0%8)*fw,Math.floor(f0/8)*fh,fw,fh,X-bw/2,baseY-sh,bw,sh);ctx.globalAlpha=t;ctx.drawImage(bm,(f1%8)*fw,Math.floor(f1/8)*fh,fw,fh,X-bw/2,baseY-sh,bw,sh);ctx.globalAlpha=1;
- /* النجمة */
- const r=Math.max(bw*.7,18)*(1+.08*Math.sin(tn/400)),rg=ctx.createRadialGradient(X,top,0,X,top,r*1.6);rg.addColorStop(0,`rgba(${rgb},.75)`);rg.addColorStop(.35,`rgba(${rgb},.3)`);rg.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=rg;ctx.beginPath();ctx.arc(X,top,r*1.6,0,7);ctx.fill();
- ctx.translate(X,top);ctx.rotate(Math.sin(tn/1500)*.15);ctx.fillStyle='#fff';ctx.shadowColor=`rgb(${rgb})`;ctx.shadowBlur=r*.6;ctx.beginPath();
- for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,rr=i%2?r*.22:(i%4?r*.62:r);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.restore();need=true}
+ /* النجمة (فيديو كلينق) */
+ const si=img(star);if(ready(si)){const z=Math.max(bw*2.2,46),sf=Math.floor(tn/250)%N,sg=(sf+1)%N;ctx.globalAlpha=1-t;ctx.drawImage(si,(sf%8)*200,Math.floor(sf/8)*200,200,200,X-z/2,top-z/2,z,z);ctx.globalAlpha=t;ctx.drawImage(si,(sg%8)*200,Math.floor(sg/8)*200,200,200,X-z/2,top-z/2,z,z)}
+ ctx.restore();need=true}
 /* ---------- قصر الملوك: يفتح كل خميس ٧ المغرب لين الجمعة ١ الفجر (بتوقيت السعودية) ---------- */
 const PAL_AT=16*3600e3,PAL_DUR=6*3600e3,PWK=7*864e5,PAL_G0=10e6;
 const palWk=now=>Math.floor((now-PAL_AT)/PWK)*PWK+PAL_AT;
@@ -563,7 +562,7 @@ function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(
  if(war)palRing(X,fy,w*.98,1);
  if(TL()&&!war)palDome(X,fy,w);
  /* عمود النور الأزرق فوق قلعة الظلام (فيديو كلينق) */
- if(TL())beamDraw('pal_beam.webp?v=1',X,Y-h*.66+h*.05,w,'140,205,255');
+ if(TL())beamDraw('pal_beam.webp?v=1',X,Y-h*.66+h*.05,w,'140,205,255','star_b.webp?v=1');
  const q=palSt(),my=palMy().aid,H=q.h,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
  if(TL())labels.push(()=>{const kk=Math.min(1.1,Math.max(.7,s*k/22));palTag(X,Y-h*.7-44*kk,kk,q,H,col)});else labels.push(()=>{const kk=Math.min(1.15,Math.max(.7,s*k/22));plate(X,Y+h*.34+6,H?`👑 [${H.tg}] ${H.nm}`:'👑 قصر الملوك',col,null,kk);
   if(q.open)plate(X,Y+h*.34+6+30*kk,'⚔️ الحرب شغالة · '+mmss(q.left).replace(/^(\d+):/,(a,m)=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'),'#ffb4a0',null,kk*.85)});
@@ -626,7 +625,7 @@ function thrObjs(L){if(!TL())return;thrSync();const s=cam.s;for(const c of THRC)
   ctx.save();ctx.globalCompositeOperation='lighter';
   THRC_XY.forEach(([cx,cy],i)=>{const a=.28+.22*Math.sin(tn/700+i*1.7),r=w*.045,gx=X-w/2+cx*w,gy=top+cy*h,g=ctx.createRadialGradient(gx,gy,0,gx,gy,r);g.addColorStop(0,`rgba(120,200,255,${a})`);g.addColorStop(1,'rgba(60,140,255,0)');ctx.fillStyle=g;ctx.fillRect(gx-r,gy-r,2*r,2*r)});
   /* عمود النور الذهبي فوق التاج (فيديو كلينق) */
-  ctx.restore();beamDraw('thr_beam.webp?v=2',X,top+h*.12,w,'255,214,120');
+  ctx.restore();beamDraw('thr_beam.webp?v=2',X,top+h*.12,w,'255,214,120','star_g.webp?v=1');
   const q=thrSt(c),my=palMy().aid,H=q.open?q.h:q.own,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
   if(s*k>=1.1||TL())labels.push(()=>{const kk=Math.min(1,Math.max(.65,s*k/22));palTag(X,top-4-44*kk,kk,q,H,col,'عرش الملك')});
   if(q.open)need=true;
