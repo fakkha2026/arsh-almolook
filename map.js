@@ -614,13 +614,13 @@ function thrObjs(L){if(!TL())return;thrSync();const s=cam.s;for(const c of THRC)
    ctx.globalAlpha=1-t;ctx.drawImage(bm,(f0%8)*fw,Math.floor(f0/8)*fh,fw,fh,bx,by,bw,bh);ctx.globalAlpha=t;ctx.drawImage(bm,(f1%8)*fw,Math.floor(f1/8)*fh,fw,fh,bx,by,bw,bh)}
   ctx.restore();need=true;
   const q=thrSt(c),my=palMy().aid,H=q.open?q.h:q.own,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
-  if(s*k>=1.1||TL())labels.push(()=>{const kk=Math.min(1,Math.max(.65,s*k/22));palTag(X,top-4-44*kk,kk,q,H,col,'عرش الملك · '+civNm(c))});
+  if(s*k>=1.1||TL())labels.push(()=>{const kk=Math.min(1,Math.max(.65,s*k/22));palTag(X,top-4-44*kk,kk,q,H,col,'عرش الملك')});
   if(q.open)need=true;
   hits.push({o:{k:'thr',c,x:tx,y:ty},x:X,y:Y-h*.25,r:w*.42})}})}}
 function thrPop(c,x,y){thrSync(true);const el=$('mpop'),q=thrSt(c),me=palMy(),H=q.h,mine=H&&me.aid&&H.aid===me.aid,myc=civ&&civ.id;el.style.width='min(300px,calc(92*var(--vw)))';el.oninput=null;
  const row=(a,b)=>`<div class="mpr"><span>${a}</span><b>${b}</b></div>`,[tx,ty]=ZONE[c];
  const D=q.P&&q.P.wk===q.ws?q.P:q.P&&q.P.last&&!q.open?q.P.last:null,L=palRank(D),uid=window.CloudSave&&CloudSave.uid&&CloudSave.uid(),n=L.findIndex(r=>r.u===uid)+1;
- el.innerHTML=`<div class="mpt"><div><b>عرش الملك · ${civNm(c)}</b><small>X:${Math.round(tx)} Y:${Math.round(ty)}</small></div></div>`
+ el.innerHTML=`<div class="mpt"><div><b>عرش الملك</b><small>X:${Math.round(tx)} Y:${Math.round(ty)}</small></div></div>`
   +row('الحالة',q.open?'مفتوح — يقفل بعد '+dhm(q.left):'مقفل — يفتح بعد '+dhm(q.left))
   +(q.open?row('ماسكه الحين',H?esc(`[${H.tg}] ${H.nm}`):'ما أحد')+row('قوة الحامية',fmtN(q.g)):'')
   +row(q.open?'صاحب العرش (آخر مرة)':'صاحب العرش',q.open?(q.P&&q.P.wk===q.ws&&q.P.own?esc(`[${q.P.own.tg}] ${q.P.own.nm}`):'ما أحد'):(q.own?esc(`[${q.own.tg}] ${q.own.nm}`):'ما أحد'))
