@@ -252,7 +252,7 @@ async function palHit(env, uid, aid, a, b, now) {
   const pub = await getDoc(env, 'pub/' + uid) || {};
   const n = Math.max(1, Math.min(30, b.n | 0 || 1)), ap0 = Math.max(0, Math.min(Math.max(3e5, (pub.pw | 0) * 3) * n, Math.round(+b.ap || 0)));
   /* القلاع الصغيرة: كل وحدة يمسكها التحالف بنفس الحرب = +١٠٪ */
-  let tw = 0; for (let i = 0; i < 5; i++) { const t = await getDoc(env, 'config/twr_' + i); if (t && t.wk === ws && t.h && t.h.aid === aid) tw++; }
+  /* انلغت ١٤ ديسمبر */ const tw = 0;
   const ap = Math.round(ap0 * (1 + TWR_B * tw));
   for (let k = 0; k < 4; k++) {
     const d = await getDoc(env, 'config/palace', true), P = d ? { ...d } : {}, pre = d ? { updateTime: d._t } : { exists: false };

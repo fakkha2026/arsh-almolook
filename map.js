@@ -20,7 +20,7 @@ const ZCELL={ar:[3,1],fr:[5,2],es:[5,5],mn:[1,5],vk:[1,2]},ZONE={};for(const k i
 /* قصر الملوك بنص النجمة (تصميمه palace.webp) */
 const PALX=400,PALY=400,PHW=24,PALO={k:'pal',x:PALX,y:PALY},THW=12,THRC=['ar','fr','es','mn','vk'],
  /* القلاع الصغيرة الخمس حول قلعة الظلام (ربع حجمها) وفقاعة الحماية تغطيهم كلهم */
- TWH=PHW/2,TWR_R=PHW*3,TWR=[0,1,2,3,4].map(i=>{const a=-Math.PI/2+i*Math.PI*2/5;return [PALX+Math.cos(a)*TWR_R,PALY+Math.sin(a)*TWR_R]}),DOMER=TWR_R+TWH*2.2,
+ TWH=PHW/2,TWR_R=PHW*3,TWR=[],/* القلاع الصغيرة انلغت ١٤ ديسمبر */DOMER=TWR_R+TWH*2.2,
  nearPal=(x,y,d)=>Math.hypot(x-PALX,y-PALY)<d||THRC.some(c=>Math.hypot(x-ZONE[c][0],y-ZONE[c][1])<d*THW/PHW)||TWR.some(t=>Math.hypot(x-t[0],y-t[1])<d*TWH/PHW),
  ovU=(x,y,cx,cy,hw,p)=>{const dx=(x-cx)/(hw+1+p),dy=y-cy,dn=dy<0?dy/(1.35*hw+p):dy/(.55*hw+p);return dx*dx+dn*dn<1},
  palUnder=(x,y,p=0)=>ovU(x,y,PALX,PALY,PHW,p)||THRC.some(c=>ovU(x,y,ZONE[c][0],ZONE[c][1],THW,p))||TWR.some(t=>ovU(x,y,t[0],t[1],TWH,p));
@@ -714,7 +714,7 @@ function lmFlat(){if(!TL()||GTON||cam.s<3.6)return;const [xa,xb,ya,yb]=view(60);
 function lmObjs(L){if(!TL()||GTON||cam.s<3.6)return;const [xa,xb,ya,yb]=view(60);for(const o of lmList()){if(!LMT[o.t].up||o.x<xa||o.x>xb||o.y<ya||o.y>yb)continue;if(!lmFree(o))continue;L.push({y:o.y+LMR*.15,f(){lmDraw(o)}})}}
 /* ---------- القلاع الصغيرة الخمس حول قلعة الظلام (١٤ ديسمبر) ----------
    تفتح مع حرب قلعة الظلام. التحالف اللي يكسر حاميتها يمسكها، وكل قلعة يمسكها تحالفك تزيد قوة هجومكم وتعزيزكم على قلعة الظلام ١٠٪ (السيرفر يحسبها) */
-const TWR_G0=2e6,TWR_B=.1,TWRS={};let twrAt=0,twrBusy=false;
+const TWR_G0=2e6,TWR_B=0,TWRS={};let twrAt=0,twrBusy=false;
 const TWR_NM=['القلعة الصغيرة ١','القلعة الصغيرة ٢','القلعة الصغيرة ٣','القلعة الصغيرة ٤','القلعة الصغيرة ٥'];
 function twrSt(i,now=Date.now()){const P=TWRS[i]||{},ws=palWk(now),open=now-ws<PAL_DUR,cur=P.wk===ws;
  return {open,ws,left:open?ws+PAL_DUR-now:ws+PWK-now,h:open&&cur?P.h||null:null,g:open?(cur?+P.g||TWR_G0:TWR_G0):0}}
