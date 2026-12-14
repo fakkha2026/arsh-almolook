@@ -206,12 +206,19 @@ function groundTex(){
 const CTL=()=>document.documentElement.classList.contains('tall');
 /* نسخ الليل من تصاميمه (n_ قبل اسم الصورة) */
 const NSRC=src=>CTL()?'n_'+src.replace(/\?v=\d+/,''):src;
-const STR={0:['sn_cl.webp',436/520,1.9,.92],1:['sn_t1.webp',314/520,1.7,.92],2:['sn_t2.webp',330/520,1.4,.92],7:['sn_b1.webp',301/287,.64,.92],8:['sn_b2.webp',325/273,.61,.92],9:['sn_r3.webp',223/153,.47,.92]};
+const STR={0:['sn_t1.webp',314/520,1.3,.92],1:['sn_t2.webp',330/520,1.15,.92],2:['sn_t3.webp',323/520,1,.92],7:['sn_b1.webp',301/287,.5,.92],8:['sn_b2.webp',325/273,.48,.92],9:['sn_r3.webp',223/153,.4,.92]};
+/* أرض الليل مثل الخريطة: ثلج خفيف كبير + بقع ثلج كثيف متفرقة تندمج بنعومة */
+function nightGround(){const T=3000;let seed=21;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;let bl='';
+ for(let k=0;k<9;k++){const cx=WW*(.08+r()*.84),cy=WH*(.08+r()*.84),R=1500+r()*1300;for(let j=0;j<4;j++){const ox=cx+(r()-.5)*R*.9,oy=cy+(r()-.5)*R*.6,rr=R*(.55+r()*.45);bl+=`<ellipse cx="${ox|0}" cy="${oy|0}" rx="${rr|0}" ry="${(rr*.62)|0}" fill="url(#hvg)"/>`}}
+ return `<defs><pattern id="gtx" patternUnits="userSpaceOnUse" width="${T}" height="${T}"><image href="gc_night.webp?v=2" width="${T}" height="${T}"/></pattern><pattern id="gtx2" patternUnits="userSpaceOnUse" width="${T}" height="${T}"><image href="gc_night_hv.webp?v=2" width="${T}" height="${T}"/></pattern>
+ <radialGradient id="hvg"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".55" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <mask id="hvm" maskUnits="userSpaceOnUse" x="0" y="0" width="${WW}" height="${WH}">${bl}</mask></defs>
+ <rect width="${WW}" height="${WH}" fill="#334f50"/><rect width="${WW}" height="${WH}" fill="url(#gtx)"/><rect width="${WW}" height="${WH}" fill="url(#gtx2)" mask="url(#hvm)"/>`}
 function ground(){
  const P=(i,j)=>`${X(i,j)},${Y(i,j)}`;
  let s=`<svg width="${WW}" height="${WH}" viewBox="0 0 ${WW} ${WH}">
  <defs><radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="${CTL()?'#0a1530':'#2c4a12'}" stop-opacity="${CTL()?.35:.18}"/></radialGradient></defs>
- <defs><pattern id="gtx" patternUnits="userSpaceOnUse" width="900" height="900"><image href="${CTL()?'gc_night.webp?v=1':'ground3.webp'}" width="900" height="900"/></pattern></defs><rect width="${WW}" height="${WH}" fill="${CTL()?'#334f50':'#bfd27a'}"/><rect width="${WW}" height="${WH}" fill="url(#gtx)"/>
+ ${CTL()?nightGround():`<defs><pattern id="gtx" patternUnits="userSpaceOnUse" width="900" height="900"><image href="ground3.webp" width="900" height="900"/></pattern></defs><rect width="${WW}" height="${WH}" fill="#bfd27a"/><rect width="${WW}" height="${WH}" fill="url(#gtx)"/>`}
  <rect width="${WW}" height="${WH}" fill="url(#vig)"/>
  <defs><pattern id="rds" patternUnits="userSpaceOnUse" width="150" height="150" patternTransform="scale(1 ${TH/TW*2}) rotate(45)"><image href="road2.webp" width="150" height="150"/></pattern>
  <filter id="rbl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
@@ -255,7 +262,7 @@ function trees(front){
  const ok=(i,j)=>{const x=X(i,j),y=Y(i,j);if(x<40||x>WW-40||y<120||y>WH-10)return false;
   if(i>-1.2&&i<N+.6&&j>-1.2&&j<N+.6)return false;if(Math.abs(j-GJ)<2.6&&i>N-2)return false;if(Math.hypot(i-N,j-GJ)<7)return false;if(Math.hypot(i-VI,j-VJ)<7.5)return false;return true};
  const RP=[[-251,-673],[252,-673],[809,-313],[814,154],[332,514],[-320,514],[-813,154],[-808,-291]],inP=(px,py)=>{let c=false;for(let a=0,b=RP.length-1;a<RP.length;b=a++){const [xa,ya]=RP[a],[xb,yb]=RP[b];if((ya>py)!==(yb>py)&&px<(xb-xa)*(py-ya)/(yb-ya)+xa)c=!c}return c},nearWall=(i,j,t)=>i>-9&&j>-9&&i<N+5&&j<N+5;
- const add=(i,j,t,sz)=>{/* ١٣ ديسمبر بطلبه: نشيل البحيرات والصخور والصنوبر المتفرق عشان تصير الأرض أنعم */if(t===10||t===6||(t>=3&&t<=5))return;/* ١٤ ديسمبر بطلبه: بالطول (الليل) نقلل الشجر — نخلي تقريباً الثلث */if(CTL()&&(Math.abs(Math.sin(i*12.9898+j*78.233)*43758.5453)%1)>.35)return;if(!ok(i,j)||nearWall(i,j,t))return;if((i>N-1||j>N-1)!==front)return;L.push([i,j,t,sz])};
+ const add=(i,j,t,sz)=>{/* ١٣ ديسمبر بطلبه: نشيل البحيرات والصخور والصنوبر المتفرق عشان تصير الأرض أنعم */if(t===10||t===6||(t>=3&&t<=5))return;/* ١٤ ديسمبر بطلبه: بالطول (الليل) نقلل الشجر — نخلي تقريباً الثلث */if(CTL()&&(Math.abs(Math.sin(i*12.9898+j*78.233)*43758.5453)%1)>.16)return;if(!ok(i,j)||nearWall(i,j,t))return;if((i>N-1||j>N-1)!==front)return;L.push([i,j,t,sz])};
  /* بساتين داخل القلعة */
  if(!front)for(const [a0,a1,b0,b1] of GROVES)for(let k=0;k<(a1-a0)*(b1-b0)*.9;k++){const i=a0+rnd()*(a1-a0),j=b0+rnd()*(b1-b0);if(inGrove(i,j)){const q=rnd();L.push([i,j,q<.7?0:q<.88?1:2,.8+rnd()*.35])}}
  /* أشجار متفرقة قريبة من السور */
