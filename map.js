@@ -1100,7 +1100,7 @@ function cliffSprites(L){
 function objects(L){
  const s=cam.s,[xa,xb,ya,yb]=view(6),det=s>=DET;
  for(let a=Math.floor(xa/20);a<=Math.floor(xb/20);a++)for(let b=Math.floor(ya/20);b<=Math.floor(yb/20);b++){const B=WD.B.get(a+','+b);if(B)for(const o of B){
-  if(TL()&&s<3.6&&(o.k==='res'||(o.k==='bar'&&!o.f)))continue;if(o.k==='res'&&!filt.res)continue;if(o.k==='bar'&&!filt.bar)continue;if(o.k==='bar'&&o.f&&!filt.elite)continue;if(o.k!=='me'&&explored(o.x,o.y)<.5)continue;
+  if(TL()&&s<3.6&&(o.k==='res'||o.k==='city'||(o.k==='bar'&&!o.f)))continue;if(o.k==='res'&&!filt.res)continue;if(o.k==='bar'&&!filt.bar)continue;if(o.k==='bar'&&o.f&&!filt.elite)continue;if(o.k!=='me'&&explored(o.x,o.y)<.5)continue;
   L.push({y:o.y,f(){let [X,Y,k]=PJ(o.x,o.y);X+=shk(o);Y+=shk(o)*.4;const sk=s*k;
    if(o.k==='me'||o.k==='city'){
     const mine=o.k==='me',atg=mine?(window.City&&City.aTag?City.aTag():''):(o.al||''),nm=(palKing(mine?(window.CloudSave&&CloudSave.uid&&CloudSave.uid()):o.uid)?'👑 ملك · ':'')+(atg?'['+String(atg).slice(0,4)+'] ':'')+(mine?P.name:o.nm),myTg=window.City&&City.aTag?City.aTag():'',col=mine||(atg&&atg===myTg)?'#5cc8ff':atg?'#ff6b6b':'#fff',l=mine?lv:o.lv;
