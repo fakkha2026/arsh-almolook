@@ -264,7 +264,7 @@ function palDome(X,Y,w){if(!(w>1)||w>W*6)return;{const im=img('pal_dome.webp?v=1
  for(let j=0;j<3;j++){const a=t*.8+j*2.1,x0=X+Math.cos(a)*R*.6,y0=Y-H*.5+Math.sin(a*1.3)*H*.3;ctx.strokeStyle='rgba(200,240,255,.55)';ctx.lineWidth=Math.max(1,R*.008);ctx.beginPath();ctx.moveTo(x0,y0);let px=x0,py=y0;for(let k=0;k<6;k++){px+=(hsh(j,k,Math.floor(t*6))-.5)*R*.25;py+=(hsh(k,j,Math.floor(t*6)+3)-.3)*R*.12;ctx.lineTo(px,py)}ctx.stroke()}
  ctx.restore();need=true}
 /* لوحة القلعة مثل «النجاة»: الاسم وتحته الوقت */
-function palTag(X,Y,kk,q,Hd,col){const t1=Hd?`👑 [${Hd.tg}] ${Hd.nm}`:'🏰 قلعة الظلام',t2=q.open?'⚔️ الحرب شغالة · '+dhm(q.left):'🛡️ تنفتح بعد '+dhm(q.left);
+function palTag(X,Y,kk,q,Hd,col){const t1=Hd?`[${Hd.tg}] ${Hd.nm}`:'قلعة الظلام',t2=q.open?'الحرب شغالة · '+dhm(q.left):'تنفتح بعد '+dhm(q.left);
  ctx.save();ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';const f1=Math.round(15*kk),f2=Math.round(12*kk);ctx.font=`900 ${f1}px Cairo,sans-serif`;const w1=ctx.measureText(t1).width;ctx.font=`800 ${f2}px Cairo,sans-serif`;const w2=ctx.measureText(t2).width,w=Math.max(w1,w2)+26*kk,h=44*kk;
  ctx.fillStyle='rgba(18,30,58,.85)';ctx.strokeStyle='rgba(120,170,255,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(X-w/2,Y,w,h,8*kk);ctx.fill();ctx.stroke();
  ctx.font=`900 ${f1}px Cairo,sans-serif`;ctx.fillStyle=Hd?col:'#e9d2ff';ctx.fillText(t1,X,Y+h*.3);ctx.font=`800 ${f2}px Cairo,sans-serif`;ctx.fillStyle=q.open?'#ffb4a0':'#9fd4ff';ctx.fillText(t2,X,Y+h*.72);ctx.restore()}
@@ -546,7 +546,7 @@ function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(
  if(war)palRing(X,fy,w*.98,1);
  if(TL()&&!war)palDome(X,fy,w);
  const q=palSt(),my=palMy().aid,H=q.h,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
- if(TL())labels.push(()=>{const kk=Math.min(1.1,Math.max(.7,s*k/22));palTag(X,Y+h*.34+8,kk,q,H,col)});else labels.push(()=>{const kk=Math.min(1.15,Math.max(.7,s*k/22));plate(X,Y+h*.34+6,H?`👑 [${H.tg}] ${H.nm}`:'👑 قصر الملوك',col,null,kk);
+ if(TL())labels.push(()=>{const kk=Math.min(1.1,Math.max(.7,s*k/22));palTag(X,Y-h*.74-44*kk,kk,q,H,col)});else labels.push(()=>{const kk=Math.min(1.15,Math.max(.7,s*k/22));plate(X,Y+h*.34+6,H?`👑 [${H.tg}] ${H.nm}`:'👑 قصر الملوك',col,null,kk);
   if(q.open)plate(X,Y+h*.34+6+30*kk,'⚔️ الحرب شغالة · '+mmss(q.left).replace(/^(\d+):/,(a,m)=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'),'#ffb4a0',null,kk*.85)});
  if(q.open)need=true;
  hits.push({o:PALO,x:X,y:Y-h*.25,r:w*.42})}})}
