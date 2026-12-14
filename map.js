@@ -574,6 +574,7 @@ function terrObjs(L){const t=terr();if(!t||!t.fort)return;const s=cam.s,now=Date
 const BEARA={},BEARD={};
 
 /* عمود نور طويل فوق قلعة الظلام والعروش: فيديو كلينق تحت + عمود ممتد لفوق + نجمة بالرأس (يبين حتى لو بعّدت) */
+function crownFx(X,by,kk){const bm=img('thr_cr.webp?v=1');if(!ready(bm))return pin(X,by,kk*1.15);const CW=240,CH=230,ft=performance.now()/75,f0=Math.floor(ft)%40,f1=(f0+1)%40,t=ft-Math.floor(ft),w=84*kk,h=w*CH/CW;ctx.save();ctx.globalAlpha=1-t;ctx.drawImage(bm,(f0%8)*CW,Math.floor(f0/8)*CH,CW,CH,X-w/2,by-h,w,h);ctx.globalAlpha=t;ctx.drawImage(bm,(f1%8)*CW,Math.floor(f1/8)*CH,CW,CH,X-w/2,by-h,w,h);ctx.restore();need=true}
 function lightFx(src,X,baseY,w){const bm=img(src);if(!ready(bm))return;const CW=128,CH=360,ft=performance.now()/120,f0=Math.floor(ft)%40,f1=(f0+1)%40,t=ft-Math.floor(ft),SW=Math.max(w*1.05,60),VH=SW*200/204+Math.max(SW*160/204,Math.min(H*.16,140)),VW=VH*CW/CH,top=baseY-VH;
  ctx.save();ctx.globalAlpha=1-t;ctx.drawImage(bm,(f0%8)*CW,Math.floor(f0/8)*CH,CW,CH,X-VW/2,top,VW,VH);ctx.globalAlpha=t;ctx.drawImage(bm,(f1%8)*CW,Math.floor(f1/8)*CH,CW,CH,X-VW/2,top,VW,VH);ctx.restore();need=true}
 function vortexFx(src,X,baseY,w){const bm=img(src);if(!ready(bm))return;const CW=186,CH=360,ft=performance.now()/120,f0=Math.floor(ft)%40,f1=(f0+1)%40,t=ft-Math.floor(ft),VW=Math.max(w*.5,34),VH=VW*CH/CW,top=baseY-VH*.92;
@@ -671,7 +672,7 @@ function thrObjs(L){if(!TL())return;thrSync();const s=cam.s;for(const c of THRC)
   /* عمود النور الذهبي فوق التاج (فيديو كلينق) */
   ctx.restore();
   const q=thrSt(c),my=palMy().aid,H=q.open?q.h:q.own,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
-  if(s*k>=1.1||TL())labels.push(()=>{const kk=Math.min(1,Math.max(.65,s*k/22));palTag(X,top-4-44*kk,kk,q,H,col,'عرش الملك');pin(X,top-4-44*kk-26*kk,kk*1.15)});
+  if(s*k>=1.1||TL())labels.push(()=>{const kk=Math.min(1,Math.max(.65,s*k/22));palTag(X,top-4-44*kk,kk,q,H,col,'عرش الملك');crownFx(X,top-4-44*kk-14*kk,kk)});
   if(q.open)need=true;
   hits.push({o:{k:'thr',c,x:tx,y:ty},x:X,y:Y-h*.25,r:w*.42})}})}}
 function thrPop(c,x,y){thrSync(true);const el=$('mpop'),q=thrSt(c),me=palMy(),H=q.h,mine=H&&me.aid&&H.aid===me.aid,myc=civ&&civ.id;el.style.width='min(300px,calc(92*var(--vw)))';el.oninput=null;
