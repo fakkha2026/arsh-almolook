@@ -1451,7 +1451,7 @@ function devOn(){return isDev()&&!!S&&S.dvT!==0}
 /* صورة مصغّرة لمدينتك عشان تبان في الخريطة نفس ما هي (عالم واحد) */
 function snapshot(){const cx=X(N/2,N/2),cy=Y(N/2,N/2),L=[];
  for(const b of [...S.blds].sort((a,c)=>(a.i+a.j+2*T[a.t].n)-(c.i+c.j+2*T[c.t].n))){const n=T[b.t].n,a=art(b.t,b.lv,civ.roof);if(!a.src)continue;
-  L.push({src:a.src,x:X(b.i+n,b.j+n)-cx,y:Y(b.i+n,b.j+n)-cy,w:a.iw,h:a.ih})}
+  L.push({src:NSRC(a.src),x:X(b.i+n,b.j+n)-cx,y:Y(b.i+n,b.j+n)-cy,w:a.iw,h:a.ih})}
  return {ring:(()=>{const k=wKey(),B=WSQ[k].b,F=WSQ[k].f;return {b:wSrc(k,'b'),f:wSrc(k,'f'),x:B[0],y:B[1],w:B[2],h:B[3],fx:F[0],fy:F[1],fw:F[2],fh:F[3]}})(),blds:L,W:SQ.W*.79}}
 
 /* ===== التحالف (مدن اللعبة الحين، لاعبين حقيقيين بعد الإطلاق الرسمي) ===== */
