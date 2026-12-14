@@ -673,9 +673,9 @@ function lmList(){if(LML)return LML;LML=[];const C=150,K=['pine','hill','cave','
   if(x<T.w||y<T.w||x>MS-T.w||y>MS-T.w)continue;if(Math.hypot(x-PALX,y-PALY)<DOMER+T.r+30)continue;if(THRC.some(c=>Math.hypot(x-ZONE[c][0],y-ZONE[c][1])<THW*2+T.r+20))continue;
   const o={x,y,t,fl:hsh(a,b,905)<.5};LML.push(o);(LMG[a+','+b]=LMG[a+','+b]||[]).push(o)}
  return LML}
-function lmHit(x,y,d){if(!TL())return false;lmList();const a0=Math.floor(x/150),b0=Math.floor(y/150);for(let a=a0-1;a<=a0+1;a++)for(let b=b0-1;b<=b0+1;b++)for(const o of LMG[a+','+b]||[]){const r=LMT[o.t].r+d;if(Math.abs(o.x-x)<r&&Math.abs(o.y-y)<r*.7)return true}return false}
+function lmHit(x,y,d){if(!TL())return false;lmList();const a0=Math.floor(x/150),b0=Math.floor(y/150);for(let a=a0-1;a<=a0+1;a++)for(let b=b0-1;b<=b0+1;b++)for(const o of LMG[a+','+b]||[]){const r=LMT[o.t].r*LMS+d;if(Math.abs(o.x-x)<r&&Math.abs(o.y-y)<r*.7)return true}return false}
 /* البيوت الحقيقية (قلعتك وقلاع اللاعبين) لها الأولوية: الأرض اللي تحتها ما تنرسم */
-function lmFree(o){const kk=realAt+'_'+(WD?WD.me.x+'_'+WD.me.y:'');if(o.ok===kk)return o.okv;const r=LMT[o.t].r+6;let v=true;if(WD){if(Math.abs(WD.me.x-o.x)<r&&Math.abs(WD.me.y-o.y)<r*.8)v=false;else for(const c of WD.cities)if(c.real&&Math.abs(c.x-o.x)<r&&Math.abs(c.y-o.y)<r*.8){v=false;break}}o.ok=kk;o.okv=v;return v}
+function lmFree(o){const kk=realAt+'_'+(WD?WD.me.x+'_'+WD.me.y:'');if(o.ok===kk)return o.okv;const r=LMT[o.t].r*LMS+6;let v=true;if(WD){if(Math.abs(WD.me.x-o.x)<r&&Math.abs(WD.me.y-o.y)<r*.8)v=false;else for(const c of WD.cities)if(c.real&&Math.abs(c.x-o.x)<r&&Math.abs(c.y-o.y)<r*.8){v=false;break}}o.ok=kk;o.okv=v;return v}
 function lmDraw(o){const T=LMT[o.t],[X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w=T.w*LMS*cam.s*k,h=w*T.ar;if(w<3||X+w<0||X-w>W||Y+h<0||Y-h>H)return;
  const im=img(T.im);if(!ready(im))return;ctx.save();ctx.translate(X,Y);if(o.fl&&!T.sh)ctx.scale(-1,1);
  if(T.sh){const cw=T.cw,ch=T.ch,ft=performance.now()/T.ms,f0=Math.floor(ft)%40;ctx.drawImage(im,(f0%8)*cw,Math.floor(f0/8)*ch,cw,ch,-w/2,-h*T.cy,w,h);need=true}
