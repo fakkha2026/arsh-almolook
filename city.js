@@ -2215,7 +2215,7 @@ const SKFX={
 const SKLY={"conq": [["skx_conq0.webp", "ring", 0.2301, 0.0011, 0.5224, 0.3356]], "phoenix": [["skx_phoenix0.webp", "swirl", 0.3053, 0.1244, 0.3796, 0.2122]], "storm": [["skx_storm0.webp", "cloud", 0.3842, 0.0, 0.2116, 0.1078], ["skx_storm1.webp", "bolt", 0.2962, 0.0733, 0.3886, 0.3344]], "dome": [["skx_dome0.webp", "aura", 0.0, 0.0313, 0.9178, 0.7775]], "wave": [["skx_wave0.webp", "scroll", 0.0012, 0.4433, 0.9527, 0.4944]]},SKIM={};
 const skIm=f=>SKIM[f]||(SKIM[f]=Object.assign(new Image(),{src:f}));let skOff=null;
 function skLayers(c,id,x0,y0,w,h,t){const L=SKLY[id];if(!L)return;
- for(let q=0;q<L.length;q++){const [f,ty,fx,fy,fw,fh]=L[q],im=skIm(f);if(!im.complete||!im.naturalWidth)continue;const X0=x0+fx*w,Y0=y0+fy*h,W=fw*w,H=fh*h,iw=im.naturalWidth,ih=im.naturalHeight,u=w/300;c.save();
+ for(let q=0;q<L.length;q++){const [f,ty,fx,fy,fw,fh]=L[q],im=skIm(document.documentElement.classList.contains('tall')&&f==='skx_wave0.webp'?'skxn_wave0.webp':f);if(!im.complete||!im.naturalWidth)continue;const X0=x0+fx*w,Y0=y0+fy*h,W=fw*w,H=fh*h,iw=im.naturalWidth,ih=im.naturalHeight,u=w/300;c.save();
   if(ty==='scroll'){if(!skOff)skOff=document.createElement('canvas');const o=skOff,cw=Math.max(1,Math.ceil(W)),ch=Math.max(1,Math.ceil(H));if(o.width!==cw||o.height!==ch){o.width=cw;o.height=ch}const g=o.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,cw,ch);
    const sh=(t*28*u)%ch;g.globalAlpha=1;g.drawImage(im,0,sh,cw,ch);g.drawImage(im,0,sh-ch,cw,ch);g.globalCompositeOperation='destination-in';g.drawImage(im,0,0,cw,ch);
    c.globalAlpha=.85;c.drawImage(o,X0,Y0,W,H);c.globalCompositeOperation='lighter';c.globalAlpha=.25+.15*Math.sin(t*3);c.drawImage(o,X0,Y0,W,H)}
