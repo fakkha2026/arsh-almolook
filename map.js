@@ -681,8 +681,8 @@ function lmDraw(o){const T=LMT[o.t],[X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w
  if(T.sh){const cw=T.cw,ch=T.ch,ft=performance.now()/T.ms,f0=Math.floor(ft)%40;ctx.drawImage(im,(f0%8)*cw,Math.floor(f0/8)*ch,cw,ch,-w/2,-h*T.cy,w,h);need=true}
  else ctx.drawImage(im,-w/2,-h*T.cy,w,h);ctx.restore()}
 /* المسطحة (الهضبة والبحيرة) تحت كل شي، والطويلة (الغابة والكهف) مرتبة مع الباقي */
-function lmFlat(){if(!TL())return;const [xa,xb,ya,yb]=view(60);for(const o of lmList()){if(LMT[o.t].up||o.x<xa||o.x>xb||o.y<ya||o.y>yb)continue;if(lmFree(o))lmDraw(o)}}
-function lmObjs(L){if(!TL())return;const [xa,xb,ya,yb]=view(60);for(const o of lmList()){if(!LMT[o.t].up||o.x<xa||o.x>xb||o.y<ya||o.y>yb)continue;if(!lmFree(o))continue;L.push({y:o.y+LMT[o.t].r*.15,f(){lmDraw(o)}})}}
+function lmFlat(){if(!TL()||cam.s<3.6)return;const [xa,xb,ya,yb]=view(60);for(const o of lmList()){if(LMT[o.t].up||o.x<xa||o.x>xb||o.y<ya||o.y>yb)continue;if(lmFree(o))lmDraw(o)}}
+function lmObjs(L){if(!TL()||cam.s<3.6)return;const [xa,xb,ya,yb]=view(60);for(const o of lmList()){if(!LMT[o.t].up||o.x<xa||o.x>xb||o.y<ya||o.y>yb)continue;if(!lmFree(o))continue;L.push({y:o.y+LMT[o.t].r*.15,f(){lmDraw(o)}})}}
 /* ---------- القلاع الصغيرة الخمس حول قلعة الظلام (١٤ ديسمبر) ----------
    تفتح مع حرب قلعة الظلام. التحالف اللي يكسر حاميتها يمسكها، وكل قلعة يمسكها تحالفك تزيد قوة هجومكم وتعزيزكم على قلعة الظلام ١٠٪ (السيرفر يحسبها) */
 const TWR_G0=2e6,TWR_B=.1,TWRS={};let twrAt=0,twrBusy=false;
