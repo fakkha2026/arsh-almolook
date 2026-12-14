@@ -6,8 +6,8 @@ const ADMIN = 'o5js8T8pWJPMcrik4ny4H00LjZK2';
 const SUP_MAX = 50000, SUP_WEEK = 7 * 864e5; /* حد دعم الموارد للاعبين */
 const ORIGINS = ['https://fakkha2026.github.io'];
 const FS = `https://firestore.googleapis.com/v1/projects/${PID}/databases/(default)/documents`;
-const MS = 1200, REG = 100, CELL = 10;                 /* الخريطة ٦٠٠×٦٠٠، كل لاعب ياخذ خانة ١٠×١٠ */
-const ZONE = { x0: 338, x1: 678, y0: 558, y1: 898 };  /* منطقة البداية (نفس اللي باللعبة) */
+const MS = 2400, REG = 100, CELL = 10;                 /* الخريطة ٦٠٠×٦٠٠، كل لاعب ياخذ خانة ١٠×١٠ */
+const ZONE = { x0: 676, x1: 1356, y0: 1116, y1: 1796 };  /* منطقة البداية (نفس اللي باللعبة) */
 
 const cors = o => ({
   'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
@@ -92,7 +92,7 @@ const wDel = (path, pre) => Object.assign({ delete: docName(path) }, pre ? { cur
 const cellOf = (x, y) => [Math.floor(x / CELL), Math.floor(y / CELL)];
 const ckey = (cx, cy) => cx + '_' + cy;
 const ctr = c => c * CELL + CELL / 2;
-const okCell = (cx, cy) => cx >= 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1 && Math.hypot(ctr(cx) - 600, ctr(cy) - 600) > 30; /* حول قصر الملوك محجوز */
+const okCell = (cx, cy) => cx >= 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1 && Math.hypot(ctr(cx) - MS / 2, ctr(cy) - MS / 2) > 40; /* حول قلعة الظلام محجوز */
 const inZone = (cx, cy) => ctr(cx) >= ZONE.x0 && ctr(cx) <= ZONE.x1 && ctr(cy) >= ZONE.y0 && ctr(cy) <= ZONE.y1;
 
 /* يحجز خانة للاعب ويكتب مكانه بملفه العام، ويحرر خانته القديمة */
@@ -135,7 +135,8 @@ async function myCell(env, uid) {
   if (pub && pub.x > 0 && pub.y > 0) { const [cx, cy] = cellOf(pub.x, pub.y); const c = await getDoc(env, 'cells/' + ckey(cx, cy)); if (c && c.uid === uid) return { k: ckey(cx, cy), x: pub.x, y: pub.y }; }
   return null;
 }
-/* ١٤ ديسمبر: الخريطة كبرت ٦٠٠←١٢٠٠. مرة وحدة: كل خانة لاعب ومكانه وأراضي التحالفات تنتقل ×٢+٣٨ (نفس شكل النجمة، والقصر بالنص ٦٠٠) */
+/* ١٤ ديسمبر: الخريطة كبرت ٦٠٠←١٢٠٠ (×٢+٣٨)، وبعدها ١٢٠٠←٢٤٠٠ (×٢). مرة وحدة لكل تكبير: كل خانة لاعب ومكانه وأراضي التحالفات تنتقل.
+   اللي يطيح داخل فقاعة قلعة الظلام (نص قطر ١١٠) ينزاح لبرّاها بنفس الاتجاه */
 let REMAPPED = false;
 async function remap(env) {
   if (REMAPPED) return;
@@ -143,11 +144,13 @@ async function remap(env) {
   if (w && w.ms === MS) { REMAPPED = true; return; }
   const lock = await commit(env, [wSet('config/world', { ms: MS, at: Date.now() }, null, w ? { updateTime: w._t } : { exists: false })]);
   if (!lock) return;
-  const f = v => Math.max(1, Math.min(MS - 1, Math.round((+v || 0) * 2 + 38)));
+  const old = w && w.ms ? w.ms : 600, mul = MS / old, add = old === 600 ? 38 : 0;
+  const f = v => Math.max(1, Math.min(MS - 1, Math.round((+v || 0) * mul + add)));
+  const out = (x, y) => { const c = MS / 2, dx = x - c, dy = y - c, d = Math.hypot(dx, dy); if (d >= 110) return [x, y]; const a = d ? Math.atan2(dy, dx) : 1; return [Math.round(c + Math.cos(a) * 112), Math.round(c + Math.sin(a) * 112)]; };
   const cells = await listIds(env, 'cells'), used = new Set(), sets = [];
   for (const c of cells) {
     if (!c.uid) continue;
-    let [cx, cy] = cellOf(f(c.x), f(c.y));
+    let [cx, cy] = cellOf(...out(f(c.x), f(c.y)));
     for (const [a, bb] of ring(cx, cy, 3)) { if (!used.has(ckey(a, bb)) && okCell(a, bb)) { cx = a; cy = bb; break; } }
     used.add(ckey(cx, cy));
     sets.push(wSet('cells/' + ckey(cx, cy), { uid: c.uid, x: ctr(cx), y: ctr(cy), t: Date.now() }), wSet('pub/' + c.uid, { x: ctr(cx), y: ctr(cy) }, ['x', 'y']));
@@ -242,12 +245,15 @@ async function bearHit(env, uid, aid, b, now) {
 }
 /* قصر الملوك بنص الخريطة: يفتح كل خميس ٧ المغرب (بتوقيت السعودية) لين الجمعة ١ الفجر.
    التحالف اللي يكسر الحامية يحتله، وأعضاؤه يعزّزونه، واللي ماسكه وقت القفل هو ملك الأسبوع */
-const PAL = { x: 600, y: 600, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
+const PAL = { x: 1200, y: 1200, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
 const palWk = now => Math.floor((now - PAL_AT) / WK) * WK + PAL_AT; /* بداية آخر فتح (الخميس ١٦:٠٠ UTC) */
 async function palHit(env, uid, aid, a, b, now) {
   const ws = palWk(now); if (now - ws > PAL_DUR + 60e3) throw new Error('p_off');
   const pub = await getDoc(env, 'pub/' + uid) || {};
-  const n = Math.max(1, Math.min(30, b.n | 0 || 1)), ap = Math.max(0, Math.min(Math.max(3e5, (pub.pw | 0) * 3) * n, Math.round(+b.ap || 0)));
+  const n = Math.max(1, Math.min(30, b.n | 0 || 1)), ap0 = Math.max(0, Math.min(Math.max(3e5, (pub.pw | 0) * 3) * n, Math.round(+b.ap || 0)));
+  /* القلاع الصغيرة: كل وحدة يمسكها التحالف بنفس الحرب = +١٠٪ */
+  let tw = 0; for (let i = 0; i < 5; i++) { const t = await getDoc(env, 'config/twr_' + i); if (t && t.wk === ws && t.h && t.h.aid === aid) tw++; }
+  const ap = Math.round(ap0 * (1 + TWR_B * tw));
   for (let k = 0; k < 4; k++) {
     const d = await getDoc(env, 'config/palace', true), P = d ? { ...d } : {}, pre = d ? { updateTime: d._t } : { exists: false };
     if (P.wk !== ws) { if (P.wk) P.last = { wk: P.wk, h: P.h || null, d: P.d || {}, n: P.n || {}, a: P.a || {} }; if (P.h && P.wk) P.win = { ...P.h, wk: P.wk }; P.wk = ws; P.g = P.h ? Math.max(+P.g || 0, PAL_G0 / 2) : PAL_G0; P.l = {}; P.d = {}; P.n = {}; P.a = {}; }
@@ -262,6 +268,28 @@ async function palHit(env, uid, aid, a, b, now) {
     else { P.g = Math.max(Math.round(PAL_G0 / 10), Math.round((+P.g || 0) - ap * .5)); res = 'fail'; }
     const ok = await commit(env, [wSet('config/palace', P, null, pre)]);
     if (ok) return { res, pal: P };
+  }
+  throw new Error('busy');
+}
+/* ١٤ ديسمبر: القلاع الصغيرة الخمس حول قلعة الظلام — تفتح مع حربها، اللي يكسر الحامية يمسكها، وتعطي تحالفه +١٠٪ على قلعة الظلام */
+const TWR_G0 = 2e6, TWR_B = .1;
+async function twrHit(env, uid, aid, a, b, now) {
+  const i = b.i | 0; if (i < 0 || i > 4) throw new Error('bad');
+  const ws = palWk(now); if (now - ws > PAL_DUR + 60e3) throw new Error('p_off');
+  const pub = await getDoc(env, 'pub/' + uid) || {};
+  const n = Math.max(1, Math.min(30, b.n | 0 || 1)), ap = Math.max(0, Math.min(Math.max(3e5, (pub.pw | 0) * 3) * n, Math.round(+b.ap || 0)));
+  const path = 'config/twr_' + i;
+  for (let k = 0; k < 4; k++) {
+    const d = await getDoc(env, path, true), P = d ? { ...d } : {}, pre = d ? { updateTime: d._t } : { exists: false };
+    if (P.wk !== ws) { P.wk = ws; P.h = null; P.g = TWR_G0; P.l = {}; }
+    P.l = P.l || {}; if (now - (P.l[uid] || 0) < 30e3) throw new Error('slow');
+    P.l[uid] = now; let res;
+    const mine = P.h && P.h.aid === aid;
+    if (mine) { P.g = Math.min(TWR_G0 * 20, Math.round((+P.g || 0) + ap * .5)); res = 'reinf'; }
+    else if (ap > (+P.g || 0)) { P.h = { aid, tg: String(a.tg || ''), nm: String(a.nm || ''), at: now }; P.g = Math.round(Math.max(TWR_G0 / 4, ap * .6)); res = 'cap'; }
+    else { P.g = Math.max(Math.round(TWR_G0 / 10), Math.round((+P.g || 0) - ap * .5)); res = 'fail'; }
+    const ok = await commit(env, [wSet(path, P, null, pre)]);
+    if (ok) return { res, twr: P };
   }
   throw new Error('busy');
 }
@@ -407,6 +435,7 @@ async function apiAly(env, uid, op, b) {
   if (op === 'bhit') return bearHit(env, uid, aid, b, now);
   if (op === 'pal') return palHit(env, uid, aid, a, b, now);
   if (op === 'thr') return thrHit(env, uid, aid, a, b, now);
+  if (op === 'twr') return twrHit(env, uid, aid, a, b, now);
   if (op === 'terr' || op === 'tdel' || op === 'tmig' || op === 'bstart') {
     const T0 = a.terr || null;
     const T = T0 ? { fort: T0.fort || null, flags: Array.isArray(T0.flags) ? T0.flags : [], farm: T0.farm || null, traps: Array.isArray(T0.traps) ? T0.traps : [], ar: +T0.ar || 0, at: +T0.at || now, rb: +T0.rb || 0 } : null;
