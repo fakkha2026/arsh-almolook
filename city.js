@@ -1676,7 +1676,7 @@ function bearHit(i,dmg){const A=S&&S.ally,T=A&&A.terr,f=T&&(T.traps||[])[i];dmg=
 /* جوائز الصيد حسب الترتيب (العتاد بعدين) */
 function bearRw(n){return n===1?{food:300000,wood:300000,stone:150000,gold:80000,sp_g480:3,sp_t480:2,gem:500}:n<=3?{food:200000,wood:200000,stone:100000,gold:50000,sp_g480:2,sp_t480:1,gem:300}:n<=10?{food:120000,wood:120000,stone:60000,gold:30000,sp_g60:5,gem:150}:{food:60000,wood:60000,stone:30000,gold:15000,sp_g60:2,gem:50}}
 /* جوائز قصر الملوك: حسب ترتيب المساهمة بالحرب + صندوق للتحالف الفائز (مرة وحدة لكل أسبوع) */
-function palClaim(wk,R,msg,i){S.palC=S.palC||{};if(S.palC[wk])return false;S.palC[wk]=1;const ks=Object.keys(S.palC);if(ks.length>12)for(const k of ks.slice(0,ks.length-12))delete S.palC[k];
+function palClaim(wk,R,msg,i){S.palC=S.palC||{};if(S.palC[wk])return false;S.palC[wk]=1;const ks=Object.keys(S.palC);if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete S.palC[k];
  evGive(R);G.toast(msg);try{chOpen(i,R)}catch(e){}return true}
 function bearClaim(){const A=S&&S.ally,T=A&&A.terr;if(!T||!T.traps)return;const now=Date.now(),me=bearMe();S.bearC=S.bearC||{};
  for(const f of T.traps){const ev=f.ev;if(!ev||now<ev.e+150e3||S.bearC[ev.s])continue;S.bearC[ev.s]=1;const L=bearRank(ev),n=L.findIndex(x=>x.u===me)+1;if(!n){save();continue}

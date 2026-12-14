@@ -236,6 +236,37 @@ async function palHit(env, uid, aid, a, b, now) {
   }
   throw new Error('busy');
 }
+/* ١٤ ديسمبر: عرش الملك — لكل حضارة عرش بنص منطقتها، يفتح كل ٣ أيام ساعتين (٤–٦ العصر بتوقيت السعودية).
+   ما يدخله إلا تحالفات نفس الحضارة (حضارة قائد التحالف)، والتحالف اللي يمسكه أطول وقت بالفعالية يصير له العرش لين الفعالية الجاية */
+const THR_CIV = ['ar', 'fr', 'es', 'mn', 'vk'], THR_AT = 13 * 3600e3, THR_P = 3 * 864e5, THR_DUR = 2 * 3600e3, THR_G0 = 3e6;
+const thrWin = now => Math.floor((now - THR_AT) / THR_P) * THR_P + THR_AT;
+function thrBest(P) { const T = { ...(P.t || {}) }; if (P.h) T[P.h.aid] = (T[P.h.aid] || 0) + Math.max(0, P.wk + THR_DUR - P.h.at); let b = null, bt = 0; for (const k in T) if (T[k] > bt) { bt = T[k]; b = k; } return b ? { aid: b, ms: bt, ...((P.tn || {})[b] || {}) } : null; }
+async function thrHit(env, uid, aid, a, b, now) {
+  const c = String(b.c || ''); if (!THR_CIV.includes(c)) throw new Error('bad');
+  const ws = thrWin(now); if (now - ws > THR_DUR + 60e3) throw new Error('p_off');
+  const lp = await getDoc(env, 'pub/' + (a.lead || '')) || {}; if (lp.civ !== c) throw new Error('t_civ');
+  const pub = await getDoc(env, 'pub/' + uid) || {};
+  const n = Math.max(1, Math.min(30, b.n | 0 || 1)), ap = Math.max(0, Math.min(Math.max(3e5, (pub.pw | 0) * 3) * n, Math.round(+b.ap || 0)));
+  const path = 'config/thr_' + c;
+  for (let k = 0; k < 4; k++) {
+    const d = await getDoc(env, path, true), P = d ? { ...d } : {}, pre = d ? { updateTime: d._t } : { exists: false };
+    if (P.wk !== ws) { if (P.wk) { P.own = thrBest(P); P.last = { wk: P.wk, d: P.d || {}, n: P.n || {}, a: P.a || {}, own: P.own }; } P.wk = ws; P.h = null; P.g = THR_G0; P.t = {}; P.tn = {}; P.l = {}; P.d = {}; P.n = {}; P.a = {}; }
+    P.l = P.l || {}; if (now - (P.l[uid] || 0) < 30e3) throw new Error('slow');
+    P.l[uid] = now; let res;
+    P.d = P.d || {}; P.n = P.n || {}; P.a = P.a || {}; P.t = P.t || {}; P.tn = P.tn || {};
+    P.d[uid] = (P.d[uid] || 0) + ap; P.n[uid] = String(pub.nm || 'حاكم').slice(0, 20); P.a[uid] = aid;
+    const mine = P.h && P.h.aid === aid;
+    if (mine) { P.g = Math.min(THR_G0 * 20, Math.round((+P.g || 0) + ap * .5)); res = 'reinf'; }
+    else if (ap > (+P.g || 0)) {
+      if (P.h) P.t[P.h.aid] = (P.t[P.h.aid] || 0) + Math.max(0, now - P.h.at);
+      P.h = { aid, tg: String(a.tg || ''), nm: String(a.nm || ''), at: now, lu: String(a.lead || '') }; P.tn[aid] = { tg: P.h.tg, nm: P.h.nm, lu: P.h.lu };
+      P.g = Math.round(Math.max(THR_G0 / 4, ap * .6)); res = 'cap';
+    } else { P.g = Math.max(Math.round(THR_G0 / 10), Math.round((+P.g || 0) - ap * .5)); res = 'fail'; }
+    const ok = await commit(env, [wSet(path, P, null, pre)]);
+    if (ok) return { res, thr: P };
+  }
+  throw new Error('busy');
+}
 /* موارد التحالف تزيد بالساعة بعد ما يكتمل الحصن: ٢٠٠٠ + ٥٠٠ لكل راية مكتملة */
 function tAcc(T, now) {
   if (T.fort && T.fort.end <= now) { const from = Math.max(T.at || now, T.fort.end), dt = Math.min(24 * 3600, Math.max(0, (now - from) / 1000)); const rate = (2000 + 500 * T.flags.filter(f => f.end <= now).length) * (1 + (T.rb || 0)); T.ar = (T.ar || 0) + rate * dt / 3600; }
@@ -346,6 +377,7 @@ async function apiAly(env, uid, op, b) {
   /* أرض التحالف (الحصن والرايات والمزرعة) محفوظة بالسيرفر عشان كل الأعضاء يشوفونها */
   if (op === 'bhit') return bearHit(env, uid, aid, b, now);
   if (op === 'pal') return palHit(env, uid, aid, a, b, now);
+  if (op === 'thr') return thrHit(env, uid, aid, a, b, now);
   if (op === 'terr' || op === 'tdel' || op === 'tmig' || op === 'bstart') {
     const T0 = a.terr || null;
     const T = T0 ? { fort: T0.fort || null, flags: Array.isArray(T0.flags) ? T0.flags : [], farm: T0.farm || null, traps: Array.isArray(T0.traps) ? T0.traps : [], ar: +T0.ar || 0, at: +T0.at || now, rb: +T0.rb || 0 } : null;

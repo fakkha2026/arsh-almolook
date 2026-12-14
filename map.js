@@ -18,7 +18,10 @@ const AR=n=>String(n);
 /* مناطق الحضارات: ٥ بحيرات كبيرة على شكل نجمة حول نص الخريطة (النص للقصر الكبير). مكان البحيرة = نص القطعة (الخانة ٨٠×٨٠) */
 const ZCELL={ar:[3,1],fr:[5,2],es:[5,5],mn:[1,5],vk:[1,2]},ZONE={};for(const k in ZCELL)ZONE[k]=[ZCELL[k][0]*80+40.6,ZCELL[k][1]*80+40.7];
 /* قصر الملوك بنص النجمة (تصميمه palace.webp) */
-const PALX=281,PALY=281,PHW=13,PALO={k:'pal',x:PALX,y:PALY},nearPal=(x,y,d)=>Math.hypot(x-PALX,y-PALY)<d,palUnder=(x,y,p=0)=>{const dx=(x-PALX)/(PHW+1+p),dy=y-PALY,dn=dy<0?dy/(1.35*PHW+p):dy/(.55*PHW+p);return dx*dx+dn*dn<1};
+const PALX=281,PALY=281,PHW=13,PALO={k:'pal',x:PALX,y:PALY},THW=6.5,THRC=['ar','fr','es','mn','vk'],
+ nearPal=(x,y,d)=>Math.hypot(x-PALX,y-PALY)<d||THRC.some(c=>Math.hypot(x-ZONE[c][0],y-ZONE[c][1])<d*THW/PHW),
+ ovU=(x,y,cx,cy,hw,p)=>{const dx=(x-cx)/(hw+1+p),dy=y-cy,dn=dy<0?dy/(1.35*hw+p):dy/(.55*hw+p);return dx*dx+dn*dn<1},
+ palUnder=(x,y,p=0)=>ovU(x,y,PALX,PALY,PHW,p)||THRC.some(c=>ovU(x,y,ZONE[c][0],ZONE[c][1],THW,p));
 function loadMap(){try{return JSON.parse(localStorage.getItem('sahra_map')||'null')}catch(e){return null}}
 function saveMap(){try{localStorage.setItem('sahra_map',JSON.stringify(P))}catch(e){}}
 
@@ -161,7 +164,7 @@ function draw(){
  if(!TL())mountains(L);
  if(s>=MID)(TL()?snowScenery:scenery)(L);
  if(s>=MID||(TL()&&s>=1.1))objects(L);
- terrObjs(L);palObjs(L);if(TL())markObjs(L);
+ terrObjs(L);palObjs(L);thrObjs(L);if(TL())markObjs(L);
  marches(L);scoutDraw(L);cartsDraw(L);
  L.sort((a,b)=>a.y-b.y);for(const d of L)d.f();
  if(TL()){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(22,36,92,.16)';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}
@@ -264,7 +267,7 @@ function palDome(X,Y,w){if(!(w>1)||w>W*6)return;{const im=img('pal_dome.webp?v=1
  for(let j=0;j<3;j++){const a=t*.8+j*2.1,x0=X+Math.cos(a)*R*.6,y0=Y-H*.5+Math.sin(a*1.3)*H*.3;ctx.strokeStyle='rgba(200,240,255,.55)';ctx.lineWidth=Math.max(1,R*.008);ctx.beginPath();ctx.moveTo(x0,y0);let px=x0,py=y0;for(let k=0;k<6;k++){px+=(hsh(j,k,Math.floor(t*6))-.5)*R*.25;py+=(hsh(k,j,Math.floor(t*6)+3)-.3)*R*.12;ctx.lineTo(px,py)}ctx.stroke()}
  ctx.restore();need=true}
 /* لوحة القلعة مثل «النجاة»: الاسم وتحته الوقت */
-function palTag(X,Y,kk,q,Hd,col){const t1=Hd?`[${Hd.tg}] ${Hd.nm}`:'قلعة الظلام',t2=q.open?'الحرب شغالة · '+dhm(q.left):'تنفتح بعد '+dhm(q.left);
+function palTag(X,Y,kk,q,Hd,col,nm){const t1=Hd?`[${Hd.tg}] ${Hd.nm}`:(nm||'قلعة الظلام'),t2=q.open?'الحرب شغالة · '+dhm(q.left):'تنفتح بعد '+dhm(q.left);
  ctx.save();ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';const f1=Math.round(15*kk),f2=Math.round(12*kk);ctx.font=`900 ${f1}px Cairo,sans-serif`;const w1=ctx.measureText(t1).width;ctx.font=`800 ${f2}px Cairo,sans-serif`;const w2=ctx.measureText(t2).width,w=Math.max(w1,w2)+26*kk,h=44*kk;
  ctx.fillStyle='rgba(18,30,58,.85)';ctx.strokeStyle='rgba(120,170,255,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(X-w/2,Y,w,h,8*kk);ctx.fill();ctx.stroke();
  ctx.font=`900 ${f1}px Cairo,sans-serif`;ctx.fillStyle=Hd?col:'#e9d2ff';ctx.fillText(t1,X,Y+h*.3);ctx.font=`800 ${f2}px Cairo,sans-serif`;ctx.fillStyle=q.open?'#ffb4a0':'#9fd4ff';ctx.fillText(t2,X,Y+h*.72);ctx.restore()}
@@ -482,7 +485,7 @@ function splitT(sel,hs){const caps=hs.map(hCap),C=caps.reduce((a,b)=>a+b,0)||1,o
 function armyPow(T){const F=u=>window.City&&City.tierF?City.tierF(u):1;return Math.round((T.inf||0)*F('inf')+(T.arc||0)*F('arc')+(T.cav||0)*2*F('cav')+(T.sie||0)*3*F('sie'))}
 function attackWin(o){if(o.real){G.toast('الهجوم على اللاعبين الحقيقيين ينفتح قريب ⚔️');return}if(o.k==='city'&&o.sh){G.toast('🛡️ هذي المدينة محمية بدرع السلام، ما تقدر تهاجمها');return}armyPick(o,'att')}
 /* نقطة وقوف الجيش: قبل الهدف بمسافة حجمه، من نفس الجهة اللي جاي منها (ما يدخل جوا القلعة) */
-function tgR(o){if(o.pal)return 11;if(o.k==='city'){const l=o.lv||1;return .5*(3.4+Math.min(30,l)*.14)*1.4+1.4}if(o.k==='bar'&&o.f)return .5*(3.6+fortSt(o)*.9)+1.3;if(o.k==='bar')return 2.4;return 1.6}
+function tgR(o){if(o.thr)return 5.5;if(o.pal)return 11;if(o.k==='city'){const l=o.lv||1;return .5*(3.4+Math.min(30,l)*.14)*1.4+1.4}if(o.k==='bar'&&o.f)return .5*(3.6+fortSt(o)*.9)+1.3;if(o.k==='bar')return 2.4;return 1.6}
 function stopPt(o,a,GO){const tx=o.x+(GO?GO[0]:0),ty=o.y+(GO?GO[1]:0),dx=tx-a[0],dy=ty-a[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.8,tgR(o)+1.7);return [tx-dx/L*R,ty-dy/L*R]}
 function send(o,T,h,grp,quiet,noOut){if(o.k==='city'&&City.breakShield)City.breakShield();const GO=[[0,0],[-2.2,1.3],[2.2,1.3],[0,2.6]][grp?grp.n++:0],a=[WD.me.x,WD.me.y],b=stopPt(o,a,GO),d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(City.sendOut&&!noOut)City.sendOut(T);
  const NM_={h:h||'',grp:grp||null,tg:o,T,a:[a[0]+(MARCHES.length%2?.8:-.8)*Math.min(1,MARCHES.length),a[1]+MARCHES.length*.5],b,ph:'go',t0:performance.now(),dur:1};NM_.a1=exitPt(NM_.a,b);NM_.dur=Math.max(3,Math.hypot(b[0]-NM_.a1[0],b[1]-NM_.a1[1])/VM())*1000;MARCHES.push(NM_);if(grp)grp.list.push(NM_);need=true;if(!quiet)G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع للهجوم')}
@@ -585,6 +588,52 @@ const PERR={p_off:'القصر مقفل الحين',slow:'انتظر شوي قب�
 function palSend(ap,n){srv('/aly/pal',{ap:Math.round(ap||0),n:n||1}).then(j=>{PALS=j.pal;palAt=Date.now();need=true;
   G.toast(j.res==='cap'?`👑 احتليتوا قصر الملوك! [${j.pal.h.tg}] ${j.pal.h.nm}`:j.res==='reinf'?`🛡️ عزّزت حامية القصر — قوتها ${fmtN(j.pal.g)}`:`⚔️ ضربت الحامية — باقي ${fmtN(j.pal.g)}`)})
  .catch(e=>G.toast('⛔ '+(PERR[e.message]||e.message)))}
+/* ---------- عرش الملك: لكل حضارة عرش بنص منطقتها، يفتح كل ٣ أيام ساعتين (٤–٦ العصر بتوقيت السعودية) ----------
+   ما يدخله إلا تحالفات نفس الحضارة (حضارة القائد)، والتحالف اللي يمسكه أطول وقت يصير له لين الفعالية الجاية، والجوائز صناديق حسب ترتيب المساهمة */
+const THR_AT=13*3600e3,THR_P=3*864e5,THR_DUR=2*3600e3,THR_G0=3e6;
+const thrWin=now=>Math.floor((now-THR_AT)/THR_P)*THR_P+THR_AT;
+const THRS={};let thrAt=0,thrBusy=false;
+const civNm=c=>((window.G&&G.CIVS||[]).find(x=>x.id===c)||{}).short||c;
+function thrBest(P){if(!P||!P.wk)return null;const T={...(P.t||{})};if(P.h)T[P.h.aid]=(T[P.h.aid]||0)+Math.max(0,Math.min(Date.now(),P.wk+THR_DUR)-P.h.at);let b=null,bt=0;for(const k in T)if(T[k]>bt){bt=T[k];b=k}return b?{aid:b,ms:bt,...((P.tn||{})[b]||{})}:null}
+function thrSt(c,now=Date.now()){const P=THRS[c]||{},ws=thrWin(now),open=now-ws<THR_DUR,cur=P.wk===ws;
+ /* المالك: وقت الحرب = اللي ماسكه الحين؛ بعدها = اللي مسكه أطول وقت بآخر فعالية */
+ const own=open?(cur?P.own||null:thrBest(P)):(cur?thrBest(P):thrBest(P)||P.own||null);
+ return {open,ws,left:open?ws+THR_DUR-now:ws+THR_P-now,h:open&&cur?P.h||null:null,own,g:open?(cur?+P.g||THR_G0:THR_G0):0,P}}
+const thrG=c=>{const q=thrSt(c);return Math.max(1,q.g||THR_G0)};
+async function thrSync(force){if(thrBusy||(!force&&Date.now()-thrAt<60e3))return;thrBusy=true;
+ try{const db=firebase.firestore();await Promise.all(THRC.map(c=>db.collection('config').doc('thr_'+c).get().then(d=>{THRS[c]=d.exists?d.data():{}})));thrAt=Date.now();need=true;try{thrClaimTry()}catch(e){}}catch(e){}finally{thrBusy=false}}
+function thrObjs(L){if(!TL())return;thrSync();const s=cam.s;for(const c of THRC){const [tx,ty]=ZONE[c];L.push({y:ty,f(){const [X,Y,k]=PJ(tx,ty);if(!(k>0))return;
+  const im0=img('thr.webp'),im=ready(im0)?im0:img('palace.webp'),w=THW*2.15*s*k,h=w*.954;
+  if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.66,w,h);
+  const q=thrSt(c),my=palMy().aid,H=q.open?q.h:q.own,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
+  if(s*k>=1.1||TL())labels.push(()=>{const kk=Math.min(1,Math.max(.65,s*k/22));palTag(X,Y-h*.72-44*kk,kk,q,H,col,'عرش الملك · '+civNm(c))});
+  if(q.open)need=true;
+  hits.push({o:{k:'thr',c,x:tx,y:ty},x:X,y:Y-h*.25,r:w*.42})}})}}
+function thrPop(c,x,y){thrSync(true);const el=$('mpop'),q=thrSt(c),me=palMy(),H=q.h,mine=H&&me.aid&&H.aid===me.aid,myc=civ&&civ.id;el.style.width='min(300px,calc(92*var(--vw)))';el.oninput=null;
+ const row=(a,b)=>`<div class="mpr"><span>${a}</span><b>${b}</b></div>`,[tx,ty]=ZONE[c];
+ const D=q.P&&q.P.wk===q.ws?q.P:q.P&&q.P.last&&!q.open?q.P.last:null,L=palRank(D),uid=window.CloudSave&&CloudSave.uid&&CloudSave.uid(),n=L.findIndex(r=>r.u===uid)+1;
+ el.innerHTML=`<div class="mpt"><div><b>عرش الملك · ${civNm(c)}</b><small>X:${Math.round(tx)} Y:${Math.round(ty)}</small></div></div>`
+  +row('الحالة',q.open?'مفتوح — يقفل بعد '+dhm(q.left):'مقفل — يفتح بعد '+dhm(q.left))
+  +(q.open?row('ماسكه الحين',H?esc(`[${H.tg}] ${H.nm}`):'ما أحد')+row('قوة الحامية',fmtN(q.g)):'')
+  +row(q.open?'صاحب العرش (آخر مرة)':'صاحب العرش',q.open?(q.P&&q.P.wk===q.ws&&q.P.own?esc(`[${q.P.own.tg}] ${q.P.own.nm}`):'ما أحد'):(q.own?esc(`[${q.own.tg}] ${q.own.nm}`):'ما أحد'))
+  +(L.length?`<p class="mrp">ترتيب المساهمة${q.open?'':' (آخر فعالية)'}:</p>`+L.slice(0,5).map((r,i)=>row(`${i+1}. ${esc(r.nm)}`,fmtN(r.d))).join('')+(n>5?row(`ترتيبك #${n}`,fmtN(L[n-1].d)):''):'')
+  +`<p class="mrp">يفتح كل ٣ أيام ساعتين (٤–٦ العصر). ما يدخله إلا تحالفات حضارة ${civNm(c)} (حسب حضارة قائد التحالف). التحالف اللي يمسك العرش أطول وقت يصير له لين الفعالية الجاية، وكل اللي شاركوا ياخذون صناديق حسب ترتيبهم بالمساهمة (الهجوم والتعزيز).</p>`
+  +(q.open?(myc!==c?'<p class="mrp">هذا العرش لحضارة ثانية</p>':me.aid?(mine?`<button class="bt blue" data-x="att">عزّز الحامية</button>`:`<button class="bt red" data-x="att">هاجم العرش</button>${allyMem().length&&!RL?'<button class="bt gold" data-x="ral">حشد على العرش</button>':''}`):'<p class="mrp">لازم تكون بتحالف عشان تهاجم العرش</p>'):'');
+ el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';
+ const tg={k:'bar',pal:1,thr:c,lv:20,x:tx,y:ty,nm:'عرش الملك'};
+ el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;closePop();
+  if(!thrSt(c).open){G.toast('العرش مقفل الحين');return}
+  if(a==='att')armyPick(tg,'att');else if(a==='ral')rallyTimeWin(tg)}}
+function thrRw(n){return n===1?{gem:500,food:300000,wood:300000,stone:150000,gold:80000,sp_g480:3}:n<=3?{gem:300,food:200000,wood:200000,stone:100000,gold:50000,sp_g480:2}:n<=10?{gem:150,food:100000,wood:100000,stone:50000,gold:25000,sp_g60:5}:{gem:60,food:40000,wood:40000,stone:20000,gold:10000,sp_g60:2}}
+function thrClaimTry(){if(!window.City||!City.palClaim)return;const now=Date.now(),ws=thrWin(now),uid=window.CloudSave&&CloudSave.uid&&CloudSave.uid();if(!uid)return;
+ for(const c of THRC){const P=THRS[c];if(!P||!P.wk)continue;
+  const D=P.wk===ws&&now>ws+THR_DUR+120e3?{wk:P.wk,d:P.d,n:P.n}:P.last&&P.last.wk<ws?P.last:null;if(!D)continue;const key='t'+c+D.wk;if(City.palDone(key))continue;
+  const L=palRank(D),n=L.findIndex(x=>x.u===uid)+1;if(!n)continue;
+  City.palClaim(key,thrRw(n),`خلصت فعالية عرش الملك — ترتيبك بالمساهمة #${n} من ${L.length}`,n<=3?2:n<=10?1:0)}}
+const TERR={...PERR,p_off:'العرش مقفل الحين',t_civ:'هذا العرش لحضارة ثانية (حسب حضارة قائد تحالفك)'};
+function thrSend(c,ap,n){srv('/aly/thr',{c,ap:Math.round(ap||0),n:n||1}).then(j=>{THRS[c]=j.thr;thrAt=Date.now();need=true;
+  G.toast(j.res==='cap'?`احتليتوا عرش الملك! [${j.thr.h.tg}] ${j.thr.h.nm}`:j.res==='reinf'?`عزّزت حامية العرش — قوتها ${fmtN(j.thr.g)}`:`ضربت حامية العرش — باقي ${fmtN(j.thr.g)}`)})
+ .catch(e=>G.toast('⛔ '+(TERR[e.message]||e.message)))}
 function trapPop(o,x,y){const f=o.ref,i=o.i,el=$('mpop'),q=City.trapSt(f),boss=City.aBoss&&City.aBoss(),lead=City.aLead&&City.aLead(),L=f.ev?City.bearRank(f.ev):[];el.style.width='min(290px,calc(92*var(--vw)))';el.oninput=null;
  el.innerHTML=`<div class="mpt"><div><b>👹 فخ الصيد ${i+1}</b><small>X:${Math.round(f.x)} Y:${Math.round(f.y)}</small></div></div><div class="mpr"><span>الحالة</span><b>${q.tx}</b></div>`
   +(L.length?`<p class="mrp">ترتيب الضرر${q.k==='on'?'':' (آخر صيد)'}:</p>`+L.slice(0,5).map((r,n)=>`<div class="mpr"><span>${n+1}. ${r.nm.replace(/[<>&]/g,'')}</span><b>${r.d.toLocaleString('en')}</b></div>`).join(''):'')
@@ -653,7 +702,7 @@ function marchPos(){const M=MARCH,now=performance.now(),p=Math.min(1,(now-M.t0)/
  if(M.ph==='back'){const A=M.a2||M.a,d2=Math.hypot(A[0]-M.b[0],A[1]-M.b[1])*q;return {trav:d2,x:M.b[0]+(A[0]-M.b[0])*q,y:M.b[1]+(A[1]-M.b[1])*q,dx:A[0]-M.b[0],dy:A[1]-M.b[1],walk:1}}
  if(M.ph==='gather')return {x:M.b[0],y:M.b[1],dx:1,dy:-.3,walk:0,gather:q};
  return {x:M.b[0],y:M.b[1],dx:M.tg.x-M.b[0],dy:M.tg.y-M.b[1],walk:1,fight:1}}
-function resolveFight(){const M=MARCH,o=M.tg,isC=o.k==='city',GR=M.grp,bp=o.bear?1e15:o.pal?Math.max(1,(PALS&&PALS.wk===palWk(Date.now())?+PALS.g:0)||PAL_G0):GR&&GR.bp?GR.bp:isC?o.pw:(o.lv*o.lv*120+800)*(o.f?3:1),myAp=heroPow(M.T,M.h,o)*10*skA(M.h);
+function resolveFight(){const M=MARCH,o=M.tg,isC=o.k==='city',GR=M.grp,bp=o.bear?1e15:o.thr?thrG(o.thr):o.pal?Math.max(1,(PALS&&PALS.wk===palWk(Date.now())?+PALS.g:0)||PAL_G0):GR&&GR.bp?GR.bp:isC?o.pw:(o.lv*o.lv*120+800)*(o.f?3:1),myAp=heroPow(M.T,M.h,o)*10*skA(M.h);
  if(GR&&!GR.done){GR.done=1;GR.bp=bp;GR.ap=GR.list.reduce((a,X)=>a+heroPow(X.T,X.h,o)*10*skA(X.h),0)*((GR.list.length>1||GR.ral)&&City.tv?1+City.tv('rally'):1)+(GR.extra||0)+(City.allyAtk?City.allyAtk():0);GR.win=GR.ap>=bp}
  const ap=GR?GR.ap:myAp+(City.allyAtk?City.allyAtk():0),win=GR?GR.win:ap>=bp,shr=GR?myAp/(ap||1):1,HH=HSK[M.h]||{},q=Math.min(1,bp/(ap||1)),
   /* الخساير بسيطة: الفوز جرحى ١–٣٪ وقتلى ٠.١–١٪ حسب قوة العدو، الخسارة جرحى ٥٪ وقتلى ١٪ */
@@ -664,7 +713,7 @@ function resolveFight(){const M=MARCH,o=M.tg,isC=o.k==='city',GR=M.grp,bp=o.bear
  if(o.bear){const r=M.res;r.win=true;r.bear=1;r.loot={};r.kills=0;r.dmg=Math.round(GR?myAp:ap);for(const u in r.died)r.died[u]=0;for(const u in r.wounded)r.wounded[u]=Math.round(M.T[u]*.01)}}
 const FDUR=9000;
 function finishFight(){const M=MARCH,o=M.tg,GR=M.grp,isC=o.k==='city',win=M.res.win;
- if(o.pal){if(!GR||!GR.ps){if(GR)GR.ps=1;palSend(M.res.pap,M.res.pn)}if(!GR||!GR.bn){if(GR)GR.bn=1;endBanner(M)}o._bt=null;backStart(M);return}
+ if(o.pal){if(!GR||!GR.ps){if(GR)GR.ps=1;if(o.thr)thrSend(o.thr,M.res.pap,M.res.pn);else palSend(M.res.pap,M.res.pn)}if(!GR||!GR.bn){if(GR)GR.bn=1;endBanner(M)}o._bt=null;backStart(M);return}
  if(o.bear){if(!M.res.sentB){M.res.sentB=1;City.bearHit(o.i,M.res.dmg)}if(!GR||!GR.bn){if(GR)GR.bn=1;endBanner(M)}o._bt=null;backStart(M);return}
  if(!GR||!GR.applied){if(GR)GR.applied=1;if(isC){if(win){o.pw=Math.round(o.pw*.85);o.burn=Date.now()+30*60*1000}}else if(win){o.dead=Date.now()+10*60*1000;if(o.f)try{City.aGift&&City.aGift(0,'هزم حصن برابرة')}catch(e){}}}
  if(!GR||!GR.bn){if(GR)GR.bn=1;endBanner(M)}o._bt=null;
@@ -743,7 +792,7 @@ function smoke(B,o,s){const now=performance.now();for(const p of B.smk){const q=
 /* المهارات */
 /* رسم مهارة القائد من تصميمه */
 /* عرض الهدف بالخريطة: الضربة تتناسب مع حجم القلعة وتطلع أكبر منها */
-function tgW(o){if(!o)return 3.6;if(o.pal)return 26;if(o.k==='city'||o.k==='me'){const l=o.lv||1;return (3.4+Math.min(30,l)*.14)*(l>=26?1.4:1)}if(o.k==='bar'&&o.f)return 3.6+fortSt(o)*.9;return 3.2}
+function tgW(o){if(!o)return 3.6;if(o.thr)return 13;if(o.pal)return 26;if(o.k==='city'||o.k==='me'){const l=o.lv||1;return (3.4+Math.min(30,l)*.14)*(l>=26?1.4:1)}if(o.k==='bar'&&o.f)return 3.6+fortSt(o)*.9;return 3.2}
 function ldSkill(k,D,q,TX,TY,R,me,s,TW){const im=img('ks_'+k+'.webp');if(!ready(im))return;const [nm,pl,wf,ay,N,cw]=D,ch=200,fi=Math.min(N-1,Math.floor(q*N)),al=q>.9?(1-q)/.1:1;
  let x=TX,y=TY,flip=false,W=pl==='tg'&&TW?TW*wf*.95:R*wf*FXK;
  if(me){const [MX,MY,mk]=PJ(me.x,me.y);flip=TX<MX;
@@ -1173,6 +1222,7 @@ const RN={food:'حقل قمح',wood:'غابة خشب',stone:'محجر حجر',go
 function pop(o,x,y){
  if(o.k==='atrap'){trapPop(o,x,y);return}
  if(o.k==='pal'){palPop(x,y);return}
+ if(o.k==='thr'){thrPop(o.c,x,y);return}
  if(o.k==='afarm'){const f=o.ref,now=Date.now(),el=$('mpop'),done=f.st==='done',lead=City.aLead&&City.aLead();el.style.width='min(260px,calc(90*var(--vw)))';el.oninput=null;
   const ND=City.NODES[f.t||'food']||City.NODES.food;el.innerHTML=`<div class="mpt"><div><b>${ND[2]} ${ND[0]}</b><small>X:${Math.round(f.x)} Y:${Math.round(f.y)}</small></div></div><div class="mpr"><span>الحالة</span><b>${done?'مكتملة':'تنبني · باقي '+mmss(f.end-now)}</b></div><p class="mrp">نقطة جمع ${RNM[f.t||'food']} لكل أعضاء التحالف</p>`+(done?'<button class="bt gold" data-x="gat">🌾 اجمع</button>':'')+(lead?'<button class="bt red" data-x="del">🧨 اهدم المزرعة</button>':'');
   el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';
