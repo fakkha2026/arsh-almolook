@@ -666,7 +666,7 @@ function thrSend(c,ap,n){srv('/aly/thr',{c,ap:Math.round(ap||0),n:n||1}).then(j=
 /* ---------- أراضي العالم المفتوح (تصاميمه): غابة صنوبر، هضبة، كهف، بحيرة متحركة — للطول (الليل) بس ----------
    متفرقة على الخريطة بأماكن ثابتة، بعيد عن قلعة الظلام والعروش، والمدن والموارد ما تنحط فوقها */
 const LMT={pine:{im:'ld_pine.webp?v=1',w:46,ar:752/900,cy:.7,r:17,up:1},cave:{im:'ld_cave.webp?v=1',w:40,ar:596/860,cy:.66,r:15,up:1},hill:{im:'ld_hill.webp?v=1',w:42,ar:563/860,cy:.56,r:16},lake:{im:'ld_lake.webp?v=1',w:44,ar:229/384,cy:.5,r:16,sh:1,cw:384,ch:229,ms:110},camp:{im:'ld_camp.webp?v=1',w:44,ar:536/860,cy:.6,r:16,up:1},spring:{im:'ld_spring.webp?v=1',w:42,ar:253/384,cy:.53,r:15,sh:1,cw:384,ch:253,ms:190}};
-let LML=null;const LMG={};
+let LML=null;const LMG={},LMS=.45;/* حجم الأراضي (صغّرناها بطلبه) */
 function lmList(){if(LML)return LML;LML=[];const C=150,K=['pine','hill','cave','lake','camp','spring'];
  for(let a=0;a<MS/C;a++)for(let b=0;b<MS/C;b++){const h=hsh(a,b,901);if(h>.62)continue;
   const x=a*C+25+hsh(a,b,902)*(C-50),y=b*C+25+hsh(a,b,903)*(C-50),t=K[Math.floor(hsh(a,b,904)*6)],T=LMT[t];
@@ -676,7 +676,7 @@ function lmList(){if(LML)return LML;LML=[];const C=150,K=['pine','hill','cave','
 function lmHit(x,y,d){if(!TL())return false;lmList();const a0=Math.floor(x/150),b0=Math.floor(y/150);for(let a=a0-1;a<=a0+1;a++)for(let b=b0-1;b<=b0+1;b++)for(const o of LMG[a+','+b]||[]){const r=LMT[o.t].r+d;if(Math.abs(o.x-x)<r&&Math.abs(o.y-y)<r*.7)return true}return false}
 /* البيوت الحقيقية (قلعتك وقلاع اللاعبين) لها الأولوية: الأرض اللي تحتها ما تنرسم */
 function lmFree(o){const kk=realAt+'_'+(WD?WD.me.x+'_'+WD.me.y:'');if(o.ok===kk)return o.okv;const r=LMT[o.t].r+6;let v=true;if(WD){if(Math.abs(WD.me.x-o.x)<r&&Math.abs(WD.me.y-o.y)<r*.8)v=false;else for(const c of WD.cities)if(c.real&&Math.abs(c.x-o.x)<r&&Math.abs(c.y-o.y)<r*.8){v=false;break}}o.ok=kk;o.okv=v;return v}
-function lmDraw(o){const T=LMT[o.t],[X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w=T.w*cam.s*k,h=w*T.ar;if(w<3||X+w<0||X-w>W||Y+h<0||Y-h>H)return;
+function lmDraw(o){const T=LMT[o.t],[X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w=T.w*LMS*cam.s*k,h=w*T.ar;if(w<3||X+w<0||X-w>W||Y+h<0||Y-h>H)return;
  const im=img(T.im);if(!ready(im))return;ctx.save();ctx.translate(X,Y);if(o.fl&&!T.sh)ctx.scale(-1,1);
  if(T.sh){const cw=T.cw,ch=T.ch,ft=performance.now()/T.ms,f0=Math.floor(ft)%40;ctx.drawImage(im,(f0%8)*cw,Math.floor(f0/8)*ch,cw,ch,-w/2,-h*T.cy,w,h);need=true}
  else ctx.drawImage(im,-w/2,-h*T.cy,w,h);ctx.restore()}
