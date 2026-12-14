@@ -449,7 +449,7 @@ function frame(u,i,X,Y,h,flip,alpha){const A=UA[u],im=img('u_'+u+(u==='sie'||u==
 const BF=[[0,-1.1],[-1.3,-.3],[1.3,-.4],[-.7,.7],[.8,.8],[1.9,.4]];
 const fortSt=o=>o.lv>=20?3:o.lv>=10?2:1;
 /* وحوش الظلام: هيكل ١–١٠، مقنّع ١١–٢٠، ملعون ٢١–٣٠ (حشد بس). قوة كل مستوى ×١٫٥٨٥ (مستوى ١ ≈ ٥ آلاف، مستوى ٢١ = ٥٠ مليون). تنفتح مستوى مستوى */
-const DMN=['','هيكل الظلام','مقنّع الظلام','الملعون'],DMS=['','dm_sk','dm_cu','dm_gi'],dmT=lv=>lv<=10?1:lv<=20?2:3,dmPow=lv=>Math.round(5e7*Math.pow(1.585,lv-21)),
+const DMN=['','هيكل الظلام','مقنّع الظلام','الملعون'],DMS=['','dm_sk','dm_cu','dm_gi'],dmT=lv=>lv<=10?1:lv<=20?2:3,dmPow=lv=>Math.round(lv<=20?5e7*Math.pow(1.585,lv-21):5e7*Math.pow(6,(lv-21)/9)),
  barPow=o=>o.m?dmPow(o.lv):barPow(o),dmMax=()=>(P&&P.dmx)||0,dmLock=o=>o.m&&o.lv>dmMax()+1;
 function barbGroup(o,X,Y,sk,k){const t=performance.now()/1000,fight=MARCHES.some(M=>M.tg===o&&M.ph==='fight');
  BF.forEach(([dx,dy],i)=>{const x=X+dx*sk,y=Y+dy*sk*CT,h=sk*1.35;
