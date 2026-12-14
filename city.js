@@ -206,8 +206,23 @@ function groundTex(){
 const CTL=()=>document.documentElement.classList.contains('tall');
 /* نسخ الليل من تصاميمه (n_ قبل اسم الصورة) */
 const NSRC=src=>CTL()?'n_'+src.replace(/\?v=\d+/,''):src;
-const STR={0:['sn_t1.webp',314/520,1.3,.92],1:['sn_t2.webp',330/520,1.15,.92],2:['sn_t3.webp',323/520,1,.92],7:['sn_b1.webp',301/287,.5,.92],8:['sn_b2.webp',325/273,.48,.92],9:['sn_r3.webp',223/153,.4,.92]};
+const STR={0:['n_sn_t1.webp',314/520,1.3,.92],1:['n_sn_t2.webp',330/520,1.15,.92],2:['n_sn_t3.webp',323/520,1,.92],7:['n_sn_b1.webp',301/287,.5,.92],8:['n_sn_b2.webp',325/273,.48,.92],9:['n_sn_r3.webp',223/153,.4,.92]};
 /* أرض الليل مثل الخريطة: ثلج خفيف كبير + بقع ثلج كثيف متفرقة تندمج بنعومة */
+/* ١٤ ديسمبر: الأرض الليلية ترسم مرة وحدة على كانفس بربع الدقة (أخف بواجد من SVG مع قناع) */
+let NGC=null;
+function nightCanvas(){if(NGC)return NGC;const q=4,cw=Math.ceil(WW/q),ch=Math.ceil(WH/q),c=document.createElement('canvas');c.width=cw;c.height=ch;
+ c.style.cssText=`position:absolute;left:0;top:0;width:${WW}px;height:${WH}px;pointer-events:none`;NGC=c;
+ const a=new Image(),b=new Image();let n=0;const go=()=>{if(++n<2)return;const g=c.getContext('2d'),T=3000/q;
+  const pat=(im)=>{const p=g.createPattern(im,'repeat');p.setTransform(new DOMMatrix([T/im.width,0,0,T/im.height,0,0]));return p};
+  g.fillStyle=pat(a);g.fillRect(0,0,cw,ch);
+  const t=document.createElement('canvas');t.width=cw;t.height=ch;const x=t.getContext('2d');x.fillStyle=(()=>{const p=x.createPattern(b,'repeat');p.setTransform(new DOMMatrix([T/b.width,0,0,T/b.height,0,0]));return p})();x.fillRect(0,0,cw,ch);
+  x.globalCompositeOperation='destination-in';const m=document.createElement('canvas');m.width=cw;m.height=ch;const mx=m.getContext('2d');
+  let seed=21;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let k=0;k<9;k++){const cx=cw*(.08+r()*.84),cy=ch*(.08+r()*.84),R=(1500+r()*1300)/q;for(let j=0;j<4;j++){const ox=cx+(r()-.5)*R*.9,oy=cy+(r()-.5)*R*.6,rr=R*(.55+r()*.45);
+   mx.save();mx.translate(ox,oy);mx.scale(1,.62);const gr=mx.createRadialGradient(0,0,0,0,0,rr);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.85)');gr.addColorStop(1,'rgba(0,0,0,0)');mx.fillStyle=gr;mx.beginPath();mx.arc(0,0,rr,0,7);mx.fill();mx.restore()}}
+  x.drawImage(m,0,0);g.drawImage(t,0,0);g.fillStyle='rgba(22,36,92,.16)';g.fillRect(0,0,cw,ch);
+  const v=g.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.42,cw/2,ch/2,Math.max(cw,ch)*.7);v.addColorStop(0,'rgba(10,21,48,0)');v.addColorStop(1,'rgba(10,21,48,.35)');g.fillStyle=v;g.fillRect(0,0,cw,ch)};
+ a.onload=b.onload=go;a.src='gc_night.webp?v=3';b.src='gc_night_hv.webp?v=3';return c}
 function nightGround(){const T=3000;let seed=21;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;let bl='';
  for(let k=0;k<9;k++){const cx=WW*(.08+r()*.84),cy=WH*(.08+r()*.84),R=1500+r()*1300;for(let j=0;j<4;j++){const ox=cx+(r()-.5)*R*.9,oy=cy+(r()-.5)*R*.6,rr=R*(.55+r()*.45);bl+=`<ellipse cx="${ox|0}" cy="${oy|0}" rx="${rr|0}" ry="${(rr*.62)|0}" fill="url(#hvg)"/>`}}
  return `<defs><pattern id="gtx" patternUnits="userSpaceOnUse" width="${T}" height="${T}"><image href="gc_night.webp?v=2" width="${T}" height="${T}"/></pattern><pattern id="gtx2" patternUnits="userSpaceOnUse" width="${T}" height="${T}"><image href="gc_night_hv.webp?v=2" width="${T}" height="${T}"/></pattern>
@@ -215,6 +230,7 @@ function nightGround(){const T=3000;let seed=21;const r=()=>(seed=(seed*16807)%2
  <mask id="hvm" maskUnits="userSpaceOnUse" x="0" y="0" width="${WW}" height="${WH}">${bl}</mask></defs>
  <rect width="${WW}" height="${WH}" fill="#334f50"/><rect width="${WW}" height="${WH}" fill="url(#gtx)"/><rect width="${WW}" height="${WH}" fill="url(#gtx2)" mask="url(#hvm)"/>`}
 function ground(){
+ if(CTL())return '<div id="ngslot"></div>';
  const P=(i,j)=>`${X(i,j)},${Y(i,j)}`;
  let s=`<svg width="${WW}" height="${WH}" viewBox="0 0 ${WW} ${WH}">
  <defs><radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="${CTL()?'#0a1530':'#2c4a12'}" stop-opacity="${CTL()?.35:.18}"/></radialGradient></defs>
@@ -374,7 +390,8 @@ function returnHome(r){
 }
 /* ===== البناء ===== */
 function render(){
- world.innerHTML=ground()+trees(false)+village()+wallsBack()+'<div id="blds"></div><div id="wks"></div>'+front()+trees(true).replace('class="walls"','class="walls" style="z-index:8002"')+(CTL()?`<div class="ngt" style="width:${WW}px;height:${WH}px"></div>`:'')+domePlate()+'<div id="ov"></div>';
+ world.innerHTML=ground()+trees(false)+village()+wallsBack()+'<div id="blds"></div><div id="wks"></div>'+front()+trees(true).replace('class="walls"','class="walls" style="z-index:8002"')+domePlate()+'<div id="ov"></div>';
+ if(CTL()){const sl=document.getElementById('ngslot');if(sl)sl.replaceWith(nightCanvas())}
  drawBlds();
 }
 function bEl(b,ghost){
