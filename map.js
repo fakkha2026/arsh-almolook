@@ -603,7 +603,7 @@ function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(
  if(war)palRing(X,fy,w*.98,1);
  /* الفقاعة صارت كبيرة تغطي القلاع الصغيرة (تنرسم بعد الكل: domeObj) */
  /* عمود النور الأزرق فوق قلعة الظلام (فيديو كلينق) */
- if(TL())vortexFx('pal_vx.webp?v=1',X,Y-h*.66+h*.05,w);
+ 
  const q=palSt(),my=palMy().aid,H=q.h,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
  if(TL())labels.push(()=>{const kk=Math.min(1.1,Math.max(.7,s*k/22));palTag(X,Y-h*.7-44*kk,kk,q,H,col)});else labels.push(()=>{const kk=Math.min(1.15,Math.max(.7,s*k/22));plate(X,Y+h*.34+6,H?`👑 [${H.tg}] ${H.nm}`:'👑 قصر الملوك',col,null,kk);
   if(q.open)plate(X,Y+h*.34+6+30*kk,'⚔️ الحرب شغالة · '+mmss(q.left).replace(/^(\d+):/,(a,m)=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'),'#ffb4a0',null,kk*.85)});
@@ -736,7 +736,8 @@ function twrObjs(L){if(!TL())return;twrSync();const s=cam.s;TWR.forEach(([tx,ty]
   if(q.open)need=true;
   hits.push({o:{k:'twr',i,x:tx,y:ty},x:X,y:Y-h*.25,r:w*.42})}})})}
 /* فقاعة الحماية الكبيرة: تغطي قلعة الظلام والقلاع الصغيرة، وتختفي وقت الحرب */
-function domeObj(L){if(!TL())return;L.push({y:PALY+DOMER*.5,f(){const q=palSt();if(q.open||window.__palWar)return;const [X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;palDome(X,Y+DOMER*.08*cam.s*k,DOMER*1.536*cam.s*k)}})}
+function domeObj(L){if(!TL())return;L.push({y:PALY+DOMER*.5,f(){const q=palSt(),[X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;const D=DOMER*1.536*cam.s*k;if(!(q.open||window.__palWar))palDome(X,Y+DOMER*.08*cam.s*k,D);
+ /* دوامة الطاقة: برا الفقاعة وفوقها (حقت القلعة) */ const VW=Math.max(D*.4,40);vortexFx('pal_vx.webp?v=1',X,Y-PHW*cam.s*k*.35,VW*2)}})}
 function twrPop(i,x,y){twrSync(true);const el=$('mpop'),q=twrSt(i),me=palMy(),H=q.h,mine=H&&me.aid&&H.aid===me.aid,[tx,ty]=TWR[i],n=twrMine();el.style.width='min(300px,calc(92*var(--vw)))';el.oninput=null;
  const row=(a,b)=>`<div class="mpr"><span>${a}</span><b>${b}</b></div>`;
  el.innerHTML=`<div class="mpt"><div><b>${TWR_NM[i]}</b><small>X:${Math.round(tx)} Y:${Math.round(ty)}</small></div></div>`
