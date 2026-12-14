@@ -794,12 +794,12 @@ const allyMem=()=>window.City&&City.allyMem?City.allyMem():[];
 const ralBtn=()=>allyMem().length&&!RL?'<button class="bt gold" data-x="ral">🚩 حشد</button>':'';
 const mmss=ms=>{ms=Math.max(0,ms);const t=Math.ceil(ms/1000),mm=Math.floor(t/60),ss=t%60;return `${mm}:${String(ss).padStart(2,'0')}`};
 function rallyTimeWin(o){if(RL)return G.toast('عندك حشد شغّال، انتظره يطلع');const el=$('mpop');el.style.width='min(300px,calc(92*var(--vw)))';el.oninput=null;
- el.innerHTML=`<div class="mpt"><div><b>🚩 حشد على ${o.k==='city'?'مدينة '+o.nm:'حصن برابرة'}</b><small>أعضاء التحالف ينضمون لك خلال وقت التجمّع، وبعدها تمشون مع بعض</small></div></div><p class="mrp">اختار وقت التجمّع:</p><div class="mrt">${[5,10,30,60].map(v=>`<button class="bt ${v===RLW?'gold':'blue'}" data-w="${v}">${v} دقيقة</button>`).join('')}</div>`;
+ el.innerHTML=`<div class="mpt"><div><b>🚩 حشد على ${o.k==='city'?'مدينة '+o.nm:o.m?DMN[o.m]+' مستوى '+o.lv:'حصن برابرة'}</b><small>أعضاء التحالف ينضمون لك خلال وقت التجمّع، وبعدها تمشون مع بعض</small></div></div><p class="mrp">اختار وقت التجمّع:</p><div class="mrt">${[5,10,30,60].map(v=>`<button class="bt ${v===RLW?'gold':'blue'}" data-w="${v}">${v} دقيقة</button>`).join('')}</div>`;
  el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=(W-w)/2+'px';el.style.top=Math.max(60,(H-hh)/2)+'px';
  el.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;RLW=+b.dataset.w;closePop();troopWin(o,'ral')}}
 function rallySave(){if(!City.rallySet)return;City.rallySet(RL?{k:RL.o.k,x:RL.o.x,y:RL.o.y,nm:RL.o.nm||'',lv:RL.o.lv,parts:RL.parts,t0:RL.t0,until:RL.until,joined:RL.joined,nx:RL.nx}:null)}
 function startRally(o,parts){if(!parts.length)return;parts.forEach(([h,T])=>City.sendOut&&City.sendOut(T));const now=Date.now();
- RL={o,parts,t0:now,until:now+RLW*60e3,joined:[],nx:now+2500};rallySave();if(City.chatSys)City.chatSys(`${City.name?City.name():''} بدأ حشد على ${o.k==='city'?'مدينة '+o.nm:'حصن برابرة مستوى '+o.lv} 🚩 (${RLW} دقيقة)`);rallyTick();G.toast(`🚩 بدأ الحشد — يطلع بعد ${RLW} دقيقة`)}
+ RL={o,parts,t0:now,until:now+RLW*60e3,joined:[],nx:now+2500};rallySave();if(City.chatSys)City.chatSys(`${City.name?City.name():''} بدأ حشد على ${o.k==='city'?'مدينة '+o.nm:o.m?DMN[o.m]+' مستوى '+o.lv:'حصن برابرة مستوى '+o.lv} 🚩 (${RLW} دقيقة)`);rallyTick();G.toast(`🚩 بدأ الحشد — يطلع بعد ${RLW} دقيقة`)}
 function rallyRestore(){if(RL||!City.rallyGet||!WD)return;const d=City.rallyGet();if(!d)return;
  const o=(d.k==='city'?WD.cities:WD.bars).find(z=>Math.round(z.x)===Math.round(d.x)&&Math.round(z.y)===Math.round(d.y));
  if(!o||o.dead&&o.dead>Date.now()){d.parts.forEach(([h,T])=>City.cancelOut&&City.cancelOut(T));City.rallySet(null);G.toast('الحشد انلغى: الهدف اختفى، رجعت جيوشك');return}
@@ -812,7 +812,7 @@ function rallyTick(){const b=$('mral');if(!RL){if(b)b.classList.remove('on');ret
   G.toast(`🚩 انطلق الحشد مع ${RL.joined.length} عضو`);RL=null;rallySave();if(b)b.classList.remove('on')}}
 setInterval(()=>{try{rallyTick()}catch(e){}},1000);
 function rallyInfo(){if(!RL)return;const el=$('mpop'),now=Date.now(),jp=RL.joined.reduce((a,j)=>a+j.pw,0);el.style.width='min(320px,calc(92*var(--vw)))';el.oninput=null;
- el.innerHTML=`<div class="mpt"><div><b>🚩 حشد على ${RL.o.k==='city'?'مدينة '+RL.o.nm:'حصن برابرة مستوى '+RL.o.lv}</b><small>يطلع بعد ${mmss(RL.until-now)} · قوة الأعضاء ${jp.toLocaleString('en')}</small></div></div>
+ el.innerHTML=`<div class="mpt"><div><b>🚩 حشد على ${RL.o.k==='city'?'مدينة '+RL.o.nm:RL.o.m?DMN[RL.o.m]+' مستوى '+RL.o.lv:'حصن برابرة مستوى '+RL.o.lv}</b><small>يطلع بعد ${mmss(RL.until-now)} · قوة الأعضاء ${jp.toLocaleString('en')}</small></div></div>
  <div class="mlist">${RL.joined.length?RL.joined.map(j=>`<div class="mpr"><span>${j.nm}</span><b>${j.pw.toLocaleString('en')}</b></div>`).join(''):'<p class="mrp">لسا ما انضم أحد…</p>'}</div><button class="bt" data-x="rc">إلغاء الحشد</button>`;
  el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=(W-w)/2+'px';el.style.top=Math.max(60,(H-hh)/2)+'px';
  el.onclick=e=>{if(!e.target.closest('[data-x="rc"]'))return;RL.parts.forEach(([h,T])=>City.cancelOut&&City.cancelOut(T));RL=null;rallySave();closePop();rallyTick();G.toast('انلغى الحشد ورجعت جيوشك')}}
