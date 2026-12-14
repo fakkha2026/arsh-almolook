@@ -539,11 +539,10 @@ const BEARA={},BEARD={};
 /* عمود نور طويل فوق قلعة الظلام والعروش: فيديو كلينق تحت + عمود ممتد لفوق + نجمة بالرأس (يبين حتى لو بعّدت) */
 function beamDraw(src,X,baseY,w,rgb,star){const bm=img(src);if(!ready(bm))return;const tn=performance.now(),fw=240,fh=360,N=40,ft=tn/250,f0=Math.floor(ft)%N,f1=(f0+1)%N,t=ft-Math.floor(ft),
  bw=Math.max(w*.28,16),sh=bw*2.25,TH=Math.max(sh,Math.min(H*.16,140)),top=baseY-TH,cw=bw*.34;
- ctx.save();const g=ctx.createLinearGradient(0,baseY-sh*.6,0,top);g.addColorStop(0,`rgba(${rgb},.55)`);g.addColorStop(.75,`rgba(${rgb},.28)`);g.addColorStop(1,`rgba(${rgb},.05)`);
- ctx.fillStyle=g;ctx.fillRect(X-cw/2,top,cw,TH-sh*.6);const g2=ctx.createLinearGradient(X-cw*1.6,0,X+cw*1.6,0);g2.addColorStop(0,`rgba(${rgb},0)`);g2.addColorStop(.5,`rgba(${rgb},.16)`);g2.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=g2;ctx.fillRect(X-cw*1.6,top,cw*3.2,TH-sh*.6);
- ctx.globalAlpha=1-t;ctx.drawImage(bm,(f0%8)*fw,Math.floor(f0/8)*fh,fw,fh,X-bw/2,baseY-sh,bw,sh);ctx.globalAlpha=t;ctx.drawImage(bm,(f1%8)*fw,Math.floor(f1/8)*fh,fw,fh,X-bw/2,baseY-sh,bw,sh);ctx.globalAlpha=1;
+ /* قطعة وحدة: فيديو النور نفسه يتمدد لين النجمة (بدون عمود ثاني فوقه) */
+ ctx.save();ctx.globalAlpha=1-t;ctx.drawImage(bm,(f0%8)*fw,Math.floor(f0/8)*fh,fw,fh,X-bw/2,top,bw,TH);ctx.globalAlpha=t;ctx.drawImage(bm,(f1%8)*fw,Math.floor(f1/8)*fh,fw,fh,X-bw/2,top,bw,TH);ctx.globalAlpha=1;
  /* النجمة (فيديو كلينق) */
- const si=img(star);if(ready(si)){const z=Math.max(bw*2.2,46),sf=Math.floor(tn/250)%N,sg=(sf+1)%N;ctx.globalAlpha=1-t;ctx.drawImage(si,(sf%8)*200,Math.floor(sf/8)*200,200,200,X-z/2,top-z/2,z,z);ctx.globalAlpha=t;ctx.drawImage(si,(sg%8)*200,Math.floor(sg/8)*200,200,200,X-z/2,top-z/2,z,z)}
+ const si=img(star);if(ready(si)){const z=Math.max(bw*1.7,40),sf=Math.floor(tn/250)%N,sg=(sf+1)%N;ctx.globalAlpha=1-t;ctx.drawImage(si,(sf%8)*200,Math.floor(sf/8)*200,200,200,X-z/2,top-z/2,z,z);ctx.globalAlpha=t;ctx.drawImage(si,(sg%8)*200,Math.floor(sg/8)*200,200,200,X-z/2,top-z/2,z,z)}
  ctx.restore();need=true}
 /* ---------- قصر الملوك: يفتح كل خميس ٧ المغرب لين الجمعة ١ الفجر (بتوقيت السعودية) ---------- */
 const PAL_AT=16*3600e3,PAL_DUR=6*3600e3,PWK=7*864e5,PAL_G0=10e6;
