@@ -1175,7 +1175,7 @@ function hud(){try{chatBar()}catch(e){}
 }
 
 /* ===== العمال: يمشون بين المباني، وأي مبنى ينبني يروح له عامل ويطرق بالمطرقة ===== */
-const WK={cw:116,ch:150,h:84,spd:55};let WKS=[],wkRAF=0,wkLast=0;
+const WK={cw:254,ch:300,h:84,spd:55};let WKS=[],wkRAF=0,wkLast=0;
 function wkSpot(b){const n=T[b.t].n;return [b.i+n*.5+(Math.random()-.5)*n*.4,b.j+n+.7]}
 function wkFree(){for(let k=0;k<40;k++){const i=Math.random()*N,j=Math.random()*N;if(okT(Math.floor(i),Math.floor(j))&&!S.blds.some(b=>{const n=T[b.t].n;return !T[b.t].deco&&i>b.i-.3&&i<b.i+n+.3&&j>b.j-.3&&j<b.j+n+.3}))return [i,j]}return [N/2,N/2+8]}
 /* طريق العامل: يلف حول المباني بدل ما يمشي من تحتها */
