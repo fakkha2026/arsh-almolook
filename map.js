@@ -1,7 +1,7 @@
 /* ===== خريطة العالم ===== */
 {
 const $=id=>document.getElementById(id);
-const MS=2400,KID=1,REG=100,AF=(MS/600)*(MS/600),FSC=MS/300,CAF=4;/* ١٤ ديسمبر ظهراً: ١٢٠٠←٢٤٠٠ (كل مكان ×٢)، والمدن الوهمية بنفس عددها القديم (CAF) عشان تتباعد *//* ١٤ ديسمبر: الخريطة كبرت ٦٠٠←١٢٠٠ (كل مكان قديم ×٢+٣٨) */
+const MS=3600,KID=1,REG=100,AF=(MS/600)*(MS/600)*.6,FSC=MS/300,CAF=6;/* ١٤ ديسمبر عصراً: ٢٤٠٠←٣٦٠٠ (×١٫٥) *//* ١٤ ديسمبر ظهراً: ١٢٠٠←٢٤٠٠ (كل مكان ×٢)، والمدن الوهمية بنفس عددها القديم (CAF) عشان تتباعد *//* ١٤ ديسمبر: الخريطة كبرت ٦٠٠←١٢٠٠ (كل مكان قديم ×٢+٣٨) */
 const DET=14,MID=3,CDET=5;               /* حدود الزوم: تفاصيل / أيقونات / بعيد */
 let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hits=[],P=null,mmCv,mmBg;
 let filt={ally:true,exp:false,res:true,mark:false,bar:true,elite:true},fpOpen=true;
@@ -16,9 +16,9 @@ const AR=n=>String(n);
 
 /* ---------- حفظ ---------- */
 /* مناطق الحضارات: ٥ بحيرات كبيرة على شكل نجمة حول نص الخريطة (النص للقصر الكبير). مكان البحيرة = نص القطعة (الخانة ٨٠×٨٠) */
-const ZCELL={ar:[3,1],fr:[5,2],es:[5,5],mn:[1,5],vk:[1,2]},ZONE={};for(const k in ZCELL)ZONE[k]=[ZCELL[k][0]*320+238.4,ZCELL[k][1]*320+238.8];
+const ZCELL={ar:[3,1],fr:[5,2],es:[5,5],mn:[1,5],vk:[1,2]},ZONE={};for(const k in ZCELL)ZONE[k]=[ZCELL[k][0]*480+357.6,ZCELL[k][1]*480+358.2];
 /* قصر الملوك بنص النجمة (تصميمه palace.webp) */
-const PALX=1200,PALY=1200,PHW=24,PALO={k:'pal',x:PALX,y:PALY},THW=12,THRC=['ar','fr','es','mn','vk'],
+const PALX=1800,PALY=1800,PHW=24,PALO={k:'pal',x:PALX,y:PALY},THW=12,THRC=['ar','fr','es','mn','vk'],
  /* القلاع الصغيرة الخمس حول قلعة الظلام (ربع حجمها) وفقاعة الحماية تغطيهم كلهم */
  TWH=PHW/2,TWR_R=PHW*3,TWR=[0,1,2,3,4].map(i=>{const a=-Math.PI/2+i*Math.PI*2/5;return [PALX+Math.cos(a)*TWR_R,PALY+Math.sin(a)*TWR_R]}),DOMER=TWR_R+TWH*2.2,
  nearPal=(x,y,d)=>Math.hypot(x-PALX,y-PALY)<d||THRC.some(c=>Math.hypot(x-ZONE[c][0],y-ZONE[c][1])<d*THW/PHW)||TWR.some(t=>Math.hypot(x-t[0],y-t[1])<d*TWH/PHW),
@@ -30,6 +30,9 @@ function loadMap(){let p=null;try{p=JSON.parse(localStorage.getItem('sahra_map')
   try{const M=JSON.parse(localStorage.getItem('sahra_marks')||'[]');if(Array.isArray(M)&&M.length){M.forEach(m=>{if(m&&m.x!=null){m.x=f(m.x);m.y=f(m.y)}});localStorage.setItem('sahra_marks',JSON.stringify(M))}}catch(e){}}
  /* ١٤ ديسمبر ظهراً: كبرت مرة ثانية ١٢٠٠←٢٤٠٠ (×٢، مرة وحدة) */
  if(p&&!p.w3){const f=v=>Math.round(v*2);if(p.home)p.home=[f(p.home[0]),f(p.home[1])];if(Array.isArray(p.exp))p.exp=p.exp.map(r=>r.map(f));p.w3=1;try{localStorage.setItem('sahra_map',JSON.stringify(p))}catch(e){}
+  try{const M=JSON.parse(localStorage.getItem('sahra_marks')||'[]');if(Array.isArray(M)&&M.length){M.forEach(m=>{if(m&&m.x!=null){m.x=f(m.x);m.y=f(m.y)}});localStorage.setItem('sahra_marks',JSON.stringify(M))}}catch(e){}}
+ /* ١٤ ديسمبر عصراً: ٢٤٠٠←٣٦٠٠ (×١٫٥، مرة وحدة) */
+ if(p&&!p.w4){const f=v=>Math.round(v*1.5);if(p.home)p.home=[f(p.home[0]),f(p.home[1])];if(Array.isArray(p.exp))p.exp=p.exp.map(r=>r.map(f));p.w4=1;try{localStorage.setItem('sahra_map',JSON.stringify(p))}catch(e){}
   try{const M=JSON.parse(localStorage.getItem('sahra_marks')||'[]');if(Array.isArray(M)&&M.length){M.forEach(m=>{if(m&&m.x!=null){m.x=f(m.x);m.y=f(m.y)}});localStorage.setItem('sahra_marks',JSON.stringify(M))}}catch(e){}}
  return p}
 function saveMap(){try{localStorage.setItem('sahra_map',JSON.stringify(P))}catch(e){}}
@@ -666,23 +669,24 @@ function thrSend(c,ap,n){srv('/aly/thr',{c,ap:Math.round(ap||0),n:n||1}).then(j=
 /* ---------- أراضي العالم المفتوح (تصاميمه): غابة صنوبر، هضبة، كهف، بحيرة متحركة — للطول (الليل) بس ----------
    متفرقة على الخريطة بأماكن ثابتة، بعيد عن قلعة الظلام والعروش، والمدن والموارد ما تنحط فوقها */
 const LMT={pine:{im:'ld_pine.webp?v=1',w:46,ar:752/900,cy:.7,r:17,up:1},cave:{im:'ld_cave.webp?v=1',w:40,ar:596/860,cy:.66,r:15,up:1},hill:{im:'ld_hill.webp?v=1',w:42,ar:563/860,cy:.56,r:16},lake:{im:'ld_lake.webp?v=1',w:44,ar:229/384,cy:.5,r:16,sh:1,cw:384,ch:229,ms:110},camp:{im:'ld_camp.webp?v=1',w:44,ar:536/860,cy:.6,r:16,up:1},spring:{im:'ld_spring.webp?v=1',w:42,ar:253/384,cy:.53,r:15,sh:1,cw:384,ch:253,ms:190}};
-let LML=null;const LMG={},LMS=.45;/* حجم الأراضي (صغّرناها بطلبه) */
-function lmList(){if(LML)return LML;LML=[];const C=150,K=['pine','hill','cave','lake','camp','spring'];
- for(let a=0;a<MS/C;a++)for(let b=0;b<MS/C;b++){const h=hsh(a,b,901);if(h>.62)continue;
-  const x=a*C+25+hsh(a,b,902)*(C-50),y=b*C+25+hsh(a,b,903)*(C-50),t=K[Math.floor(hsh(a,b,904)*6)],T=LMT[t];
-  if(x<T.w||y<T.w||x>MS-T.w||y>MS-T.w)continue;if(Math.hypot(x-PALX,y-PALY)<DOMER+T.r+30)continue;if(THRC.some(c=>Math.hypot(x-ZONE[c][0],y-ZONE[c][1])<THW*2+T.r+20))continue;
+let LML=null;const LMG={},LMC=110,LMW=24,LMR=LMW*.6;/* الأراضي: مربعات متساوية ١١٠، وكل قطعة بنفس العرض */
+function lmList(){if(LML)return LML;LML=[];const C=LMC,K=['pine','hill','cave','lake','camp','spring'];
+ /* مربعات متساوية: كل قطعة بنص مربعها وكلها بنفس الحجم */
+ for(let a=0;a<MS/C;a++)for(let b=0;b<MS/C;b++){const h=hsh(a,b,901);if(h>.4)continue;
+  const x=a*C+C/2,y=b*C+C/2,t=K[Math.floor(hsh(a,b,904)*6)];
+  if(x<LMW||y<LMW||x>MS-LMW||y>MS-LMW)continue;if(Math.hypot(x-PALX,y-PALY)<DOMER+LMR+30)continue;if(THRC.some(c=>Math.hypot(x-ZONE[c][0],y-ZONE[c][1])<THW*2+LMR+20))continue;
   const o={x,y,t,fl:hsh(a,b,905)<.5};LML.push(o);(LMG[a+','+b]=LMG[a+','+b]||[]).push(o)}
  return LML}
-function lmHit(x,y,d){if(!TL())return false;lmList();const a0=Math.floor(x/150),b0=Math.floor(y/150);for(let a=a0-1;a<=a0+1;a++)for(let b=b0-1;b<=b0+1;b++)for(const o of LMG[a+','+b]||[]){const r=LMT[o.t].r*LMS+d;if(Math.abs(o.x-x)<r&&Math.abs(o.y-y)<r*.7)return true}return false}
+function lmHit(x,y,d){if(!TL())return false;lmList();const a0=Math.floor(x/LMC),b0=Math.floor(y/LMC);for(let a=a0-1;a<=a0+1;a++)for(let b=b0-1;b<=b0+1;b++)for(const o of LMG[a+','+b]||[]){const r=LMR+d;if(Math.abs(o.x-x)<r&&o.y-y<r*1.2&&y-o.y<r*.7)return true}return false}
 /* البيوت الحقيقية (قلعتك وقلاع اللاعبين) لها الأولوية: الأرض اللي تحتها ما تنرسم */
-function lmFree(o){const kk=realAt+'_'+(WD?WD.me.x+'_'+WD.me.y:'');if(o.ok===kk)return o.okv;const r=LMT[o.t].r*LMS+6;let v=true;if(WD){if(Math.abs(WD.me.x-o.x)<r&&Math.abs(WD.me.y-o.y)<r*.8)v=false;else for(const c of WD.cities)if(c.real&&Math.abs(c.x-o.x)<r&&Math.abs(c.y-o.y)<r*.8){v=false;break}}o.ok=kk;o.okv=v;return v}
-function lmDraw(o){const T=LMT[o.t],[X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w=T.w*LMS*cam.s*k,h=w*T.ar;if(w<3||X+w<0||X-w>W||Y+h<0||Y-h>H)return;
+function lmFree(o){const kk=realAt+'_'+(WD?WD.me.x+'_'+WD.me.y:'');if(o.ok===kk)return o.okv;const r=LMR+6;let v=true;if(WD){if(Math.abs(WD.me.x-o.x)<r&&Math.abs(WD.me.y-o.y)<r*.8)v=false;else for(const c of WD.cities)if(c.real&&Math.abs(c.x-o.x)<r&&Math.abs(c.y-o.y)<r*.8){v=false;break}}o.ok=kk;o.okv=v;return v}
+function lmDraw(o){const T=LMT[o.t],[X,Y,k]=PJ(o.x,o.y);if(!(k>0))return;const w=LMW*cam.s*k,h=w*T.ar;if(w<3||X+w<0||X-w>W||Y+h<0||Y-h>H)return;
  const im=img(T.im);if(!ready(im))return;ctx.save();ctx.translate(X,Y);if(o.fl&&!T.sh)ctx.scale(-1,1);
  if(T.sh){const cw=T.cw,ch=T.ch,ft=performance.now()/T.ms,f0=Math.floor(ft)%40;ctx.drawImage(im,(f0%8)*cw,Math.floor(f0/8)*ch,cw,ch,-w/2,-h*T.cy,w,h);need=true}
  else ctx.drawImage(im,-w/2,-h*T.cy,w,h);ctx.restore()}
 /* المسطحة (الهضبة والبحيرة) تحت كل شي، والطويلة (الغابة والكهف) مرتبة مع الباقي */
 function lmFlat(){if(!TL()||cam.s<3.6)return;const [xa,xb,ya,yb]=view(60);for(const o of lmList()){if(LMT[o.t].up||o.x<xa||o.x>xb||o.y<ya||o.y>yb)continue;if(lmFree(o))lmDraw(o)}}
-function lmObjs(L){if(!TL()||cam.s<3.6)return;const [xa,xb,ya,yb]=view(60);for(const o of lmList()){if(!LMT[o.t].up||o.x<xa||o.x>xb||o.y<ya||o.y>yb)continue;if(!lmFree(o))continue;L.push({y:o.y+LMT[o.t].r*.15,f(){lmDraw(o)}})}}
+function lmObjs(L){if(!TL()||cam.s<3.6)return;const [xa,xb,ya,yb]=view(60);for(const o of lmList()){if(!LMT[o.t].up||o.x<xa||o.x>xb||o.y<ya||o.y>yb)continue;if(!lmFree(o))continue;L.push({y:o.y+LMR*.15,f(){lmDraw(o)}})}}
 /* ---------- القلاع الصغيرة الخمس حول قلعة الظلام (١٤ ديسمبر) ----------
    تفتح مع حرب قلعة الظلام. التحالف اللي يكسر حاميتها يمسكها، وكل قلعة يمسكها تحالفك تزيد قوة هجومكم وتعزيزكم على قلعة الظلام ١٠٪ (السيرفر يحسبها) */
 const TWR_G0=2e6,TWR_B=.1,TWRS={};let twrAt=0,twrBusy=false;
@@ -1395,7 +1399,7 @@ function leave(){if(!on)return;closePop();SIDE.pick=null;SIDE.open=false;TPG=nul
 let SNAP=null;
 function open(c,level,ringPx){
  civ=c;lv=level||1;SNAP=window.City&&City.snapshot?City.snapshot():null;if(SNAP){img(SNAP.ring.b);img(SNAP.ring.f);SNAP.blds.forEach(o=>img(o.src))}
- if(!P){P=loadMap();if(!P){const r=rng(Date.now()&0xffff),Z=ZONE[(civ&&civ.id)||'ar']||ZONE.ar,za=r()*6.283,zd=120+r()*64;const hx=Math.round(Z[0]+Math.cos(za)*zd),hy=Math.round(Z[1]+Math.sin(za)*zd*.8);P={w2:1,w3:1,home:[hx,hy],name:'الحاكم'+(238480000+Math.floor(r()*9999)),exp:[[hx-34,hy-24,hx+30,hy+16],[hx-6,hy+16,hx+30,hy+30],[hx-34,hy-34,hx-10,hy-24]]};saveMap()}}
+ if(!P){P=loadMap();if(!P){const r=rng(Date.now()&0xffff),Z=ZONE[(civ&&civ.id)||'ar']||ZONE.ar,za=r()*6.283,zd=180+r()*96;const hx=Math.round(Z[0]+Math.cos(za)*zd),hy=Math.round(Z[1]+Math.sin(za)*zd*.8);P={w2:1,w3:1,w4:1,home:[hx,hy],name:'الحاكم'+(238480000+Math.floor(r()*9999)),exp:[[hx-34,hy-24,hx+30,hy+16],[hx-6,hy+16,hx+30,hy+30],[hx-34,hy-34,hx-10,hy-24]]};saveMap()}}
  if(window.City&&City.name){P.name=City.name();saveMap()}
  if(!WD){build()}
  realSync().then(ch=>{if(ch&&on&&!MARCHES.length){WD=null;build();cam.x=WD.me.x;cam.y=WD.me.y;need=true}else if(ch)WD=null});

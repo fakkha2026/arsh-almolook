@@ -6,8 +6,8 @@ const ADMIN = 'o5js8T8pWJPMcrik4ny4H00LjZK2';
 const SUP_MAX = 50000, SUP_WEEK = 7 * 864e5; /* حد دعم الموارد للاعبين */
 const ORIGINS = ['https://fakkha2026.github.io'];
 const FS = `https://firestore.googleapis.com/v1/projects/${PID}/databases/(default)/documents`;
-const MS = 2400, REG = 100, CELL = 10;                 /* الخريطة ٦٠٠×٦٠٠، كل لاعب ياخذ خانة ١٠×١٠ */
-const ZONE = { x0: 676, x1: 1356, y0: 1116, y1: 1796 };  /* منطقة البداية (نفس اللي باللعبة) */
+const MS = 3600, REG = 100, CELL = 10;                 /* الخريطة ٦٠٠×٦٠٠، كل لاعب ياخذ خانة ١٠×١٠ */
+const ZONE = { x0: 1014, x1: 2034, y0: 1674, y1: 2694 };  /* منطقة البداية (نفس اللي باللعبة) */
 
 const cors = o => ({
   'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
@@ -146,7 +146,7 @@ async function remap(env) {
   if (!lock) return;
   const old = w && w.ms ? w.ms : 600, mul = MS / old, add = old === 600 ? 38 : 0;
   const f = v => Math.max(1, Math.min(MS - 1, Math.round((+v || 0) * mul + add)));
-  const out = (x, y) => { const c = MS / 2, dx = x - c, dy = y - c, d = Math.hypot(dx, dy); if (d >= 110) return [x, y]; const a = d ? Math.atan2(dy, dx) : 1; return [Math.round(c + Math.cos(a) * 112), Math.round(c + Math.sin(a) * 112)]; };
+  const out = (x, y) => { const c = MS / 2, dx = x - c, dy = y - c, d = Math.hypot(dx, dy); if (d >= 140) return [x, y]; const a = d ? Math.atan2(dy, dx) : 1; return [Math.round(c + Math.cos(a) * 142), Math.round(c + Math.sin(a) * 142)]; };
   const cells = await listIds(env, 'cells'), used = new Set(), sets = [];
   for (const c of cells) {
     if (!c.uid) continue;
@@ -245,7 +245,7 @@ async function bearHit(env, uid, aid, b, now) {
 }
 /* قصر الملوك بنص الخريطة: يفتح كل خميس ٧ المغرب (بتوقيت السعودية) لين الجمعة ١ الفجر.
    التحالف اللي يكسر الحامية يحتله، وأعضاؤه يعزّزونه، واللي ماسكه وقت القفل هو ملك الأسبوع */
-const PAL = { x: 1200, y: 1200, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
+const PAL = { x: 1800, y: 1800, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
 const palWk = now => Math.floor((now - PAL_AT) / WK) * WK + PAL_AT; /* بداية آخر فتح (الخميس ١٦:٠٠ UTC) */
 async function palHit(env, uid, aid, a, b, now) {
   const ws = palWk(now); if (now - ws > PAL_DUR + 60e3) throw new Error('p_off');
