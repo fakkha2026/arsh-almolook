@@ -92,7 +92,7 @@ const wDel = (path, pre) => Object.assign({ delete: docName(path) }, pre ? { cur
 const cellOf = (x, y) => [Math.floor(x / CELL), Math.floor(y / CELL)];
 const ckey = (cx, cy) => cx + '_' + cy;
 const ctr = c => c * CELL + CELL / 2;
-const okCell = (cx, cy) => cx >= 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1 && Math.hypot(ctr(cx) - 600, ctr(cy) - 600) > 22; /* حول قصر الملوك محجوز */
+const okCell = (cx, cy) => cx >= 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1 && Math.hypot(ctr(cx) - 600, ctr(cy) - 600) > 30; /* حول قصر الملوك محجوز */
 const inZone = (cx, cy) => ctr(cx) >= ZONE.x0 && ctr(cx) <= ZONE.x1 && ctr(cy) >= ZONE.y0 && ctr(cy) <= ZONE.y1;
 
 /* يحجز خانة للاعب ويكتب مكانه بملفه العام، ويحرر خانته القديمة */
