@@ -537,6 +537,9 @@ function terrObjs(L){const t=terr();if(!t||!t.fort)return;const s=cam.s,now=Date
 const BEARA={},BEARD={};
 
 /* عمود نور طويل فوق قلعة الظلام والعروش: فيديو كلينق تحت + عمود ممتد لفوق + نجمة بالرأس (يبين حتى لو بعّدت) */
+function beamStar(src,X,baseY,w){const bm=img(src);if(!ready(bm))return;const ft=performance.now()/250,f0=Math.floor(ft)%40,f1=(f0+1)%40,t=ft-Math.floor(ft),SW=Math.max(w*1.05,60),SH=SW*200/204,BL=Math.max(SW*160/204,Math.min(H*.16,140)),top=baseY-BL-SH;
+ const one=(f,a)=>{const sx=(f%8)*204,sy=Math.floor(f/8)*360;ctx.globalAlpha=a;ctx.drawImage(bm,sx,sy,204,200,X-SW/2,top,SW,SH+.5);ctx.drawImage(bm,sx,sy+200,204,160,X-SW/2,top+SH,SW,BL)};
+ ctx.save();one(f0,1-t);one(f1,t);ctx.restore();need=true}
 function beamDraw(src,X,baseY,w,rgb,star){const bm=img(src);if(!ready(bm))return;const tn=performance.now(),fw=240,fh=360,N=40,ft=tn/250,f0=Math.floor(ft)%N,f1=(f0+1)%N,t=ft-Math.floor(ft),
  bw=Math.max(w*.28,16),sh=bw*2.25,TH=Math.max(sh,Math.min(H*.16,140)),top=baseY-TH,cw=bw*.34;
  /* قطعة وحدة: فيديو النور نفسه يتمدد لين النجمة (بدون عمود ثاني فوقه) */
@@ -561,7 +564,7 @@ function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(
  if(war)palRing(X,fy,w*.98,1);
  if(TL()&&!war)palDome(X,fy,w);
  /* عمود النور الأزرق فوق قلعة الظلام (فيديو كلينق) */
- if(TL())beamDraw('pal_beam.webp?v=1',X,Y-h*.66+h*.05,w,'140,205,255','star_b.webp?v=1');
+ if(TL())beamStar('pal_bs.webp?v=1',X,Y-h*.66+h*.05,w);
  const q=palSt(),my=palMy().aid,H=q.h,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
  if(TL())labels.push(()=>{const kk=Math.min(1.1,Math.max(.7,s*k/22));palTag(X,Y-h*.7-44*kk,kk,q,H,col)});else labels.push(()=>{const kk=Math.min(1.15,Math.max(.7,s*k/22));plate(X,Y+h*.34+6,H?`👑 [${H.tg}] ${H.nm}`:'👑 قصر الملوك',col,null,kk);
   if(q.open)plate(X,Y+h*.34+6+30*kk,'⚔️ الحرب شغالة · '+mmss(q.left).replace(/^(\d+):/,(a,m)=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'),'#ffb4a0',null,kk*.85)});
@@ -624,7 +627,7 @@ function thrObjs(L){if(!TL())return;thrSync();const s=cam.s;for(const c of THRC)
   ctx.save();ctx.globalCompositeOperation='lighter';
   THRC_XY.forEach(([cx,cy],i)=>{const a=.28+.22*Math.sin(tn/700+i*1.7),r=w*.045,gx=X-w/2+cx*w,gy=top+cy*h,g=ctx.createRadialGradient(gx,gy,0,gx,gy,r);g.addColorStop(0,`rgba(120,200,255,${a})`);g.addColorStop(1,'rgba(60,140,255,0)');ctx.fillStyle=g;ctx.fillRect(gx-r,gy-r,2*r,2*r)});
   /* عمود النور الذهبي فوق التاج (فيديو كلينق) */
-  ctx.restore();beamDraw('thr_beam.webp?v=2',X,top+h*.12,w,'255,214,120','star_g.webp?v=1');
+  ctx.restore();beamStar('thr_bs.webp?v=1',X,top+h*.12,w);
   const q=thrSt(c),my=palMy().aid,H=q.open?q.h:q.own,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
   if(s*k>=1.1||TL())labels.push(()=>{const kk=Math.min(1,Math.max(.65,s*k/22));palTag(X,top-4-44*kk,kk,q,H,col,'عرش الملك')});
   if(q.open)need=true;
