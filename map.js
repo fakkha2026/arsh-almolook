@@ -18,7 +18,7 @@ const AR=n=>String(n);
 /* مناطق الحضارات: ٥ بحيرات كبيرة على شكل نجمة حول نص الخريطة (النص للقصر الكبير). مكان البحيرة = نص القطعة (الخانة ٨٠×٨٠) */
 const ZCELL={ar:[3,1],fr:[5,2],es:[5,5],mn:[1,5],vk:[1,2]},ZONE={};for(const k in ZCELL)ZONE[k]=[ZCELL[k][0]*80+40.6,ZCELL[k][1]*80+40.7];
 /* قصر الملوك بنص النجمة (تصميمه palace.webp) */
-const PALX=281,PALY=281,PHW=13,PALO={k:'pal',x:PALX,y:PALY},THW=6.5,THRC=['ar','fr','es','mn','vk'],
+const PALX=281,PALY=281,PHW=13,PALO={k:'pal',x:PALX,y:PALY},THW=8.5,THRC=['ar','fr','es','mn','vk'],
  nearPal=(x,y,d)=>Math.hypot(x-PALX,y-PALY)<d||THRC.some(c=>Math.hypot(x-ZONE[c][0],y-ZONE[c][1])<d*THW/PHW),
  ovU=(x,y,cx,cy,hw,p)=>{const dx=(x-cx)/(hw+1+p),dy=y-cy,dn=dy<0?dy/(1.35*hw+p):dy/(.55*hw+p);return dx*dx+dn*dn<1},
  palUnder=(x,y,p=0)=>ovU(x,y,PALX,PALY,PHW,p)||THRC.some(c=>ovU(x,y,ZONE[c][0],ZONE[c][1],THW,p));
@@ -485,7 +485,7 @@ function splitT(sel,hs){const caps=hs.map(hCap),C=caps.reduce((a,b)=>a+b,0)||1,o
 function armyPow(T){const F=u=>window.City&&City.tierF?City.tierF(u):1;return Math.round((T.inf||0)*F('inf')+(T.arc||0)*F('arc')+(T.cav||0)*2*F('cav')+(T.sie||0)*3*F('sie'))}
 function attackWin(o){if(o.real){G.toast('الهجوم على اللاعبين الحقيقيين ينفتح قريب ⚔️');return}if(o.k==='city'&&o.sh){G.toast('🛡️ هذي المدينة محمية بدرع السلام، ما تقدر تهاجمها');return}armyPick(o,'att')}
 /* نقطة وقوف الجيش: قبل الهدف بمسافة حجمه، من نفس الجهة اللي جاي منها (ما يدخل جوا القلعة) */
-function tgR(o){if(o.thr)return 5.5;if(o.pal)return 11;if(o.k==='city'){const l=o.lv||1;return .5*(3.4+Math.min(30,l)*.14)*1.4+1.4}if(o.k==='bar'&&o.f)return .5*(3.6+fortSt(o)*.9)+1.3;if(o.k==='bar')return 2.4;return 1.6}
+function tgR(o){if(o.thr)return 7;if(o.pal)return 11;if(o.k==='city'){const l=o.lv||1;return .5*(3.4+Math.min(30,l)*.14)*1.4+1.4}if(o.k==='bar'&&o.f)return .5*(3.6+fortSt(o)*.9)+1.3;if(o.k==='bar')return 2.4;return 1.6}
 function stopPt(o,a,GO){const tx=o.x+(GO?GO[0]:0),ty=o.y+(GO?GO[1]:0),dx=tx-a[0],dy=ty-a[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.8,tgR(o)+1.7);return [tx-dx/L*R,ty-dy/L*R]}
 function send(o,T,h,grp,quiet,noOut){if(o.k==='city'&&City.breakShield)City.breakShield();const GO=[[0,0],[-2.2,1.3],[2.2,1.3],[0,2.6]][grp?grp.n++:0],a=[WD.me.x,WD.me.y],b=stopPt(o,a,GO),d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(City.sendOut&&!noOut)City.sendOut(T);
  const NM_={h:h||'',grp:grp||null,tg:o,T,a:[a[0]+(MARCHES.length%2?.8:-.8)*Math.min(1,MARCHES.length),a[1]+MARCHES.length*.5],b,ph:'go',t0:performance.now(),dur:1};NM_.a1=exitPt(NM_.a,b);NM_.dur=Math.max(3,Math.hypot(b[0]-NM_.a1[0],b[1]-NM_.a1[1])/VM())*1000;MARCHES.push(NM_);if(grp)grp.list.push(NM_);need=true;if(!quiet)G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع للهجوم')}
@@ -599,14 +599,22 @@ function thrSt(c,now=Date.now()){const P=THRS[c]||{},ws=thrWin(now),open=now-ws<
  /* المالك: وقت الحرب = اللي ماسكه الحين؛ بعدها = اللي مسكه أطول وقت بآخر فعالية */
  const own=open?(cur?P.own||null:thrBest(P)):(cur?thrBest(P):thrBest(P)||P.own||null);
  return {open,ws,left:open?ws+THR_DUR-now:ws+THR_P-now,h:open&&cur?P.h||null:null,own,g:open?(cur?+P.g||THR_G0:THR_G0):0,P}}
+const THRC_XY=[[213,155],[487,155],[60,243],[639,243],[32,375],[668,375],[257,365],[452,365],[180,480],[520,480]].map(([x,y])=>[x/700,y/664]);
 const thrG=c=>{const q=thrSt(c);return Math.max(1,q.g||THR_G0)};
 async function thrSync(force){if(thrBusy||(!force&&Date.now()-thrAt<60e3))return;thrBusy=true;
  try{const db=firebase.firestore();await Promise.all(THRC.map(c=>db.collection('config').doc('thr_'+c).get().then(d=>{THRS[c]=d.exists?d.data():{}})));thrAt=Date.now();need=true;try{thrClaimTry()}catch(e){}}catch(e){}finally{thrBusy=false}}
 function thrObjs(L){if(!TL())return;thrSync();const s=cam.s;for(const c of THRC){const [tx,ty]=ZONE[c];L.push({y:ty,f(){const [X,Y,k]=PJ(tx,ty);if(!(k>0))return;
-  const im0=img('thr.webp'),im=ready(im0)?im0:img('palace.webp'),w=THW*2.15*s*k,h=w*.954;
-  if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.66,w,h);
+  const im=img('thr.webp?v=1'),w=THW*2.15*s*k,h=w*.948,top=Y-h*.72,tn=performance.now();
+  if(ready(im))ctx.drawImage(im,X-w/2,top,w,h);
+  /* لمعة كرات الكريستال الزرقا */
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  THRC_XY.forEach(([cx,cy],i)=>{const a=.28+.22*Math.sin(tn/700+i*1.7),r=w*.045,gx=X-w/2+cx*w,gy=top+cy*h,g=ctx.createRadialGradient(gx,gy,0,gx,gy,r);g.addColorStop(0,`rgba(120,200,255,${a})`);g.addColorStop(1,'rgba(60,140,255,0)');ctx.fillStyle=g;ctx.fillRect(gx-r,gy-r,2*r,2*r)});
+  /* عمود النور الذهبي فوق التاج (فيديو كلينق) */
+  ctx.globalCompositeOperation='source-over';const bm=img('thr_beam.webp?v=2');if(ready(bm)){const fw=240,fh=360,N=40,ft=tn/250,f0=Math.floor(ft)%N,f1=(f0+1)%N,t=ft-Math.floor(ft),bw=w*.28,bh=bw*1.5*1.5,bx=X-bw/2,by=top+h*.12-bh;
+   ctx.globalAlpha=1-t;ctx.drawImage(bm,(f0%8)*fw,Math.floor(f0/8)*fh,fw,fh,bx,by,bw,bh);ctx.globalAlpha=t;ctx.drawImage(bm,(f1%8)*fw,Math.floor(f1/8)*fh,fw,fh,bx,by,bw,bh)}
+  ctx.restore();need=true;
   const q=thrSt(c),my=palMy().aid,H=q.open?q.h:q.own,col=H?(my&&H.aid===my?'#5cc8ff':'#ff6b6b'):'#ffd54a';
-  if(s*k>=1.1||TL())labels.push(()=>{const kk=Math.min(1,Math.max(.65,s*k/22));palTag(X,Y-h*.72-44*kk,kk,q,H,col,'عرش الملك · '+civNm(c))});
+  if(s*k>=1.1||TL())labels.push(()=>{const kk=Math.min(1,Math.max(.65,s*k/22));palTag(X,top-4-44*kk,kk,q,H,col,'عرش الملك · '+civNm(c))});
   if(q.open)need=true;
   hits.push({o:{k:'thr',c,x:tx,y:ty},x:X,y:Y-h*.25,r:w*.42})}})}}
 function thrPop(c,x,y){thrSync(true);const el=$('mpop'),q=thrSt(c),me=palMy(),H=q.h,mine=H&&me.aid&&H.aid===me.aid,myc=civ&&civ.id;el.style.width='min(300px,calc(92*var(--vw)))';el.oninput=null;
@@ -792,7 +800,7 @@ function smoke(B,o,s){const now=performance.now();for(const p of B.smk){const q=
 /* المهارات */
 /* رسم مهارة القائد من تصميمه */
 /* عرض الهدف بالخريطة: الضربة تتناسب مع حجم القلعة وتطلع أكبر منها */
-function tgW(o){if(!o)return 3.6;if(o.thr)return 13;if(o.pal)return 26;if(o.k==='city'||o.k==='me'){const l=o.lv||1;return (3.4+Math.min(30,l)*.14)*(l>=26?1.4:1)}if(o.k==='bar'&&o.f)return 3.6+fortSt(o)*.9;return 3.2}
+function tgW(o){if(!o)return 3.6;if(o.thr)return 17;if(o.pal)return 26;if(o.k==='city'||o.k==='me'){const l=o.lv||1;return (3.4+Math.min(30,l)*.14)*(l>=26?1.4:1)}if(o.k==='bar'&&o.f)return 3.6+fortSt(o)*.9;return 3.2}
 function ldSkill(k,D,q,TX,TY,R,me,s,TW){const im=img('ks_'+k+'.webp');if(!ready(im))return;const [nm,pl,wf,ay,N,cw]=D,ch=200,fi=Math.min(N-1,Math.floor(q*N)),al=q>.9?(1-q)/.1:1;
  let x=TX,y=TY,flip=false,W=pl==='tg'&&TW?TW*wf*.95:R*wf*FXK;
  if(me){const [MX,MY,mk]=PJ(me.x,me.y);flip=TX<MX;
