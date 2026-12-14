@@ -1,7 +1,7 @@
 /* ===== خريطة العالم ===== */
 {
 const $=id=>document.getElementById(id);
-const MS=600,KID=1,REG=100;
+const MS=1200,KID=1,REG=100,AF=(MS/600)*(MS/600),FSC=MS/300;/* ١٤ ديسمبر: الخريطة كبرت ٦٠٠←١٢٠٠ (كل مكان قديم ×٢+٣٨) */
 const DET=14,MID=3,CDET=5;               /* حدود الزوم: تفاصيل / أيقونات / بعيد */
 let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hits=[],P=null,mmCv,mmBg;
 let filt={ally:true,exp:false,res:true,mark:false,bar:true,elite:true},fpOpen=true;
@@ -16,13 +16,17 @@ const AR=n=>String(n);
 
 /* ---------- حفظ ---------- */
 /* مناطق الحضارات: ٥ بحيرات كبيرة على شكل نجمة حول نص الخريطة (النص للقصر الكبير). مكان البحيرة = نص القطعة (الخانة ٨٠×٨٠) */
-const ZCELL={ar:[3,1],fr:[5,2],es:[5,5],mn:[1,5],vk:[1,2]},ZONE={};for(const k in ZCELL)ZONE[k]=[ZCELL[k][0]*80+40.6,ZCELL[k][1]*80+40.7];
+const ZCELL={ar:[3,1],fr:[5,2],es:[5,5],mn:[1,5],vk:[1,2]},ZONE={};for(const k in ZCELL)ZONE[k]=[ZCELL[k][0]*160+119.2,ZCELL[k][1]*160+119.4];
 /* قصر الملوك بنص النجمة (تصميمه palace.webp) */
-const PALX=281,PALY=281,PHW=13,PALO={k:'pal',x:PALX,y:PALY},THW=8.5,THRC=['ar','fr','es','mn','vk'],
+const PALX=600,PALY=600,PHW=13,PALO={k:'pal',x:PALX,y:PALY},THW=8.5,THRC=['ar','fr','es','mn','vk'],
  nearPal=(x,y,d)=>Math.hypot(x-PALX,y-PALY)<d||THRC.some(c=>Math.hypot(x-ZONE[c][0],y-ZONE[c][1])<d*THW/PHW),
  ovU=(x,y,cx,cy,hw,p)=>{const dx=(x-cx)/(hw+1+p),dy=y-cy,dn=dy<0?dy/(1.35*hw+p):dy/(.55*hw+p);return dx*dx+dn*dn<1},
  palUnder=(x,y,p=0)=>ovU(x,y,PALX,PALY,PHW,p)||THRC.some(c=>ovU(x,y,ZONE[c][0],ZONE[c][1],THW,p));
-function loadMap(){try{return JSON.parse(localStorage.getItem('sahra_map')||'null')}catch(e){return null}}
+function loadMap(){let p=null;try{p=JSON.parse(localStorage.getItem('sahra_map')||'null')}catch(e){}
+ /* الخريطة كبرت: الأماكن القديمة ×٢+٣٨ (مرة وحدة) */
+ if(p&&!p.w2){const f=v=>Math.round(v*2+38);if(p.home)p.home=[f(p.home[0]),f(p.home[1])];if(Array.isArray(p.exp))p.exp=p.exp.map(r=>r.map(f));p.w2=1;try{localStorage.setItem('sahra_map',JSON.stringify(p))}catch(e){}
+  try{const M=JSON.parse(localStorage.getItem('sahra_marks')||'[]');if(Array.isArray(M)&&M.length){M.forEach(m=>{if(m&&m.x!=null){m.x=f(m.x);m.y=f(m.y)}});localStorage.setItem('sahra_marks',JSON.stringify(M))}}catch(e){}}
+ return p}
 function saveMap(){try{localStorage.setItem('sahra_map',JSON.stringify(P))}catch(e){}}
 
 /* ---------- اللاعبين الحقيقيين (مكان كل لاعب يحجزه السيرفر الحارس) ---------- */
@@ -68,10 +72,10 @@ function build(){
  const nm=()=>{const n=238400000+Math.floor(r()*99999);const t=r();return t<.45?'الحاكم'+n:t<.6?'حاكم'+n:t<.75?'Governor'+n:t<.88?'Vali'+n:'Gobernador'+n};
  const city=(x,y)=>{if(Math.hypot(x-H[0],y-H[1])<11)return;const lvv=2+Math.floor(r()*r()*9);const o={k:'city',x,y,lv:lvv,civ:civs[Math.floor(r()*5)],nm:nm(),sh:lvv<=6||r()<.4,pw:lvv*900+Math.floor(r()*2000)};cities.push(o);put(o)};
  for(let k=0;k<14;k++){for(let t=0;t<40;t++){const a=r()*6.283,d=7+r()*26,x=Math.round(H[0]+Math.cos(a)*d),y=Math.round(H[1]+Math.sin(a)*d*.8);if(free(x,y,6.5)){city(x,y);break}}}
- for(let k=0;k<420;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(free(x,y,7))city(x,y)}
+ for(let k=0;k<420*AF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(free(x,y,7))city(x,y)}
  if(reals.length){const kill=new Set();for(const rp of reals){let best=null,bd=1e9;for(const c of cities){if(c.real||kill.has(c))continue;const d=Math.hypot(c.x-rp.x,c.y-rp.y);if(d<bd){bd=d;best=c}}if(best)kill.add(best)}
   cities.splice(0,cities.length,...cities.filter(c=>!kill.has(c)));for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!kill.has(o)))}
- for(let k=0;k<2600;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(!free(x,y,3.2)||Math.hypot(x-H[0],y-H[1])<7)continue;
+ for(let k=0;k<2600*AF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(!free(x,y,3.2)||Math.hypot(x-H[0],y-H[1])<7)continue;
   if(r()<.5){const d=Math.hypot(x-H[0],y-H[1]);const l=Math.max(1,Math.min(25,Math.round(1+d/14+r()*3)));const o={k:'bar',x,y,lv:l};if(((x*73856093^y*19349663)>>>0)%8===0)o.f=1;bars.push(o);put(o)}
   else{const t=['food','wood','stone','gold'][Math.floor(r()*r()*4)];const l=1+Math.floor(r()*r()*4);const o={k:'res',x,y,t,lv:l,amt:(l*20000+Math.floor(r()*8000))};res.push(o);put(o)}}
  /* ما تركب صورتين على بعض: نشيل الموارد والبرابرة والمدن الوهمية اللي تحت صورة أي قلعة (حسب حجمها ومظهرها) */
@@ -93,7 +97,7 @@ function build(){
    if(gap){if(cur.length>2)lines.push(cur);cur=[]}else cur.push(p)}
   if(cur.length>2)lines.push(cur)}
  /* كتل جروف متفرقة */
- for(let k=0;k<150;k++){let x=rr()*MS,y=rr()*MS;if(Math.hypot(x-H[0],y-H[1])<26)continue;{let bad=false;for(let a=-1;a<=1&&!bad;a++)for(let b=-1;b<=1;b++){const LL=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(LL&&LL.some(o=>Math.hypot(o.x-x,o.y-y)<8)){bad=true;break}}if(bad)continue}if(WFP.some(([c,hw])=>under(c,hw+2,{x,y})))continue;  chunks.push({x,y,t:[0,1,2,2,0][Math.floor(rr()*5)],f:rr()<.5,z:.8+rr()*.5,b:rr()<.45})}
+ for(let k=0;k<150*AF;k++){let x=rr()*MS,y=rr()*MS;if(Math.hypot(x-H[0],y-H[1])<26)continue;{let bad=false;for(let a=-1;a<=1&&!bad;a++)for(let b=-1;b<=1;b++){const LL=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(LL&&LL.some(o=>Math.hypot(o.x-x,o.y-y)<8)){bad=true;break}}if(bad)continue}if(WFP.some(([c,hw])=>under(c,hw+2,{x,y})))continue;  chunks.push({x,y,t:[0,1,2,2,0][Math.floor(rr()*5)],f:rr()<.5,z:.8+rr()*.5,b:rr()<.45})}
  {const dead=new Set();for(const Ln of lines)for(const [x,y] of Ln)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const kk=(((x/20)|0)+a)+','+(((y/20)|0)+b),LL=B.get(kk);if(!LL)continue;for(const o of LL)if((o.k==='bar'||o.k==='res')&&Math.hypot(o.x-x,o.y-y)<5.5)dead.add(o)}
   if(dead.size){for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!dead.has(o)));bars.splice(0,bars.length,...bars.filter(o=>!dead.has(o)));res.splice(0,res.length,...res.filter(o=>!dead.has(o)))}}
  const rp=[];for(const Ln of lines){let acc=0;for(let i=1;i<Ln.length;i++){const [x0,y0]=Ln[i-1],[x1,y1]=Ln[i],d=Math.hypot(x1-x0,y1-y0);acc+=d;
@@ -108,17 +112,17 @@ const near=(x,y,d)=>{const out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){c
 
 /* ---------- المناطق المكتشفة والضباب ---------- */
 let mask,maskD,cloud;
-function explored(x,y){if(x<0||y<0||x>=MS||y>=MS)return 0;if(TL())return 1;return maskD[((y/2)|0)*300+((x/2)|0)]/255}
+function explored(x,y){if(x<0||y<0||x>=MS||y>=MS)return 0;if(TL())return 1;return maskD[((y/FSC)|0)*300+((x/FSC)|0)]/255}
 function buildMask(){
  mask=document.createElement('canvas');mask.width=mask.height=300;const m=mask.getContext('2d'),id=m.createImageData(300,300);maskD=new Uint8ClampedArray(90000);
  const R=P.exp;
  /* المسافة لحافة المنطقة المكتشفة كلها (مو لحافة كل مستطيل لحاله) — قبل كانت تبقى خطوط وبقع سحاب بين المناطق المكتشفة اللي جنب بعض */
- const IN=new Uint8Array(90000);for(let py=0;py<300;py++)for(let px=0;px<300;px++){const x=px*2+1,y=py*2+1;for(const [x0,y0,x1,y1] of R)if(x>=x0&&x<=x1&&y>=y0&&y<=y1){IN[py*300+px]=1;break}}
+ const IN=new Uint8Array(90000);for(let py=0;py<300;py++)for(let px=0;px<300;px++){const x=px*FSC+FSC/2,y=py*FSC+FSC/2;for(const [x0,y0,x1,y1] of R)if(x>=x0&&x<=x1&&y>=y0&&y<=y1){IN[py*300+px]=1;break}}
  const dt=v=>{const D=new Float32Array(90000);for(let i=0;i<90000;i++)D[i]=IN[i]===v?1e6:0;const Q=1.4142;
   for(let y=0;y<300;y++)for(let x=0;x<300;x++){const i=y*300+x;let d=D[i];if(!d)continue;if(x)d=Math.min(d,D[i-1]+1);if(y){d=Math.min(d,D[i-300]+1);if(x)d=Math.min(d,D[i-301]+Q);if(x<299)d=Math.min(d,D[i-299]+Q)}D[i]=d}
   for(let y=299;y>=0;y--)for(let x=299;x>=0;x--){const i=y*300+x;let d=D[i];if(!d)continue;if(x<299)d=Math.min(d,D[i+1]+1);if(y<299){d=Math.min(d,D[i+300]+1);if(x<299)d=Math.min(d,D[i+301]+Q);if(x)d=Math.min(d,D[i+299]+Q)}D[i]=d}return D};
  const DI=dt(1),DO=dt(0);
- for(let py=0;py<300;py++)for(let px=0;px<300;px++){const i0=py*300+px,best=IN[i0]?Math.min(DI[i0]*2-1,99):-Math.min(DO[i0]*2-1,99);
+ for(let py=0;py<300;py++)for(let px=0;px<300;px++){const i0=py*300+px,best=IN[i0]?Math.min(DI[i0]*FSC-1,99):-Math.min(DO[i0]*FSC-1,99);
   const n=(hsh(px,py,9)-.5)*2.2,a=Math.max(0,Math.min(1,(best+n+3)/6));const i=py*300+px;maskD[i]=a*255;id.data[i*4+3]=a*255}
  m.putImageData(id,0,0);
  cloud=document.createElement('canvas');cloud.width=cloud.height=512;const c=cloud.getContext('2d');c.fillStyle='#d9e6f2';c.fillRect(0,0,512,512);
@@ -346,7 +350,7 @@ const PCT={"stumps":{"im":"p8_stumps.webp?v=3","g":"0000000000000000000000000000
 /* قطع الخريطة (تصاميمه على أرض اللعبة نفسها): كل قطعة ٨٠×٨٠ وتغطي العالم كله ٨×٨ */
 const PCN=80;let PCL=null;
 function pcList(){if(PCL)return PCL;PCL=[];const r=rng(8080),H=P?P.home:[-99,-99],C=[[H[0],H[1]],...REAL.map(p=>[p.x,p.y])],M=Math.ceil(MS/PCN),T=[];
- const PK=PCK.filter(k=>k!=='pond'&&k!=='ponds'),ZC=new Set(Object.values(ZCELL).map(([a,b])=>a+','+b));
+ const PK=PCK.filter(k=>k!=='pond'&&k!=='ponds'),ZC=new Set(Object.values(ZONE).map(([x,y])=>Math.floor(x/PCN)+','+Math.floor(y/PCN)));
  for(let j=0;j<M;j++)for(let i=0;i<M;i++){let t=PK[Math.floor(r()*PK.length)];const fx=r()<.5,up=j?T[(j-1)*M+i]:'',lf=i?T[j*M+i-1]:'';
   for(let k=0;k<PK.length&&(t===up||t===lf);k++)t=PK[(PK.indexOf(t)+1)%PK.length];if(ZC.has(i+','+j))t='pond';if(i===3&&j===3)t='stumps';T.push(t);PCL.push({t,x0:i*PCN,y0:j*PCN,fx:t==='pond'?false:fx,fy:false})}
  /* القطعة اللي تحت قلعة (أشجار/صخور/مويّة) ما تنشال كاملة (كانت تخلّي مربع فاضي): نجرّب نوع ثاني أو نقلبها لين ما يصير شي تحت القلعة */
@@ -1321,7 +1325,7 @@ function leave(){if(!on)return;closePop();SIDE.pick=null;SIDE.open=false;TPG=nul
 let SNAP=null;
 function open(c,level,ringPx){
  civ=c;lv=level||1;SNAP=window.City&&City.snapshot?City.snapshot():null;if(SNAP){img(SNAP.ring.b);img(SNAP.ring.f);SNAP.blds.forEach(o=>img(o.src))}
- if(!P){P=loadMap();if(!P){const r=rng(Date.now()&0xffff),Z=ZONE[(civ&&civ.id)||'ar']||ZONE.ar,za=r()*6.283,zd=30+r()*16;const hx=Math.round(Z[0]+Math.cos(za)*zd),hy=Math.round(Z[1]+Math.sin(za)*zd*.8);P={home:[hx,hy],name:'الحاكم'+(238480000+Math.floor(r()*9999)),exp:[[hx-34,hy-24,hx+30,hy+16],[hx-6,hy+16,hx+30,hy+30],[hx-34,hy-34,hx-10,hy-24]]};saveMap()}}
+ if(!P){P=loadMap();if(!P){const r=rng(Date.now()&0xffff),Z=ZONE[(civ&&civ.id)||'ar']||ZONE.ar,za=r()*6.283,zd=60+r()*32;const hx=Math.round(Z[0]+Math.cos(za)*zd),hy=Math.round(Z[1]+Math.sin(za)*zd*.8);P={w2:1,home:[hx,hy],name:'الحاكم'+(238480000+Math.floor(r()*9999)),exp:[[hx-34,hy-24,hx+30,hy+16],[hx-6,hy+16,hx+30,hy+30],[hx-34,hy-34,hx-10,hy-24]]};saveMap()}}
  if(window.City&&City.name){P.name=City.name();saveMap()}
  if(!WD){build()}
  realSync().then(ch=>{if(ch&&on&&!MARCHES.length){WD=null;build();cam.x=WD.me.x;cam.y=WD.me.y;need=true}else if(ch)WD=null});
