@@ -1370,7 +1370,7 @@ function mini(){
 function resize(){const r=$('map').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  PP=Math.max(W,H)*(TL()?4:1.15);/* بالطول: منظور أخف (شبه مستوي مثل رايز) عشان القلاع تثبت على الأرض وقت التحريك */const vT=(H/2)*PP/(PP*CT-(H/2)*ST),kT=PP/(PP+vT*ST);GH=Math.ceil(2*vT+60);GW=Math.ceil(W/kT+60);gd=Math.min(1.5,dpr);
  gcv.width=Math.round(GW*gd);gcv.height=Math.round(GH*gd);GK='';Object.assign(gcv.style,{width:GW+'px',height:GH+'px',left:(W-GW)/2+'px',top:(H-GH)/2+'px',transform:`perspective(${PP}px) rotateX(${TILT}rad)`});if(wcv){wcv.width=gcv.width;wcv.height=gcv.height;wcv.style.cssText=gcv.style.cssText}need=true}
-const minS=()=>TL()?Math.max(.55,Math.max(W,H)/MS*1.05):.55,maxS=()=>TL()?18:44;
+const minS=()=>TL()?Math.max(.55,Math.max(W,H)/MS*1.05):.55,maxS=()=>TL()?8:44;
 function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));if(TL()){const hx=Math.min(MS/2,W/2/cam.s),hy=Math.min(MS/2,H/2/cam.s*.8);cam.x=Math.max(hx,Math.min(MS-hx,cam.x));cam.y=Math.max(hy,Math.min(MS-hy,cam.y));return}cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
 function zoomAt(f,px,py){if(f>1&&cam.s>=maxS()-.01)return;zIn=0;const [wx,wy]=unPJ(px,py);cam.s*=f;clampCam();const [nx,ny]=unPJ(px,py);cam.x+=wx-nx;cam.y+=wy-ny;clampCam();need=true;closePop()}
 let zIn=0;
