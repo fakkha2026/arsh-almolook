@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const MS=1000,KID=1,REG=100,AF=(MS/600)*(MS/600)*.6,FSC=MS/300,CAF=6;/* ١٤ ديسمبر ليلاً: ٨٠٠←٢٠٠٠ (×٢٫٥) *//* ١٤ ديسمبر مساءً: ٣٦٠٠←٨٠٠ (×٢/٩) لسيرفر ٥٠٠–١٠٠٠ لاعب *//* ١٤ ديسمبر عصراً: ٢٤٠٠←٣٦٠٠ (×١٫٥) *//* ١٤ ديسمبر ظهراً: ١٢٠٠←٢٤٠٠ (كل مكان ×٢)، والمدن الوهمية بنفس عددها القديم (CAF) عشان تتباعد *//* ١٤ ديسمبر: الخريطة كبرت ٦٠٠←١٢٠٠ (كل مكان قديم ×٢+٣٨) */
 const DET=14,MID=3,CDET=5;
 /* ١٥ ديسمبر: ظهور القلاع بالتدريج — بين زوم CF0 و CF1 القلعة تطلع وتكبر شوي شوي، والأيقونة البعيدة تختفي بنفس الوقت */
-const CF0=3.4,CF1=5.6;let CFA=1;const cfA=s=>{const t=Math.min(1,Math.max(0,(s-CF0)/(CF1-CF0)));return t*t*(3-2*t)};               /* حدود الزوم: تفاصيل / أيقونات / بعيد */
+const CF0=3.8,CF1=4.2;/* ١٦ ديسمبر: القلعة تصغر عادي مع الكاميرا، وتتحول لقلعة رمادية بس لما تبعد أكثر */let CFA=1;const cfA=s=>{const t=Math.min(1,Math.max(0,(s-CF0)/(CF1-CF0)));return t*t*(3-2*t)};               /* حدود الزوم: تفاصيل / أيقونات / بعيد */
 let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hits=[],P=null,mmCv,mmBg;
 let filt={ally:true,exp:false,res:true,mark:false,bar:true,elite:true},fpOpen=true;
 const TL=()=>document.documentElement.classList.contains('tall');
@@ -355,7 +355,7 @@ function riverFx(){const s=cam.s;if(!TL()||s<CDET)return;const n=RIV.x.length,i0
  ctx.restore()}
 /* ١٥ ديسمبر ليلاً: فيديوهات الماء من جيمني (الشلال، المستنقع، قطع النهر ١–٤) — كل فيديو مقصوص على الماء ولوب ناعم، وماسك ناعم يخلي الماء بس يتحرك فوق مكانه بالخريطة (طبقة mwcv). الفيديو يشتغل بس إذا مكانه ظاهر بالشاشة ومن زوم CDET */
 const WV={wf:[30.5,25.75,114.75,102.0],r1:[77.75,87.0,146.0,247.0],r2:[71.25,219.0,144.75,379.0],r3:[71.5,347.0,186.5,437.0],r4:[135.0,402.0,295.0,471.5],sw:[57.0,628.5,118.25,692.75]};let WVS=null;
-function wvInit(){WVS={};for(const k in WV){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src='wv_'+k+'.mp4?v=1';WVS[k]={v,m:img('wv_'+k+'m.png?v=1'),b:WV[k],on:false,t:0,c:null}}}
+function wvInit(){WVS={};for(const k in WV){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src='wv_'+k+'.mp4?v='+(k==='r1'?2:1);WVS[k]={v,m:img('wv_'+k+'m.png?v=1'),b:WV[k],on:false,t:0,c:null}}}
 const wvLive=o=>o.on&&o.v.readyState>=2&&!o.v.paused;
 function wvIn(x,y){if(!WVS)return false;for(const k in WVS){const o=WVS[k],b=o.b;if(x>b[0]+4&&x<b[2]-4&&y>b[1]+4&&y<b[3]-4&&wvLive(o))return true}return false}
 function gmWater(){if(!wcv)return;const c=wctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,wcv.width,wcv.height);if(!WVS)wvInit();
@@ -1325,7 +1325,7 @@ function cliffSprites(L){
 function objects(L){
  const s=cam.s,[xa,xb,ya,yb]=view(6),det=s>=DET;
  for(let a=Math.floor(xa/20);a<=Math.floor(xb/20);a++)for(let b=Math.floor(ya/20);b<=Math.floor(yb/20);b++){const B=WD.B.get(a+','+b);if(B)for(const o of B){
-  if(TL()&&s<3.6&&(o.k==='res'||o.k==='city'||o.k==='bar'))continue;if(o.k==='res'&&!filt.res)continue;if(o.k==='bar'&&!filt.bar)continue;if(o.k==='bar'&&o.f&&!filt.elite)continue;if(o.k!=='me'&&explored(o.x,o.y)<.5)continue;
+  if(TL()&&s<3.6&&(o.k==='res'||o.k==='bar'))continue;if(TL()&&s<2.4&&o.k==='city')continue;if(o.k==='res'&&!filt.res)continue;if(o.k==='bar'&&!filt.bar)continue;if(o.k==='bar'&&o.f&&!filt.elite)continue;if(o.k!=='me'&&explored(o.x,o.y)<.5)continue;
   L.push({y:o.y,f(){let [X,Y,k]=PJ(o.x,o.y);X+=shk(o);Y+=shk(o)*.4;const sk=s*k;
    if(o.k==='me'||o.k==='city'){
     const mine=o.k==='me',atg=mine?(window.City&&City.aTag?City.aTag():''):(o.al||''),nm=(palKing(mine?(window.CloudSave&&CloudSave.uid&&CloudSave.uid()):o.uid)?'👑 ملك · ':'')+(atg?'['+String(atg).slice(0,4)+'] ':'')+(mine?P.name:o.nm),myTg=window.City&&City.aTag?City.aTag():'',col=mine||(atg&&atg===myTg)?'#5cc8ff':atg?'#ff6b6b':'#fff',l=mine?lv:o.lv;
@@ -1335,7 +1335,7 @@ function objects(L){
      ctx.save();ctx.globalAlpha=ta;dr(R.b,R.x,R.y,R.w,R.h);for(const o of SNAP.blds)dr(o.src,o.x-o.w/2,o.y-o.h,o.w,o.h);dr(R.f,R.fx!=null?R.fx:R.x,R.fy!=null?R.fy:R.y,R.fw||R.w,R.fh||R.h);ctx.restore();
      if(ta>=1){labels.push(()=>plate(X,Y+(R.y+R.h)*f+14,nm,col,l,Math.min(1.05,sk/30)));hits.push({o,x:X,y:Y,r:sk*4});return}}
     const shOn=mine?(window.City&&City.shield&&City.shield()>0):o.sh;
-    const fa=cfA(s);CFA=fa;if(fa>0){const prv=mine&&TL()&&window.CloudSave&&CloudSave.isAdm&&CloudSave.isAdm()/* تجربة القلعة الكرتونية على قلعة المطوّر */,cv2=prv?'fr':mine?(civ&&civ.id)||'fr':o.civ,st=l>=26?4:l>=20?3:l>=10?2:1,skS0=!window.City||prv?null:mine?(City.skinSrc?City.skinSrc():null):(o.sk&&City.skinSrcOf?City.skinSrcOf(o.sk):null),skS=skS0,SRC=skS||`${TL()?"mkn_":"mk_"}${cv2}${st}${st===4?"b":""}.webp${TL()&&cv2==="fr"?"?v=3":""}`,im=img(SRC),w=(.8+.2*fa)*CSZ()*sk*(3.4+Math.min(30,l||1)*.14)*(mine||skS?1.2:1)*(skS?1.4:st===4?(cv2==='vk'?1.26:1.4):1),h=ready(im)?w*im.naturalHeight/im.naturalWidth:w*.85;
+    const fa=cfA(s);CFA=fa;if(fa>0){const prv=mine&&TL()&&window.CloudSave&&CloudSave.isAdm&&CloudSave.isAdm()/* تجربة القلعة الكرتونية على قلعة المطوّر */,cv2=prv?'fr':mine?(civ&&civ.id)||'fr':o.civ,st=l>=26?4:l>=20?3:l>=10?2:1,skS0=!window.City||prv?null:mine?(City.skinSrc?City.skinSrc():null):(o.sk&&City.skinSrcOf?City.skinSrcOf(o.sk):null),skS=skS0,SRC=skS||`${TL()?"mkn_":"mk_"}${cv2}${st}${st===4?"b":""}.webp${TL()&&cv2==="fr"?"?v=3":""}`,im=img(SRC),w=CSZ()*sk*(3.4+Math.min(30,l||1)*.14)*(mine||skS?1.2:1)*(skS?1.4:st===4?(cv2==='vk'?1.26:1.4):1),h=ready(im)?w*im.naturalHeight/im.naturalWidth:w*.85;
      if(ready(im)){ctx.save();ctx.globalAlpha=fa*(1-ta)*(mine?ME_A:1);if(TL()){groundBase(X,Y+h*.08,w*1.8,st<=1?1:st<=3?2:3);castleShadow(X,Y+h*.2,w)}if(!(window.flagCanvas&&flagCanvas(ctx,SRC,X-w/2,Y-h*.72,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);else FXON=1;if(skS&&mine&&City.skinFx){City.skinFx(ctx,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}else if(skS&&City.skinFxOf){City.skinFxOf(ctx,o.sk,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}ctx.restore()}
      {const B=o._bt,bn=o.burn&&o.burn>Date.now()?1:0,ba=B?Math.max(bn,.25+.75*(B.E0-B.E)/Math.max(1,B.E0)):bn;if(ba&&ready(im))burnFx(X,Y,w,h,ba,im)}
      if(shOn){const r=Math.max(w*.68,h*.84);shieldDome(X,Y+h*.2,r)}
