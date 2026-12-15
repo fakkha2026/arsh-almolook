@@ -320,7 +320,7 @@ function ngDraw(c,s,gb){const I=NGI();if(!ready(I[0])){c.fillStyle=ready(gb)?gpa
  const x0=SX(0),y0=SY(0),wM=SX(MS)-x0,hM=SY(MS)-y0;
  for(let t=1;t<I.length;t++){if(!ready(I[t]))continue;T.globalCompositeOperation='source-over';T.clearRect(0,0,GW,GH);T.fillStyle=ngPat(I[t],s,t);T.fillRect(0,0,GW,GH);T.globalCompositeOperation='destination-in';T.imageSmoothingEnabled=true;T.drawImage(M[t],x0,y0,wM,hM);c.drawImage(NGT,0,0)}}
 /* تنويع الأرض: بقع كبيرة ناعمة فاتحة وغامقة فوق نقشة العشب عشان ما يبين تكرارها */
-let NTZ=null;const NTOFF=0;/* ١٥ ديسمبر: الأرض فاضية من القطع لين نرتبها من جديد */function ntNz(){if(NTZ)return NTZ;const N=128,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),d=x.createImageData(N,N);
+let NTZ=null;const NTOFF=1;/* ١٥ ديسمبر: الأرض فاضية من القطع لين نرتبها من جديد */function ntNz(){if(NTZ)return NTZ;const N=128,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),d=x.createImageData(N,N);
  const tv=(i,j,sd,P)=>vn(((i%P)+P)%P*N/P,((j%P)+P)%P*N/P,sd,N/P),sm=(px,py,sd,P)=>{const fx=px*P/N,fy=py*P/N,i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,U=u*u*(3-2*u),V=v*v*(3-2*v),h=(a,b)=>tv(a,b,sd,P);return (h(i,j)*(1-U)+h(i+1,j)*U)*(1-V)+(h(i,j+1)*(1-U)+h(i+1,j+1)*U)*V};
  for(let py=0;py<N;py++)for(let px=0;px<N;px++){const n=sm(px,py,71,6)*.65+sm(px,py,72,16)*.35,k=(py*N+px)*4;const t=Math.max(0,Math.min(1,(n-.5)*2.2+.5));d.data[k]=Math.round(70+t*120);d.data[k+1]=Math.round(90+t*110);d.data[k+2]=Math.round(40+t*60);d.data[k+3]=255}
  x.putImageData(d,0,0);NTZ=cv;NTZ.complete=true;return NTZ}
