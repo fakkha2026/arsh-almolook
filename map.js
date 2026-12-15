@@ -6,8 +6,8 @@ const DET=14,MID=3,CDET=5;               /* حدود الزوم: تفاصيل / 
 let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hits=[],P=null,mmCv,mmBg;
 let filt={ally:true,exp:false,res:true,mark:false,bar:true,elite:true},fpOpen=true;
 const TL=()=>document.documentElement.classList.contains('tall');
-/* ١٥ ديسمبر: حجم القلاع ×٢ بالطول (طلبه) */
-const CSZ=()=>TL()?2:1;
+/* ١٥ ديسمبر: حجم القلاع ×٣ بالطول (طلبه) */
+const CSZ=()=>TL()?3:1;
 let MKS=null;const mks=()=>{if(!MKS){try{MKS=JSON.parse(localStorage.getItem('sahra_marks')||'[]')}catch(e){MKS=[]}}return MKS},mksSave=()=>{try{localStorage.setItem('sahra_marks',JSON.stringify(MKS))}catch(e){}};
 const IMG={};
 function img(src){let i=IMG[src];if(!i){i=new Image();i.onload=()=>need=true;i.src=src;IMG[src]=i}return i}
