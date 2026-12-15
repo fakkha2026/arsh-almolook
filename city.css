@@ -1270,3 +1270,5 @@ html.tall #cwin .box .bd{flex:1;overflow:auto}
 /* المدينة بالطول: ليل مثل الخريطة */
 html.tall #city{background:#2e4648}
 .ngt{position:absolute;left:0;top:0;z-index:8003;pointer-events:none;background:rgba(22,36,92,.16)}
+
+.skuse{display:flex;gap:8px}.skuse .abt.big{width:auto}.skuse .off{flex:1}.skuse .skx{flex:none;min-width:110px;background:linear-gradient(#ff7a7a,#c62f2f);border-color:#ffc2c2;color:#fff;box-shadow:0 3px 0 #7a1717}

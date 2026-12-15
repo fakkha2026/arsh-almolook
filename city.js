@@ -2190,7 +2190,7 @@ function skinWin(sel){skLoad();if(sel!==undefined)skSel=sel==='-'?'':sel;const K
  const W=$('cwin'),lsc=W.querySelector('.sklist')?W.querySelector('.sklist').scrollTop:0;
  const tag=x=>{const o=x.id?skOwn(x):'p',u=(K.use||'')===x.id;return u?'<i class="sku">قيد الاستخدام</i>':o==='p'?'<i class="sko">دائم</i>':o?`<i class="sko">${Math.ceil((o-Date.now())/864e5)} يوم</i>`:x.ach?'<i class="skl"><img class="tic lk" src="ic_lock.webp" alt=""> إنجاز</i>':''};
  let opt='';
- if(own){opt=use?'<button class="abt big off" disabled>قيد الاستخدام ✓</button>':`<button class="abt big" data-ska="use">استخدم المظهر</button>`;if(own!=='p'&&k.p30)opt+=`<button class="abt big gem" data-ska="shop">🛒 اجعله دائم من المتجر</button>`}
+ if(own){opt=use?(k.id?'<div class="skuse"><button class="abt big off" disabled>قيد الاستخدام ✓</button><button class="abt big skx" data-ska="off">✕ إلغاء</button></div>':'<button class="abt big off" disabled>قيد الاستخدام ✓</button>'):`<button class="abt big" data-ska="use">استخدم المظهر</button>`;if(own!=='p'&&k.p30)opt+=`<button class="abt big gem" data-ska="shop">🛒 اجعله دائم من المتجر</button>`}
  else if(k.ach)opt=`<p class="skach"><img class="tic lk" src="ic_lock.webp" alt=""> يفتح لما توصل <b>${achTx(k.ach)}</b></p>`;
  else opt=`<button class="abt big gem" data-ska="shop">🛒 اشترِ من المتجر</button>`;
  W.innerHTML=`<div class="abox skbox" role="dialog" aria-label="مظاهر القلعة"><div class="ahead"><span class="gsp"></span><b>مظاهر القلعة</b><button class="ax" aria-label="إغلاق">✕</button></div>
@@ -2202,6 +2202,7 @@ function skinWin(sel){skLoad();if(sel!==undefined)skSel=sel==='-'?'':sel;const K
  W.querySelectorAll('[data-skc]').forEach(b=>b.onclick=()=>skinWin(b.dataset.skc||'-')&&0);
  W.querySelectorAll('[data-ska]').forEach(b=>b.onclick=()=>{const a=b.dataset.ska;
   if(a==='shop'){shopWin.sk=k.id;return shopWin('cas')}
+  if(a==='off'){K.use='';skSel='';save();hud();G.toast('رجعت قلعتك لشكلها الأساسي 🏰');return skinWin()}
   if(a==='use'){K.use=k.id;save();hud();G.toast(k.id?`صار شكل قلعتك بالخريطة: ${k.nm} 🏰`:'رجعت للقلعة الأساسية');return skinWin()}
   const pr=a==='b30'?k.p30:k.pp;if(S.gems<pr)return G.toast('ما عندك جواهر كافية');S.gems-=pr;
   const cur=K.own[k.id];K.own[k.id]=a==='perm'?'p':Math.max(Date.now(),typeof cur==='number'?cur:0)+30*864e5;save();hud();G.toast(`اشتريت ${k.nm}${a==='perm'?' (دائم)':' (٣٠ يوم)'} 🎉`);skinWin()})}
