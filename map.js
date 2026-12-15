@@ -100,9 +100,11 @@ function build(){
  const fpHW=o=>{const mine=o.k==='me',l=Math.min(30,(mine?lv:o.lv)||1),st=l>=26?4:1,skS=mine?!!(window.City&&City.skinSrc&&City.skinSrc()):!!(o.sk&&window.City&&City.skinSrcOf&&City.skinSrcOf(o.sk)),cv2=mine?(civ&&civ.id)||'fr':o.civ;
   return (3.4+l*.14)*(mine||skS?1.2:1)*(skS?1.4:st===4?(cv2==='vk'?1.26:1.4):1)/2};
  const under=(c,hw,o)=>{const dx=(o.x-c.x)/(hw+1.2),dy=o.y-c.y,dn=dy<0?dy/(1.3*hw+1):dy/(.45*hw+1.3);return dx*dx+dn*dn<1};
- {const big=[me,...cities.filter(c=>c.real)].map(c=>[c,fpHW(c)]).concat([[PALO,PHW]]),dead=new Set();
-  for(const [c,hw] of big){const R=Math.ceil(1.3*hw+3);for(let a=-1-Math.ceil(R/20);a<=1+Math.ceil(R/20);a++)for(let b=-1-Math.ceil(R/20);b<=1+Math.ceil(R/20);b++){const LL=B.get((((c.x/20)|0)+a)+','+(((c.y/20)|0)+b));if(!LL)continue;
-   for(const o of LL){if(o===c||o.k==='me'||(o.k==='city'&&o.real))continue;if(o.k==='city'){if(under(c,hw+fpHW(o)*.6,o))dead.add(o)}else if(under(c,hw,o))dead.add(o)}}}
+ /* ١٥ ديسمبر: كل قلعة حولها مساحة فاضية (قد القلعة من كل جهة) — ما ينحط جنبها مورد ولا برابرة ولا مدينة وهمية */
+ {const big=[me,...cities.filter(c=>c.real)].map(c=>[c,fpHW(c)]).concat([[PALO,PHW]]),dead=new Set(),near2=(c,R,fn)=>{const n=Math.ceil(R/20);for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const LL=B.get((((c.x/20)|0)+a)+','+(((c.y/20)|0)+b));if(LL)for(const o of LL)fn(o)}};
+  const clr=[...big.filter(([c])=>c!==PALO),...cities.filter(c=>!c.real).map(c=>[c,fpHW(c)])];
+  for(const [c,hw] of clr){if(dead.has(c))continue;const R=hw*3+2;near2(c,R+8,o=>{if(o===c||o.k==='me'||(o.k==='city'&&o.real)||dead.has(o))return;const rr2=o.k==='city'?R+fpHW(o):R;if(Math.hypot(o.x-c.x,(o.y-c.y)*1.15)<rr2)dead.add(o)})}
+  for(const [c,hw] of big){if(c!==PALO)continue;near2(c,1.3*hw+3,o=>{if(o===c||o.k==='me'||(o.k==='city'&&o.real))return;if(o.k==='city'){if(under(c,hw+fpHW(o)*.6,o))dead.add(o)}else if(under(c,hw,o))dead.add(o)})}
   if(dead.size){for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!dead.has(o)));for(const A of [cities,bars,res])A.splice(0,A.length,...A.filter(o=>!dead.has(o)))}
   WFP=big}
  /* حدود المناطق (جروف طبيعية) */
