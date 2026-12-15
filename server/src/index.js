@@ -6,8 +6,8 @@ const ADMIN = 'o5js8T8pWJPMcrik4ny4H00LjZK2';
 const SUP_MAX = 50000, SUP_WEEK = 7 * 864e5; /* حد دعم الموارد للاعبين */
 const ORIGINS = ['https://fakkha2026.github.io'];
 const FS = `https://firestore.googleapis.com/v1/projects/${PID}/databases/(default)/documents`;
-const MS = 2000, REG = 100, CELL = 10;                 /* الخريطة ٢٠٠٠×٢٠٠٠، كل لاعب ياخذ خانة ١٠×١٠ */
-const ZONE = { x0: 562, x1: 1130, y0: 930, y1: 1497 };  /* منطقة البداية (نفس اللي باللعبة) */
+const MS = 1000, REG = 100, CELL = 10, PMAX = 500;                 /* الخريطة ٢٠٠٠×٢٠٠٠، كل لاعب ياخذ خانة ١٠×١٠ */
+const ZONE = { x0: 281, x1: 565, y0: 465, y1: 749 };  /* منطقة البداية (نفس اللي باللعبة) */
 
 const cors = o => ({
   'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
@@ -165,6 +165,7 @@ async function remap(env) {
     aw.push(wSet('alliances/' + a.id, { terr: { ...T, fort: m(T.fort), farm: m(T.farm), flags: (T.flags || []).map(m), traps: (T.traps || []).map(m) } }, ['terr']));
   }
   for (let i = 0; i < aw.length; i += 400) await commit(env, aw.slice(i, i + 400));
+  await commit(env, [wSet('config/world', { n: sets.length / 2 | 0 }, ['n'])]).catch(() => {});
   REMAPPED = true;
 }
 async function apiHome(env, uid, b) {
@@ -174,9 +175,12 @@ async function apiHome(env, uid, b) {
   const h = await myCell(env, uid);
   if (h) return { x: h.x, y: h.y, ...out };
   /* أول مرة: نحاول نعطيه نفس مكانه اللي بجواله أو أقرب مكان فاضي */
+  const W = await getDoc(env, 'config/world', true).catch(() => null);
+  if (W && (W.n | 0) >= PMAX) throw new Error('full');
   const want = Number.isFinite(b.x) && Number.isFinite(b.y) ? cellOf(Math.max(0, Math.min(MS - 1, b.x)), Math.max(0, Math.min(MS - 1, b.y))) : null;
   const got = await place(env, uid, want, null, null);
   if (!got) throw new Error('full');
+  await commit(env, [wSet('config/world', { n: ((W && W.n) | 0) + 1 }, ['n'])]).catch(() => {});
   return { x: got.x, y: got.y, ...out };
 }
 /* النقل: adv متقدم (يختار المكان) أو rnd عشوائي. يستهلك أداة، ولو ما عنده يدفع جواهر (pay) */
@@ -245,7 +249,7 @@ async function bearHit(env, uid, aid, b, now) {
 }
 /* قصر الملوك بنص الخريطة: يفتح كل خميس ٧ المغرب (بتوقيت السعودية) لين الجمعة ١ الفجر.
    التحالف اللي يكسر الحامية يحتله، وأعضاؤه يعزّزونه، واللي ماسكه وقت القفل هو ملك الأسبوع */
-const PAL = { x: 1000, y: 1000, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
+const PAL = { x: 500, y: 500, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
 const palWk = now => Math.floor((now - PAL_AT) / WK) * WK + PAL_AT; /* بداية آخر فتح (الخميس ١٦:٠٠ UTC) */
 async function palHit(env, uid, aid, a, b, now) {
   const ws = palWk(now); if (now - ws > PAL_DUR + 60e3) throw new Error('p_off');
