@@ -205,7 +205,7 @@ function draw(){
  tpFxStep();tpFxDraw();
  if(TPG&&!TPFX){const [X,Y,k]=PJ(TPG.x,TPG.y);if(k>0){const r=Math.max(22,cam.s*5.5*k),t=performance.now()/450,col=TPG.ok?'47,220,106':'235,64,52';ctx.save();ctx.globalAlpha=.32+.1*Math.sin(t);ctx.fillStyle=`rgb(${col})`;ctx.beginPath();ctx.ellipse(X,Y,r,r*.55,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=3;ctx.setLineDash([9,6]);ctx.lineDashOffset=-t*8;ctx.stroke();ctx.restore();
   ctx.save();ctx.fillStyle='#fff';ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=3;for(const [ax,ay,rot] of [[r+14,0,0],[-r-14,0,Math.PI],[0,-r*.55-12,-Math.PI/2],[0,r*.55+12,Math.PI/2]]){ctx.save();ctx.translate(X+ax,Y+ay);ctx.rotate(rot);ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-7);ctx.lineTo(-5,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}ctx.restore();need=true}}
- if(s<MID){const [X,Y]=PJ(WD.me.x,WD.me.y);ctx.fillStyle='#2fdc6a';ctx.beginPath();ctx.arc(X,Y,4,0,7);ctx.fill();pin(X,Y-6,.8);hits.push({o:WD.me,x:X,y:Y-20,r:26})}
+ if(s<MID){const mr=TL()?Math.min(1,Math.max(0,1-mfA(s)*2)):1;/* ١٦ ديسمبر: النقطة والتاج ما يطلعون لين تختفي قلعتي */if(mr>0){const [X,Y]=PJ(WD.me.x,WD.me.y);ctx.save();ctx.globalAlpha=mr;ctx.fillStyle='#2fdc6a';ctx.beginPath();ctx.arc(X,Y,4,0,7);ctx.fill();pin(X,Y-6,.8);ctx.restore();hits.push({o:WD.me,x:X,y:Y-20,r:26})}}
  hud();mini();
 }
 
