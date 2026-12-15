@@ -2,7 +2,7 @@
 {
 const $=id=>document.getElementById(id);
 const MS=1000,KID=1,REG=100,AF=(MS/600)*(MS/600)*.6,FSC=MS/300,CAF=6;/* ١٤ ديسمبر ليلاً: ٨٠٠←٢٠٠٠ (×٢٫٥) *//* ١٤ ديسمبر مساءً: ٣٦٠٠←٨٠٠ (×٢/٩) لسيرفر ٥٠٠–١٠٠٠ لاعب *//* ١٤ ديسمبر عصراً: ٢٤٠٠←٣٦٠٠ (×١٫٥) *//* ١٤ ديسمبر ظهراً: ١٢٠٠←٢٤٠٠ (كل مكان ×٢)، والمدن الوهمية بنفس عددها القديم (CAF) عشان تتباعد *//* ١٤ ديسمبر: الخريطة كبرت ٦٠٠←١٢٠٠ (كل مكان قديم ×٢+٣٨) */
-const DET=14,MID=3,CDET=5;
+const DET=14,MID=3,CDET=5,WVMIN=2;let WVFX=0;/* ١٦ ديسمبر: فيديوهات الماء تشتغل من زوم WVMIN (أبعد) */
 /* ١٥ ديسمبر: ظهور القلاع بالتدريج — بين زوم CF0 و CF1 القلعة تطلع وتكبر شوي شوي، والأيقونة البعيدة تختفي بنفس الوقت */
 const CF0=3.8,CF1=4.2;const MF0=1.7,MF1=2.4;const mfA=s=>{const t=Math.min(1,Math.max(0,(s-MF0)/(MF1-MF0)));return t*t*(3-2*t)};/* قلعتي: تصغر مع الكاميرا لين زوم MF1، بعدها تختفي بالتدريج وتطلع القلعة الخضراء الصغيرة *//* ١٦ ديسمبر: القلعة تصغر عادي مع الكاميرا، وتتحول لقلعة رمادية بس لما تبعد أكثر */let CFA=1;const cfA=s=>{const t=Math.min(1,Math.max(0,(s-CF0)/(CF1-CF0)));return t*t*(3-2*t)};               /* حدود الزوم: تفاصيل / أيقونات / بعيد */
 let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hits=[],P=null,mmCv,mmBg;
@@ -359,10 +359,10 @@ function wvInit(){WVS={};for(const k in WV){const v=document.createElement('vide
 const wvLive=o=>o.on&&o.v.readyState>=2&&!o.v.paused;
 function wvIn(x,y){if(!WVS)return false;for(const k in WVS){const o=WVS[k],b=o.b;if(x>b[0]+4&&x<b[2]-4&&y>b[1]+4&&y<b[3]-4&&wvLive(o))return true}return false}
 function gmWater(){if(!wcv)return;const c=wctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,wcv.width,wcv.height);if(!WVS)wvInit();
- const s=cam.s,act=GMON&&GTON===2&&s>=CDET,[xa,xb,ya,yb]=view(2),now=performance.now();
+ const s=cam.s,act=GMON&&GTON===2&&s>=WVMIN,[xa,xb,ya,yb]=view(2),now=performance.now();
  for(const k in WVS){const o=WVS[k],[x0,y0,x1,y1]=o.b,vis=act&&x1>xa&&x0<xb&&y1>ya&&y0<yb;
   if(!vis){if(o.on){o.v.pause();o.on=false}continue}
-  FXON=1;
+  FXON=1;WVFX=1;
   if(!o.on||(o.v.paused&&now-o.t>2000)){o.on=true;o.t=now;const p=o.v.play();if(p&&p.catch)p.catch(()=>{})}
   if(o.v.readyState<2||!ready(o.m))continue;
   const vw=o.v.videoWidth,vh=o.v.videoHeight;if(!vw)continue;if(!o.c){o.c=document.createElement('canvas')}if(o.c.width!==vw||o.c.height!==vh){o.c.width=vw;o.c.height=vh}
@@ -1437,7 +1437,7 @@ let fly=null;
 function flyTo(x,y,s,ms=900){const a={...cam},t0=performance.now();fly=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
  const ls=Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e;cam.s=Math.exp(ls);cam.x=a.x+(x-a.x)*e;cam.y=a.y+(y-a.y)*e;need=true;if(k>=1)fly=null}}
 let FXON=0;
-function loop(t){if(!on)return;if(fly)fly(t);const fx=FXON;FXON=0;if(need||MARCHES.length||SCL.length||cam.s>=DET||(fx&&cam.s>=CDET))draw();else FXON=fx;raf=requestAnimationFrame(loop)}
+function loop(t){if(!on)return;if(fly)fly(t);const fx=FXON,wf=WVFX;FXON=0;WVFX=0;if(need||MARCHES.length||SCL.length||cam.s>=DET||(fx&&cam.s>=CDET)||(wf&&cam.s>=WVMIN))draw();else{FXON=fx;WVFX=wf}raf=requestAnimationFrame(loop)}
 
 function bind(){
  const pts=new Map();let st=null,moved=false,pinch=null;
