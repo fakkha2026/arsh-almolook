@@ -58,7 +58,7 @@ let TPFX=null,ME_A=1;
 /* النقل المتقدم: دايرة تسحبها بيدك، خضرا = متاح، حمرا = مو متاح */
 const snap=v=>Math.floor(v/10)*10+5;
 function tpOk(x,y){if(x<10||y<10||x>MS-10||y>MS-10)return false;if(TL()&&!palWar()?Math.hypot(x-PALX,y-PALY)<DOMER+6:nearPal(x,y,40))return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(lmHit(x,y,TL()?CSZ()*6.5:3))return false;if(mtHit(x,y,4))return false;
- if(WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<6.5))return false;if(WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3.5))return false;if(WD.res.some(c=>Math.hypot(x-c.x,y-c.y)<3.5))return false;
+ if(WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<(TL()?(c.real?45:CSZ()*10):6.5)))return false;if(WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3.5))return false;if(WD.res.some(c=>Math.hypot(x-c.x,y-c.y)<3.5))return false;
  return explored(x,y)>=.4}
 function tpSet(x,y){TPG={x:snap(Math.max(5,Math.min(MS-5,x))),y:snap(Math.max(5,Math.min(MS-5,y)))};TPG.ok=tpOk(TPG.x,TPG.y);tpBar();need=true}
 function tpBar(){let b=$('tpbar');if(!TPG){if(b)b.remove();return}
@@ -91,8 +91,8 @@ function build(){
  const civs=['fr','es','mn','ar','vk'];
  const nm=()=>{const n=238400000+Math.floor(r()*99999);const t=r();return t<.45?'الحاكم'+n:t<.6?'حاكم'+n:t<.75?'Governor'+n:t<.88?'Vali'+n:'Gobernador'+n};
  const city=(x,y)=>{if(Math.hypot(x-H[0],y-H[1])<11)return;const lvv=2+Math.floor(r()*r()*9);const o={k:'city',x,y,lv:lvv,civ:civs[Math.floor(r()*5)],nm:nm(),sh:lvv<=6||r()<.4,pw:lvv*900+Math.floor(r()*2000)};cities.push(o);put(o)};
- for(let k=0;k<14;k++){for(let t=0;t<40;t++){const a=r()*6.283,d=7+r()*26,x=Math.round(H[0]+Math.cos(a)*d),y=Math.round(H[1]+Math.sin(a)*d*.8);if(free(x,y,6.5)){city(x,y);break}}}
- for(let k=0;k<420*CAF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(free(x,y,7))city(x,y)}
+ for(let k=0;k<14;k++){for(let t=0;t<40;t++){const a=r()*6.283,d=7+r()*26,x=Math.round(H[0]+Math.cos(a)*d),y=Math.round(H[1]+Math.sin(a)*d*.8);if(free(x,y,TL()?CSZ()*10:6.5)){city(x,y);break}}}
+ for(let k=0;k<420*CAF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(free(x,y,TL()?CSZ()*10:7))city(x,y)}
  if(reals.length){const kill=new Set();for(const rp of reals){let best=null,bd=1e9;for(const c of cities){if(c.real||kill.has(c))continue;const d=Math.hypot(c.x-rp.x,c.y-rp.y);if(d<bd){bd=d;best=c}}if(best)kill.add(best)}
   cities.splice(0,cities.length,...cities.filter(c=>!kill.has(c)));for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!kill.has(o)))}
  for(let k=0;k<2600*AF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(!free(x,y,3.2)||Math.hypot(x-H[0],y-H[1])<7)continue;

@@ -110,14 +110,18 @@ function ring(cx, cy, maxR) {
   return out;
 }
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+/* ١٥ ديسمبر: القلاع كبرت ×٣ — بين كل لاعبين حقيقيين مسافة ٤٥ على الأقل عشان القلاع ما تدخل في بعض */
+const PDIST = 45;
+const occ = async env => (await listIds(env, 'cells').catch(() => [])).filter(c => c.uid && c.x > 0);
+const crowded = (O, uid, x, y, older) => O.some(o => o.uid !== uid && Math.hypot(o.x - x, o.y - y) < PDIST && (!older || (o.t || 0) < older));
 async function place(env, uid, want, old, avoid, extra, exact, near) {
-  const tries = [];
-  if (want) for (const c of ring(want[0], want[1], exact ? 0 : near ? 4 : 6)) tries.push(c);
+  const tries = [], O = await occ(env);
+  if (want) for (const c of ring(want[0], want[1], exact ? 0 : near ? 6 : 9)) tries.push(c);
   if (!exact && !near) for (let i = 0; i < 40; i++) { const c = [rnd(Math.ceil(ZONE.x0 / CELL), Math.floor((ZONE.x1 - CELL / 2) / CELL)), rnd(Math.ceil(ZONE.y0 / CELL), Math.floor((ZONE.y1 - CELL / 2) / CELL))]; if (Math.hypot(ctr(c[0]) - MS / 2, ctr(c[1]) - MS / 2) < 110) continue; if (!avoid || Math.hypot(ctr(c[0]) - avoid[0], ctr(c[1]) - avoid[1]) >= 40) tries.push(c); }
   if (!exact && !near) for (let i = 0; i < 40; i++) { const c = [rnd(2, MS / CELL - 3), rnd(2, MS / CELL - 3)]; if (Math.hypot(ctr(c[0]) - MS / 2, ctr(c[1]) - MS / 2) >= 110) tries.push(c); }
   const seen = new Set();
   for (const [cx, cy] of tries) {
-    const k = ckey(cx, cy); if (seen.has(k) || !okCell(cx, cy)) continue; seen.add(k);
+    const k = ckey(cx, cy); if (seen.has(k) || !okCell(cx, cy) || crowded(O, uid, ctr(cx), ctr(cy))) continue; seen.add(k);
     const c = await getDoc(env, 'cells/' + k); if (c) { if (c.uid === uid) return { x: ctr(cx), y: ctr(cy), k }; continue; }
     const got = await claim(env, uid, cx, cy, old, extra); if (got) return got;
   }
@@ -134,7 +138,7 @@ async function inv(env, uid) {
 }
 async function myCell(env, uid) {
   const pub = await getDoc(env, 'pub/' + uid);
-  if (pub && pub.x > 0 && pub.y > 0) { const [cx, cy] = cellOf(pub.x, pub.y); const c = await getDoc(env, 'cells/' + ckey(cx, cy)); if (c && c.uid === uid) return { k: ckey(cx, cy), x: pub.x, y: pub.y }; }
+  if (pub && pub.x > 0 && pub.y > 0) { const [cx, cy] = cellOf(pub.x, pub.y); const c = await getDoc(env, 'cells/' + ckey(cx, cy)); if (c && c.uid === uid) return { k: ckey(cx, cy), x: pub.x, y: pub.y, t: c.t || 0 }; }
   return null;
 }
 /* ١٤ ديسمبر: الخريطة كبرت ٦٠٠←١٢٠٠ (×٢+٣٨)، وبعدها ١٢٠٠←٢٤٠٠ (×٢). مرة وحدة لكل تكبير: كل خانة لاعب ومكانه وأراضي التحالفات تنتقل.
@@ -178,7 +182,8 @@ async function apiHome(env, uid, b) {
   if (h) {
     /* ١٥ ديسمبر: لو مكانه صار على شجر/صخر/ماء (بعد تكبير القلاع) ينتقل تلقائي لأقرب خانة فاضية */
     const [hx, hy] = cellOf(h.x, h.y);
-    if (okCell(hx, hy)) return { x: h.x, y: h.y, ...out };
+    /* اللي جا متأخر (خانته أحدث) هو اللي ينتقل لو فيه لاعب أقدم منه قريب */
+    if (okCell(hx, hy) && !crowded(await occ(env), uid, h.x, h.y, h.t || Date.now())) return { x: h.x, y: h.y, ...out };
     const mv = await place(env, uid, [hx, hy], h.k, null);
     if (mv) return { x: mv.x, y: mv.y, moved: 1, ...out };
     return { x: h.x, y: h.y, ...out };
