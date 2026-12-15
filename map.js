@@ -634,7 +634,7 @@ const dhm=ms=>{const m=Math.ceil(Math.max(0,ms)/60e3),d=Math.floor(m/1440),h=Mat
 const fmtN=n=>Math.round(n).toLocaleString('en');
 function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('palace.webp'),w=PHW*2.15*s*k,h=w*.954;
  const q0=palSt(),war=TL()&&(q0.open||window.__palWar),fy=Y+h*.06;if(war)palRing(X,fy,w*.98,0);
- if(TL())groundBase(X,Y+h*.17,w*1.25,3);if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.66,w,h);
+ if(TL())groundBase(X,Y+h*.1,w*1.3,3);if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.66,w,h);
  if(war)palRing(X,fy,w*.98,1);
  /* الفقاعة صارت كبيرة تغطي القلاع الصغيرة (تنرسم بعد الكل: domeObj) */
  /* عمود النور الأزرق فوق قلعة الظلام (فيديو كلينق) */
@@ -697,7 +697,7 @@ async function thrSync(force){if(thrBusy||(!force&&Date.now()-thrAt<60e3))return
  try{const db=firebase.firestore();await Promise.all(THRC.map(c=>db.collection('config').doc('thr_'+c).get().then(d=>{THRS[c]=d.exists?d.data():{}})));thrAt=Date.now();need=true;try{thrClaimTry()}catch(e){}}catch(e){}finally{thrBusy=false}}
 function thrObjs(L){if(!TL())return;thrSync();const s=cam.s;for(const c of THRC){const [tx,ty]=ZONE[c];L.push({y:ty,f(){const [X,Y,k]=PJ(tx,ty);if(!(k>0))return;
   const im=img('thr.webp?v=1'),w=THW*2.15*s*k,h=w*.948,top=Y-h*.72,tn=performance.now();
-  groundBase(X,Y+h*.12,w*1.3,2);if(ready(im))ctx.drawImage(im,X-w/2,top,w,h);
+  groundBase(X,Y+h*.06,w*1.4,2);if(ready(im))ctx.drawImage(im,X-w/2,top,w,h);
   /* لمعة كرات الكريستال الزرقا */
   ctx.save();ctx.globalCompositeOperation='lighter';
   THRC_XY.forEach(([cx,cy],i)=>{const a=.28+.22*Math.sin(tn/700+i*1.7),r=w*.045,gx=X-w/2+cx*w,gy=top+cy*h,g=ctx.createRadialGradient(gx,gy,0,gx,gy,r);g.addColorStop(0,`rgba(120,200,255,${a})`);g.addColorStop(1,'rgba(60,140,255,0)');ctx.fillStyle=g;ctx.fillRect(gx-r,gy-r,2*r,2*r)});
@@ -1251,7 +1251,7 @@ function objects(L){
      if(ta>=1){labels.push(()=>plate(X,Y+(R.y+R.h)*f+14,nm,col,l,Math.min(1.05,sk/30)));hits.push({o,x:X,y:Y,r:sk*4});return}}
     const shOn=mine?(window.City&&City.shield&&City.shield()>0):o.sh;
     if(s>=CDET){const prv=mine&&TL()&&window.CloudSave&&CloudSave.isAdm&&CloudSave.isAdm()/* تجربة القلعة الكرتونية على قلعة المطوّر */,cv2=prv?'fr':mine?(civ&&civ.id)||'fr':o.civ,st=l>=26?4:l>=20?3:l>=10?2:1,skS0=!window.City||prv?null:mine?(City.skinSrc?City.skinSrc():null):(o.sk&&City.skinSrcOf?City.skinSrcOf(o.sk):null),skS=skS0,SRC=skS||`${TL()?"mkn_":"mk_"}${cv2}${st}${st===4?"b":""}.webp${TL()&&cv2==="fr"?"?v=3":""}`,im=img(SRC),w=sk*(3.4+Math.min(30,l||1)*.14)*(mine||skS?1.2:1)*(skS?1.4:st===4?(cv2==='vk'?1.26:1.4):1),h=ready(im)?w*im.naturalHeight/im.naturalWidth:w*.85;
-     if(ready(im)){ctx.save();ctx.globalAlpha=(1-ta)*(mine?ME_A:1);if(TL()){groundBase(X,Y+h*.13,w*1.3,st<=1?1:st<=3?2:3);castleShadow(X,Y+h*.2,w)}if(!(window.flagCanvas&&flagCanvas(ctx,SRC,X-w/2,Y-h*.72,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);else FXON=1;if(skS&&mine&&City.skinFx){City.skinFx(ctx,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}else if(skS&&City.skinFxOf){City.skinFxOf(ctx,o.sk,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}ctx.restore()}
+     if(ready(im)){ctx.save();ctx.globalAlpha=(1-ta)*(mine?ME_A:1);if(TL()){groundBase(X,Y+h*.06,w*1.4,st<=1?1:st<=3?2:3);castleShadow(X,Y+h*.2,w)}if(!(window.flagCanvas&&flagCanvas(ctx,SRC,X-w/2,Y-h*.72,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);else FXON=1;if(skS&&mine&&City.skinFx){City.skinFx(ctx,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}else if(skS&&City.skinFxOf){City.skinFxOf(ctx,o.sk,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}ctx.restore()}
      {const B=o._bt,bn=o.burn&&o.burn>Date.now()?1:0,ba=B?Math.max(bn,.25+.75*(B.E0-B.E)/Math.max(1,B.E0)):bn;if(ba&&ready(im))burnFx(X,Y,w,h,ba,im)}
      if(shOn){const r=Math.max(w*.68,h*.84);shieldDome(X,Y+h*.2,r)}
      
