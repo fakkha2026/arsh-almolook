@@ -277,10 +277,14 @@ function hsMask(){if(HSM)return HSM;const c=document.createElement('canvas');c.w
   for(let j=0;j<4;j++){const ox=cx+(hsh(gx,gy,10+j)-.5)*r*.9,oy=cy+(hsh(gx,gy,20+j)-.5)*r*.9,rr=r*(.55+hsh(gx,gy,30+j)*.45);const g=x.createRadialGradient(ox*k,oy*k,0,ox*k,oy*k,rr*k);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,300,300)}}
  return HSM=c}
 /* ١٤ ديسمبر: أرض الخريطة من تصاميمه — ١٨ قطعة، كل وحدة مرتين بشبكة ٦×٦ (كل مربع ٦٠٠)، والقطع تتداخل ٥٪ بحواف ناعمة */
+/* أطراف القلاع والقصور: عشب وزهور وحجارة صغيرة على خط قاعدة الصورة عشان تبين راكبة على الأرض */
+const CTR={};function ctrOf(im){const k=im.src;if(CTR[k])return CTR[k];try{const N=40,h=Math.max(8,Math.round(N*im.naturalHeight/im.naturalWidth)),c=document.createElement('canvas');c.width=N;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,N,h);const d=x.getImageData(0,0,N,h).data,o=[];for(let i=0;i<N;i++){let b=-1;for(let j=h-1;j>=0;j--)if(d[(j*N+i)*4+3]>150){b=j;break}o.push(b<0?-1:(b+.3)/h)}return CTR[k]=o}catch(e){return CTR[k]=[]}}
+function baseTufts(im,x0,y0,w,h,seed){const C=ctrOf(im);if(!C.length)return;const T=[img('nt_tf1.webp?v=1'),img('nt_tf2.webp?v=1'),img('nt_tf3.webp?v=1')];let q=(Math.abs(seed|0)%2147483646)+1;const r=()=>(q=(q*16807)%2147483647)/2147483647,N=C.length;
+ for(let i=1;i<N-1;i++){if(C[i]<0||r()<.3)continue;const k=r(),t=T[k<.84?0:k<.92?1:2];if(!ready(t))continue;const sw=w*(k<.84?.08+r()*.06:.05+r()*.03),sh=sw*t.naturalHeight/t.naturalWidth,X=x0+w*(i+.5)/N+(r()-.5)*w*.02,Y=y0+h*C[i]+sh*.12;ctx.drawImage(t,X-sw/2,Y-sh,sw,sh)}}
 function castleShadow(x,y,w){ctx.save();ctx.translate(x,y);ctx.scale(1,.42);const r=w*.56,g=ctx.createRadialGradient(0,0,r*.15,0,0,r);g.addColorStop(0,'rgba(8,6,18,.62)');g.addColorStop(.6,'rgba(8,6,18,.32)');g.addColorStop(1,'rgba(8,6,18,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.restore()}
 const GTON=2,GBT=16,GBW=16,DKT=[],
  /* عالم مفتوح: ٢٨ قطعة طبيعة موزعة حسب مناطق (غابات، صخور، مويات، مزارع) بضجيج ناعم عشان ما يبين التكرار */
- NTV={pf:2,lk:2,cp:2,rt:2,wm:2},NTS={fo:24,pf:22,mf:24,lk:19,rv:22,hl:18,rp:15,mt:28,wh:14,rt:10,wm:10,cp:15,tr:5,t2:6.4,pn:4.5,bs:3.4,br:3.4,rk:3.8,rs:4.4,mr:3.6,fl:2.8,st:2.8,gr:2.8,lg:3.3,mu:2.8,ct:4.2,sg:2.5,pd:4.2},
+ NTV={pf:2,lk:2,cp:2,rt:2,wm:2,tr:2,t2:2,pn:2,fl:2,rk:2,rs:2,mr:2,lg:2,ct:2,sg:2,mu:2,pd:2},NTS={fo:24,pf:22,mf:24,lk:19,rv:22,hl:18,rp:15,mt:28,wh:14,rt:10,wm:10,cp:15,tr:5,t2:6.4,pn:4.5,bs:3.4,br:3.4,rk:3.8,rs:4.4,mr:3.6,fl:2.8,st:2.8,gr:2.8,lg:3.3,mu:2.8,ct:4.2,sg:2.5,pd:4.2},
  NTB={f:['pf','pf','pf'],r:['rt','cp','pf'],w:['lk','lk','lk'],p:['wm','cp','rt','wm']},
  NTN={f:['tr','t2','pn','bs','br','lg','mu','gr','tr','pn'],r:['rk','rs','mr','gr','pn','rk'],w:['gr','fl','pd','rk','bs','tr','gr'],p:['fl','gr','bs','tr','sg','ct','lg','fl']},
  vn=(x,y,sd,sc)=>{x=x/sc;y=y/sc;const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,h=(i,j)=>{let n=(i*374761393+j*668265263+sd*2147483)|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295},u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return (h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v},
@@ -628,7 +632,7 @@ const dhm=ms=>{const m=Math.ceil(Math.max(0,ms)/60e3),d=Math.floor(m/1440),h=Mat
 const fmtN=n=>Math.round(n).toLocaleString('en');
 function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('palace.webp'),w=PHW*2.15*s*k,h=w*.954;
  const q0=palSt(),war=TL()&&(q0.open||window.__palWar),fy=Y+h*.06;if(war)palRing(X,fy,w*.98,0);
- if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.66,w,h);
+ if(ready(im)){ctx.drawImage(im,X-w/2,Y-h*.66,w,h);if(TL())baseTufts(im,X-w/2,Y-h*.66,w,h,77)}
  if(war)palRing(X,fy,w*.98,1);
  /* الفقاعة صارت كبيرة تغطي القلاع الصغيرة (تنرسم بعد الكل: domeObj) */
  /* عمود النور الأزرق فوق قلعة الظلام (فيديو كلينق) */
@@ -691,7 +695,7 @@ async function thrSync(force){if(thrBusy||(!force&&Date.now()-thrAt<60e3))return
  try{const db=firebase.firestore();await Promise.all(THRC.map(c=>db.collection('config').doc('thr_'+c).get().then(d=>{THRS[c]=d.exists?d.data():{}})));thrAt=Date.now();need=true;try{thrClaimTry()}catch(e){}}catch(e){}finally{thrBusy=false}}
 function thrObjs(L){if(!TL())return;thrSync();const s=cam.s;for(const c of THRC){const [tx,ty]=ZONE[c];L.push({y:ty,f(){const [X,Y,k]=PJ(tx,ty);if(!(k>0))return;
   const im=img('thr.webp?v=1'),w=THW*2.15*s*k,h=w*.948,top=Y-h*.72,tn=performance.now();
-  if(ready(im))ctx.drawImage(im,X-w/2,top,w,h);
+  if(ready(im)){ctx.drawImage(im,X-w/2,top,w,h);baseTufts(im,X-w/2,top,w,h,c.charCodeAt(0)*31)}
   /* لمعة كرات الكريستال الزرقا */
   ctx.save();ctx.globalCompositeOperation='lighter';
   THRC_XY.forEach(([cx,cy],i)=>{const a=.28+.22*Math.sin(tn/700+i*1.7),r=w*.045,gx=X-w/2+cx*w,gy=top+cy*h,g=ctx.createRadialGradient(gx,gy,0,gx,gy,r);g.addColorStop(0,`rgba(120,200,255,${a})`);g.addColorStop(1,'rgba(60,140,255,0)');ctx.fillStyle=g;ctx.fillRect(gx-r,gy-r,2*r,2*r)});
@@ -1245,7 +1249,7 @@ function objects(L){
      if(ta>=1){labels.push(()=>plate(X,Y+(R.y+R.h)*f+14,nm,col,l,Math.min(1.05,sk/30)));hits.push({o,x:X,y:Y,r:sk*4});return}}
     const shOn=mine?(window.City&&City.shield&&City.shield()>0):o.sh;
     if(s>=CDET){const prv=mine&&TL()&&window.CloudSave&&CloudSave.isAdm&&CloudSave.isAdm()/* تجربة القلعة الكرتونية على قلعة المطوّر */,cv2=prv?'fr':mine?(civ&&civ.id)||'fr':o.civ,st=l>=26?4:l>=20?3:l>=10?2:1,skS0=!window.City||prv?null:mine?(City.skinSrc?City.skinSrc():null):(o.sk&&City.skinSrcOf?City.skinSrcOf(o.sk):null),skS=skS0,SRC=skS||`${TL()?"mkn_":"mk_"}${cv2}${st}${st===4?"b":""}.webp${TL()&&cv2==="fr"?"?v=3":""}`,im=img(SRC),w=sk*(3.4+Math.min(30,l||1)*.14)*(mine||skS?1.2:1)*(skS?1.4:st===4?(cv2==='vk'?1.26:1.4):1),h=ready(im)?w*im.naturalHeight/im.naturalWidth:w*.85;
-     if(ready(im)){ctx.save();ctx.globalAlpha=(1-ta)*(mine?ME_A:1);if(TL())castleShadow(X,Y+h*.2,w);if(!(window.flagCanvas&&flagCanvas(ctx,SRC,X-w/2,Y-h*.72,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);else FXON=1;if(skS&&mine&&City.skinFx){City.skinFx(ctx,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}else if(skS&&City.skinFxOf){City.skinFxOf(ctx,o.sk,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}ctx.restore()}
+     if(ready(im)){ctx.save();ctx.globalAlpha=(1-ta)*(mine?ME_A:1);if(TL())castleShadow(X,Y+h*.2,w);if(!(window.flagCanvas&&flagCanvas(ctx,SRC,X-w/2,Y-h*.72,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);else FXON=1;if(TL())baseTufts(im,X-w/2,Y-h*.72,w,h,o.x*7+o.y*13);if(skS&&mine&&City.skinFx){City.skinFx(ctx,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}else if(skS&&City.skinFxOf){City.skinFxOf(ctx,o.sk,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}ctx.restore()}
      {const B=o._bt,bn=o.burn&&o.burn>Date.now()?1:0,ba=B?Math.max(bn,.25+.75*(B.E0-B.E)/Math.max(1,B.E0)):bn;if(ba&&ready(im))burnFx(X,Y,w,h,ba,im)}
      if(shOn){const r=Math.max(w*.68,h*.84);shieldDome(X,Y+h*.2,r)}
      
