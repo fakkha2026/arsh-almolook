@@ -166,13 +166,13 @@ function draw(){
  need=false;hits=[];const s=cam.s;
  /* الأرض */
  /* الأداء: الأرض والضباب ما تنعاد إلا لو الكاميرا تحركت أو انكشفت منطقة */
- const g=img(TL()?'g_lt.webp?v=1':'ground3.webp'),tl={},gk=(TL()&&GTON===1?gtKey():'')+(TL()&&GTON===2?(ready(img('gb_04.webp?v=1'))?'b':'')+DKT.map(t=>ready(gbImg(t))?1:0).join('')+(s>=3.6?'n':'f')+realAt:'')+cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0)+(TL()?','+(palWar()?1:0):'');
+ const g=img(TL()?'g_lt.webp?v=1':'ground3.webp'),tl={},gk=(TL()&&GTON===1?gtKey():'')+(TL()&&GTON===2?(ready(img('gn_01.webp?v=1'))?'b':'')+DKT.map(t=>ready(gbImg(t))?1:0).join('')+(s>=3.6?'n':'f')+realAt:'')+cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0)+(TL()?','+(palWar()?1:0):'');
  if(gk!==GK||GM!==mask){GK=gk;GM=mask;
  const c=gctx;c.setTransform(gd,0,0,gd,0,0);c.fillStyle='#d9e6f2';c.fillRect(0,0,GW,GH);
  const x0=SX(0),y0=SY(0),x1=SX(MS),y1=SY(MS);
  c.save();c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.clip();
  const gtOn=TL()&&GTON===1;
- const gbOn=TL()&&GTON===2,gb=img('gb_04.webp?v=1');
+ const gbOn=TL()&&GTON===2,gb=img('gn_01.webp?v=1');
  if(gtOn){gtDraw(c,s);c.fillStyle='rgba(0,0,0,0)'}else if(gbOn){c.fillStyle=ready(gb)?gpat(gb,s*GBT,1024):'#4f6b34';c.fillRect(0,0,GW,GH);if(s>=3.6){const [xa,xb,ya,yb]=view(GBW);for(const p of GBP){if(p.x<xa||p.x>xb||p.y<ya||p.y>yb)continue;const im=gbImg(p.t);if(ready(im)&&gbFree(p)){const w=p.w*s,h=w*im.naturalHeight/im.naturalWidth;c.drawImage(im,SX(p.x)-w/2,SY(p.y)-h*.62,w,h)}}}c.fillStyle='rgba(0,0,0,0)'}else if(TL()){c.fillStyle=ready(g)?gpat(g,s*26,1024):'#8fbf5a'}else if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#c3c272';c.fillRect(0,0,GW,GH);
  if(gbOn&&s>=7&&0){const g2=img('g_lt.webp?v=1');if(ready(g2)){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(.55,(s-7)/20+.25);c.fillStyle=gpat(g2,s*26,1024);c.fillRect(0,0,GW,GH);c.restore()}c.fillStyle='rgba(0,0,0,0)'}
  if(TL()&&!gtOn&&!gbOn){heavySnow(c,s);c.save();c.globalCompositeOperation='multiply';c.fillStyle='#5b6fa8';c.fillRect(0,0,GW,GH);c.globalCompositeOperation='source-over';c.fillStyle='rgba(20,30,70,.18)';c.fillRect(0,0,GW,GH);c.restore()}else if(!TL())pcDraw(c,s);
