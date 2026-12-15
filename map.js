@@ -2,7 +2,9 @@
 {
 const $=id=>document.getElementById(id);
 const MS=1000,KID=1,REG=100,AF=(MS/600)*(MS/600)*.6,FSC=MS/300,CAF=6;/* ١٤ ديسمبر ليلاً: ٨٠٠←٢٠٠٠ (×٢٫٥) *//* ١٤ ديسمبر مساءً: ٣٦٠٠←٨٠٠ (×٢/٩) لسيرفر ٥٠٠–١٠٠٠ لاعب *//* ١٤ ديسمبر عصراً: ٢٤٠٠←٣٦٠٠ (×١٫٥) *//* ١٤ ديسمبر ظهراً: ١٢٠٠←٢٤٠٠ (كل مكان ×٢)، والمدن الوهمية بنفس عددها القديم (CAF) عشان تتباعد *//* ١٤ ديسمبر: الخريطة كبرت ٦٠٠←١٢٠٠ (كل مكان قديم ×٢+٣٨) */
-const DET=14,MID=3,CDET=5;               /* حدود الزوم: تفاصيل / أيقونات / بعيد */
+const DET=14,MID=3,CDET=5;
+/* ١٥ ديسمبر: ظهور القلاع بالتدريج — بين زوم CF0 و CF1 القلعة تطلع وتكبر شوي شوي، والأيقونة البعيدة تختفي بنفس الوقت */
+const CF0=3.4,CF1=5.6;let CFA=1;const cfA=s=>{const t=Math.min(1,Math.max(0,(s-CF0)/(CF1-CF0)));return t*t*(3-2*t)};               /* حدود الزوم: تفاصيل / أيقونات / بعيد */
 let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hits=[],P=null,mmCv,mmBg;
 let filt={ally:true,exp:false,res:true,mark:false,bar:true,elite:true},fpOpen=true;
 const TL=()=>document.documentElement.classList.contains('tall');
@@ -1283,15 +1285,15 @@ function objects(L){
      ctx.save();ctx.globalAlpha=ta;dr(R.b,R.x,R.y,R.w,R.h);for(const o of SNAP.blds)dr(o.src,o.x-o.w/2,o.y-o.h,o.w,o.h);dr(R.f,R.fx!=null?R.fx:R.x,R.fy!=null?R.fy:R.y,R.fw||R.w,R.fh||R.h);ctx.restore();
      if(ta>=1){labels.push(()=>plate(X,Y+(R.y+R.h)*f+14,nm,col,l,Math.min(1.05,sk/30)));hits.push({o,x:X,y:Y,r:sk*4});return}}
     const shOn=mine?(window.City&&City.shield&&City.shield()>0):o.sh;
-    if(s>=CDET){const prv=mine&&TL()&&window.CloudSave&&CloudSave.isAdm&&CloudSave.isAdm()/* تجربة القلعة الكرتونية على قلعة المطوّر */,cv2=prv?'fr':mine?(civ&&civ.id)||'fr':o.civ,st=l>=26?4:l>=20?3:l>=10?2:1,skS0=!window.City||prv?null:mine?(City.skinSrc?City.skinSrc():null):(o.sk&&City.skinSrcOf?City.skinSrcOf(o.sk):null),skS=skS0,SRC=skS||`${TL()?"mkn_":"mk_"}${cv2}${st}${st===4?"b":""}.webp${TL()&&cv2==="fr"?"?v=3":""}`,im=img(SRC),w=CSZ()*sk*(3.4+Math.min(30,l||1)*.14)*(mine||skS?1.2:1)*(skS?1.4:st===4?(cv2==='vk'?1.26:1.4):1),h=ready(im)?w*im.naturalHeight/im.naturalWidth:w*.85;
-     if(ready(im)){ctx.save();ctx.globalAlpha=(1-ta)*(mine?ME_A:1);if(TL()){groundBase(X,Y+h*.08,w*1.8,st<=1?1:st<=3?2:3);castleShadow(X,Y+h*.2,w)}if(!(window.flagCanvas&&flagCanvas(ctx,SRC,X-w/2,Y-h*.72,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);else FXON=1;if(skS&&mine&&City.skinFx){City.skinFx(ctx,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}else if(skS&&City.skinFxOf){City.skinFxOf(ctx,o.sk,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}ctx.restore()}
+    const fa=cfA(s);CFA=fa;if(fa>0){const prv=mine&&TL()&&window.CloudSave&&CloudSave.isAdm&&CloudSave.isAdm()/* تجربة القلعة الكرتونية على قلعة المطوّر */,cv2=prv?'fr':mine?(civ&&civ.id)||'fr':o.civ,st=l>=26?4:l>=20?3:l>=10?2:1,skS0=!window.City||prv?null:mine?(City.skinSrc?City.skinSrc():null):(o.sk&&City.skinSrcOf?City.skinSrcOf(o.sk):null),skS=skS0,SRC=skS||`${TL()?"mkn_":"mk_"}${cv2}${st}${st===4?"b":""}.webp${TL()&&cv2==="fr"?"?v=3":""}`,im=img(SRC),w=(.8+.2*fa)*CSZ()*sk*(3.4+Math.min(30,l||1)*.14)*(mine||skS?1.2:1)*(skS?1.4:st===4?(cv2==='vk'?1.26:1.4):1),h=ready(im)?w*im.naturalHeight/im.naturalWidth:w*.85;
+     if(ready(im)){ctx.save();ctx.globalAlpha=fa*(1-ta)*(mine?ME_A:1);if(TL()){groundBase(X,Y+h*.08,w*1.8,st<=1?1:st<=3?2:3);castleShadow(X,Y+h*.2,w)}if(!(window.flagCanvas&&flagCanvas(ctx,SRC,X-w/2,Y-h*.72,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);else FXON=1;if(skS&&mine&&City.skinFx){City.skinFx(ctx,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}else if(skS&&City.skinFxOf){City.skinFxOf(ctx,o.sk,X-w/2,Y-h*.72,w,h,performance.now()/1000);FXON=1}ctx.restore()}
      {const B=o._bt,bn=o.burn&&o.burn>Date.now()?1:0,ba=B?Math.max(bn,.25+.75*(B.E0-B.E)/Math.max(1,B.E0)):bn;if(ba&&ready(im))burnFx(X,Y,w,h,ba,im)}
      if(shOn){const r=Math.max(w*.68,h*.84);shieldDome(X,Y+h*.2,r)}
      
-     labels.push(()=>{plate(X,Y+h*.24,nm,col,l,Math.min(1.05,sk/30));if(mine&&shOn)shTag(X,Y+h*.24+Math.min(1.05,sk/30)*30)});hits.push({o,x:X,y:Y-h*.3,r:w*.5})}
-    else{const z=Math.min(1.25,.55+s/22)*Math.min(1.3,k);rook(X,Y,mine?'#28c25a':'#c9ccd6',z);if(shOn)shieldDome(X,Y+4*z,30*z);
-     if(mine)labels.push(()=>pin(X,Y-38*z,Math.min(1.1,.6+s/24)));
-     if(s>=8.5||mine)labels.push(()=>{plate(X,Y+12,nm,col,l,.8);if(mine&&shOn)shTag(X,Y+36)});hits.push({o,x:X,y:Y-12,r:22})}
+     if(fa>=.5){labels.push(()=>{plate(X,Y+h*.24,nm,col,l,Math.min(1.05,sk/30));if(mine&&shOn)shTag(X,Y+h*.24+Math.min(1.05,sk/30)*30)});hits.push({o,x:X,y:Y-h*.3,r:w*.5})}}
+    CFA=1;if(fa<1){const z=Math.min(1.25,.55+s/22)*Math.min(1.3,k),ia=1-fa;ctx.save();ctx.globalAlpha=ia;rook(X,Y,mine?'#28c25a':'#c9ccd6',z);ctx.restore();CFA=ia;if(shOn)shieldDome(X,Y+4*z,30*z);CFA=1;
+     if(fa<.5){if(mine)labels.push(()=>pin(X,Y-38*z,Math.min(1.1,.6+s/24)));
+     if(s>=8.5||mine)labels.push(()=>{plate(X,Y+12,nm,col,l,.8);if(mine&&shOn)shTag(X,Y+36)});hits.push({o,x:X,y:Y-12,r:22})}}
    }else if(o.k==='bar'){
     if(det){if(o.dead&&Date.now()<o.dead)return;if(o.m){const fight=MARCHES.some(M=>M.tg===o&&M.ph==='fight'),hh=sk*(2.3+o.m*.45),tt=performance.now()/1000;frameN(DMS[o.m],fight?1:0,Math.floor(tt*(fight?11:7)+((o.x*7+o.y)%8)),X,Y,hh,false,dmLock(o)?.55:1);labels.push(()=>badge(X,Y+sk*.6,o.lv));hits.push({o,x:X,y:Y-hh*.45,r:hh*.5})}else if(o.f){const st=fortSt(o),im=img(TL()?`bfn${st}.webp`:`bf${st}.webp`),FS=[[597,477],[700,662],[700,625]][st-1],w=sk*(3.6+st*.9),h=w*FS[1]/FS[0];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);barbGroup(o,X,Y+h*.3,sk,k);labels.push(()=>badge(X,Y+h*.42,o.lv));hits.push({o,x:X,y:Y-h*.2,r:w*.45})}else{barbGroup(o,X,Y,sk,k);labels.push(()=>badge(X,Y+sk*.6,o.lv));hits.push({o,x:X,y:Y-sk*.8,r:sk*1.6})}}
     else{if(o.dead&&Date.now()<o.dead)return;const zz=TL()?Math.min(1.1,.42+s/20):Math.min(1.1,.55+s/24);if(TL()&&o.m){ctx.save();ctx.fillStyle='rgba(130,50,210,.92)';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-14*zz,15*zz,0,7);ctx.fill();ctx.stroke();ctx.restore()}else if(TL()&&o.f){ctx.save();ctx.fillStyle='rgba(225,40,40,.9)';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-14*zz,15*zz,0,7);ctx.fill();ctx.stroke();ctx.restore()}axe(X,Y,zz);labels.push(()=>badge(X,Y+12*zz,o.lv,TL()?Math.max(.55,zz*.85):.85,TL()&&o.f));hits.push({o,x:X,y:Y-6,r:18})}
@@ -1316,7 +1318,7 @@ function badge(x,y,n,k=.85,red){ctx.save();const w=26*k,h=17*k;ctx.fillStyle=red
 /* فقاعة الحماية */
 function shTag(X,Y){const ms=City.shield(),t=Math.floor(ms/1000),d=Math.floor(t/86400),hh=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),tx='🛡️ '+`${d*24+hh}:${String(m).padStart(2,'0')}`;ctx.save();ctx.font='800 12px Cairo';const w=ctx.measureText(tx).width+16;ctx.fillStyle='rgba(20,70,140,.85)';ctx.beginPath();ctx.roundRect(X-w/2,Y-10,w,20,10);ctx.fill();ctx.fillStyle='#bfe6ff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tx,X,Y+1);ctx.restore()}
 function shieldDome(X,Y,r){/* درع السلام من تصميمه */const im=img('fx_shield.webp');if(!ready(im))return;const t=performance.now()/1000,w=r*2.08,h=w*531/700,ry=r*CT*.62;
- ctx.save();ctx.globalAlpha=.42+.08*Math.sin(t*2.2);ctx.drawImage(im,X-w/2,Y+ry*.95-h*522/531,w,h);ctx.restore()}
+ ctx.save();ctx.globalAlpha=(.42+.08*Math.sin(t*2.2))*CFA;ctx.drawImage(im,X-w/2,Y+ry*.95-h*522/531,w,h);ctx.restore()}
 function rook(x,y,c,k){const im=img(c==='#28c25a'?'rook_g.webp':'rook.webp');if(ready(im)){const h=40*k,w=h*240/380;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+2,y,w*.55,w*.18,0,0,7);ctx.fill();ctx.drawImage(im,x-w/2,y-h,w,h);return}ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(2,2,15,5,0,0,7);ctx.fill();
  ctx.fillStyle=c;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(13,0);ctx.lineTo(10,-6);ctx.lineTo(8,-24);ctx.lineTo(11,-27);ctx.lineTo(11,-36);ctx.lineTo(6,-36);ctx.lineTo(6,-32);ctx.lineTo(2,-32);ctx.lineTo(2,-37);ctx.lineTo(-2,-37);ctx.lineTo(-2,-32);ctx.lineTo(-6,-32);ctx.lineTo(-6,-36);ctx.lineTo(-11,-36);ctx.lineTo(-11,-27);ctx.lineTo(-8,-24);ctx.lineTo(-10,-6);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-7,-24,4,18);ctx.restore()}
