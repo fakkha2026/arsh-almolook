@@ -298,10 +298,7 @@ const GTON=2,GBT=16,GBW=16,DKT=[],
   const C=50,near=(x,y,R)=>{const out=[],a0=Math.floor((x-R)/C),a1=Math.floor((x+R)/C),b0=Math.floor((y-R)/C),b1=Math.floor((y+R)/C);for(let i=a0;i<=a1;i++)for(let j=b0;j<=b1;j++){const L=GBG.get(gbKey(i,j));if(L)for(const p of L)out.push(p)}return out};
   const K=MS/1000,bad=(x,y,w)=>x<w||y<w||x>MS-w||y>MS-w||Math.hypot(x-PALX,y-PALY)<150*K||THRC.some(c=>Math.hypot(x-ZONE[c][0],y-ZONE[c][1])<70*K);
   const add=(x,y,t,w,gap)=>{if(bad(x,y,w))return 0;if(near(x,y,w+16).some(p=>Math.hypot(p.x-x,p.y-y)<(p.w+w)*gap))return 0;const P={x,y,t,w,b:1,f:r()<.5};o.push(P);const kk=gbKey(Math.floor(x/C),Math.floor(y/C));(GBG.get(kk)||GBG.set(kk,[]).get(kk)).push(P);return 1};
-  const forest=(cx,cy,n,R,kind)=>{for(let a=0;a<n*14&&n>0;a++){const d=Math.abs(gs())*R*.55,an=r()*6.283,x=cx+Math.cos(an)*d,y=cy+Math.sin(an)*d*.85;
-   if(kind==='pn'){const i=Math.floor(r()*6),t='pn'+(i+1);n-=add(x,y,t,[2.6,3,4.4,5,6.2,6.4][i]*(.9+r()*.2),.34)}else{const t='cl'+(1+Math.floor(r()*4));n-=add(x,y,t,10+r()*4,.32)}}};
-  for(const [cx,cy] of [[110,110],[230,90],[90,230],[170,300],[80,420],[150,520]])forest((cx+gs()*15)*K,(cy+gs()*15)*K,20+Math.floor(r()*16),55*K,'pn');
-  /* ١٥ ديسمبر ١٨:٣٠: تصاميمه الجديدة — بتولا بأعلى اليمين وأسفل اليسار، جروف متفرقة، زهور وصخور وشجيرات متفرقة؛ وتحت كل قطعة قاعدة أرض */
+  /* ١٥ ديسمبر: الصنوبر القديم انحذف */
   const forestB=(cx,cy,n,R)=>{for(let a=0;a<n*14&&n>0;a++){const d=Math.abs(gs())*R*.55,an=r()*6.283,x=cx+Math.cos(an)*d,y=cy+Math.sin(an)*d*.85,i=Math.floor(r()*3);n-=add(x,y,'bi'+(i+1),[5.5,8,8.5][i]*(.9+r()*.2),.36)}};
   for(const [cx,cy] of [[800,90],[900,180],[700,200],[860,280],[120,860],[260,900],[380,820]])forestB(cx*K,cy*K,8+Math.floor(r()*6),45*K);
   for(let a=0,k=0;a<600&&k<14;a++){const i=Math.floor(r()*4);k+=add(40+r()*(MS-80),40+r()*(MS-80),'cf'+(i+1),[34,36,26,30][i]*(.9+r()*.2),.75)}
