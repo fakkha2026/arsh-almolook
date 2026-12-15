@@ -1263,7 +1263,7 @@ function objects(L){
    if(o.k==='me'||o.k==='city'){
     const mine=o.k==='me',atg=mine?(window.City&&City.aTag?City.aTag():''):(o.al||''),nm=(palKing(mine?(window.CloudSave&&CloudSave.uid&&CloudSave.uid()):o.uid)?'👑 ملك · ':'')+(atg?'['+String(atg).slice(0,4)+'] ':'')+(mine?P.name:o.nm),myTg=window.City&&City.aTag?City.aTag():'',col=mine||(atg&&atg===myTg)?'#5cc8ff':atg?'#ff6b6b':'#fff',l=mine?lv:o.lv;
     /* مدينتك: من بعيد قلعة، وإذا قرّبت تتحول لسورك وقاعتك ومبانيك */
-    const ta=TL()&&mine&&SNAP?Math.max(0,Math.min(1,(s-26)/10)):0;
+    const ta=0;/* ١٥ ديسمبر: ميزة تحول القلعة لمدينة مصغّرة انحذفت */
     if(ta>0){const f=sk*9/SNAP.W,R=SNAP.ring,dr=(src,x,y,w,h)=>{const im=img(src);if(ready(im))ctx.drawImage(im,X+x*f,Y+y*f,w*f,h*f)};
      ctx.save();ctx.globalAlpha=ta;dr(R.b,R.x,R.y,R.w,R.h);for(const o of SNAP.blds)dr(o.src,o.x-o.w/2,o.y-o.h,o.w,o.h);dr(R.f,R.fx!=null?R.fx:R.x,R.fy!=null?R.fy:R.y,R.fw||R.w,R.fh||R.h);ctx.restore();
      if(ta>=1){labels.push(()=>plate(X,Y+(R.y+R.h)*f+14,nm,col,l,Math.min(1.05,sk/30)));hits.push({o,x:X,y:Y,r:sk*4});return}}
