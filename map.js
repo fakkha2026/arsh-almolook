@@ -284,7 +284,7 @@ const CTR={};function ctrOf(im){const k=im.src;if(CTR[k])return CTR[k];try{const
 function baseTufts(im,x0,y0,w,h,seed){const C=ctrOf(im);if(!C.length)return;const T=[img('nt_tf1.webp?v=1'),img('nt_tf2.webp?v=1'),img('nt_tf3.webp?v=1')];let q=(Math.abs(seed|0)%2147483646)+1;const r=()=>(q=(q*16807)%2147483647)/2147483647,N=C.length;
  for(let i=1;i<N-1;i++){if(C[i]<0||r()<.3)continue;const k=r(),t=T[k<.84?0:k<.92?1:2];if(!ready(t))continue;const sw=w*(k<.84?.08+r()*.06:.05+r()*.03),sh=sw*t.naturalHeight/t.naturalWidth,X=x0+w*(i+.5)/N+(r()-.5)*w*.02,Y=y0+h*C[i]+sh*.12;ctx.drawImage(t,X-sw/2,Y-sh,sw,sh)}}
 /* قاعدة أرض (تصميمه) تحت القلاع والقصر والعروش عشان أطرافها تركب على الأرض */
-function groundBase(X,cy,bw,n){const im=img('nt_b'+n+'.webp?v=2');if(!ready(im))return;const bh=bw*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,X-bw/2,cy-bh/2,bw,bh)}
+function groundBase(X,cy,bw,n){const im=img('nt_b'+n+'.webp?v=3');if(!ready(im))return;const bh=bw*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,X-bw/2,cy-bh/2,bw,bh)}
 function castleShadow(x,y,w){ctx.save();ctx.translate(x,y);ctx.scale(1,.42);const r=w*.56,g=ctx.createRadialGradient(0,0,r*.15,0,0,r);g.addColorStop(0,'rgba(8,6,18,.62)');g.addColorStop(.6,'rgba(8,6,18,.32)');g.addColorStop(1,'rgba(8,6,18,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.restore()}
 const GTON=2,GBT=16,GBW=16,DKT=[],
  /* عالم مفتوح: ٢٨ قطعة طبيعة موزعة حسب مناطق (غابات، صخور، مويات، مزارع) بضجيج ناعم عشان ما يبين التكرار */
