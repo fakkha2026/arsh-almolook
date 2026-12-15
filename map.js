@@ -57,7 +57,7 @@ const TP_PRICE={adv:1500,rnd:500};
 let TPFX=null,ME_A=1;
 /* النقل المتقدم: دايرة تسحبها بيدك، خضرا = متاح، حمرا = مو متاح */
 const snap=v=>Math.floor(v/10)*10+5;
-function tpOk(x,y){if(x<10||y<10||x>MS-10||y>MS-10)return false;if(TL()&&!palWar()?Math.hypot(x-PALX,y-PALY)<DOMER+6:nearPal(x,y,40))return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(lmHit(x,y,3))return false;if(mtHit(x,y,4))return false;
+function tpOk(x,y){if(x<10||y<10||x>MS-10||y>MS-10)return false;if(TL()&&!palWar()?Math.hypot(x-PALX,y-PALY)<DOMER+6:nearPal(x,y,40))return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(lmHit(x,y,TL()?CSZ()*6.5:3))return false;if(mtHit(x,y,4))return false;
  if(WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<6.5))return false;if(WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3.5))return false;if(WD.res.some(c=>Math.hypot(x-c.x,y-c.y)<3.5))return false;
  return explored(x,y)>=.4}
 function tpSet(x,y){TPG={x:snap(Math.max(5,Math.min(MS-5,x))),y:snap(Math.max(5,Math.min(MS-5,y)))};TPG.ok=tpOk(TPG.x,TPG.y);tpBar();need=true}
@@ -71,7 +71,7 @@ async function srv(path,body){const u=window.firebase&&firebase.auth&&firebase.a
 function setHome(x,y){if(!P||(P.home[0]===x&&P.home[1]===y))return false;P.home=[x,y];P.exp=P.exp||[];P.exp.push([x-30,y-22,x+30,y+18]);saveMap();return true}
 async function realSync(force){if(!P)P=loadMap();if(realBusy||!P)return false;if(!force&&Date.now()-realAt<60e3&&homeOk)return false;realBusy=true;let changed=false;
  try{const me=window.CloudSave&&CloudSave.uid&&CloudSave.uid();if(!me)return false;
-  if(!homeOk){const j=await srv('/home',{x:P.home[0],y:P.home[1]});INV={tpA:j.tpA|0,tpR:j.tpR|0};if(setHome(j.x,j.y))changed=true;homeOk=true}
+  if(!homeOk){const j=await srv('/home',{x:P.home[0],y:P.home[1]});INV={tpA:j.tpA|0,tpR:j.tpR|0};if(setHome(j.x,j.y))changed=true;if(j.moved&&window.G&&G.toast)G.toast('📍 انتقلت مدينتك لأقرب مكان فاضي (كان فيه شجر أو صخور)');homeOk=true}
   const q=await firebase.firestore().collection('pub').where('x','>',0).limit(400).get(),now=Date.now();
   const L=[];q.forEach(d=>{const p=d.data();if(d.id===me||!(p.x>0&&p.y>0))return;L.push({uid:d.id,x:p.x,y:p.y,nm:String(p.nm||'حاكم').slice(0,20),civ:G.CIVS.some(c=>c.id===p.civ)?p.civ:'ar',lv:Math.max(1,Math.min(25,p.th|0||1)),pw:p.pw|0,sh:(p.sh|0)>now,al:p.al||'',an:p.an||'',aid:p.aid||'',vip:p.vip|0,sk:typeof p.sk==='string'?p.sk.slice(0,20):''})});
   L.sort((a,b)=>a.uid<b.uid?-1:1);const k=L.map(p=>p.uid+p.x+'_'+p.y+(p.sh?1:0)+p.aid+p.sk).join('|');if(k!==realKey){realKey=k;REAL=L;changed=true}realAt=now}
@@ -84,7 +84,7 @@ function build(){
  const r=rng(4231),cities=[],bars=[],res=[],B=new Map();
  const key=(x,y)=>((x/20)|0)+','+((y/20)|0);
  const put=o=>{const k=key(o.x,o.y);if(!B.has(k))B.set(k,[]);B.get(k).push(o)};
- const free=(x,y,d)=>{if(x<4||y<4||x>MS-4||y>MS-4)return false;if(nearPal(x,y,PHW+d+4)||Math.hypot(x-PALX,y-PALY)<DOMER+d+4||lmHit(x,y,Math.max(d*.5+1,CSZ()*4.5)))return false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.hypot(o.x-x,o.y-y)<d)return false}
+ const free=(x,y,d)=>{if(x<4||y<4||x>MS-4||y>MS-4)return false;if(nearPal(x,y,PHW+d+4)||Math.hypot(x-PALX,y-PALY)<DOMER+d+4||lmHit(x,y,Math.max(d*.5+1,CSZ()*6.5)))return false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.hypot(o.x-x,o.y-y)<d)return false}
   if(Math.abs(x%REG)<3||Math.abs(x%REG)>REG-3||Math.abs(y%REG)<3||Math.abs(y%REG)>REG-3)return false;if(mtHit(x,y,d*.5+1.5))return false;return true};
  const H=P.home;const me={k:'me',x:H[0],y:H[1]};put(me);
  const reals=[];for(const p of REAL){if(Math.hypot(p.x-H[0],p.y-H[1])<4)continue;const o={k:'city',real:1,uid:p.uid,x:p.x,y:p.y,lv:p.lv,civ:p.civ,nm:p.nm,sh:p.sh,pw:p.pw,al:p.al,an:p.an,aid:p.aid,sk:p.sk};cities.push(o);put(o);reals.push(o)}

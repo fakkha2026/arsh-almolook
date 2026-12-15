@@ -92,8 +92,8 @@ const wDel = (path, pre) => Object.assign({ delete: docName(path) }, pre ? { cur
 const cellOf = (x, y) => [Math.floor(x / CELL), Math.floor(y / CELL)];
 const ckey = (cx, cy) => cx + '_' + cy;
 const ctr = c => c * CELL + CELL / 2;
-/* ١٥ ديسمبر: عوائق الخريطة الجديدة (شجر/جبال/ماء) ١٠٠×١٠٠ خانة — ما ينحط عليها لاعب */
-const SMK = (() => { const b = atob('///////////////////////////////////////////////////////////////////////////////////////+ft/8h8D5/////8H/wMD/gAADAAD///wD+AAD8AAGA4AP///AAAAAHxgAMHgeP///gAAAAfEAIAYB4//4+AAAAj4AdwAEj+//nwAADP7ABwgI/P5/+HAAAP/AAHDA8O/j/4/AABf/4AcYAAb+f/n4AAH//gB7gA9Bw/+eAAAP//ADIAD2AB/w4AAAf/8AAAHGfwH/DwAAB//APAAeA/g/+DgAAM/4AYABxAG7/4HgAABwAAB4A+Ab//BuAAAEAAAHgBgBkf+P4AAAAAAAMAAAnD/4fgAAAAAAAAAAHEP/g+AAAAAAAAIAAcUf+D4AAAAAAABgAAC5/4/AAAAAAAADAAgPn/n4AAAAAAAAAAPC4/+PcAAAAAAAAAA8dP/89wAAAAAAAAABhw//zwAAAAAAAAAAAAD//PwAAAAAOAQAAAAH/8/AAAAAB8DAAAAAf/v4AADgAO4MAAAAY/8/AAAOAA4wAAAADh/z4AAB4AB4AAAAABH/fgAAHCAAAAAAAAEf8eAAAAcAAAAAAAAx/x/AAADwAAAAAAAOH/P4AAAOAAAAwAAAIf8/wAAAwAAADAAAAA/3/4AAAAAAAAAAAoD/v/0EAAAAAAAAADgP+f/492EAAAAAAABY/+A/3v84AAAABgAPH/4B+f//gAAAAEAAI//gH///8AAAAAABgD/+A//4P4AAAAAAHHH/8D3/A/gAAAAAAAYf/7ANwD+AAAAAAADh//+AGAD4AAAAAAAP///5AAA/gAAAAAAA////kAAH4AAAAAAAAP///wAAXgAAAAAAAA///8AABeAAAAAAAAB///gABw+AAAAAAAAH/BgAAAH8AAAAAAAAf/AAYAAf4AAAAAAAD/+ABwAf/gAAAAAAAP/8APAB/+AAAQAAAAf/8E4AP/wAADAAAAD//0AABn/4AAMAAABf//gAAA//gAAAAAAHv//AAAD//ACAAAAAff/8AAAf/8AYAAAAH//+wAAF//wAAAAAAFv/7jgAf/8AAACAAAD//+OAAD/wAAHwAAAP//9wAAf+AAAfAAAA///iAAAAAAAB8AAAB//4AAAAAAAIAAAAAP//gQAAAAAADgAAAA//xWAAAAAAAGAAAAB//gQAAAAAAAIAAAAH//jAAAAAAAAgAAAJ//+OAAAAAAAAAAAB////wAAAAAAAAAAAH///yAAAAAAAAAAAAf//wAAAAAAAAAAAAB///AAAAAAAAAIAAAF//8AAAAABgABgAAA3//zAAAAAEgA+ACADD//OAAAAAfwP4AcAAH/8wAAAAf/h//AAAB//wAAAAf/+P/+AAAH//ABgAP//4//4AAAP/8AOAB///h//AAAA//z84AH//8DqIAAAB//f/AAP/YAAAAAAAH/9/wAAeQwAAAAAAJ////AAAADAAAYAAB////8AAAAAAADgAAP////gAAAAAAAAAABf///+AAAYAAAAEAQP////4B4xgDGAAfjAf////A/yAB/4AR/IAf///AH/+IP/wAH+v8P//+///9///zf///+f//////////////////////////////////////////////////8='), a = new Uint8Array(10000); for (let i = 0; i < 10000; i++) a[i] = (b.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return a; })();
+/* ١٥ ديسمبر: عوائق الخريطة الجديدة (شجر/جبال/ماء) ١٠٠×١٠٠ خانة — ما ينحط عليها لاعب. بعد تكبير القلاع ×٣: الخانة مسدودة لو فيه عائق على بعد أقل من ٢٠ من نصها (عشان القلعة كاملة تكون على عشب) */
+const SMK = (() => { const b = atob('/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////34//+ff/////////+HB//5///5/////4/gN///v/9///////gAB///8//v//////+AAP//4H/8///////4AA///gf/z///////gAH//+B/+P//////+AAf//4H/4P//////4AB///x//j///3///AAD///P/8f///////AAP//4/3x///////8AA///D//n/////9/4AD//4H7+f/n///3/gAHf/AOP4/+////f+AAB8AAA/w/j///9/4AADgAAD/g8f///3/gAAAAAAB+AB/////+AAAAAAAH4A//////4AAAAAAAfgH//////gAAAAAAA+A//////+AAAAAAAB4D//////4AAAAA4AAAH//////gAAAAH4eAAf/////8AAeAB/58AAAf////wAB8AH/vwAAAf///+AAP4A///AAAB////4AB/gD//4AAAH////AAH/4P/zAAAAf///4AAf/wf+AAAAA////4AA//APAHgAAP////wAA/8AAA+AAA/////gAA/gAAD4AAH/////gAD+AAAPgAA//////n7/wAAA+AAD/////////wAABwPAP/////////AAAAB8Af////////+AAAAHwH/////////4AAAAfA////4/////gAAAB8H/////////+AAAADgf/////////4AAAAAB////////P/gAAAAAD///////4/+AAAAAAA/////z8H/4AAAAAAD/////Dwf/AAAAAAAP////8AH/4AAAAAAA/////wA//4AAAAAAAP///8AH//wAAAAAAAf////gf//gAAAAAAB/////A//+AAAAAAAP//4/8B//4AAeAAAA///n/wP//gAD8AAAP/////A///AAPwAAB/////4D//+Ac/AAAH/////AP//8D78AAA////wAAf//wPj4AAH////PAD///A+P8AAf///98Af//8D8/4AA/////4B///gP7/gAB/////gH//+AP/8AAD////+AP//wB9/wAAD////wAD/+APv/AAAP////AAP/gA//4AAA////8AAAAAD//gAAD////wAAAAAA/+AAAP///+AAAAAAB+wAAP////4AAAAAAD4AAA/////gAAAAAAHgAAH////+AAAAAAAMAAAf////wAAAAAAAAAAB////+AAAAPAAPgAAH///+AAAAB8AH+AYAf///8AAAAH/h/4DwD////wAAAA//H/+fgP////AAAD/////9/A////8AAA//////74AH///h8AH//////nAAf///34A//////+AAB/////gH//////4AAD////+Af///f//AAAP////4B///8//4AAP/////AD//+A/fAAB/////wAD//gAB8AAP/////AAPg+AAHwAB/////8HnvB8cAf/fP/////j//+H/4D//8/////+f//4//gf///////////////t/////////////////////////////////////////////////////////////////////////////////////////8='), a = new Uint8Array(10000); for (let i = 0; i < 10000; i++) a[i] = (b.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return a; })();
 const okCell = (cx, cy) => cx >= 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1 && !SMK[cy * 100 + cx] && Math.hypot(ctr(cx) - MS / 2, ctr(cy) - MS / 2) > 40; /* حول قلعة الظلام محجوز */
 const inZone = (cx, cy) => ctr(cx) >= ZONE.x0 && ctr(cx) <= ZONE.x1 && ctr(cy) >= ZONE.y0 && ctr(cy) <= ZONE.y1;
 
@@ -175,7 +175,14 @@ async function apiHome(env, uid, b) {
   const out = { tpA: d.tpA | 0, tpR: d.tpR | 0 };
   /* لو عنده مكان محجوز من قبل يرجع له نفسه */
   const h = await myCell(env, uid);
-  if (h) return { x: h.x, y: h.y, ...out };
+  if (h) {
+    /* ١٥ ديسمبر: لو مكانه صار على شجر/صخر/ماء (بعد تكبير القلاع) ينتقل تلقائي لأقرب خانة فاضية */
+    const [hx, hy] = cellOf(h.x, h.y);
+    if (okCell(hx, hy)) return { x: h.x, y: h.y, ...out };
+    const mv = await place(env, uid, [hx, hy], h.k, null);
+    if (mv) return { x: mv.x, y: mv.y, moved: 1, ...out };
+    return { x: h.x, y: h.y, ...out };
+  }
   /* أول مرة: نحاول نعطيه نفس مكانه اللي بجواله أو أقرب مكان فاضي */
   const W = await getDoc(env, 'config/world', true).catch(() => null);
   if (W && (W.n | 0) >= PMAX) throw new Error('full');
