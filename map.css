@@ -307,3 +307,7 @@ html.tall #map .mres span{flex:1 1 0;min-width:0;justify-content:center;text-ali
 .rkw-rc input[type=range]{height:20px;border:0;border-radius:0;background:url(ui_sl_fill.webp?v=1) left center/var(--p) 100% no-repeat,url(ui_sl_track.webp?v=1) center/100% 100% no-repeat}
 .rkw-rc input[type=range]::-webkit-slider-thumb{width:24px;height:30px;border:0;border-radius:0;background:url(ui_sl_thumb.webp?v=1) center/contain no-repeat}
 .rkw-rc input[type=range]::-moz-range-thumb{width:24px;height:30px;border:0;border-radius:0;background:url(ui_sl_thumb.webp?v=1) center/contain no-repeat}
+.rkc-pic{position:relative;border:0;box-shadow:none;background:none;overflow:visible}
+.rkc-pic::before{content:'';position:absolute;inset:13%;border-radius:50%;background:radial-gradient(#fff6d6,#e8c574)}
+.rkc-pic::after{content:'';position:absolute;inset:0;background:url(ui_ring.webp?v=1) center/100% 100% no-repeat;pointer-events:none}
+.rkc-pic img{position:relative;width:70%;height:70%}
