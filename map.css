@@ -362,3 +362,6 @@ html.tall #map .mres span{flex:1 1 0;min-width:0;justify-content:center;text-ali
 .rks-i.on em{color:#ffd84a}
 .rks-l{direction:ltr}
 .rks-v{display:flex;align-items:center;justify-content:center;line-height:1}
+/* الليل على الخريطة */
+#mnight{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,#5d6fb0 0%,#3b4a86 60%,#26305e 100%);mix-blend-mode:multiply;transition:opacity 2s}
+#mnight{background:radial-gradient(ellipse at 50% 45%,rgb(120,145,215) 0%,rgb(90,110,175) 60%,rgb(65,85,140) 100%)}

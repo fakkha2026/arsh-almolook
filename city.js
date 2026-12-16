@@ -204,9 +204,13 @@ function groundTex(){
 }
 /* ١٤ ديسمبر: المدينة بالطول (المطوّر) بنفس شكل الخريطة الليلية — أرض عشب بثلج خفيف + إضاءة ليل كحلية + أشجار وشجيرات ثلجية */
 const CTL=()=>document.documentElement.classList.contains('tall');
+/* ١٦ ديسمبر: الليل والنهار مع وقت جوال اللاعب — ليل كامل ٦:٣٠ المغرب←٤:٣٠ الفجر، غروب ٥:٣٠←٦:٣٠ وشروق ٤:٣٠←٥:٣٠ (للتجربة: ?night=1 أو ?night=0) */
+window.NIGHTK=()=>{const q=new URLSearchParams(location.search).get('night');if(q==='1')return 1;if(q==='0')return 0;const d=new Date(),h=d.getHours()+d.getMinutes()/60;if(h>=18.5||h<4.5)return 1;if(h>=17.5)return h-17.5;if(h<5.5)return 5.5-h;return 0};
+const CNT=()=>CTL()&&NIGHTK()>=.5;
+let CNT0=null;setInterval(()=>{const n=CNT();if(CNT0!==null&&n!==CNT0&&CTL()){NGC=null;try{render()}catch(e){}}CNT0=n},60000);
 /* نسخ الليل من تصاميمه (n_ قبل اسم الصورة) */
-const NSRC=src=>CTL()?'n_'+src.replace(/\?v=\d+/,''):src;
-const STR={0:['n_sn_t1.webp',314/520,1.3,.92],1:['n_sn_t2.webp',330/520,1.15,.92],2:['n_sn_t3.webp',323/520,1,.92],7:['n_sn_b1.webp',301/287,.5,.92],8:['n_sn_b2.webp',325/273,.48,.92],9:['n_sn_r3.webp',223/153,.4,.92]};
+const NSRC=src=>CNT()?'n_'+src.replace(/\?v=\d+/,''):src;
+const STR={0:['sn_t1.webp',314/520,1.3,.92],1:['sn_t2.webp',330/520,1.15,.92],2:['sn_t3.webp',323/520,1,.92],7:['sn_b1.webp',301/287,.5,.92],8:['sn_b2.webp',325/273,.48,.92],9:['sn_r3.webp',223/153,.4,.92]};
 /* أرض الليل مثل الخريطة: ثلج خفيف كبير + بقع ثلج كثيف متفرقة تندمج بنعومة */
 /* ١٤ ديسمبر: الأرض الليلية ترسم مرة وحدة على كانفس بربع الدقة (أخف بواجد من SVG مع قناع) */
 let NGC=null;
@@ -230,11 +234,11 @@ function nightGround(){const T=3000;let seed=21;const r=()=>(seed=(seed*16807)%2
  <mask id="hvm" maskUnits="userSpaceOnUse" x="0" y="0" width="${WW}" height="${WH}">${bl}</mask></defs>
  <rect width="${WW}" height="${WH}" fill="#334f50"/><rect width="${WW}" height="${WH}" fill="url(#gtx)"/><rect width="${WW}" height="${WH}" fill="url(#gtx2)" mask="url(#hvm)"/>`}
 function ground(){
- if(CTL())return '<div id="ngslot"></div>';
+ if(CNT())return '<div id="ngslot"></div>';
  const P=(i,j)=>`${X(i,j)},${Y(i,j)}`;
  let s=`<svg width="${WW}" height="${WH}" viewBox="0 0 ${WW} ${WH}">
- <defs><radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="${CTL()?'#0a1530':'#2c4a12'}" stop-opacity="${CTL()?.35:.18}"/></radialGradient></defs>
- ${CTL()?nightGround():`<defs><pattern id="gtx" patternUnits="userSpaceOnUse" width="900" height="900"><image href="ground3.webp" width="900" height="900"/></pattern></defs><rect width="${WW}" height="${WH}" fill="#bfd27a"/><rect width="${WW}" height="${WH}" fill="url(#gtx)"/>`}
+ <defs><radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="${CNT()?'#0a1530':'#2c4a12'}" stop-opacity="${CNT()?.35:.18}"/></radialGradient></defs>
+ ${CNT()?nightGround():`<defs><pattern id="gtx" patternUnits="userSpaceOnUse" width="900" height="900"><image href="ground3.webp" width="900" height="900"/></pattern></defs><rect width="${WW}" height="${WH}" fill="#bfd27a"/><rect width="${WW}" height="${WH}" fill="url(#gtx)"/>`}
  <rect width="${WW}" height="${WH}" fill="url(#vig)"/>
  <defs><pattern id="rds" patternUnits="userSpaceOnUse" width="150" height="150" patternTransform="scale(1 ${TH/TW*2}) rotate(45)"><image href="road2.webp" width="150" height="150"/></pattern>
  <filter id="rbl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
@@ -292,7 +296,7 @@ function trees(front){
  for(let k=0;k<60;k++){const [i,j]=pol(.55,1.3);add(i,j,7+Math.floor(rnd()*3),1.1+rnd()*.6)}
  for(let k=0;k<24;k++){const [i,j]=pol(.56,1.35);add(i,j,3+Math.floor(rnd()*3),1+rnd()*.6)}
  L.sort((a,b)=>(a[2]===10?-1e4:0)-(b[2]===10?-1e4:0)||(a[0]+a[1])-(b[0]+b[1]));
- return `<div class="walls">${L.map(([i,j,t,sz],q)=>{if(CTL()&&STR[t]){const [src,ar,k,an]=STR[t],h=96*k*sz,w=h*ar,x=X(i,j),y=Y(i,j);return `<img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h*an}px;width:${w}px;height:${h}px${q%2?';transform:scaleX(-1)':''}">`}
+ return `<div class="walls">${L.map(([i,j,t,sz],q)=>{if(CTL()&&STR[t]){const [s0,ar,k,an]=STR[t],src=(CNT()?'n_':'')+s0,h=96*k*sz,w=h*ar,x=X(i,j),y=Y(i,j);return `<img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h*an}px;width:${w}px;height:${h}px${q%2?';transform:scaleX(-1)':''}">`}
   const [src,ar,k]=TREES[t],h=96*k*sz,w=h*ar,x=X(i,j),y=Y(i,j);
   if(t===10)return `<img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px">`;if(t>=7)return `<img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h+6}px;width:${w}px;height:${h}px">`;
   return `<div style="position:absolute;left:${x-w*.45}px;top:${y-6}px;width:${w*.9}px;height:${w*.32}px;border-radius:50%;background:radial-gradient(#0005,#0000 70%)"></div><img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h+4}px;width:${w}px;height:${h}px">`}).join('')}</div>`;
@@ -391,7 +395,7 @@ function returnHome(r){
 /* ===== البناء ===== */
 function render(){
  world.innerHTML=ground()+trees(false)+village()+wallsBack()+'<div id="blds"></div><div id="wks"></div>'+front()+trees(true).replace('class="walls"','class="walls" style="z-index:8002"')+domePlate()+'<div id="ov"></div>';
- if(CTL()){const sl=document.getElementById('ngslot');if(sl)sl.replaceWith(nightCanvas())}
+ if(CNT()){const sl=document.getElementById('ngslot');if(sl)sl.replaceWith(nightCanvas())}
  drawBlds();
 }
 function bEl(b,ghost){

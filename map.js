@@ -1571,7 +1571,7 @@ function closePop(){const el=$('mpop');if(el)el.classList.remove('on','rk')}
 
 function ui(){
  const root=$('map');
- root.innerHTML=`<canvas id="mgcv"></canvas><canvas id="mwcv"></canvas><div class="msky"></div><canvas id="mcv"></canvas>
+ root.innerHTML=`<canvas id="mgcv"></canvas><canvas id="mwcv"></canvas><div class="msky"></div><div id="mnight"></div><canvas id="mcv"></canvas>
  <div class="mtop"><button class="mco" id="mco"><span id="mcoord"></span><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 15l6 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button><button class="mco mfr" id="mfr" aria-label="بحث عن صديق">👤🔍</button></div>
  ${TL()?'<div class="mres" id="mres"></div><button class="mco mstar" id="mstar" aria-label="المفضلة">⭐</button><button class="mbtn world" id="mworldb" aria-label="خريطة العالم">🌍</button>':''}
  <div class="mmini" id="mmini"><canvas id="mmcv" width="150" height="150"></canvas></div>
@@ -1590,7 +1590,9 @@ function ui(){
   <div class="mbsl"><button class="bt" id="mbsm">−</button><div><small>المستوى</small><b id="mbsv">1</b></div><button class="bt" id="mbsp">+</button></div><input type="range" id="mbsr" min="1" max="25" value="1">
   <p class="mrp" id="mbsn"></p><div class="btns"><button class="bt gold" id="mbsc">إغلاق</button><button class="bt blue" id="mbsk">بحث</button></div></div></div>
  <div class="mgo" id="mgo"><div class="mgb"><b>انتقل إلى</b><label>X <input id="mgx" type="number" inputmode="numeric" min="0" max="${MS}"></label><label>Y <input id="mgy" type="number" inputmode="numeric" min="0" max="${MS}"></label><div class="btns"><button class="bt gold" id="mgc">إلغاء</button><button class="bt blue" id="mgk">انتقل</button></div></div></div>`;
- cv=$('mcv');ctx=cv.getContext('2d');gcv=$('mgcv');gctx=gcv.getContext('2d');$('mside').addEventListener('click',sideClick);wcv=$('mwcv');wctx=wcv.getContext('2d');mmCv=$('mmcv');
+ cv=$('mcv');ctx=cv.getContext('2d');
+ /* ١٦ ديسمبر: الليل على الخريطة مع وقت الجوال (وضع المطوّر) — طبقة كحلية فوق الأرض والماء، والقلاع تغمق شوي */
+ {const nt=()=>{const el=$('mnight');if(!el||!cv)return;const k=TL()&&window.NIGHTK?NIGHTK():0;el.style.opacity=k.toFixed(3);const gf=k>0?`saturate(${(1-.5*k).toFixed(3)})`:'';for(const id of ['mgcv','mwcv']){const g=$(id);if(g)g.style.filter=gf}cv.style.filter=k>0?`brightness(${(1-.2*k).toFixed(3)}) saturate(${(1-.2*k).toFixed(3)})`:''};nt();clearInterval(window.__nt);window.__nt=setInterval(nt,60000)}gcv=$('mgcv');gctx=gcv.getContext('2d');$('mside').addEventListener('click',sideClick);wcv=$('mwcv');wctx=wcv.getContext('2d');mmCv=$('mmcv');
  if(TL()){filt.mark=true;$('mstar').onclick=marksWin;$('mworldb').onclick=worldWin;const s0=$('mstar'),mt=document.querySelector('#map .mtop');if(mt&&s0)mt.appendChild(s0)}
  $('mcity').onclick=leave;$('mral').onclick=rallyInfo;$('mmail').onclick=mailWin;mailBadge();$('mhome').onclick=()=>bsOpen();
  /* البحث بالخريطة: نوع (برابرة/حصن/موارد) + مستوى، ويودّيك لأقرب واحد، وكل ضغطة بحث تجيب اللي بعده */
