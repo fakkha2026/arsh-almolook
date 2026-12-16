@@ -591,11 +591,13 @@ const HMAX=4;
 const HS=h=>{const st=h&&window.City&&City.heroStat?City.heroStat(h):null;if(!st||!st.nm)return null;const v=st.v,m={};for(const u of ['inf','arc','cav','sie'])if(v[u])m[u]=1+v[u];if(v.all)for(const u of ['inf','arc','cav','sie'])m[u]=(m[u]||1)+v.all;
  return {nm:st.nm,sk:st.txt,lv:st.lv,cap:st.cap,m,wd:v.wd?1-v.wd:1,lt:v.lt?1+v.lt:1,bar:v.bar?1+v.bar:1}};
 const HSK=new Proxy({},{get:(_,h)=>HS(h)});
+/* القادة المساعدين: كل واحد يضيف نص إضافاته على الأساسي */
+function rkMerge(H,h2){const m={...(H.m||{})};let bar=H.bar||1;for(const k of h2){const X=HSK[k];if(!X)continue;for(const u of ['inf','arc','cav','sie'])if(X.m&&X.m[u])m[u]=(m[u]||1)+(X.m[u]-1)*.5;if(X.bar&&X.bar!==1)bar+=(X.bar-1)*.5}return {...H,m,bar}}
 const hCap=h=>{const H=HS(h);return H?H.cap:10000};
 const myHeroes=()=>{const h=window.City&&City.heroes?City.heroes():[];return h.length?h.filter(k=>HS(k)):['']};
-const busyH=()=>[...MARCHES.map(M=>M.h),...(RL?RL.parts.map(p=>p[0]):[])];
+const busyH=()=>[...MARCHES.map(M=>M.h),...MARCHES.flatMap(M=>M.h2||[]),...(RL?RL.parts.map(p=>p[0]):[])];
 const freeH=()=>myHeroes().filter(k=>!busyH().includes(k));
-function heroPow(T,h,o){const H=HSK[h]||{},TV=k=>window.City&&City.tv?City.tv(k):0,TT=o&&inTerr(o.x,o.y)?.05+TV('tatk'):0,F=u=>(window.City&&City.tierF?City.tierF(u):1)*((H.m&&H.m[u])||1)*(1+TV('atk_'+u)+TV('def_'+u)+TV('hp_'+u)+TV('all')+TT+palBuff()),W={inf:1,arc:1,cav:2,sie:3};
+function heroPow(T,h,o,h2){const H0=HSK[h]||{},H=h2&&h2.length?rkMerge(H0,h2):H0,TV=k=>window.City&&City.tv?City.tv(k):0,TT=o&&inTerr(o.x,o.y)?.05+TV('tatk'):0,F=u=>(window.City&&City.tierF?City.tierF(u):1)*((H.m&&H.m[u])||1)*(1+TV('atk_'+u)+TV('def_'+u)+TV('hp_'+u)+TV('all')+TT+palBuff()),W={inf:1,arc:1,cav:2,sie:3};
  let p=0;for(const u in W)p+=(T[u]||0)*W[u]*F(u);if(H.bar&&H.bar!==1&&o&&o.k==='bar'&&!o.pal)p*=H.bar;return Math.round(p)}
 function troopWin(o,kind,keepHs){
  if(MARCHES.length>=HMAX){G.toast('عندك ٤ جيوش طالعة، انتظر واحد يرجع');return}
@@ -649,6 +651,54 @@ function troopWin(o,kind,keepHs){
   if(kind==='ral'){startRally(o,splitT(S2,hs));return}
   if(atk){const parts=splitT(S2,hs),grp=parts.length>1?{n:0,list:[]}:null;parts.forEach(([k,t])=>send(o,t,k,grp,1));G.toast(parts.length>1?`${parts.length} قادة طلعوا للهجوم مع بعض`:((HSK[parts[0][0]]?HSK[parts[0][0]].nm:'جيشك')+' طلع للهجوم'))}else sendG(o,S2,hs[0])};
  preset(atk?'max':'eq');upd();const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=(W-w)/2+'px';el.style.top=Math.max(8,Math.min(60,(H-hh)/2))+'px'}
+/* ===== ١٦ ديسمبر: واجهة الهجوم مثل رايز — بطاقة البرابرة، قائمة الانتظار، نافذة «قوات جديدة» بقائد أساسي + قائدين مساعدين ===== */
+const RKU=[['inf','المشاة'],['arc','الرماة'],['cav','الفرسان'],['sie','المجانيق']],RKI={food:'rs_food.webp',wood:'rs_wood.webp',stone:'rs_stone.webp',gold:'rs_gold.webp'};
+function rkLoot(o){const L=o.f?{food:o.lv*4500,wood:o.lv*3600,stone:o.lv*1500,gold:o.lv*600}:{food:o.lv*1500,wood:o.lv*1200};return L}
+function rkBar(o,x,y){const el=$('mpop');el.style.width='min(340px,calc(94*var(--vw)))';el.oninput=null;el.classList.add('rk');
+ const L=rkLoot(o),pw=barPow(o),pic=o.f?'bf'+fortSt(o)+'.webp':'barb.webp';
+ el.innerHTML=`<div class="rkc"><div class="rkc-h"><span class="rkc-tag">${o.f?'حصن البرابرة':'البرابرة'}</span><span class="rkc-xy">X:${o.x} Y:${o.y}</span></div>
+  <div class="rkc-b"><div class="rkc-pic"><img src="${pic}" alt=""></div><div class="rkc-r"><b class="rkc-t">مستوى ${o.lv} ${o.f?'حصن البرابرة':'البرابرة'}</b>
+  <div class="rkc-box"><small>المكافآت المحتملة:</small><div class="rkc-g">${Object.entries(L).map(([r,v])=>`<div class="rkc-it"><img src="${RKI[r]}" alt=""><em>${v.toLocaleString('en')}</em></div>`).join('')}</div></div>
+  <div class="rkc-pw">القوة: <b>${pw.toLocaleString('en')}</b></div></div></div>
+  <div class="rkc-f"><button class="rkb red" data-x="att">هجوم</button>${o.f?ralBtn():''}<button class="rkb blue sm" data-x="spy">تجسس</button></div></div>`;
+ el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,Math.min(H-hh-8,y-hh-10))+'px';
+ el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;closePop();if(b.dataset.x==='spy'){spyWin(o);return}if(b.dataset.x==='ral'){rallyTimeWin(o);return}attackWin(o)}}
+/* قائمة الانتظار يمين الشاشة: الجيوش الطالعة + خانة «+» ولوحة «إرسال جيش جديد من مدينتك» */
+function rkQueue(o,kind){if(MARCHES.length>=HMAX){G.toast(`عندك ${HMAX} جيوش طالعة، انتظر واحد يرجع`);return}if(!freeH().length&&myHeroes().some(k=>k)){G.toast('كل قادتك طالعين بمهمات، انتظر واحد يرجع');return}
+ let q=$('rkq');if(!q){q=document.createElement('div');q.id='rkq';$('mside').parentNode.appendChild(q)}
+ const hx=MARCHES.map(M=>`<div class="rkq-hx busy"><span><img src="lead_${M.h}.webp" alt="" onerror="this.remove()"></span><i>${mIc(M)}</i></div>`).join('');
+ q.innerHTML=`<div class="rkq-col"><b class="rkq-t">قائمة انتظار ${MARCHES.length}/${HMAX}</b>${hx}<button class="rkq-hx add" data-q="new" aria-label="جيش جديد"><span>+</span></button></div>
+  <div class="rkq-pop"><div class="rkq-msg">إرسال جيش جديد من مدينتك</div><button class="rkb blue" data-q="new">${kind==='gat'?'جمع':'قوات جديدة'}</button></div>`;
+ q.className='on';const off=e=>{if(!q.contains(e.target)){q.className='';document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true),0);
+ q.onclick=e=>{if(e.target.closest('[data-q="new"]')){q.className='';document.removeEventListener('pointerdown',off,true);rkWin(o,kind)}}}
+/* نافذة «قوات جديدة» */
+function rkWin(o,kind){const atk=kind!=='gat',isC=o.k==='city',T=window.City&&City.troops?City.troops():{inf:0,arc:0,cav:0,sie:0};
+ const FH=freeH().filter(k=>k);let hs=[FH[0]||'',null,null];const sel={};const keys=RKU.map(r=>r[0]).filter(u=>T[u]>0);
+ let w=$('rkw');if(!w){w=document.createElement('div');w.id='rkw';$('mside').parentNode.appendChild(w)}
+ const cap=()=>hCap(hs[0]),tot=()=>keys.reduce((a,u)=>a+(sel[u]||0),0),sec=()=>hs.slice(1).filter(Boolean);
+ const bp=atk?(isC?o.pw:barPow(o)):0,tgN=!atk?`جمع ${RNM[o.t]}`:isC?`مدينة ${o.nm}`:o.f?`حصن برابرة مستوى ${o.lv}`:`برابرة مستوى ${o.lv}`;
+ const ttime=()=>{const a=[WD.me.x,WD.me.y],d=Math.hypot(o.x-a[0],o.y-a[1]);return Math.max(3,d/VM())*1000};
+ const pick=(slot)=>{const used=hs.filter(Boolean),opts=FH.filter(k=>!used.includes(k)||k===hs[slot]);const box=document.createElement('div');box.className='rkw-pk';
+  box.innerHTML=`<div class="rkw-pkh"><b>${slot?'اختر قائد مساعد':'اختر القائد الأساسي'}</b><button data-pk="x" aria-label="إغلاق">✕</button></div><div class="rkw-pkg">${slot&&hs[slot]?'<button class="rkw-pki rm" data-pk="-"><span>✕</span><small>شيله</small></button>':''}${opts.map(k=>{const H=HSK[k]||{};return `<button class="rkw-pki ${hs[slot]===k?'on':''}" data-pk="${k}"><img src="lead_${k}.webp" alt=""><small>${H.nm||k}</small><em>${'★'.repeat(H.lv||1)}</em></button>`}).join('')||'<p>ما فيه قادة فاضيين</p>'}</div>`;
+  w.querySelector('.rkw-in').appendChild(box);box.onclick=ev=>{ev.stopPropagation();const b=ev.target.closest('[data-pk]');if(!b)return;const v=b.dataset.pk;if(v!=='x'){if(v==='-')hs[slot]=null;else{const j=hs.indexOf(v);if(j>=0&&j!==slot)hs[j]=hs[slot];hs[slot]=v}if(!hs[0])hs[0]=FH[0]||''}box.remove();draw()}};
+ const setU=(u,v)=>{sel[u]=Math.max(0,Math.min(Math.round(v)||0,T[u],cap()-(tot()-(sel[u]||0))))};
+ const draw=()=>{const H0=HSK[hs[0]]||{},ap=atk?heroPow(sel,hs[0],o,sec())*10*skA(hs[0]):0;
+  w.innerHTML=`<div class="rkw-in"><div class="rkw-hd"><b>قوات جديدة</b><small>${tgN}</small><button class="rkw-x" data-w="x" aria-label="إغلاق">✕</button></div>
+  <div class="rkw-bd"><div class="rkw-cd"><button class="rkw-main" data-sl="0">${hs[0]?`<img src="lead_${hs[0]}.webp" alt="">`:'<span>+</span>'}<b>${H0.nm||'اختر قائد'}</b></button>
+   <div class="rkw-sk">${H0.sk?`<span>${H0.sk}</span>`:''}<em>${'★'.repeat(H0.lv||0)}</em></div>
+   <div class="rkw-sec">${[1,2].map(i=>{const k=hs[i],H=HSK[k]||{};return `<button class="rkw-s ${k?'':'emp'}" data-sl="${i}">${k?`<img src="lead_${k}.webp" alt=""><small>${H.nm}</small>`:'<span>+</span><small>قائد مساعد</small>'}</button>`}).join('')}</div>
+   <p class="rkw-note">القائد المساعد يضيف نص إضافاته ومهارته</p></div>
+   <div class="rkw-tr">${keys.length?keys.map(u=>`<div class="rkw-row"><img src="p_${u}.webp" alt=""><div class="rkw-rc"><span>${RKU.find(r=>r[0]===u)[1]} <small>(${T[u].toLocaleString('en')})</small></span><input type="range" min="0" max="${T[u]}" value="${sel[u]||0}" data-u="${u}" style="--p:${T[u]?(sel[u]||0)/T[u]*100:0}%" aria-label="${RKU.find(r=>r[0]===u)[1]}"></div><input class="rkw-n" type="number" inputmode="numeric" min="0" max="${T[u]}" value="${sel[u]||0}" data-n="${u}" aria-label="العدد"></div>`).join(''):'<p class="rkw-no">ما عندك جيش — درّب جنود من الثكنات</p>'}</div></div>
+  <div class="rkw-ft"><div class="rkw-st"><span>الوحدات: <b>${tot().toLocaleString('en')}/${cap().toLocaleString('en')}</b></span>${atk?`<span>القوة الإجمالية: <b style="color:${ap>=bp?'#8f8':'#ff9a8a'}">${Math.round(ap).toLocaleString('en')}</b></span><span>قوتهم: <b>${bp.toLocaleString('en')}</b></span>`:''}</div>
+   <div class="rkw-bt"><button class="rkb blue" data-w="clr">مسح</button><button class="rkb gold" data-w="go" ${tot()?'':'disabled'}><b>مسير</b><small>⏳ ${mmss(ttime())}</small></button></div>${atk&&tot()?`<div class="rkw-pr" style="color:${ap>=bp?'#7de07d':'#ff8a7a'}">${ap>=bp*1.5?'نصر حتمي':ap>=bp?'فوز متوقع':'خسارة متوقعة'}</div>`:''}</div></div>`;
+  w.className='on'};
+ const fill=()=>{keys.forEach(u=>sel[u]=0);let left=cap();for(const u of ['sie','cav','arc','inf'])if(keys.includes(u)){const v=Math.min(T[u],left);sel[u]=v;left-=v}};
+ w.oninput=e=>{const u=e.target.dataset.u||e.target.dataset.n;if(!u)return;setU(u,+e.target.value);const r=w.querySelector(`[data-u="${u}"]`),n=w.querySelector(`[data-n="${u}"]`);if(e.target.dataset.u){r.value=sel[u];r.style.setProperty('--p',(T[u]?sel[u]/T[u]*100:0)+'%');if(n)n.value=sel[u];clearTimeout(w._t);w._t=setTimeout(draw,250)}else{draw();const n2=w.querySelector(`[data-n="${u}"]`);if(n2){n2.focus();n2.setSelectionRange&&0}}};
+ w.onclick=e=>{const s=e.target.closest('[data-sl]');if(s){pick(+s.dataset.sl);return}const b=e.target.closest('[data-w]');if(!b)return;const v=b.dataset.w;
+  if(v==='x'){w.className='';return}if(v==='clr'){keys.forEach(u=>sel[u]=0);draw();return}
+  if(v==='go'&&tot()){const S2={};keys.forEach(u=>{if(sel[u]>0)S2[u]=sel[u]});w.className='';
+   send(o,S2,hs[0],null,0,0,sec())}};
+ fill();draw()}
 /* توزيع الجنود على القادة المختارين حسب سعة كل قائد */
 function splitT(sel,hs){const caps=hs.map(hCap),C=caps.reduce((a,b)=>a+b,0)||1,out=hs.map(()=>({})),room=[...caps];
  for(const u of ['sie','cav','arc','inf']){const n=sel[u]||0;if(!n)continue;let left=n;
@@ -660,8 +710,8 @@ function attackWin(o){if(o.real){G.toast('الهجوم على اللاعبين �
 /* نقطة وقوف الجيش: قبل الهدف بمسافة حجمه، من نفس الجهة اللي جاي منها (ما يدخل جوا القلعة) */
 function tgR(o){if(o.thr)return 10;if(o.twr!=null)return 10;if(o.pal)return 15*PHW/18;if(o.k==='city'){const l=o.lv||1;return CSZ()*.5*(3.4+Math.min(30,l)*.14)*1.4+1.4}if(o.k==='bar'&&o.f)return .5*(3.6+fortSt(o)*.9)+1.3;if(o.k==='bar')return 2.4;return 1.6}
 function stopPt(o,a,GO){const tx=o.x+(GO?GO[0]:0),ty=o.y+(GO?GO[1]:0),dx=tx-a[0],dy=ty-a[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.8,tgR(o)+1.7);return [tx-dx/L*R,ty-dy/L*R]}
-function send(o,T,h,grp,quiet,noOut){if(o.k==='city'&&City.breakShield)City.breakShield();const GO=[[0,0],[-2.2,1.3],[2.2,1.3],[0,2.6]][grp?grp.n++:0],a=[WD.me.x,WD.me.y],b=stopPt(o,a,GO),d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(City.sendOut&&!noOut)City.sendOut(T);
- const NM_={h:h||'',grp:grp||null,tg:o,T,a:[a[0]+(MARCHES.length%2?.8:-.8)*Math.min(1,MARCHES.length),a[1]+MARCHES.length*.5],b,ph:'go',t0:performance.now(),dur:1};{const p0=wPath(NM_.a,b);NM_.a1=exitPt(NM_.a,p0.pts[1]);NM_.pg=wPath(NM_.a1,b);NM_.dur=Math.max(3,NM_.pg.L/VM())*1000}MARCHES.push(NM_);if(grp)grp.list.push(NM_);need=true;if(!quiet)G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع للهجوم')}
+function send(o,T,h,grp,quiet,noOut,h2){if(o.k==='city'&&City.breakShield)City.breakShield();const GO=[[0,0],[-2.2,1.3],[2.2,1.3],[0,2.6]][grp?grp.n++:0],a=[WD.me.x,WD.me.y],b=stopPt(o,a,GO),d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(City.sendOut&&!noOut)City.sendOut(T);
+ const NM_={h:h||'',h2:h2||[],grp:grp||null,tg:o,T,a:[a[0]+(MARCHES.length%2?.8:-.8)*Math.min(1,MARCHES.length),a[1]+MARCHES.length*.5],b,ph:'go',t0:performance.now(),dur:1};{const p0=wPath(NM_.a,b);NM_.a1=exitPt(NM_.a,p0.pts[1]);NM_.pg=wPath(NM_.a1,b);NM_.dur=Math.max(3,NM_.pg.L/VM())*1000}MARCHES.push(NM_);if(grp)grp.list.push(NM_);need=true;if(!quiet)G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع للهجوم')}
 
 
 /* ===== أراضي التحالف: الحصن والرايات ===== */
@@ -959,8 +1009,8 @@ function marchPos(){const M=MARCH,now=performance.now(),p=Math.min(1,(now-M.t0)/
  if(M.ph==='back'){const A=M.a2||M.a,d2=Math.hypot(A[0]-M.b[0],A[1]-M.b[1])*q;return {trav:d2,x:M.b[0]+(A[0]-M.b[0])*q,y:M.b[1]+(A[1]-M.b[1])*q,dx:A[0]-M.b[0],dy:A[1]-M.b[1],walk:1}}
  if(M.ph==='gather')return {x:M.b[0],y:M.b[1],dx:1,dy:-.3,walk:0,gather:q};
  return {x:M.b[0],y:M.b[1],dx:M.tg.x-M.b[0],dy:M.tg.y-M.b[1],walk:1,fight:1}}
-function resolveFight(){const M=MARCH,o=M.tg,isC=o.k==='city',GR=M.grp,bp=o.bear?1e15:o.thr?thrG(o.thr):o.twr!=null?twrG(o.twr):o.pal?Math.max(1,(PALS&&PALS.wk===palWk(Date.now())?+PALS.g:0)||PAL_G0):GR&&GR.bp?GR.bp:isC?o.pw:barPow(o),myAp=heroPow(M.T,M.h,o)*10*skA(M.h);
- if(GR&&!GR.done){GR.done=1;GR.bp=bp;GR.ap=GR.list.reduce((a,X)=>a+heroPow(X.T,X.h,o)*10*skA(X.h),0)*((GR.list.length>1||GR.ral)&&City.tv?1+City.tv('rally'):1)+(GR.extra||0)+(City.allyAtk?City.allyAtk():0);GR.win=GR.ap>=bp}
+function resolveFight(){const M=MARCH,o=M.tg,isC=o.k==='city',GR=M.grp,bp=o.bear?1e15:o.thr?thrG(o.thr):o.twr!=null?twrG(o.twr):o.pal?Math.max(1,(PALS&&PALS.wk===palWk(Date.now())?+PALS.g:0)||PAL_G0):GR&&GR.bp?GR.bp:isC?o.pw:barPow(o),myAp=heroPow(M.T,M.h,o,M.h2)*10*skA(M.h);
+ if(GR&&!GR.done){GR.done=1;GR.bp=bp;GR.ap=GR.list.reduce((a,X)=>a+heroPow(X.T,X.h,o,X.h2)*10*skA(X.h),0)*((GR.list.length>1||GR.ral)&&City.tv?1+City.tv('rally'):1)+(GR.extra||0)+(City.allyAtk?City.allyAtk():0);GR.win=GR.ap>=bp}
  const ap=GR?GR.ap:myAp+(City.allyAtk?City.allyAtk():0),win=GR?GR.win:ap>=bp,shr=GR?myAp/(ap||1):1,HH=HSK[M.h]||{},q=Math.min(1,bp/(ap||1)),
   /* الخساير بسيطة: الفوز جرحى ١–٣٪ وقتلى ٠.١–١٪ حسب قوة العدو، الخسارة جرحى ٥٪ وقتلى ١٪ */
   fr=(win?.01+.02*q:.05)*(HH.wd||1)*skL(M.h),fd=(win?.001+.009*q:.01)*(HH.wd||1)*skL(M.h),wounded={},died={};
@@ -1117,7 +1167,7 @@ function scoutDraw(L){const s=cam.s;
 
 /* ===== القائمة اليمين (مثل رايز): الجيوش والكشّافين — تختار مين ترسل وتشوف وش يسوون ===== */
 let SIDE={pick:null,open:false},SDT=0;
-function armyPick(o,kind){const MH=myHeroes().filter(k=>k);if(!MH.length){troopWin(o,kind);return}
+function armyPick(o,kind){if(TL()&&kind==='att'){rkQueue(o,kind);return}const MH=myHeroes().filter(k=>k);if(!MH.length){troopWin(o,kind);return}
  if(MARCHES.length>=HMAX){G.toast('عندك ٤ جيوش طالعة، انتظر واحد يرجع');return}if(!freeH().length){G.toast('كل قادتك طالعين بمهمات، انتظر واحد يرجع');return}
  sidePick('army',kind==='gat'?'اختر جيش يروح يجمع':'اختر جيش للهجوم',h=>troopWin(o,kind,[h]))}
 function sidePick(kind,title,cb){SIDE.pick={kind,title,cb};SIDE.open=true;sideRender(1)}
@@ -1491,9 +1541,10 @@ function pop(o,x,y){
  if(o.k==='city'&&o.real)h=`<div class="mpt"><img src="${o.av&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.av)?o.av:'ban_'+o.civ+'.webp'}" alt="" ${o.av?'style="border-radius:50%;object-fit:cover"':''}><div><b>👤 ${esc(o.nm)}</b><small>${esc(C.nm)} · قاعة ${o.lv}</small></div></div>${o.al?`<div class="mpr mpal" data-x="aly"><span>التحالف</span><b>[${esc(o.al)}] ${esc(o.an)} ›</b></div>`:''}<div class="mpr"><span>القوة</span><b>${(o.pw|0).toLocaleString('en')}</b></div>${o.sh?'<div class="mpr"><span>🛡️ درع السلام</span><b>محمية</b></div>':''}<div class="mpr"><span>⚔️ الهجوم على اللاعبين</span><b>ينفتح قريب</b></div><div class="mbb"><button class="bt" data-x="spy">🔍 تجسس</button>${(()=>{const M=City.raMe?City.raMe():{};return (M.aid&&M.r>=4&&!o.aid?'<button class="bt gold" data-x="inv">📨 ادعه للتحالف</button>':'')+(M.aid&&o.aid===M.aid?'<button class="bt gold" data-x="trd">🐪 دعم موارد</button>':'')})()}</div>`;
  else if(o.k==='city')h=`<div class="mpt"><img src="ban_${o.civ}.webp" alt=""><div><b>${o.nm}</b><small>${C.nm} · مستوى ${o.lv}</small></div></div><div class="mpr"><span>القوة</span><b>${o.pw.toLocaleString('en')}</b></div>${o.sh?'<div class="mpr"><span>🛡️ درع السلام</span><b>محمية، ما تنهاجم</b></div>':'<div class="mbb"><button class="bt blue" data-x="att">هجوم</button>'+ralBtn()+'<button class="bt" data-x="spy">🔍 تجسس</button></div>'}`;
  else if(o.k==='bar'&&o.m)h=`<div class="mpt"><img src="dmi_${o.m}.webp" alt=""><div><b>${DMN[o.m]}</b><small>مستوى ${o.lv}${o.m===3?' · يحتاج حشد':''}</small></div></div><div class="mpr"><span>القوة</span><b>${barPow(o).toLocaleString('en')}</b></div>${dmLock(o)?`<p class="mrp">🔒 مقفل — اهزم وحش مستوى ${o.lv-1} أول (أعلى مستوى هزمته: ${dmMax()})</p>`:`<div class="mbb">${o.m<3?'<button class="bt blue" data-x="att">هجوم</button>':''}${ralBtn()}<button class="bt" data-x="spy">🔍 تجسس</button></div>${o.m===3&&!ralBtn()?'<p class="mrp">الملعون ما ينهزم إلا بحشد مع تحالفك</p>':''}`}`;
+ else if(o.k==='bar'&&TL()){rkBar(o,x,y);return}
  else if(o.k==='bar')h=`<div class="mpt"><img src="${o.f?'bf'+fortSt(o)+'.webp':'barb.webp'}" alt=""><div><b>${o.f?'حصن برابرة':'برابرة'}</b><small>مستوى ${o.lv}${o.f?' · غنائم أكبر':''}</small></div></div><div class="mpr"><span>القوة</span><b>${(barPow(o)).toLocaleString('en')}</b></div><div class="mbb"><button class="bt blue" data-x="att">هجوم</button>${o.f?ralBtn():''}<button class="bt" data-x="spy">🔍 تجسس</button></div>`;
  else h=`<div class="mpt"><img src="rs_${o.t}.webp" alt=""><div><b>${RN[o.t]}</b><small>مستوى ${o.lv}</small></div></div><div class="mpr"><span>الكمية</span><b>${o.amt.toLocaleString('en')}</b></div><button class="bt blue" data-x="gat">جمع</button>`;
- const el=$('mpop');el.style.width='';el.oninput=null;el.innerHTML=h+`<div class="mpc">X:${o.x} Y:${o.y}</div>`;el.classList.add('on');
+ const el=$('mpop');el.classList.remove('rk');el.style.width='';el.oninput=null;el.innerHTML=h+`<div class="mpc">X:${o.x} Y:${o.y}</div>`;el.classList.add('on');
  const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';
  el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='aly'){allyPop(o.aid,parseFloat(el.style.left)+el.offsetWidth/2,parseFloat(el.style.top)+el.offsetHeight);return}if(b.dataset.x==='inv'){b.disabled=true;City.raInvite(o.uid).then(ok=>{if(!ok)b.disabled=false});return}if(b.dataset.x==='trd'){const u=o.uid;leave();setTimeout(()=>City.trade(u),300);return}if(b.dataset.x==='spy'){closePop();spyWin(o);return}if(b.dataset.x==='ral'){closePop();rallyTimeWin(o);return}if(b.dataset.x==='att'&&(o.k==='bar'||o.k==='city')){closePop();attackWin(o);return}if(b.dataset.x==='gat'){closePop();gatherWin(o);return}G.toast(b.dataset.x==='att'?'الهجوم على المدن يجي بعدين':'الجمع يجي في المرحلة الجاية')};
 }
@@ -1516,7 +1567,7 @@ function mailWin(){const R=City.reports?City.reports():[],NM={inf:'المشاة'
   <div class="mrg"><span>جيشك</span><b>${f(sum(r.sent))}</b><span>قوتك</span><b>${f(r.ap)}</b><span>قوتهم</span><b>${f(r.bp)}</b><span>قتلت</span><b>${f(r.e0!=null?r.e0-r.e1:r.kills)} ${r.kind==='city'?'جندي':'برابرة'}</b><span>جرحى للمستشفى</span><b>${f(sum(r.wounded)-sum(r.dead))}</b><span>ماتوا (المستشفى مليان)</span><b>${f(sum(r.dead))}</b>${r.win?`<span>الغنائم</span><b>🌾 ${f(r.loot.food)} · 🪵 ${f(r.loot.wood)}${r.loot.stone?` · 🪨 ${f(r.loot.stone)} · 🪙 ${f(r.loot.gold)}`:''}</b>`:''}</div>
   <div class="mrs">${Object.keys(r.sent).map(u=>`${NM[u]} ${f(r.sent[u])}${r.wounded[u]?` <i>(-${f(r.wounded[u])})</i>`:''}`).join(' · ')}</div></div>`).join(''):'<div class="mpr"><span>ما فيه تقارير للحين</span></div>')+`</div>`;
  el.classList.add('on');el.style.left=Math.max(8,(W-el.offsetWidth)/2)+'px';el.style.top='70px';el.onclick=null;el.oninput=null;if(City.markRead)City.markRead();mailBadge()}
-function closePop(){const el=$('mpop');if(el)el.classList.remove('on')}
+function closePop(){const el=$('mpop');if(el)el.classList.remove('on','rk')}
 
 function ui(){
  const root=$('map');
