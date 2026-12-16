@@ -94,7 +94,10 @@ const ckey = (cx, cy) => cx + '_' + cy;
 const ctr = c => c * CELL + CELL / 2;
 /* ١٦ ديسمبر: عوائق الخريطة الجديدة (شجر/جبال/ماء) ١٠٠×١٠٠ خانة — الخانة مسدودة لو فيه عائق داخل مساحة القلعة نفسها حول نصها (يمين ويسار ١٤، فوق ١٤، تحت ٦) بدل دايرة ٢٠ — عشان الأماكن الفاضية اللي تكفي قلعة تصير متاحة + أماكن ممنوع البناء اللي حددها المطوّر (BMK) + أماكن فتحها المطوّر (OMK) تنفتح دايماً */
 const SMK = (() => { const b = atob('////////////////////////////////////////////////////////////////////////////f////////////5//4/////////E/9/D/8B///j////8R/jgP/gGP/8P////wH+EA//AA+Pgf////wHgAB/+B/4/B///8/AAAH//8/8D/P///j8AAH//wD/4/////+P4AAf//Af/j///////gAD//+B/+B//////+AAf//4D/wH//////4AB///gP/A///////AAD//+B/8f//9//j/AAP//4f/9//f///f+AA///h//3/w///8f4AD//4Dz+f/j///x/gAH//AAf4f+P///H+AAP/wAB/A/4///4/4AAAAAAH/A///f/h/gAAAAAAf+Af////P+AAAAAAAH4B////4/4AAAAAAAfgP////j/gAAAAAAA+A//////+AAAAAAAB4D//////4AAAAA+AAAP//////gAAAAH+AAA//////8AAAAA/94AD4H////wAB8AH/3gAPAH////AAHwAf/eAAAB////4AA/AB/94AAAH////gAD8AH/wAAAA////+AAP/gf+AAAAH////8AA++A/gAAAA/////4AAP4AAAeAAD/////4AH/gAAD4AAP////////+AAAPgAA/////////wAAA+AAD////////+AAAAAAAP/////////AAAAA8A/////////8AAAAHwB///8P////wAAAAfA////wf////AAAAB8D////B////8AAAAAAP////H////wAAAAAA////+x////AAAAAAB////+D/3/8AAAAAAB////8A8f/wAAAAAAD////8AB//AAAAAAAP////4AD/4AAAAAAAf////wAP/gAAAAAAAP///+AD//gAAAAAAAf//oQAP//AAAAAAAB//8A+A//+AAAAAAAH//wD4A//4AAAAAAAf//gfgH//gAB4AAAP//+B+A//8AAPwAAB///4H4D//8AA/AAAP///8YAP//4AD8AAB/////gAP//wPjgAAH/////AA///A8OAAAf////8AP//8Dw8wAB/////wB///gPD/AAD/////AH//+AHP8AAA////8AD//wAF/gAAD////wAD/+AAH+AAAP////AAP8AAQP4AAA////8AAAAABD/gAAP////wAAAAAAf+AAB/////AAAAAAA+AAAP////8AAAAAAD4AAA/////wAAAAAAHgAAH/////AAAAAAAAAAAf////8AAAAAAAAAAB///5/wAAAAAAAAAAH///D8AAAA8AA+AAAf//+YAAAAHwAf8AAB////wAAAAf/P///AH////AAAD//////+Ae///fAAB///////4AH//4+AAH//////wAAf//j/wA///////AAB//+f/gH//////8AA/////+Af//////wAH/////4B///8///AA//////ADn/+A8PAAD/////wAGPzgAB8AAP/////gAAgAAAHwAA/////2AAAAAAAfAAH////+IAe8AAAAX94f////4v//x//gAP/j/////z//////gA///////////////GH///////////////////////////////////////////////////////////////////////8='), a = new Uint8Array(10000); for (let i = 0; i < 10000; i++) a[i] = (b.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return a; })();
-const okCell = (cx, cy) => cx >= 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1 && !SMK[cy * 100 + cx] && Math.hypot(ctr(cx) - MS / 2, ctr(cy) - MS / 2) > 40; /* حول قلعة الظلام محجوز */
+/* ١٧ ديسمبر: الخريطة كبرت يسار ٤٤٠ (x من -٤٤٠) — خانات cx من -٤٤ لين ٦ من صورة القطع الجديدة (٥١×١٠٠) */
+const XMIN = -440, XC = XMIN / CELL;
+const SMKL = (() => { const b = atob('///////////////////////////////////////////////////////////////+Px///wf/g4P//+P/8AP///5//gB//3/v/8AP/8/8f/gB//n/j/+AB///wf//wP//8A///////wH///////gf/7//8/8H/wP//3/8/+AB/+////wAP/3///8OH/+/4+f9w//n/H3/gH/8/4+/uA//3/3///D/8/////4f/n////4H///////+5///////3A//////wAAf////wAAD////+AAA/////gAAH/8D//AAA//AA/4AAH/wAB/wAB//AAf/gAf/4AD/+AD//wAf/wAf/+AD/+AD//wAP/AAP/8AB8AAB//gAPgAA//8AA8AB//+8AAHAf///gB54////8APvH///+Dh8A////AcPgH////jgAA////8fAHz///87++/f///n///7///48P//ff/8AB//wAf/gAPf4AD/+AD//AAD/wA//wAAf8AHg8AAH/gAAOAAD/8AAD8AAf/wAAf4AD/+AAD/4Af/wAAf/AD//gAD/+D///gP//z////h8P+e///8PP8AH///8P/nx//4Dj//+P///d/x/x/////+79/////5/////////////////////////+D///////+H///////4//3/////gef//////Dz//nf//4Af/wA///AAf/w///AAD//3//4AH/////4AA///8f/AA8/////4AHj////+AA8//A/PwAAH/4//APAA//////8AP//////7/////////////////////////////////////////////////////////////A='), a = new Uint8Array(5100); for (let i = 0; i < 5100; i++) a[i] = (b.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return a; })();
+const okCell = (cx, cy) => cx >= XC + 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1 && !(cx < 7 ? SMKL[cy * 51 + cx - XC] : SMK[cy * 100 + cx]) && Math.hypot(ctr(cx) - MS / 2, ctr(cy) - MS / 2) > 40; /* حول قلعة الظلام محجوز */
 const inZone = (cx, cy) => ctr(cx) >= ZONE.x0 && ctr(cx) <= ZONE.x1 && ctr(cy) >= ZONE.y0 && ctr(cy) <= ZONE.y1;
 
 /* يحجز خانة للاعب ويكتب مكانه بملفه العام، ويحرر خانته القديمة */
@@ -112,14 +115,14 @@ function ring(cx, cy, maxR) {
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 /* ١٥ ديسمبر: القلاع كبرت ×٣ — بين كل لاعبين حقيقيين مسافة ٤٥ على الأقل عشان القلاع ما تدخل في بعض */
 const PDIST = 45;
-const occ = async env => (await listIds(env, 'cells').catch(() => [])).filter(c => c.uid && c.x > 0);
+const occ = async env => (await listIds(env, 'cells').catch(() => [])).filter(c => c.uid && c.x && c.x > XMIN);
 const crowded = (O, uid, x, y, older) => O.some(o => o.uid !== uid && Math.hypot(o.x - x, o.y - y) < PDIST && (!older || (o.t || 0) < older));
 async function place(env, uid, want, old, avoid, extra, exact, near) {
   const tries = [], O = await occ(env);
   if (want) for (const c of ring(want[0], want[1], exact ? 0 : near ? 6 : 9)) tries.push(c);
   /* ١٦ ديسمبر: ما فيه منطقة بداية للحضارات — اللاعب ينحط بأي مكان فاضي */
   if (false) for (let i = 0; i < 40; i++) { const c = [rnd(Math.ceil(ZONE.x0 / CELL), Math.floor((ZONE.x1 - CELL / 2) / CELL)), rnd(Math.ceil(ZONE.y0 / CELL), Math.floor((ZONE.y1 - CELL / 2) / CELL))]; if (Math.hypot(ctr(c[0]) - MS / 2, ctr(c[1]) - MS / 2) < 110) continue; if (!avoid || Math.hypot(ctr(c[0]) - avoid[0], ctr(c[1]) - avoid[1]) >= 40) tries.push(c); }
-  if (!exact && !near) for (let i = 0; i < 120; i++) { const c = [rnd(2, MS / CELL - 3), rnd(2, MS / CELL - 3)]; if (Math.hypot(ctr(c[0]) - MS / 2, ctr(c[1]) - MS / 2) >= 110) tries.push(c); }
+  if (!exact && !near) for (let i = 0; i < 120; i++) { const c = [rnd(XC + 2, MS / CELL - 3), rnd(2, MS / CELL - 3)]; if (Math.hypot(ctr(c[0]) - MS / 2, ctr(c[1]) - MS / 2) >= 110) tries.push(c); }
   const seen = new Set();
   for (const [cx, cy] of tries) {
     const k = ckey(cx, cy); if (seen.has(k) || !okCell(cx, cy) || crowded(O, uid, ctr(cx), ctr(cy))) continue; seen.add(k);
@@ -139,7 +142,7 @@ async function inv(env, uid) {
 }
 async function myCell(env, uid) {
   const pub = await getDoc(env, 'pub/' + uid);
-  if (pub && pub.x > 0 && pub.y > 0) { const [cx, cy] = cellOf(pub.x, pub.y); const c = await getDoc(env, 'cells/' + ckey(cx, cy)); if (c && c.uid === uid) return { k: ckey(cx, cy), x: pub.x, y: pub.y, t: c.t || 0 }; }
+  if (pub && pub.x && pub.x > XMIN && pub.y > 0) { const [cx, cy] = cellOf(pub.x, pub.y); const c = await getDoc(env, 'cells/' + ckey(cx, cy)); if (c && c.uid === uid) return { k: ckey(cx, cy), x: pub.x, y: pub.y, t: c.t || 0 }; }
   return null;
 }
 /* ١٤ ديسمبر: الخريطة كبرت ٦٠٠←١٢٠٠ (×٢+٣٨)، وبعدها ١٢٠٠←٢٤٠٠ (×٢). مرة وحدة لكل تكبير: كل خانة لاعب ومكانه وأراضي التحالفات تنتقل.
@@ -192,7 +195,7 @@ async function apiHome(env, uid, b) {
   /* أول مرة: نحاول نعطيه نفس مكانه اللي بجواله أو أقرب مكان فاضي */
   const W = await getDoc(env, 'config/world', true).catch(() => null);
   if (W && (W.n | 0) >= PMAX) throw new Error('full');
-  const want = Number.isFinite(b.x) && Number.isFinite(b.y) ? cellOf(Math.max(0, Math.min(MS - 1, b.x)), Math.max(0, Math.min(MS - 1, b.y))) : null;
+  const want = Number.isFinite(b.x) && Number.isFinite(b.y) ? cellOf(Math.max(XMIN, Math.min(MS - 1, b.x)), Math.max(0, Math.min(MS - 1, b.y))) : null;
   const got = await place(env, uid, want, null, null);
   if (!got) throw new Error('full');
   await commit(env, [wSet('config/world', { n: ((W && W.n) | 0) + 1 }, ['n'])]).catch(() => {});
@@ -461,11 +464,11 @@ async function apiAly(env, uid, op, b) {
     const T = T0 ? { fort: T0.fort || null, flags: Array.isArray(T0.flags) ? T0.flags : [], farm: T0.farm || null, traps: Array.isArray(T0.traps) ? T0.traps : [], ar: +T0.ar || 0, at: +T0.at || now, rb: +T0.rb || 0 } : null;
     const save = async t => { const ok = await commit(env, [wSet('alliances/' + aid, { terr: t }, ['terr'], { updateTime: a._t })]); if (!ok) throw new Error('busy'); return { terr: t }; };
     if (T) tAcc(T, now);
-    const xy = v => Math.max(1, Math.min(MS - 1, Math.round(+v || 0)));
+    const xy = v => Math.max(1, Math.min(MS - 1, Math.round(+v || 0))), xyX = v => Math.max(XMIN + 1, Math.min(MS - 1, Math.round(+v || 0)));
     if (op === 'tmig') {
       if (r < 4) throw new Error('rank'); if (T && T.fort) return { terr: T };
       const f = b.fort; if (!f) throw new Error('bad');
-      const it = o => ({ x: xy(o.x), y: xy(o.y), end: Math.min(now + 3600e3, +o.end || now), dur: Math.max(1, +o.dur | 0) });
+      const it = o => ({ x: xyX(o.x), y: xy(o.y), end: Math.min(now + 3600e3, +o.end || now), dur: Math.max(1, +o.dur | 0) });
       return save({ fort: it(f), flags: (Array.isArray(b.flags) ? b.flags : []).slice(0, 25).map(it), farm: null, traps: [], ar: Math.max(0, Math.min(5e6, +b.ar || 0)), at: now, rb: Math.max(0, Math.min(1, +b.rb || 0)) });
     }
     if (op === 'tdel') {
@@ -477,7 +480,7 @@ async function apiAly(env, uid, op, b) {
       T.flags.splice(i, 1); return save(T);
     }
     if (r < 4) throw new Error('rank');
-    const k = b.k, x = xy(b.x), y = xy(b.y), sp = Math.max(0.4, Math.min(1, +b.sp || 1)), t = T || { fort: null, flags: [], farm: null, traps: [], ar: 0, at: now, rb: 0 };
+    const k = b.k, x = xyX(b.x), y = xy(b.y), sp = Math.max(0.4, Math.min(1, +b.sp || 1)), t = T || { fort: null, flags: [], farm: null, traps: [], ar: 0, at: now, rb: 0 };
     if (Number.isFinite(+b.rb)) t.rb = Math.max(0, Math.min(1, +b.rb));
     /* صيد الدب: القائد أو النائب يبدأه، ٣٠ دقيقة، والفخ يرتاح يومين */
     if (op === 'bstart') {
