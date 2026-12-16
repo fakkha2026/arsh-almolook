@@ -172,13 +172,14 @@ function view(pad=4){const s=cam.s;return [cam.x-GW/2/s-pad,cam.x+GW/2/s+pad,cam
 function gpat(im,size,tile){const p=gctx.createPattern(im,'repeat'),k=size/tile;p.setTransform(new DOMMatrix([k,0,0,k,SX(0)%size,SY(0)%size]));return p}
 /* ١٦ ديسمبر: سحب من تصميم المطوّر تغطي حدود الخريطة (برّا الخريطة) — شريط على الأطراف الأربعة + زوايا + سحب مفردة */
 const CLV='?v=1',CLI=()=>['cl_strip','cl_corner','cl_p1','cl_p2','cl_p3','cl_p4','cl_p5','cl_p6'].map(n=>img(n+'.webp'+CLV));
-const CLP=(()=>{const r=rng(9191),o=[];for(let i=0;i<150;i++){const sd=i%4,t=-450+r()*(MS+900),d=40+r()*420,x=sd===0?t:sd===1?MS+d:sd===2?t:-d,y=sd===0?-d:sd===1?t:sd===2?MS+d:t;o.push([x,y,2+Math.floor(r()*6),110+r()*120,r()<.5])}return o})();
+const CLP=(()=>{const r=rng(9191),o=[];for(let i=0;i<220;i++){const sd=i%4,t=-450+r()*(MS+900),d=70+r()*430,x=sd===0?t:sd===1?MS+d:sd===2?t:-d,y=sd===0?-d:sd===1?t:sd===2?MS+d:t;o.push([x,y,2+Math.floor(r()*6),110+r()*130,r()<.5])}return o})(),CLSH=(()=>{const r=rng(5151);return Array.from({length:32},()=>r()*190)})();
+/* ١٦ ديسمبر: برّا الخريطة كله سحب كثيفة بدون فراغات (مثل ضباب الاستكشاف) */
 function clBorder(c,s){const I=CLI(),[st,co]=I;
- c.save();c.fillStyle='#c9d3dc';c.beginPath();c.rect(SX(-5000),SY(-5000),(10000+MS)*s,(10000+MS)*s);c.rect(SX(0),SY(MS),MS*s,-MS*s);c.fill('evenodd');
- for(const [x,y,k,w,f] of CLP){const im=I[k];if(!ready(im))continue;const h=w*im.height/im.width;c.save();c.translate(SX(x),SY(y));if(f)c.scale(-1,1);c.drawImage(im,-w*s/2,-h*s/2,w*s,h*s);c.restore()}
+ c.save();c.fillStyle='#cbccce';c.beginPath();c.rect(SX(-5000),SY(-5000),(10000+MS)*s,(10000+MS)*s);c.rect(SX(0),SY(MS),MS*s,-MS*s);c.fill('evenodd');
  if(ready(st)){const L=260,T=L*st.height/st.width,IN=30;
   const edge=(cx,cy,rot,i)=>{c.save();c.translate(SX(cx),SY(cy));c.rotate(rot);if(i%2)c.scale(-1,1);c.drawImage(st,-L*s/2,-T*s/2,L*s,T*s);c.restore()};
-  for(const rr of [1,0]){const off=rr*T*.5,sh=rr*95;let i=rr;for(let t=-600;t<=MS+600;t+=190,i++){const u=t+sh;edge(u,IN-T/2-off,0,i);edge(u,MS-IN+T/2+off,Math.PI,i+1);edge(IN-T/2-off,u,-Math.PI/2,i);edge(MS-IN+T/2+off,u,Math.PI/2,i+1)}}}
+  for(let rr=8;rr>=0;rr--){const off=rr*T*.45;for(let sd=0;sd<4;sd++){const sh=CLSH[(rr*4+sd)%32];let i=rr+sd;for(let t=-800;t<=MS+800;t+=190,i++){const u=t+sh;if(sd===0)edge(u,IN-T/2-off,0,i);else if(sd===1)edge(u,MS-IN+T/2+off,Math.PI,i);else if(sd===2)edge(IN-T/2-off,u,-Math.PI/2,i);else edge(MS-IN+T/2+off,u,Math.PI/2,i)}}}}
+ for(const [x,y,k,w,f] of CLP){const im=I[k];if(!ready(im))continue;const h=w*im.height/im.width;c.save();c.translate(SX(x),SY(y));if(f)c.scale(-1,1);c.drawImage(im,-w*s/2,-h*s/2,w*s,h*s);c.restore()}
  if(ready(co)){const w=380,h=w*co.height/co.width,IN=30;for(const [cx,cy,fx,fy] of [[0,0,1,1],[MS,0,-1,1],[0,MS,1,-1],[MS,MS,-1,-1]]){c.save();c.translate(SX(cx),SY(cy));c.scale(fx,fy);c.drawImage(co,(-.22*w+IN)*s,(-.22*h+IN)*s,w*s,h*s);c.restore()}}
  c.restore()}
 function draw(){
