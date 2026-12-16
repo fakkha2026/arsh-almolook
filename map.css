@@ -311,3 +311,32 @@ html.tall #map .mres span{flex:1 1 0;min-width:0;justify-content:center;text-ali
 .rkc-pic::before{content:'';position:absolute;inset:13%;border-radius:50%;background:radial-gradient(#fff6d6,#e8c574)}
 .rkc-pic::after{content:'';position:absolute;inset:0;background:url(ui_ring.webp?v=1) center/100% 100% no-repeat;pointer-events:none}
 .rkc-pic img{position:relative;width:70%;height:70%}
+/* ١٦ ديسمبر: النسخة الكرتونية من تصاميم الواجهة */
+.rkc{border-width:26px;border-image:url(ui_panel.webp?v=2) 50 fill / 26px stretch}
+.rkb{border-width:16px 20px!important;border-image:url(ui_btn_blue.webp?v=2) 55 70 fill / 16px 20px stretch!important;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.rkb.red{border-image-source:url(ui_btn_red.webp?v=2)!important}
+.rkb.blue{border-image-source:url(ui_btn_blue.webp?v=2)!important}
+.rkb.gold{border-image-source:url(ui_btn_gold.webp?v=2)!important}
+.rkc-it{background-image:url(ui_tile.webp?v=2)}
+.rkq-hx.busy::after{background-image:url(ui_hex_frame.webp?v=2)}
+.rkq-hx.add span{background-image:url(ui_hex_add.webp?v=2)}
+.rkc-pic::before{inset:16%}
+.rkc-pic::after{background-image:url(ui_ring.webp?v=2)}
+.rkw-in{padding:0 26px 24px}
+.rkw-in::before{border-width:61px 29px 29px;border-image:url(ui_win.webp?v=2) 102 48 48 fill / 61px 29px 29px stretch}
+.rkw-hd{height:60px;padding:6px 44px 0;margin:0 -26px}
+.rkw-hd b{color:#fff3d6;text-shadow:0 2px 0 #4a2c14,0 0 4px #4a2c14}
+.rkw-x{left:2px;top:0;width:44px;height:44px}
+.rkw-sk{background-image:url(ui_ribbon.webp?v=2)}
+.rkw-s.emp{background-image:url(ui_sec_add.webp?v=2)}
+.rkw-rc input[type=range]{height:22px;padding:0 5%;box-sizing:border-box;background:url(ui_sl_fill.webp?v=2) left center/var(--p) 52% no-repeat content-box,url(ui_sl_track.webp?v=2) center/100% 100% no-repeat border-box}
+.rkw-rc input[type=range]::-webkit-slider-thumb{width:28px;height:28px;background-image:url(ui_sl_thumb.webp?v=2)}
+.rkw-rc input[type=range]::-moz-range-thumb{width:28px;height:28px;background-image:url(ui_sl_thumb.webp?v=2)}
+.rkw-in::before{border-width:61px 29px 29px 43px;border-image-slice:102 48 48 72 fill}
+.rkw-hd{padding:7px 48px 0}
+.rkw-hd b{font-size:17px;line-height:20px}
+.rkw-hd small{display:block;font-size:11px;line-height:12px;color:#ffe7b8;text-shadow:0 1px 0 #4a2c14}
+.rkq-pop{background:none;outline:0;border-style:solid;border-width:22px;border-image:url(ui_panel.webp?v=2) 50 fill / 22px stretch;padding:0;box-shadow:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.rkw-in::before{border-width:61px 29px 29px 52px;border-image-slice:102 48 48 86 fill}
+.rkw-x{width:50px;height:50px}
+.rkw-in::before{border-image-width:61px 29px 29px 52px}
