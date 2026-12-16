@@ -1597,7 +1597,7 @@ function ui(){
  const BS={t:'bar',lv:1,seen:new Set()},bsMax=t=>t==='dm'?30:t==='bar'||t==='elite'?25:4;
  const bsUI=()=>{for(const b of $('mbst').children)b.classList.toggle('on',b.dataset.t===BS.t);const m=bsMax(BS.t);BS.lv=Math.max(1,Math.min(m,BS.lv));$('mbsr').max=m;$('mbsr').value=BS.lv;$('mbsv').textContent=BS.lv;$('mbsn').textContent=BS.t==='dm'?(BS.lv>dmMax()+1?`🔒 مقفل — أعلى مستوى هزمته ${dmMax()}`:`${DMN[dmT(BS.lv)]} · قوته ${dmPow(BS.lv).toLocaleString('en')}${BS.lv>20?' · حشد':''}`):''};
  const bsList=()=>BS.t==='dm'?WD.bars.filter(o=>o.m&&!(o.dead&&Date.now()<o.dead)&&o.lv===BS.lv):BS.t==='bar'?WD.bars.filter(o=>!o.dead&&!o.m&&!o.f&&o.lv===BS.lv):BS.t==='elite'?WD.bars.filter(o=>!o.dead&&o.f&&o.lv===BS.lv):WD.res.filter(o=>o.t===BS.t&&o.lv===BS.lv&&!(o.amt<=0));
- window.bsOpen=()=>{BS.seen.clear();bsUI();$('mbs').classList.add('on')};
+ window.bsOpen=()=>{if(TL()&&window.rkSearch)return rkSearch();BS.seen.clear();bsUI();$('mbs').classList.add('on')};
  $('mbst').onclick=e=>{const b=e.target.closest('button');if(!b)return;BS.t=b.dataset.t;BS.seen.clear();bsUI()};
  $('mbsm').onclick=()=>{BS.lv--;BS.seen.clear();bsUI()};$('mbsp').onclick=()=>{BS.lv++;BS.seen.clear();bsUI()};$('mbsr').oninput=e=>{BS.lv=+e.target.value;BS.seen.clear();bsUI()};
  $('mbsc').onclick=()=>$('mbs').classList.remove('on');
@@ -1605,6 +1605,25 @@ function ui(){
   const cx=WD.me.x,cy=WD.me.y;let best=null,bd=1e9;for(const o of L){const k=Math.round(o.x)+','+Math.round(o.y);if(BS.seen.has(k))continue;const d=Math.hypot(o.x-cx,o.y-cy);if(d<bd){bd=d;best=o}}
   if(!best){BS.seen.clear();return $('mbsk').onclick()}BS.seen.add(Math.round(best.x)+','+Math.round(best.y));
   $('mbs').classList.remove('on');flyTo(best.x,best.y,Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};
+
+ /* بحث مثل رايز (وضع المطوّر): شريط تحت فيه ٥ أنواع + لوحة المستوى وزر بحث */
+ const RKS=[['bar','برابرة','barb.webp','اهزم البرابرة واحصل على مكافآت'],['food','مزرعة','rs_food.webp','ابحث عن مزرعة واجمع منها الطعام'],['wood','مستودع أخشاب','rs_wood.webp','ابحث عن مستودع أخشاب واجمع منه'],['stone','منجم أحجار','rs_stone.webp','ابحث عن منجم أحجار واجمع منه'],['gold','منجم ذهب','rs_gold.webp','ابحث عن منجم ذهب واجمع منه']];
+ const rksGo=()=>{const L=bsList();if(!L.length){G.toast('ما لقيت شي بهالمستوى، جرّب مستوى ثاني');return}
+  const cx=WD.me.x,cy=WD.me.y;let best=null,bd=1e9;for(const o of L){const k=Math.round(o.x)+','+Math.round(o.y);if(BS.seen.has(k))continue;const d=Math.hypot(o.x-cx,o.y-cy);if(d<bd){bd=d;best=o}}
+  if(!best){BS.seen.clear();return rksGo()}BS.seen.add(Math.round(best.x)+','+Math.round(best.y));
+  rksClose();flyTo(best.x,best.y,Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};
+ const rksClose=()=>{const w=$('rks');if(w)w.remove()};
+ const rksUI=()=>{const w=$('rks');if(!w)return;const m=bsMax(BS.t);BS.lv=Math.max(1,Math.min(m,BS.lv));const T=RKS.find(r=>r[0]===BS.t)||RKS[0];
+  w.querySelector('.rks-t').textContent=T[3];w.querySelector('.rks-v').textContent=BS.lv;w.querySelector('.rks-mx').textContent=`الحد الأقصى للمستوى ${m}`;
+  const r=w.querySelector('input');r.max=m;r.value=BS.lv;r.style.setProperty('--p',(m>1?(BS.lv-1)/(m-1)*100:100)+'%');
+  for(const b of w.querySelectorAll('.rks-i'))b.classList.toggle('on',b.dataset.t===BS.t)};
+ window.rkSearch=()=>{rksClose();if(!['bar','food','wood','stone','gold'].includes(BS.t))BS.t='bar';BS.seen.clear();
+  const w=document.createElement('div');w.id='rks';
+  w.innerHTML=`<div class="rks-bg" data-r="x"></div><div class="rks-p"><b class="rks-t"></b><div class="rks-l"><button class="rks-pm" data-r="m">−</button><div class="rkw-rc rks-r"><input type="range" min="1" max="25" value="1"></div><button class="rks-pm" data-r="p">+</button><span class="rks-v">1</span></div><small class="rks-mx"></small><button class="rkb blue rks-go" data-r="go">بحث</button></div><div class="rks-bar">${RKS.map(([k,n,i])=>`<button class="rks-i" data-t="${k}"><span><img src="${i}" alt=""></span><em>${n}</em></button>`).join('')}</div>`;
+  $('map').appendChild(w);rksUI();
+  w.querySelector('input').oninput=e=>{BS.lv=+e.target.value;BS.seen.clear();rksUI()};
+  w.onclick=e=>{const b=e.target.closest('[data-r],[data-t]');if(!b)return;if(b.dataset.t){BS.t=b.dataset.t;BS.seen.clear();rksUI();return}
+   const r=b.dataset.r;if(r==='x')rksClose();else if(r==='m'){BS.lv--;BS.seen.clear();rksUI()}else if(r==='p'){BS.lv++;BS.seen.clear();rksUI()}else if(r==='go')rksGo()}};
  $('mfh').onclick=()=>{fpOpen=!fpOpen;$('mfb').style.display=fpOpen?'':'none';$('mfa').textContent=fpOpen?'▲':'▼'};
  $('mfb').onchange=e=>{const f=e.target.dataset.f;if(f){filt[f]=e.target.checked;need=true}};
  $('mco').onclick=()=>{$('mgx').value=Math.round(cam.x);$('mgy').value=Math.round(cam.y);$('mgo').classList.add('on')};
