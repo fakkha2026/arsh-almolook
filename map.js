@@ -22,7 +22,7 @@ const AR=n=>String(n);
 /* مناطق الحضارات: ٥ بحيرات كبيرة على شكل نجمة حول نص الخريطة (النص للقصر الكبير). مكان البحيرة = نص القطعة (الخانة ٨٠×٨٠) */
 const ZCELL={ar:[3,1],fr:[5,2],es:[5,5],mn:[1,5],vk:[1,2]},ZONE={};for(const k in ZCELL)ZONE[k]=[ZCELL[k][0]*133.33+99.35,ZCELL[k][1]*133.33+99.5];
 /* قصر الملوك بنص النجمة (تصميمه palace.webp) */
-const PALX=500,PALY=500,PHW=24,PALO={k:'pal',x:PALX,y:PALY},THW=12,THRC=['ar','fr','es','mn','vk'],
+const PALX=500,PALY=500,PHW=24,PALO={k:'pal',x:PALX,y:PALY},THW=12,THRC=[]/* ١٦ ديسمبر: العروش الخمسة (عرب/فرنسيين/إسبان/مغول/فايكنج) انشالت — يظل قصر الملوك بس */,
  /* القلاع الصغيرة الخمس حول قلعة الظلام (ربع حجمها) وفقاعة الحماية تغطيهم كلهم */
  TWH=PHW/2,TWR_R=PHW*3,TWR=[],/* القلاع الصغيرة انلغت ١٤ ديسمبر */DOMER=TWR_R+TWH*2.2,
  nearPal=(x,y,d)=>Math.hypot(x-PALX,y-PALY)<d||THRC.some(c=>Math.hypot(x-ZONE[c][0],y-ZONE[c][1])<d*THW/PHW)||TWR.some(t=>Math.hypot(x-t[0],y-t[1])<d*TWH/PHW),
@@ -1572,7 +1572,7 @@ function leave(){if(!on)return;closePop();SIDE.pick=null;SIDE.open=false;TPG=nul
 let SNAP=null;
 function open(c,level,ringPx){
  civ=c;lv=level||1;SNAP=window.City&&City.snapshot?City.snapshot():null;if(SNAP){img(SNAP.ring.b);img(SNAP.ring.f);SNAP.blds.forEach(o=>img(o.src))}
- if(!P){P=loadMap();if(!P){const r=rng(Date.now()&0xffff),Z=ZONE[(civ&&civ.id)||'ar']||ZONE.ar;let hx=0,hy=0;for(let t=0;t<60;t++){const za=r()*6.283,zd=68+r()*62;hx=Math.round(Z[0]+Math.cos(za)*zd);hy=Math.round(Z[1]+Math.sin(za)*zd*.8);if(!lmHit(hx,hy,8))break}P={w2:1,w3:1,w4:1,w5:1,w6:1,w7:1,home:[hx,hy],name:'الحاكم'+(238480000+Math.floor(r()*9999)),exp:[[hx-34,hy-24,hx+30,hy+16],[hx-6,hy+16,hx+30,hy+30],[hx-34,hy-34,hx-10,hy-24]]};saveMap()}}
+ if(!P){P=loadMap();if(!P){const r=rng(Date.now()&0xffff);let hx=0,hy=0;/* ١٦ ديسمبر: ما فيه مناطق حضارات — اللاعب الجديد بأي مكان فاضي بالخريطة (السيرفر يحدد المكان النهائي) */for(let t=0;t<200;t++){hx=Math.round(60+r()*(MS-120));hy=Math.round(60+r()*(MS-120));if(Math.hypot(hx-PALX,hy-PALY)>130&&!(TL()&&GMON&&GTON===2?gmBox(hx,hy):lmHit(hx,hy,8)))break}P={w2:1,w3:1,w4:1,w5:1,w6:1,w7:1,home:[hx,hy],name:'الحاكم'+(238480000+Math.floor(r()*9999)),exp:[[hx-34,hy-24,hx+30,hy+16],[hx-6,hy+16,hx+30,hy+30],[hx-34,hy-34,hx-10,hy-24]]};saveMap()}}
  if(window.City&&City.name){P.name=City.name();saveMap()}
  if(!WD){build()}
  realSync().then(ch=>{if(ch&&on&&!MARCHES.length){WD=null;build();cam.x=WD.me.x;cam.y=WD.me.y;need=true}else if(ch)WD=null});

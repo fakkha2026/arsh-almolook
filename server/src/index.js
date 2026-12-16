@@ -117,8 +117,9 @@ const crowded = (O, uid, x, y, older) => O.some(o => o.uid !== uid && Math.hypot
 async function place(env, uid, want, old, avoid, extra, exact, near) {
   const tries = [], O = await occ(env);
   if (want) for (const c of ring(want[0], want[1], exact ? 0 : near ? 6 : 9)) tries.push(c);
-  if (!exact && !near) for (let i = 0; i < 40; i++) { const c = [rnd(Math.ceil(ZONE.x0 / CELL), Math.floor((ZONE.x1 - CELL / 2) / CELL)), rnd(Math.ceil(ZONE.y0 / CELL), Math.floor((ZONE.y1 - CELL / 2) / CELL))]; if (Math.hypot(ctr(c[0]) - MS / 2, ctr(c[1]) - MS / 2) < 110) continue; if (!avoid || Math.hypot(ctr(c[0]) - avoid[0], ctr(c[1]) - avoid[1]) >= 40) tries.push(c); }
-  if (!exact && !near) for (let i = 0; i < 40; i++) { const c = [rnd(2, MS / CELL - 3), rnd(2, MS / CELL - 3)]; if (Math.hypot(ctr(c[0]) - MS / 2, ctr(c[1]) - MS / 2) >= 110) tries.push(c); }
+  /* ١٦ ديسمبر: ما فيه منطقة بداية للحضارات — اللاعب ينحط بأي مكان فاضي */
+  if (false) for (let i = 0; i < 40; i++) { const c = [rnd(Math.ceil(ZONE.x0 / CELL), Math.floor((ZONE.x1 - CELL / 2) / CELL)), rnd(Math.ceil(ZONE.y0 / CELL), Math.floor((ZONE.y1 - CELL / 2) / CELL))]; if (Math.hypot(ctr(c[0]) - MS / 2, ctr(c[1]) - MS / 2) < 110) continue; if (!avoid || Math.hypot(ctr(c[0]) - avoid[0], ctr(c[1]) - avoid[1]) >= 40) tries.push(c); }
+  if (!exact && !near) for (let i = 0; i < 120; i++) { const c = [rnd(2, MS / CELL - 3), rnd(2, MS / CELL - 3)]; if (Math.hypot(ctr(c[0]) - MS / 2, ctr(c[1]) - MS / 2) >= 110) tries.push(c); }
   const seen = new Set();
   for (const [cx, cy] of tries) {
     const k = ckey(cx, cy); if (seen.has(k) || !okCell(cx, cy) || crowded(O, uid, ctr(cx), ctr(cy))) continue; seen.add(k);
@@ -317,6 +318,7 @@ const THR_CIV = ['ar', 'fr', 'es', 'mn', 'vk'], THR_AT = 13 * 3600e3, THR_P = 3 
 const thrWin = now => Math.floor((now - THR_AT) / THR_P) * THR_P + THR_AT;
 function thrBest(P) { const T = { ...(P.t || {}) }; if (P.h) T[P.h.aid] = (T[P.h.aid] || 0) + Math.max(0, P.wk + THR_DUR - P.h.at); let b = null, bt = 0; for (const k in T) if (T[k] > bt) { bt = T[k]; b = k; } return b ? { aid: b, ms: bt, ...((P.tn || {})[b] || {}) } : null; }
 async function thrHit(env, uid, aid, a, b, now) {
+  throw new Error('p_off'); /* ١٦ ديسمبر: العروش الخمسة انشالت */
   const c = String(b.c || ''); if (!THR_CIV.includes(c)) throw new Error('bad');
   const ws = thrWin(now); if (now - ws > THR_DUR + 60e3) throw new Error('p_off');
   const lp = await getDoc(env, 'pub/' + (a.lead || '')) || {}; if (lp.civ !== c) throw new Error('t_civ');
