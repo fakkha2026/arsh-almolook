@@ -170,11 +170,22 @@ function PJ(x,y){const u=(x-cam.x)*cam.s,v=(y-cam.y)*cam.s,k=PP/(PP-v*ST);return
 function unPJ(X,Y){const dy=Y-H/2,v=dy*PP/(PP*CT+dy*ST),k=PP/(PP-v*ST);return [cam.x+(X-W/2)/k/cam.s,cam.y+v/cam.s]}
 function view(pad=4){const s=cam.s;return [cam.x-GW/2/s-pad,cam.x+GW/2/s+pad,cam.y-GH/2/s-pad,cam.y+GH/2/s+pad]}
 function gpat(im,size,tile){const p=gctx.createPattern(im,'repeat'),k=size/tile;p.setTransform(new DOMMatrix([k,0,0,k,SX(0)%size,SY(0)%size]));return p}
+/* ١٦ ديسمبر: سحب من تصميم المطوّر تغطي حدود الخريطة (برّا الخريطة) — شريط على الأطراف الأربعة + زوايا + سحب مفردة */
+const CLV='?v=1',CLI=()=>['cl_strip','cl_corner','cl_p1','cl_p2','cl_p3','cl_p4','cl_p5','cl_p6'].map(n=>img(n+'.webp'+CLV));
+const CLP=(()=>{const r=rng(9191),o=[];for(let i=0;i<150;i++){const sd=i%4,t=-450+r()*(MS+900),d=40+r()*420,x=sd===0?t:sd===1?MS+d:sd===2?t:-d,y=sd===0?-d:sd===1?t:sd===2?MS+d:t;o.push([x,y,2+Math.floor(r()*6),110+r()*120,r()<.5])}return o})();
+function clBorder(c,s){const I=CLI(),[st,co]=I;
+ c.save();c.fillStyle='#c9d3dc';c.beginPath();c.rect(SX(-5000),SY(-5000),(10000+MS)*s,(10000+MS)*s);c.rect(SX(0),SY(MS),MS*s,-MS*s);c.fill('evenodd');
+ for(const [x,y,k,w,f] of CLP){const im=I[k];if(!ready(im))continue;const h=w*im.height/im.width;c.save();c.translate(SX(x),SY(y));if(f)c.scale(-1,1);c.drawImage(im,-w*s/2,-h*s/2,w*s,h*s);c.restore()}
+ if(ready(st)){const L=260,T=L*st.height/st.width,IN=30;
+  const edge=(cx,cy,rot,i)=>{c.save();c.translate(SX(cx),SY(cy));c.rotate(rot);if(i%2)c.scale(-1,1);c.drawImage(st,-L*s/2,-T*s/2,L*s,T*s);c.restore()};
+  for(const rr of [1,0]){const off=rr*T*.5,sh=rr*95;let i=rr;for(let t=-600;t<=MS+600;t+=190,i++){const u=t+sh;edge(u,IN-T/2-off,0,i);edge(u,MS-IN+T/2+off,Math.PI,i+1);edge(IN-T/2-off,u,-Math.PI/2,i);edge(MS-IN+T/2+off,u,Math.PI/2,i+1)}}}
+ if(ready(co)){const w=380,h=w*co.height/co.width,IN=30;for(const [cx,cy,fx,fy] of [[0,0,1,1],[MS,0,-1,1],[0,MS,1,-1],[MS,MS,-1,-1]]){c.save();c.translate(SX(cx),SY(cy));c.scale(fx,fy);c.drawImage(co,(-.22*w+IN)*s,(-.22*h+IN)*s,w*s,h*s);c.restore()}}
+ c.restore()}
 function draw(){
  need=false;hits=[];const s=cam.s;
  /* الأرض */
  /* الأداء: الأرض والضباب ما تنعاد إلا لو الكاميرا تحركت أو انكشفت منطقة */
- const g=img(TL()?'g_lt.webp?v=1':'ground3.webp'),tl={},gk=(TL()&&GTON===1?gtKey():'')+(TL()&&GTON===2?NGI().map(i=>ready(i)?1:0).join('')+(ready(img('gm_1.webp?v=1'))?'m':'')+(ready(img('gm_f.webp?v=1'))?'f':'')+(ready(img('gm_g.webp?v=1'))?'g':'')+Object.keys(NTS).map(t=>ready(gbImg(t))?1:0).join('')+(s>=3?'n':s>=1?'m':'f')+realAt:'')+cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0)+(TL()?','+(palWar()?1:0):'');
+ const g=img(TL()?'g_lt.webp?v=1':'ground3.webp'),tl={},gk=(TL()&&GTON===1?gtKey():'')+(TL()&&GTON===2?NGI().map(i=>ready(i)?1:0).join('')+(ready(img('gm_1.webp?v=1'))?'m':'')+(ready(img('gm_f.webp?v=1'))?'f':'')+(ready(img('gm_g.webp?v=1'))?'g':'')+Object.keys(NTS).map(t=>ready(gbImg(t))?1:0).join('')+(s>=3?'n':s>=1?'m':'f')+realAt:'')+cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0)+(TL()?','+(palWar()?1:0)+CLI().map(i=>ready(i)?1:0).join(''):'');
  if(gk!==GK||GM!==mask){GK=gk;GM=mask;
  const c=gctx;c.setTransform(gd,0,0,gd,0,0);c.fillStyle='#d9e6f2';c.fillRect(0,0,GW,GH);
  const x0=SX(0),y0=SY(0),x1=SX(MS),y1=SY(MS);
@@ -185,7 +196,7 @@ function draw(){
  if(gbOn&&s>=7&&0){const g2=img('g_lt.webp?v=1');if(ready(g2)){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(.55,(s-7)/20+.25);c.fillStyle=gpat(g2,s*26,1024);c.fillRect(0,0,GW,GH);c.restore()}c.fillStyle='rgba(0,0,0,0)'}
  if(TL()&&!gtOn&&!gbOn){heavySnow(c,s);c.save();c.globalCompositeOperation='multiply';c.fillStyle='#5b6fa8';c.fillRect(0,0,GW,GH);c.globalCompositeOperation='source-over';c.fillStyle='rgba(20,30,70,.18)';c.fillRect(0,0,GW,GH);c.restore()}else if(!TL())pcDraw(c,s);
  c.restore();
- c.save();c.setLineDash([10,8]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.strokeRect(x0-4,y0-4,x1-x0+8,y1-y0+8);c.restore();
+ if(TL()&&GTON===2)clBorder(c,s);else{c.save();c.setLineDash([10,8]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.strokeRect(x0-4,y0-4,x1-x0+8,y1-y0+8);c.restore()}
  if(!TL())fog(s);else FOGON=false;}
  if(!TL())pcWater();else gmWater();
  /* فوق الأرض */
