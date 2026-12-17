@@ -450,3 +450,13 @@ html.tall #map .mres span{flex:1 1 0;min-width:0;justify-content:center;text-ali
 .u3pa,.u3px{padding:0 0 0 34%!important;justify-content:center}
 .u3pl{padding:0!important}.u3pa,.u3px{padding:0 0 0 3.6cqw!important}
 .u3pa,.u3px{direction:ltr}
+.u3s{aspect-ratio:1838/1257!important;background-image:url(ui3_search.webp?v=2)!important}
+.u3tri{position:absolute;bottom:-5.5cqw;width:7cqw;height:5.6cqw;transform:translateX(-50%);left:50%;background:url(ui4_ic_tri.webp?v=1) center/contain no-repeat;pointer-events:none}
+.u3it b{position:absolute;right:6%;bottom:4%;font:900 2.8cqw Cairo;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}.u3l .u3it b{font-size:3.2cqw}
+.u3shr{background:url(ui4_ic_share.webp?v=1) center top/contain no-repeat;border:0;cursor:pointer}
+.u3tm{gap:3%;color:#fff;font-weight:900;font-size:3.6cqw;text-shadow:0 1px 2px #000,0 0 3px #000}.u3tm i{height:90%;aspect-ratio:1;background:url(ui4_ic_clock.webp?v=1) center/contain no-repeat}
+.u3l .u3tm{font-size:4cqw}
+.u3arw{position:absolute;bottom:-12px;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:13px solid #fff;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));pointer-events:none}
+.u3ap{display:none;width:1.9cqw;height:1.9cqw;vertical-align:middle;margin:0 .3cqw;background:url(ui4_ic_hglass.webp?v=1) center/contain no-repeat}
+.u3st small{font-size:1.6cqw;opacity:.85}
+.u3it.r_purple{background-image:url(ui4_rar_purple.webp?v=1)}.u3it.r_gray{background-image:url(ui4_rar_gray.webp?v=1)}
