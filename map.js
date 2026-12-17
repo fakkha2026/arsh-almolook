@@ -2,7 +2,7 @@
 {
 const $=id=>document.getElementById(id);
 const MS=1000,XMIN=-440/* ١٧ ديسمبر: الخريطة كبرت يسار ٤٤٠ (قطع اليسار الثمان) — الإحداثيات القديمة ما تغيرت، والعرض للاعب X+٤٤٠ */,DX=v=>Math.round(v)-(document.documentElement.classList.contains('tall')?XMIN:0),KID=1,REG=100,AF=(MS/600)*(MS/600)*.6,FSC=MS/300,CAF=6;/* ١٤ ديسمبر ليلاً: ٨٠٠←٢٠٠٠ (×٢٫٥) *//* ١٤ ديسمبر مساءً: ٣٦٠٠←٨٠٠ (×٢/٩) لسيرفر ٥٠٠–١٠٠٠ لاعب *//* ١٤ ديسمبر عصراً: ٢٤٠٠←٣٦٠٠ (×١٫٥) *//* ١٤ ديسمبر ظهراً: ١٢٠٠←٢٤٠٠ (كل مكان ×٢)، والمدن الوهمية بنفس عددها القديم (CAF) عشان تتباعد *//* ١٤ ديسمبر: الخريطة كبرت ٦٠٠←١٢٠٠ (كل مكان قديم ×٢+٣٨) */
-const DET=14,MID=3,CDET=5,WVMIN=2;let WVFX=0;/* ١٦ ديسمبر: فيديوهات الماء تشتغل من زوم WVMIN (أبعد) */
+const DET0=14,DETV=()=>document.documentElement.classList.contains('tall')?4.2:DET0/* ١٧ ديسمبر: بالطول أقصى زوم ٨، فالبرابرة والموارد تطلع بأشكالها من ٤٫٢ مثل القلاع */,MID=3,CDET=5,WVMIN=2;let WVFX=0;/* ١٦ ديسمبر: فيديوهات الماء تشتغل من زوم WVMIN (أبعد) */
 /* ١٥ ديسمبر: ظهور القلاع بالتدريج — بين زوم CF0 و CF1 القلعة تطلع وتكبر شوي شوي، والأيقونة البعيدة تختفي بنفس الوقت */
 const CF0=3.8,CF1=4.2;const MF0=1.7,MF1=2.4;const mfA=s=>{const t=Math.min(1,Math.max(0,(s-MF0)/(MF1-MF0)));return t*t*(3-2*t)};/* قلعتي: تصغر مع الكاميرا لين زوم MF1، بعدها تختفي بالتدريج وتطلع القلعة الخضراء الصغيرة *//* ١٦ ديسمبر: القلعة تصغر عادي مع الكاميرا، وتتحول لقلعة رمادية بس لما تبعد أكثر */let CFA=1;const cfA=s=>{const t=Math.min(1,Math.max(0,(s-CF0)/(CF1-CF0)));return t*t*(3-2*t)};               /* حدود الزوم: تفاصيل / أيقونات / بعيد */
 let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hits=[],P=null,mmCv,mmBg;
@@ -1221,14 +1221,14 @@ function cartsDraw(L){const C=window.City&&City.carts?City.carts():[];if(!C.leng
  for(const c0 of C){const c={...c0,a:exitPt(c0.a,c0.b),b:exitPt(c0.b,c0.a)},q=Math.max(0,Math.min(1,(now-c.t0)/Math.max(1,c.t1-c.t0))),x=c.a[0]+(c.b[0]-c.a[0])*q,y=c.a[1]+(c.b[1]-c.a[1])*q;
   L.push({y:-1e9,f(){const [X0,Y0]=PJ(...c.a),[X1,Y1]=PJ(...c.b);ctx.save();ctx.setLineDash([5,6]);ctx.lineDashOffset=-performance.now()/30;ctx.strokeStyle='rgba(120,230,120,.9)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X0,Y0);ctx.lineTo(X1,Y1);ctx.stroke();ctx.restore()}});
   L.push({y,f(){const [X,Y,k]=PJ(x,y),[Xa,Ya]=PJ(...c.a),[Xb,Yb]=PJ(...c.b);
-   if(s<DET||!ready(im)){ctx.save();ctx.fillStyle='#2e9e4a';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🐪',X,Y-8);ctx.restore();return}
+   if(s<DETV()||!ready(im)){ctx.save();ctx.fillStyle='#2e9e4a';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🐪',X,Y-8);ctx.restore();return}
    /* شيت مشي الجمل: صف ١ نازل (وجهه يسار)، صف ٢ طالع (وجهه يمين)، ٨ صور كل صف من فيديو */const dn=Yb>=Ya,row=dn?0:1,fr=Math.floor(performance.now()/110)%8,h=s*k*2.348*1.05,w=h*398/210;ctx.save();ctx.translate(X,Y);if(dn?Xb>Xa:Xb<Xa)ctx.scale(-1,1);ctx.drawImage(im,fr*398,row*210,398,210,-w/2,-h,w,h);ctx.restore()}});
   labels.push(()=>{const [X,Y,k]=PJ(x,y);plate(X,Y-Math.max(22,s*k*2.6),'🐪 '+(c.nm||'تاجر'),'#7ee08a',null,.8)})}}
 function scoutDraw(L){const s=cam.s;
  for(const SC of SCL){const p=scoutPos(SC);if(!p)continue;
  L.push({y:-1e9,f(){const [X0,Y0]=PJ(...SC.a),[X1,Y1]=PJ(...SC.b);ctx.save();ctx.setLineDash([5,6]);ctx.lineDashOffset=-performance.now()/30;ctx.strokeStyle='rgba(255,215,80,.9)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X0,Y0);ctx.lineTo(X1,Y1);ctx.stroke();ctx.restore()}});
  L.push({y:p.y,f(){const [X,Y,k]=PJ(p.x,p.y);
-  if(s<DET){ctx.save();ctx.fillStyle='#c98a12';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🔍',X,Y-8);ctx.restore();return}
+  if(s<DETV()){ctx.save();ctx.fillStyle='#c98a12';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🔍',X,Y-8);ctx.restore();return}
   const fr=Math.floor(p.trav/2.7*8);frameN('sc',p.dy*CT<0?1:0,fr,X,Y,s*k*1.75,p.dx<0)}});
  labels.push(()=>{const [X,Y,k]=PJ(p.x,p.y);plate(X,Y-Math.max(22,s*k*2.4),'🔍 '+SCN(SC.i||0),'#ffd54a',null,.8)})}
  SCL=SCL.filter(c=>!c.done)}
@@ -1304,12 +1304,12 @@ function marches1(L){if(!MARCH)return;const P=marchPos();if(!P||!MARCH)return;co
  if(P.fight){btTick(M);const B=M.tg._bt,b=M.bt;
   if(B&&!BARS.has(M.tg)){BARS.add(M.tg);const o=M.tg;
    L.push({y:-1e9+1,f(){if(b)for(const f of b.fx)skillFx(f,o,P,s,false)}});
-   L.push({y:1e9-2,f(){if(s>=DET)smoke(B,o,s);if(b)for(const f of b.fx)skillFx(f,o,P,s,true)}});
+   L.push({y:1e9-2,f(){if(s>=DETV())smoke(B,o,s);if(b)for(const f of b.fx)skillFx(f,o,P,s,true)}});
    labels.push(()=>{const [X,Y,k]=PJ(o.x,o.y),sz=o.k==='city'?CSZ()*(3.4+Math.min(30,o.lv||1)*.14):o.f?3.6+fortSt(o)*.9:2.4,r=Math.max(17,Math.min(26,s*k*.9)),yy=Y-s*k*sz*(o.k==='city'?.8:.75)-r-14;defHex(X,yy,r,o,B);flyNums(B.nums,X,yy-r-14)})}
   else if(B&&b)L.push({y:1e9-2,f(){for(const f of b.fx)skillFx(f,M.tg,P,s,true)}})}
  const len=Math.hypot(P.dx,P.dy)||1,ux=P.dx/len,uy=P.dy/len,sdx=P.dx,sdy=P.dy*CT,flipDir=sdx<0,row=sdy<0?1:0,t=performance.now()/1000;
  const units=lineup(M.T);
- if(s<DET){L.push({y:P.y,f(){const [X,Y]=PJ(P.x,P.y);ctx.save();ctx.fillStyle='#1f5fbf';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd54a';ctx.font='900 11px Cairo';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(M.kind==='gat'?RIC[M.tg.t]:'⚔',X,Y-8);ctx.restore();if(P.gather!=null)gBar(X,Y-26,P.gather)}});return}
+ if(s<DETV()){L.push({y:P.y,f(){const [X,Y]=PJ(P.x,P.y);ctx.save();ctx.fillStyle='#1f5fbf';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd54a';ctx.font='900 11px Cairo';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(M.kind==='gat'?RIC[M.tg.t]:'⚔',X,Y-8);ctx.restore();if(P.gather!=null)gBar(X,Y-26,P.gather)}});return}
  const sieP=[],arcP=[];
  const COLS=Math.max(3,Math.min(12,Math.round(Math.sqrt(units.length*.9))));
  /* راجع: الجيش يلف بمكانه، فالصفوف تطلع قدّام نقطة الوقوف باتجاه المدينة بدل ما تنسحب داخل الهدف */
@@ -1458,7 +1458,7 @@ function cliffSprites(L){
   if(o.b&&explored(o.x,o.y)>=.5)spr(L,{x:o.x+3,y:o.y+2,z:.8},BSH[o.t%3],!o.f)}
 }
 function objects(L){
- const s=cam.s,[xa,xb,ya,yb]=view(6),det=s>=DET;
+ const s=cam.s,[xa,xb,ya,yb]=view(6),det=s>=DETV();
  for(let a=Math.floor(xa/20);a<=Math.floor(xb/20);a++)for(let b=Math.floor(ya/20);b<=Math.floor(yb/20);b++){const B=WD.B.get(a+','+b);if(B)for(const o of B){
   if(TL()&&s<3.6&&(o.k==='res'||o.k==='bar'))continue;if(TL()&&s<2.4&&o.k==='city')continue;if(o.k==='res'&&!filt.res)continue;if(o.k==='bar'&&!filt.bar)continue;if(o.k==='bar'&&o.f&&!filt.elite)continue;if(o.k!=='me'&&explored(o.x,o.y)<.5)continue;
   L.push({y:o.y,f(){let [X,Y,k]=PJ(o.x,o.y);X+=shk(o);Y+=shk(o)*.4;const sk=s*k;
@@ -1567,7 +1567,7 @@ let fly=null;
 function flyTo(x,y,s,ms=900){const a={...cam},t0=performance.now();fly=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
  const ls=Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e;cam.s=Math.exp(ls);cam.x=a.x+(x-a.x)*e;cam.y=a.y+(y-a.y)*e;need=true;if(k>=1)fly=null}}
 let FXON=0;
-function loop(t){if(!on)return;if(fly)fly(t);const fx=FXON,wf=WVFX;FXON=0;WVFX=0;if(need||MARCHES.length||SCL.length||cam.s>=DET||(fx&&cam.s>=CDET)||(wf&&cam.s>=WVMIN))draw();else{FXON=fx;WVFX=wf}raf=requestAnimationFrame(loop)}
+function loop(t){if(!on)return;if(fly)fly(t);const fx=FXON,wf=WVFX;FXON=0;WVFX=0;if(need||MARCHES.length||SCL.length||cam.s>=DETV()||(fx&&cam.s>=CDET)||(wf&&cam.s>=WVMIN))draw();else{FXON=fx;WVFX=wf}raf=requestAnimationFrame(loop)}
 
 function bind(){
  const pts=new Map();let st=null,moved=false,pinch=null;
@@ -1664,7 +1664,7 @@ function ui(){
  if(TL()){filt.mark=true;$('mstar').onclick=marksWin;$('mworldb').onclick=worldWin;const s0=$('mstar'),mt=document.querySelector('#map .mtop');if(mt&&s0)mt.appendChild(s0)}
  $('mcity').onclick=leave;$('mral').onclick=rallyInfo;$('mmail').onclick=mailWin;mailBadge();$('mhome').onclick=()=>bsOpen();
  /* البحث بالخريطة: نوع (برابرة/حصن/موارد) + مستوى، ويودّيك لأقرب واحد، وكل ضغطة بحث تجيب اللي بعده */
- const BS={t:'bar',lv:1,seen:new Set()},bsMax=t=>t==='dm'?30:t==='bar'?Math.min(25,barMx()+1):t==='elite'?25:4;
+ const BS={t:'bar',lv:1,seen:new Set()},bsMax=t=>t==='dm'?30:t==='bar'?25:t==='elite'?25:4;
  const bsUI=()=>{for(const b of $('mbst').children)b.classList.toggle('on',b.dataset.t===BS.t);const m=bsMax(BS.t);BS.lv=Math.max(1,Math.min(m,BS.lv));$('mbsr').max=m;$('mbsr').value=BS.lv;$('mbsv').textContent=BS.lv;$('mbsn').textContent=BS.t==='dm'?(BS.lv>dmMax()+1?`🔒 مقفل — أعلى مستوى هزمته ${dmMax()}`:`${DMN[dmT(BS.lv)]} · قوته ${dmPow(BS.lv).toLocaleString('en')}${BS.lv>20?' · حشد':''}`):''};
  const bsList=()=>BS.t==='dm'?WD.bars.filter(o=>o.m&&!(o.dead&&Date.now()<o.dead)&&o.lv===BS.lv):BS.t==='bar'?WD.bars.filter(o=>!(o.dead&&Date.now()<o.dead)&&!o.m&&!o.f&&o.lv===BS.lv):BS.t==='elite'?WD.bars.filter(o=>!o.dead&&o.f&&o.lv===BS.lv):WD.res.filter(o=>o.t===BS.t&&o.lv===BS.lv&&!(o.amt<=0));
  window.bsOpen=()=>{if(TL()&&window.rkSearch)return rkSearch();BS.seen.clear();bsUI();$('mbs').classList.add('on')};
@@ -1678,13 +1678,13 @@ function ui(){
 
  /* بحث مثل رايز (وضع المطوّر): شريط تحت فيه ٥ أنواع + لوحة المستوى وزر بحث */
  const RKS=[['bar','برابرة','ui5_sr_bar.webp','اهزم البرابرة واحصل على مكافآت'],['food','مزرعة','ui5_sr_food.webp','ابحث عن مزرعة واجمع منها الطعام'],['wood','مستودع أخشاب','ui5_sr_wood.webp','ابحث عن مستودع أخشاب واجمع منه'],['stone','منجم أحجار','ui5_sr_stone.webp','ابحث عن منجم أحجار واجمع منه'],['gold','منجم ذهب','ui5_sr_gold.webp','ابحث عن منجم ذهب واجمع منه']];
- const rksGo=()=>{const L=bsList();if(!L.length){G.toast('ما لقيت شي بهالمستوى، جرّب مستوى ثاني');return}
+ const rksGo=()=>{const L=bsList();if(!L.length){G.toast('ما لقيت شي بهالمستوى، جرّب مستوى ثاني');const m=document.querySelector('#rks .rks-mx');if(m)m.textContent='ما لقيت شي بهالمستوى قريب منك، جرّب مستوى ثاني';return}
   const cx=WD.me.x,cy=WD.me.y;let best=null,bd=1e9;for(const o of L){const k=Math.round(o.x)+','+Math.round(o.y);if(BS.seen.has(k))continue;const d=Math.hypot(o.x-cx,o.y-cy);if(d<bd){bd=d;best=o}}
   if(!best){BS.seen.clear();return rksGo()}BS.seen.add(Math.round(best.x)+','+Math.round(best.y));
-  rksClose();flyTo(best.x,best.y,Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};
+  rksClose();flyTo(best.x,best.y,TL()?Math.min(maxS(),Math.max(cam.s,6)):Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};
  const rksClose=()=>{const w=$('rks');if(w)w.remove()};
  const rksUI=()=>{const w=$('rks');if(!w)return;const m=bsMax(BS.t);BS.lv=Math.max(1,Math.min(m,BS.lv));const T=RKS.find(r=>r[0]===BS.t)||RKS[0];
-  w.querySelector('.rks-t').textContent=T[3];w.querySelector('.rks-v').textContent=BS.lv;w.querySelector('.rks-mx').textContent=BS.t==='bar'?`الحد الأقصى للمستوى ${m} برابرة يُمكن مهاجمته.`:`الحد الأقصى للمستوى ${m}`;
+  w.querySelector('.rks-t').textContent=T[3];w.querySelector('.rks-v').textContent=BS.lv;w.querySelector('.rks-mx').textContent=BS.t==='bar'?`الحد الأقصى للمستوى ${Math.min(25,barMx()+1)} برابرة يُمكن مهاجمته.`:`المستويات من ١ لين ${m}`;
   const r=w.querySelector('input');r.max=m;r.value=BS.lv;r.style.setProperty('--p',(m>1?(BS.lv-1)/(m-1)*100:100)+'%');
   for(const b of w.querySelectorAll('.rks-i'))b.classList.toggle('on',b.dataset.t===BS.t);requestAnimationFrame(()=>{const t=w.querySelector('.u3tri'),p=w.querySelector('.u3s'),b=w.querySelector('.rks-i.on');if(t&&p&&b){const R=p.getBoundingClientRect(),B=b.getBoundingClientRect();t.style.left=Math.max(10,Math.min(R.width-10,B.left+B.width/2-R.left))+'px'}})};
  window.rkSearch=()=>{rksClose();if(!['bar','food','wood','stone','gold'].includes(BS.t))BS.t='bar';BS.seen.clear();
