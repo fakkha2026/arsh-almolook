@@ -9,7 +9,7 @@ let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hi
 let filt={ally:true,exp:false,res:true,mark:false,bar:true,elite:true},fpOpen=true;
 const TL=()=>document.documentElement.classList.contains('tall');
 /* ١٥ ديسمبر: حجم القلاع ×٣ بالطول (طلبه) */
-const CSZ=()=>TL()?3:1,OSZ=()=>TL()?2.2:1;/* ١٧ ديسمبر: الموارد والبرابرة بالطول كانت صغيرة مرة جنب القلاع (القلاع ×٣) — صارت ×٢٫٢ */
+const CSZ=()=>TL()?3:1,OSZ=()=>TL()?2.8:1,RSZ=()=>TL()?4.5:1;/* ١٧ ديسمبر ١١ م: بطلبه صارت بحجم الشجر بالخريطة (~١٤ وحدة عرض): البرابرة ×٢٫٨ والموارد ×٤٫٥ *//* ١٧ ديسمبر: الموارد والبرابرة بالطول كانت صغيرة مرة جنب القلاع (القلاع ×٣) — صارت ×٢٫٢ */
 let MKS=null;const mks=()=>{if(!MKS){try{MKS=JSON.parse(localStorage.getItem('sahra_marks')||'[]')}catch(e){MKS=[]}}return MKS},mksSave=()=>{try{localStorage.setItem('sahra_marks',JSON.stringify(MKS))}catch(e){}};
 const IMG={};
 /* GMV يزيد لما تكتمل صورة من صور الخريطة (gm*) عشان الأرض تنعاد على طول بدل ما تنتظر تحريك الكاميرا */
@@ -1495,7 +1495,7 @@ function objects(L){
     else{if(o.dead&&Date.now()<o.dead)return;const zz=TL()?Math.min(1.1,.42+s/20):Math.min(1.1,.55+s/24);if(TL()&&o.m){ctx.save();ctx.fillStyle='rgba(130,50,210,.92)';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-14*zz,15*zz,0,7);ctx.fill();ctx.stroke();ctx.restore()}else if(TL()&&o.f){ctx.save();ctx.fillStyle='rgba(225,40,40,.9)';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-14*zz,15*zz,0,7);ctx.fill();ctx.stroke();ctx.restore()}axe(X,Y,zz);labels.push(()=>badge(X,Y+12*zz,o.lv,TL()?Math.max(.55,zz*.85):.85,TL()&&o.f));hits.push({o,x:X,y:Y-6,r:18})}
    }else{if(o.dead&&Date.now()<o.dead)return;if(o.dead){o.dead=0;o.amt=o.lv*20000+5000}
     const RI={food:['rs_food.webp',233/360,3.2],wood:['rs_wood.webp',261/360,3],stone:['rs_stone.webp',258/360,2.8],gold:['rs_gold.webp',282/360,2.6]}[o.t];
-    if(det){const im=img(TL()?RI[0].replace('rs_','rsn_'):RI[0]),w=sk*OSZ()*RI[2],h=w*RI[1];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.75,w,h);labels.push(()=>badge(X,Y+h*.3,o.lv));hits.push({o,x:X,y:Y-h*.3,r:w*.45})}
+    if(det){const im=img(TL()?RI[0].replace('rs_','rsn_'):RI[0]),w=sk*RSZ()*RI[2],h=w*RI[1];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.75,w,h);labels.push(()=>badge(X,Y+h*.3,o.lv));hits.push({o,x:X,y:Y-h*.3,r:w*.45})}
     else{const zz=TL()?Math.min(1.1,.42+s/20):Math.min(1.1,.55+s/24);resIcon(X,Y,o.t,zz);labels.push(()=>badge(X,Y+12*zz,o.lv,TL()?Math.max(.55,zz*.85):.85));hits.push({o,x:X,y:Y-8,r:18})}
    }}})}}
 }
