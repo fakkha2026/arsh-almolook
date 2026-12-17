@@ -372,7 +372,7 @@ function riverFx(){const s=cam.s;if(!TL()||s<CDET)return;const n=RIV.x.length,i0
  ctx.restore()}
 /* ١٥ ديسمبر ليلاً: فيديوهات الماء من جيمني (الشلال، المستنقع، قطع النهر ١–٤) — كل فيديو مقصوص على الماء ولوب ناعم، وماسك ناعم يخلي الماء بس يتحرك فوق مكانه بالخريطة (طبقة mwcv). الفيديو يشتغل بس إذا مكانه ظاهر بالشاشة ومن زوم CDET */
 const WV={wf:[30.5,25.75,114.75,102.0],r1:[77.75,87.0,146.0,247.0],r2:[71.25,219.0,144.75,379.0],r3:[71.5,347.0,186.5,437.0],r4:[135.0,402.0,295.0,471.5],sw:[57.0,628.5,118.25,692.75],s1:[846.9,99.85,904.2,145.45],bl:[320.25,592.0,437.0,668.0],r5:[250.0,431.0,399.25,519.0],r6:[354.75,476.0,403.5,592.0]}/* ١٦ ديسمبر: البحيرة الصغيرة والكبيرة والنهر ٥ و٦ */;let WVS=null;
-function wvInit(){WVS={};for(const k in WV){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src='wv_'+k+'.mp4?v='+(k==='r1'?2:1);WVS[k]={v,m:img('wv_'+k+'m.png?v='+(k==='r1'||k==='r5'?2:1)),b:WV[k],on:false,t:0,c:null}}}
+function wvInit(){WVS={};for(const k in WV){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src='wv_'+k+'.mp4?v='+(k==='r1'?3:k==='r5'?2:1);WVS[k]={v,m:img('wv_'+k+'m.png?v='+(k==='r1'||k==='r5'?3:1)),b:WV[k],on:false,t:0,c:null}}}
 const wvLive=o=>o.on&&o.v.readyState>=2&&!o.v.paused;
 function wvIn(x,y){if(!WVS)return false;for(const k in WVS){const o=WVS[k],b=o.b;if(x>b[0]+4&&x<b[2]-4&&y>b[1]+4&&y<b[3]-4&&wvLive(o))return true}return false}
 function gmWater(){if(!wcv)return;const c=wctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,wcv.width,wcv.height);if(!WVS)wvInit();
