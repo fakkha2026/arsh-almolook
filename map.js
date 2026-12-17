@@ -666,11 +666,11 @@ const RKU=[['inf','المشاة'],['arc','الرماة'],['cav','الفرسان'
 function rkLoot(o){const L=o.f?{food:o.lv*4500,wood:o.lv*3600,stone:o.lv*1500,gold:o.lv*600}:{food:o.lv*1500,wood:o.lv*1200};return L}
 function rkBar(o,x,y){const el=$('mpop');el.style.width='min(340px,calc(94*var(--vw)))';el.oninput=null;el.classList.add('rk');
  const L=rkLoot(o),pw=barPow(o),pic=o.f?'bf'+fortSt(o)+'.webp':'barb.webp';
- el.innerHTML=`<div class="rkc"><div class="rkc-h"><span class="rkc-tag">${o.f?'حصن البرابرة':'البرابرة'}</span><span class="rkc-xy">X:${DX(o.x)} Y:${o.y}</span></div>
-  <div class="rkc-b"><div class="rkc-pic"><img src="${pic}" alt=""></div><div class="rkc-r"><b class="rkc-t">مستوى ${o.lv} ${o.f?'حصن البرابرة':'البرابرة'}</b>
+ el.innerHTML=`<div class="rkc${o.f?' rkf':''}"><div class="rkc-h"><span class="rkc-tag">${o.f?'حصن البرابرة':'البرابرة'}</span><span class="rkc-xy">X:${DX(o.x)} Y:${o.y}</span></div>
+  <div class="rkc-pp"><i class="rkc-i"></i><div class="rkc-b"><div class="rkc-pic"><img src="${pic}" alt=""></div><div class="rkc-r"><b class="rkc-t">مستوى ${o.lv} ${o.f?'حصن البرابرة':'البرابرة'}</b>
   <div class="rkc-box"><small>المكافآت المحتملة:</small><div class="rkc-g">${Object.entries(L).map(([r,v])=>`<div class="rkc-it"><img src="${RKI[r]}" alt=""><em>${v.toLocaleString('en')}</em></div>`).join('')}</div></div>
   <div class="rkc-pw">القوة: <b>${pw.toLocaleString('en')}</b></div></div></div>
-  <div class="rkc-f"><button class="rkb red" data-x="att">هجوم</button>${o.f?ralBtn():''}<button class="rkb blue sm" data-x="spy">تجسس</button></div></div>`;
+  <div class="rkc-f"><button class="rkb red" data-x="att">هجوم</button>${o.f?ralBtn():''}<button class="rkb blue sm" data-x="spy">تجسس</button></div></div></div>`;
  el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,Math.min(H-hh-8,y-hh-10))+'px';
  el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;closePop();if(b.dataset.x==='spy'){spyWin(o);return}if(b.dataset.x==='ral'){rallyTimeWin(o);return}attackWin(o)}}
 /* قائمة الانتظار يمين الشاشة: الجيوش الطالعة + خانة «+» ولوحة «إرسال جيش جديد من مدينتك» */
@@ -694,7 +694,7 @@ function rkWin(o,kind){const atk=kind!=='gat',isC=o.k==='city',T=window.City&&Ci
  const setU=(u,v)=>{sel[u]=Math.max(0,Math.min(Math.round(v)||0,T[u],cap()-(tot()-(sel[u]||0))))};
  const draw=()=>{const H0=HSK[hs[0]]||{},ap=atk?heroPow(sel,hs[0],o,sec())*10*skA(hs[0]):0;
   w.innerHTML=`<div class="rkw-in"><div class="rkw-hd"><b>قوات جديدة</b><small>${tgN}</small><button class="rkw-x" data-w="x" aria-label="إغلاق">✕</button></div>
-  <div class="rkw-bd"><div class="rkw-cd"><button class="rkw-main" data-sl="0">${hs[0]?`<img src="lead_${hs[0]}.webp" alt="">`:'<span>+</span>'}<b>${H0.nm||'اختر قائد'}</b></button>
+  <div class="rkw-bd"><div class="rkw-cd"><button class="rkw-main" data-sl="0">${hs[0]?`<img src="lead_${hs[0]}.webp" alt="">`:'<span>+</span>'}<b>${H0.nm||'اختر قائد'}</b></button><div class="rkw-rib">${[0,1,2,3,4].map(i=>`<i class="${i<(H0.lv||0)?'on':''}">${i<(H0.lv||0)?'★':''}</i>`).join('')}</div>
    <div class="rkw-sk">${H0.sk?`<span>${H0.sk}</span>`:''}<em>${'★'.repeat(H0.lv||0)}</em></div>
    <div class="rkw-sec">${[1,2].map(i=>{const k=hs[i],H=HSK[k]||{};return `<button class="rkw-s ${k?'':'emp'}" data-sl="${i}">${k?`<img src="lead_${k}.webp" alt=""><small>${H.nm}</small>`:'<span>+</span><small>قائد مساعد</small>'}</button>`}).join('')}</div>
    <p class="rkw-note">القائد المساعد يضيف نص إضافاته ومهارته</p></div>
