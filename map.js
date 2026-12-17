@@ -405,7 +405,7 @@ function gmWater(){if(!wcv)return;const c=wctx;c.setTransform(1,0,0,1,0,0);c.cle
   for(let i=i0-1;i<=i0+1;i++)for(let j=j0-2;j<=j0+2;j++)if(i>=im&&i<=15&&j>=0&&j<=15)img((nn?'gmun_':'gmu_')+i+'_'+j+'.webp?v=2');
   const v=MS/8,a0=Math.floor(me.x/v),b0=Math.floor(me.y/v);for(let i=a0-1;i<=a0+1;i++)for(let j=b0-1;j<=b0+1;j++)if(i>=Math.floor(XMIN/v)&&i<=7&&j>=0&&j<=7)img((nn?'gmtn_':'gmt_')+i+'_'+j+'.webp?v=1')}catch(e){}};
  /* ١٧ ديسمبر: الآيفون (خصوصاً وضع توفير الطاقة) يمنع الفيديو يشتغل لحاله — أول لمسة بالشاشة نشغّل فيديوهات الماء ونوقفها، وبعدها تشتغل عادي، وكل لمسة تكمّل الواقفة */
- const wvKick=()=>{try{if(!WVS)wvInit();for(const k in WVS){const o=WVS[k],v=o.v;if(o.on){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}else if(!o.pr){o.pr=1;const p=v.play();if(p&&p.then)p.then(()=>{if(!o.on)v.pause()}).catch(()=>{o.pr=0});else if(!o.on)v.pause()}}}catch(e){}};
+ const wvKick=()=>{try{for(const k in EVV){const v=EVV[k].v;if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}}catch(e){}try{if(!WVS)wvInit();for(const k in WVS){const o=WVS[k],v=o.v;if(o.on){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}else if(!o.pr){o.pr=1;const p=v.play();if(p&&p.then)p.then(()=>{if(!o.on)v.pause()}).catch(()=>{o.pr=0});else if(!o.on)v.pause()}}}catch(e){}};
  addEventListener('touchend',wvKick,{passive:true,capture:true});addEventListener('click',wvKick,{passive:true,capture:true});
  const wait=()=>{const f=()=>{setTimeout(gm,300);setTimeout(go,6000)};if(document.readyState==='complete')f();else addEventListener('load',f,{once:true})};wait()})();
 /* ماسك العوائق من الصورة (٥٠٠×٥٠٠، كل خانة ٢ وحدة): شجر وجبال وماء وجروف — ما ينحط عليها موارد ولا برابرة ولا قلاع */
@@ -860,9 +860,19 @@ async function palSync(force){if(palBusy||(!force&&Date.now()-palAt<30e3))return
 const palMy=()=>window.City&&City.raMe?City.raMe():{aid:''};
 const dhm=ms=>{const m=Math.ceil(Math.max(0,ms)/60e3),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return [d?d+' يوم':'',h?h+' ساعة':'',!d&&mi?mi+' دقيقة':''].filter(Boolean).join(' و')||'أقل من دقيقة'};
 const fmtN=n=>Math.round(n).toLocaleString('en');
-function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('palace.webp'),w=PHW*2.15*s*k,h=w*.954;
+/* ١٨ ديسمبر: قلعة الحدث المتحركة (فيديو جيمني) — الفيديو فوق نصه لون ونص تحت شفافية، ونرسمه بـWebGL لكانفس شفاف. الدرع فيديو على أسود يندمج بـscreen */
+const EVV={};function evVid(src,stk){let o=EVV[src];if(o)return o;const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src=src;o=EVV[src]={v,stk,on:false,t:0,c:null,gl:null,lt:-1};
+ if(stk){try{const c=document.createElement('canvas'),gl=c.getContext('webgl',{premultipliedAlpha:true,alpha:true,preserveDrawingBuffer:true});if(gl){const sh=(t,x)=>{const q=gl.createShader(t);gl.shaderSource(q,x);gl.compileShader(q);return q},pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=(p+1.)*.5;gl_Position=vec4(p,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D t;varying vec2 u;void main(){float y=(1.-u.y)*.5;vec3 c=texture2D(t,vec2(u.x,y)).rgb;float a=texture2D(t,vec2(u.x,y+.5)).r;gl_FragColor=vec4(min(c,vec3(a)),a);}'));gl.linkProgram(pr);gl.useProgram(pr);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);for(const [k,v2] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v2);o.c=c;o.gl=gl}}catch(e){}}
+ return o}
+/* يرجّع شي ينرسم (كانفس الفيديو) أو null لو الفيديو ما جهز — ويشغّل الفيديو لو واقف */
+function evFrame(src,stk){const o=evVid(src,stk),v=o.v,now=performance.now();if(!o.on||(v.paused&&now-o.t>2000)){o.on=true;o.t=now;const p=v.play();if(p&&p.catch)p.catch(()=>{})}WVFX=1;
+ if(v.readyState<2||!v.videoWidth||v.paused)return null;if(!stk)return v;if(!o.gl)return null;const gl=o.gl,W2=v.videoWidth,H2=v.videoHeight/2;
+ if(o.c.width!==W2||o.c.height!==H2){o.c.width=W2;o.c.height=H2;gl.viewport(0,0,W2,H2)}if(v.currentTime!==o.lt){o.lt=v.currentTime;try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}catch(e){return null}}return o.c}
+function evOff(src){const o=EVV[src];if(o&&o.on){try{o.v.pause()}catch(e){}o.on=false}}
+function evPause(){for(const k in EVV){const o=EVV[k];if(o.on){try{o.v.pause()}catch(e){}o.on=false}}}
+function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('evt_castle.webp?v=1'),w=PHW*2.15*1.6*s*k/* ١٨ ديسمبر: قلعة الحدث الجديدة أكبر ×١٫٦ */,h=w*594/616;
  const q0=palSt(),war=TL()&&(q0.open||window.__palWar),fy=Y+h*.06;if(war)palRing(X,fy,w*.98,0);
- if(TL())groundBase(X,Y+h*.12,w*1.6,3);if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.66,w,h);
+ if(TL())groundBase(X,Y+h*.1,w*1.25,3);{const vf=(X>-w&&X<W+w&&Y>-h&&Y<cv.height/dpr+h*1.5)?evFrame('evt_castle.mp4?v=1',true):(evOff('evt_castle.mp4?v=1'),null);if(vf)ctx.drawImage(vf,X-w/2,Y-h*.62,w,h);else if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.62,w,h)}
  if(war)palRing(X,fy,w*.98,1);
  /* الفقاعة صارت كبيرة تغطي القلاع الصغيرة (تنرسم بعد الكل: domeObj) */
  /* عمود النور الأزرق فوق قلعة الظلام (فيديو كلينق) */
@@ -999,7 +1009,7 @@ function twrObjs(L){if(!TL())return;twrSync();const s=cam.s;TWR.forEach(([tx,ty]
   if(q.open)need=true;
   hits.push({o:{k:'twr',i,x:tx,y:ty},x:X,y:Y-h*.25,r:w*.42})}})})}
 /* فقاعة الحماية الكبيرة: تغطي قلعة الظلام والقلاع الصغيرة، وتختفي وقت الحرب */
-function domeObj(L){if(!TL())return;L.push({y:PALY+DOMER*.5,f(){const q=palSt(),[X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;const D=DOMER*1.536*cam.s*k;if(!(q.open||window.__palWar))palDome(X,Y+DOMER*.08*cam.s*k,D);
+function domeObj(L){if(!TL())return;L.push({y:PALY+DOMER*.5,f(){const q=palSt(),[X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;const D=DOMER*1.536*cam.s*k;if(!(q.open||window.__palWar)){const yb=Y+DOMER*.08*cam.s*k,VW=D*1.2*640/473,VH=VW*.75,sv=(X>-VW&&X<W+VW&&yb>-VH*.4&&yb<cv.height/dpr+VH)?evFrame('evt_shield.mp4?v=1',false):(evOff('evt_shield.mp4?v=1'),null);if(sv){ctx.save();ctx.globalCompositeOperation='screen';ctx.drawImage(sv,X-VW/2,yb-VH*.68,VW,VH);ctx.restore()}else palDome(X,yb,D)}
  /* دوامة الطاقة: برا الفقاعة وفوقها (حقت القلعة) */ const VW=Math.max(D*.4,40);vortexFx('pal_vx.webp?v=1',X,Y-PHW*cam.s*k*.35,VW*2)}})}
 function twrPop(i,x,y){twrSync(true);const el=$('mpop'),q=twrSt(i),me=palMy(),H=q.h,mine=H&&me.aid&&H.aid===me.aid,[tx,ty]=TWR[i],n=twrMine();el.style.width='min(300px,calc(92*var(--vw)))';el.oninput=null;
  const row=(a,b)=>`<div class="mpr"><span>${a}</span><b>${b}</b></div>`;
@@ -1733,7 +1743,7 @@ function ui(){
  addEventListener('resize',()=>{if(on)resize()});
  bind();
 }
-function leave(){if(!on)return;closePop();SIDE.pick=null;SIDE.open=false;TPG=null;tpBar();on=false;cancelAnimationFrame(raf);G.show('city');window.City.back&&window.City.back()}
+function leave(){if(!on)return;try{evPause()}catch(e){}closePop();SIDE.pick=null;SIDE.open=false;TPG=null;tpBar();on=false;cancelAnimationFrame(raf);G.show('city');window.City.back&&window.City.back()}
 
 let SNAP=null;
 function open(c,level,ringPx){
