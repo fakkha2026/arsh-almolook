@@ -9,6 +9,7 @@ let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hi
 let filt={ally:true,exp:false,res:true,mark:false,bar:true,elite:true},fpOpen=true;
 const TL=()=>document.documentElement.classList.contains('tall');
 /* ١٥ ديسمبر: حجم القلاع ×٣ بالطول (طلبه) */
+const SPC=()=>TL()?20:3.2;/* ١٧ ديسمبر ١١:٣٠ م: بطلبه بين كل مورد/برابرة والثاني ٥ كيلو (الكيلو = ٤ وحدات) عشان ما يركبون على بعض */
 const CSZ=()=>TL()?3:1,OSZ=()=>TL()?2.8:1,RSZ=()=>TL()?4.5:1;/* ١٧ ديسمبر ١١ م: بطلبه صارت بحجم الشجر بالخريطة (~١٤ وحدة عرض): البرابرة ×٢٫٨ والموارد ×٤٫٥ *//* ١٧ ديسمبر: الموارد والبرابرة بالطول كانت صغيرة مرة جنب القلاع (القلاع ×٣) — صارت ×٢٫٢ */
 let MKS=null;const mks=()=>{if(!MKS){try{MKS=JSON.parse(localStorage.getItem('sahra_marks')||'[]')}catch(e){MKS=[]}}return MKS},mksSave=()=>{try{localStorage.setItem('sahra_marks',JSON.stringify(MKS))}catch(e){}};
 const IMG={};
@@ -96,12 +97,12 @@ function build(){
  for(let k=0;k<420*CAF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(free(x,y,TL()?CSZ()*10:7)&&!(TL()&&GMON&&GTON===2&&gmBox(x,y)))city(x,y)}
  if(reals.length){const kill=new Set();for(const rp of reals){let best=null,bd=1e9;for(const c of cities){if(c.real||kill.has(c))continue;const d=Math.hypot(c.x-rp.x,c.y-rp.y);if(d<bd){bd=d;best=c}}if(best)kill.add(best)}
   cities.splice(0,cities.length,...cities.filter(c=>!kill.has(c)));for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!kill.has(o)))}
- for(let k=0;k<2600*AF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(!free(x,y,3.2)||Math.hypot(x-H[0],y-H[1])<7)continue;
+ for(let k=0;k<2600*AF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(!free(x,y,SPC())||Math.hypot(x-H[0],y-H[1])<7)continue;
   if(r()<.5){const d=Math.hypot(x-H[0],y-H[1]);const l=Math.max(1,Math.min(25,Math.round(1+d/14+r()*3)));const o={k:'bar',x,y,lv:l};if(((x*73856093^y*19349663)>>>0)%8===0)o.f=1;bars.push(o);put(o)}
   else{const t=['food','wood','stone','gold'][Math.floor(r()*r()*4)];const l=1+Math.floor(r()*r()*4);const o={k:'res',x,y,t,lv:l,amt:(l*20000+Math.floor(r()*8000))};res.push(o);put(o)}}
  /* ١٧ ديسمبر: الجزء الجديد يسار — مدن وهمية وبرابرة وموارد بنفس الكثافة (بعشوائية مستقلة عشان الباقي ما يتغير) */
  if(TL()){const r2=rng(5151),W2=-XMIN;for(let k=0;k<420*CAF*W2/MS;k++){const x=Math.round(XMIN+r2()*W2),y=Math.round(r2()*MS);if(free(x,y,CSZ()*10)&&!(GMON&&GTON===2&&gmBox(x,y)))city(x,y)}
-  for(let k=0;k<2600*AF*W2/MS;k++){const x=Math.round(XMIN+r2()*W2),y=Math.round(r2()*MS);if(!free(x,y,3.2)||Math.hypot(x-H[0],y-H[1])<7)continue;
+  for(let k=0;k<2600*AF*W2/MS;k++){const x=Math.round(XMIN+r2()*W2),y=Math.round(r2()*MS);if(!free(x,y,SPC())||Math.hypot(x-H[0],y-H[1])<7)continue;
    if(r2()<.5){const d=Math.hypot(x-H[0],y-H[1]);const l=Math.max(1,Math.min(25,Math.round(1+d/14+r2()*3)));const o={k:'bar',x,y,lv:l};if(((x*73856093^y*19349663)>>>0)%8===0)o.f=1;bars.push(o);put(o)}
    else{const t=['food','wood','stone','gold'][Math.floor(r2()*r2()*4)];const l=1+Math.floor(r2()*r2()*4);const o={k:'res',x,y,t,lv:l,amt:(l*20000+Math.floor(r2()*8000))};res.push(o);put(o)}}}
  /* وحوش الظلام: ٤٠ لكل مستوى (١–٣٠) موزعة على الخريطة كلها */
