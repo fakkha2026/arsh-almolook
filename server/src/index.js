@@ -93,10 +93,10 @@ const cellOf = (x, y) => [Math.floor(x / CELL), Math.floor(y / CELL)];
 const ckey = (cx, cy) => cx + '_' + cy;
 const ctr = c => c * CELL + CELL / 2;
 /* ١٦ ديسمبر: عوائق الخريطة الجديدة (شجر/جبال/ماء) ١٠٠×١٠٠ خانة — الخانة مسدودة لو فيه عائق داخل مساحة القلعة نفسها حول نصها (يمين ويسار ١٤، فوق ١٤، تحت ٦) بدل دايرة ٢٠ — عشان الأماكن الفاضية اللي تكفي قلعة تصير متاحة + أماكن ممنوع البناء اللي حددها المطوّر (BMK) + أماكن فتحها المطوّر (OMK) تنفتح دايماً */
-const SMK = (() => { const b = atob('////////////////////////////////////////////////////////////////////////////f////////////5//4/////////E/9/D/8B4f/j////4R/hgP/AAPv8A////wH8AA/7AA+Pgf////wAAAD/+A94/B/////AAAD//g/4D/P////8AAH//wD/4/////+/wAAf/+Afnj///////gAD//8B++B//////+AAP//wD/wB//////gAA///gP/AH//3//+AAB//+AD0P//8f/n8AAH//wfgM+7f///f4AAP/+B+eD/g///8/wAA3/wDz8P/A///j/AAAPsAAPwH8D///H8AAA4AAA/APg///4/4AAAAAAA4AAP+f/h/gAAAAAAA+AA////P8AAAAAAADwAD///5/wAAAAAAAPABwf//v+AAAAAAAAcAfv//+/8AAAAAAAAAB////7/4AAAAAAAAAH3//wf/gAAAAAAAAAHPv/B/4AAAAAfh4AAAH/8B/gAA4AD/ngAAAH/w/+AAHwAf+eAAAB//D/wAA/AB/54AAAH/8P+AAD8AH/gAAAA//w/wAAP3AHwAAAAH//D/AAA++AADAAAA//8f/AAAH4AAMAAAD//z/8AAAfgAAB4AAP//P/8AAD8AAAHgAA//8f/8AAPgAAAcAAD//x//+fgAAAAAAAAP//H//9//OAAAAA4A//8P/////8AAAAHgB//38H////wAAAAeAP///wf///+AAAAA4D////B////8DwAAAAP///9H//x/wfgAAAA////+3/+H/D/AAAAA////+B/Af8P8AAAAB////8A8D/w/wAAAAD////8AAP+D/AAAAAP////4AA/wH4AAAAAf////gAP/4PAAAAAAH/P/4AD//gAAAAAAAP8/oAAPP/AAAAAAAA/xsA8AH/8AAAAAAAH/AAD4A//wAAAAAAAf8HAfgH//AAA4AAAN/w+B+A//8AAHgAAAH/P4HwD//8AAfAAAD/8/4AAP//wABwAAAP/x/gAAP//gHBgAAD//P+AAA//+A8GAAAP/8/8AAP//4DxAAAA////3wA///gBF/AAB/////AD//4AHP8AAA/9//8AAf/gAA/gAAD/3//gAB/4AAD+AAAH///AAAAAAAQPwAAAf//+4AAAAABDzAAAB////gAAAAAAfMAAAH//8+AAAAAAA8AAAAP//3wAAAAAABwAAA/////AAAAAAAHAAAD////8AAAAAAAAAAAP////gAAAAAAAAAAA///5gAAAAAAAAAAAD//BAOAAAA4AA8AAAP/8CA4AAAHwAfwAAB//wHgAAAAf8D/MPAH//AfAAAAA/8f/w+Acf8DcAAAP//3//z4AD/wYOAAD///f//AAAP/fg7wAf//9//8AAA/9+efAD///3//wAAB/wP/8AP///f//AAAH/g//wA///8f4YAAAP8H/+ABn/4AA+AAA//w//gACMDgAD8AAD//D/+AAAwAAAHwAA///f/wAAAAAAAeAAH////+AAO8AAAAGA4f////4P9/wHvAAP3j/////x///j/8AA/+f////9///ef/4GH///////////////////////////////////////////////////////////////////////8='), a = new Uint8Array(10000); for (let i = 0; i < 10000; i++) a[i] = (b.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return a; })();
+const SMK = (() => { const b = atob('/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////38//gfv/////////+Hh//wA//w/////x/wAD//H/5/D/////AAAH//8//n//////8AAH//+D/4///////4AAf//Af/j///////gAD//+B/+P//////+AAf//4H/4f//////4AB///gP/wH/////+AAH//+H//v//8f//8AAH//4/3f//////f8AAf/+D////////9/wAB//4P7+f/f///3/AAAf/APP4/8D///f+AAB/wAA/g/z///9/4AADgAAD/g+P/f/3/gAAAAAAA+AA////P+AAAAAAAH4AD/////4AAAAAAAfgD//////gAAAAAAA+Af/////+AAAAAAAAAB//////4AAAAAAAAAH//////gAAAADwAAAf///B/+AAAAAfh4AAA//8H/gAB8AH/ngAAAH/w/+AAHwAf/eAAAB//D/4AA/AB/94AAAH/8P/AAH8AH/3gAAA//w/8AAf/gf+AAAAH//H/gAB/+AfngAAA//8//gAB/4AAeeAAD//z/+AAA/gAB74AAP//f//AAD+AAAPgAA//9//+AAPwAAA+AAD//3//+fu+AAAB4AAP//H//////AAAAA8A//9//////8AAAAHwB/////////wAAAAfA////4f////AAAAB8D////j////8DwAADgP/////////wfgAAAA////////H/D/AA4AD///////8/8P8ADgAB/////g8D/w/wAAAAD////+DwP/D/AAAAAP////8AB/8H4AAAAA/////wAP/4PAAAAAAP////AD//gAAAAAAAf8//gAP//AAAAAAAB/z//+A//+AAAAAAAH/A4f4A//4AAAAAAAf8Hh/gH//gAB4AAAd/w+P+A//8AAPwAAB//P//4D//8AA/AAAD/8///AP//4AD8AAAf/z/wAAf//wPjwAAD//P/gAA///A+PAAAP/8/+8AP//8D/9wAA/////wB///gP9/AAB/////AH//+AH/8AAD////8AP//wAd/wAAD////wAD/+AHn/AAAP////AAP/gAeP8AAA////8AAAAAB//gAAD////wAAAAAAf+AAAP///+AAAAAAB/4AAHf///4AAAAAADwAAA/////AAAAAAAHAAAD////8AAAAAAAcAAAf////wAAAAAAAAAAB////+AAAAAAAAAAAH///+OAAAA8AA+AAAf/8+44AAAHwAf4AAB//z/zgAAAf+H/+PgH//P/AAAAD/8//4+Af/8H8AAAP/////74AH/wf+AAH//////vgAf/f4/wA//////+AAB/9+//gH//////4AAD////+Af//////AAAP/x//4B///+//8AAH//P//AD///w//AAA//w//4AH//gAD8AAH//D//AAP4+AAPwAA///f/8AADj4AAfAAH/////gfe8AAAB/98/////8f9/wP/gB//z/////x///j/+H////////////+//+f////////////////////////////////////////////////////////////////////////8='), a = new Uint8Array(10000); for (let i = 0; i < 10000; i++) a[i] = (b.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return a; })();
 /* ١٧ ديسمبر: الخريطة كبرت يسار ٤٤٠ (x من -٤٤٠) — خانات cx من -٤٤ لين ٦ من صورة القطع الجديدة (٥١×١٠٠) */
 const XMIN = -440, XC = XMIN / CELL;
-const SMKL = (() => { const b = atob('//////////////////////////////////////////////9/////h//n////4B/8Hh///AH/gAP//4Af8AH///wB/gB///+AH8AP///wA/gAH/v+AH+AA///AA/8OH//4AH//////AAe/////4AH3D//8/AA/gAf/34AB4AB/+/AAeAAP/n8ADgAD/+/wAcAA//n+ADwAH/8/4AeAA//3/AP/wD/8/9//+AP/v////gAf9////+AA/v////4AAD////9AwAf////gAAA////8AAA//A//AAAH/4B/+AAA/+AA/wAAH/wAH/gAA/+AAP/gAP/4AD/+AD//wAf/wAf/+AD/4AB//wAP/AAP/4AB4AAB//AAPAAAH/4AAAAAH//4AAAAP///gAx4f///8APHz///wDh8O////AcHgH////gAAA////8OAHh///85wc+f///HB3/z///wYO/+eD/4AAH+AAf/gAGfwABv+AD/+AAA/wAbnAAAf8ADAAAAH/gAAMAAD/4AAD8AAf/wAAf4AB/+AAD/AAf/gAAf/AD//gAD/4D///APB/x////h4OOO///8AA4AH//+AP/Dh//4DjB+eP///8ABhx////4AAA////+AHDv////gA4f////4AOD////+AEA////+AD4A///4AB/wAAX+AA//AAB/gAH//AAH8AA/84AA/gAH/wAAP8AA/+AAD/gAH/wAH/8AA/wAA//gAH/AAAP8AA/4ADB/gAB+AAAf+AAHAAAH/wAAAOAA//4D/9wBv//7///4f///////f////////////////////////////////////////////////////A='), a = new Uint8Array(5100); for (let i = 0; i < 5100; i++) a[i] = (b.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return a; })();
+const SMKL = (() => { const b = atob('///////////////////////////////////////////////////////////////+/////w//g8P//+P/8AP///5//gB////v/8AP///9//gB////j//wB///4f//+P//8B///////wP///////h////////n/4f//3/+/+AB/+////wAP/3///8P3/+/4+/9///3/H3/h//+/4+/+A//3/3///D///////4f///////H///////+7////////P///////wAf////x+AD////+AAA/////wAAH/8H//AAA//gP/4AAH/wAH/wAB//AA//gAf/4AD/+AD//wAf/wA//+AD/+AH//wAf/gA//+AB/4AB//gAPgAA//8AB8AB///8AAHAf///4B94/////APv/////7h9/////4cPgH////j54A////8fAH3////7+//f///n///7///48P//f///Dh//5wf/gAP/4AD/+AD//AAB/wA//wAAf+AH88AAH/gA8OAAD/8AAD8AAf/wAAf4AD/+AAD/4Af/4AA//AD//gAH/+D///gP//x////h4P+P///8PP5x////8P/H3///7///+//////v/x/////8P/////////////////////////////////z///////+f///////4H///////gef//////Dz///f//4ef/8D///AAf/w///AAD//3//4AH//////AA///8f/AA//////4AHj/+///OA8//g/PxwAH/4//APAA//////8Dv//////7/////////////////////////////////////////////////////////////A='), a = new Uint8Array(5100); for (let i = 0; i < 5100; i++) a[i] = (b.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return a; })();
 const okCell = (cx, cy) => cx >= XC + 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1 && !(cx < 7 ? SMKL[cy * 51 + cx - XC] : SMK[cy * 100 + cx]) && Math.hypot(ctr(cx) - MS / 2, ctr(cy) - MS / 2) > 40; /* حول قلعة الظلام محجوز */
 const inZone = (cx, cy) => ctr(cx) >= ZONE.x0 && ctr(cx) <= ZONE.x1 && ctr(cy) >= ZONE.y0 && ctr(cy) <= ZONE.y1;
 
@@ -178,9 +178,38 @@ async function remap(env) {
   await commit(env, [wSet('config/world', { n: sets.length / 2 | 0 }, ['n'])]).catch(() => {});
   REMAPPED = true;
 }
+/* ١٧ ديسمبر: تنظيف مرة وحدة — كل قلعة على مكان ممنوع (شجر/صخر/ماء/حول قلعة الظلام) تنتقل لأقرب مكان متاح،
+   وصاحبها ياخذ نقل متقدم مجاني تعويض (comp) يختار فيه مكانه */
+const FXV = '1217b';
+let FIXED = false;
+async function fixBad(env) {
+  if (FIXED) return;
+  const w = await getDoc(env, 'config/world', true);
+  if (w && w.fx === FXV) { FIXED = true; return; }
+  const lock = await commit(env, [wSet('config/world', { fx: FXV }, ['fx'], w ? { updateTime: w._t } : { exists: false })]);
+  if (!lock) return;
+  const cells = (await listIds(env, 'cells').catch(() => [])).filter(c => c.uid);
+  const O = cells.filter(c => c.x > XMIN).map(c => ({ uid: c.uid, x: c.x, y: c.y, t: c.t || 0 })), used = new Set(cells.map(c => c.id));
+  const near = (uid, x, y) => O.some(o => o.uid !== uid && Math.hypot(o.x - x, o.y - y) < PDIST);
+  for (const c of cells) {
+    const [cx, cy] = c.x > XMIN ? cellOf(c.x, c.y) : [0, 0];
+    if (c.x > XMIN && okCell(cx, cy)) continue;
+    let to = null;
+    for (const [a, bb] of ring(cx, cy, 40)) if (okCell(a, bb) && !used.has(ckey(a, bb)) && !near(c.uid, ctr(a), ctr(bb))) { to = [a, bb]; break; }
+    if (!to) for (let i = 0; i < 4000 && !to; i++) { const a = rnd(XC + 1, MS / CELL - 2), bb = rnd(1, MS / CELL - 2); if (okCell(a, bb) && !used.has(ckey(a, bb)) && !near(c.uid, ctr(a), ctr(bb))) to = [a, bb]; }
+    if (!to) continue;
+    const k = ckey(to[0], to[1]), x = ctr(to[0]), y = ctr(to[1]);
+    const d = await inv(env, c.uid);
+    const ok = await commit(env, [wSet('cells/' + k, { uid: c.uid, x, y, t: c.t || Date.now() }, null, { exists: false }), wDel('cells/' + c.id), wSet('pub/' + c.uid, { x, y }, ['x', 'y']), wSet('srv/' + c.uid, { tpA: (d.tpA | 0) + 1, comp: 1 }, ['tpA', 'comp'])]).catch(() => false);
+    if (ok) { used.add(k); used.delete(c.id); const o = O.find(o => o.uid === c.uid); if (o) { o.x = x; o.y = y; } else O.push({ uid: c.uid, x, y }); }
+  }
+  FIXED = true;
+}
 async function apiHome(env, uid, b) {
   const d = await inv(env, uid);
   const out = { tpA: d.tpA | 0, tpR: d.tpR | 0 };
+  /* تعويض النقل: نبلغه مرة وحدة */
+  if (d.comp) { out.comp = 1; await commit(env, [wSet('srv/' + uid, { comp: 0 }, ['comp'])]).catch(() => {}); }
   /* لو عنده مكان محجوز من قبل يرجع له نفسه */
   const h = await myCell(env, uid);
   if (h) {
@@ -188,8 +217,8 @@ async function apiHome(env, uid, b) {
     const [hx, hy] = cellOf(h.x, h.y);
     /* اللي جا متأخر (خانته أحدث) هو اللي ينتقل لو فيه لاعب أقدم منه قريب */
     if (okCell(hx, hy) && !crowded(await occ(env), uid, h.x, h.y, h.t || Date.now())) return { x: h.x, y: h.y, ...out };
-    const mv = await place(env, uid, [hx, hy], h.k, null);
-    if (mv) return { x: mv.x, y: mv.y, moved: 1, ...out };
+    const mv = await place(env, uid, [hx, hy], h.k, null, [wSet('srv/' + uid, { tpA: (d.tpA | 0) + 1 }, ['tpA'])]);
+    if (mv) { out.tpA = (d.tpA | 0) + 1; return { x: mv.x, y: mv.y, moved: 1, comp: 1, ...out }; }
     return { x: h.x, y: h.y, ...out };
   }
   /* أول مرة: نحاول نعطيه نفس مكانه اللي بجواله أو أقرب مكان فاضي */
@@ -603,7 +632,7 @@ export default {
     if (url.pathname === '/' || url.pathname === '/ping') {
       let sa = false, pid = '';
       try { const k = JSON.parse(env.FIREBASE_SA || ''); sa = !!(k.private_key && k.client_email); pid = k.project_id || ''; } catch (e) {}
-      return json({ ok: true, name: 'arsh-server', key: sa, project: pid, at: Date.now() }, 200, o);
+      return json({ ok: true, name: 'arsh-server', v: FXV, key: sa, project: pid, at: Date.now() }, 200, o);
     }
     if (req.method !== 'POST') return json({ ok: false, err: 'method' }, 405, o);
     const uid = await whoIs(req);
@@ -611,6 +640,7 @@ export default {
     let b = {}; try { b = await req.json(); } catch (e) {}
     try {
       await remap(env);
+      await fixBad(env);
       if (url.pathname === '/home') return json({ ok: true, ...(await apiHome(env, uid, b)) }, 200, o);
       if (url.pathname === '/move') return json({ ok: true, ...(await apiMove(env, uid, b)) }, 200, o);
       if (url.pathname.startsWith('/aly/')) return json({ ok: true, ...(await apiAly(env, uid, url.pathname.slice(5), b)) }, 200, o);
