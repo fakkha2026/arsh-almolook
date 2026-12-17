@@ -58,7 +58,7 @@ let TPFX=null,ME_A=1;
 /* النقل المتقدم: دايرة تسحبها بيدك، خضرا = متاح، حمرا = مو متاح */
 const snap=v=>Math.floor(v/10)*10+5;
 function tpOk(x,y){if(x<(TL()?XMIN:0)+10||y<10||x>MS-10||y>MS-10)return false;if(TL()&&!palWar()?Math.hypot(x-PALX,y-PALY)<DOMER+6:nearPal(x,y,40))return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(TL()&&GMON&&GTON===2?gmBox(x,y):lmHit(x,y,TL()?CSZ()*6.5:3))return false;/* ١٦ ديسمبر: نتحقق من مساحة القلعة نفسها بس (مثل السيرفر) */if(mtHit(x,y,4))return false;
- if(WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<(TL()?(c.real?45:CSZ()*10):6.5)))return false;if(WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3.5))return false;if(WD.res.some(c=>Math.hypot(x-c.x,y-c.y)<3.5))return false;
+ if(WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<(TL()?(c.real?35:CSZ()*10):6.5)))return false;if(WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3.5))return false;if(WD.res.some(c=>Math.hypot(x-c.x,y-c.y)<3.5))return false;
  return explored(x,y)>=.4}
 function tpSet(x,y){TPG={x:snap(Math.max((TL()?XMIN:0)+5,Math.min(MS-5,x))),y:snap(Math.max(5,Math.min(MS-5,y)))};TPG.ok=tpOk(TPG.x,TPG.y);tpBar();need=true}
 function tpBar(){let b=$('tpbar');if(!TPG){if(b)b.remove();return}

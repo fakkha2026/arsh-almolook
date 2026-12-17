@@ -114,7 +114,7 @@ function ring(cx, cy, maxR) {
 }
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 /* ١٥ ديسمبر: القلاع كبرت ×٣ — بين كل لاعبين حقيقيين مسافة ٤٥ على الأقل عشان القلاع ما تدخل في بعض */
-const PDIST = 45;
+const PDIST = 35; // مسافة القلاع (كانت ٤٥) — ~٣٧٠ لاعب بالخريطة الكبيرة
 const occ = async env => (await listIds(env, 'cells').catch(() => [])).filter(c => c.uid && c.x && c.x > XMIN);
 const crowded = (O, uid, x, y, older) => O.some(o => o.uid !== uid && Math.hypot(o.x - x, o.y - y) < PDIST && (!older || (o.t || 0) < older));
 async function place(env, uid, want, old, avoid, extra, exact, near) {
