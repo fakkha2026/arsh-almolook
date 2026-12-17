@@ -9,7 +9,7 @@ let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hi
 let filt={ally:true,exp:false,res:true,mark:false,bar:true,elite:true},fpOpen=true;
 const TL=()=>document.documentElement.classList.contains('tall');
 /* ١٥ ديسمبر: حجم القلاع ×٣ بالطول (طلبه) */
-const SPC=()=>TL()?20:3.2;/* ١٧ ديسمبر ١١:٣٠ م: بطلبه بين كل مورد/برابرة والثاني ٥ كيلو (الكيلو = ٤ وحدات) عشان ما يركبون على بعض */
+const SPC=()=>TL()?40:3.2;/* ١٧ ديسمبر ١١:٣٣ م: بطلبه ٤٠ بين كل شي (بأرقام الإحداثيات X/Y = ١٠ كيلو بفقاعة المسافة) — الموارد والبرابرة والقلاع الوهمية *//* ١٧ ديسمبر ١١:٣٠ م: بطلبه بين كل مورد/برابرة والثاني ٥ كيلو (الكيلو = ٤ وحدات) عشان ما يركبون على بعض */
 const CSZ=()=>TL()?3:1,OSZ=()=>TL()?2.8:1,RSZ=()=>TL()?4.5:1;/* ١٧ ديسمبر ١١ م: بطلبه صارت بحجم الشجر بالخريطة (~١٤ وحدة عرض): البرابرة ×٢٫٨ والموارد ×٤٫٥ *//* ١٧ ديسمبر: الموارد والبرابرة بالطول كانت صغيرة مرة جنب القلاع (القلاع ×٣) — صارت ×٢٫٢ */
 let MKS=null;const mks=()=>{if(!MKS){try{MKS=JSON.parse(localStorage.getItem('sahra_marks')||'[]')}catch(e){MKS=[]}}return MKS},mksSave=()=>{try{localStorage.setItem('sahra_marks',JSON.stringify(MKS))}catch(e){}};
 const IMG={};
@@ -86,22 +86,22 @@ function build(){
  const r=rng(4231),cities=[],bars=[],res=[],B=new Map();
  const key=(x,y)=>((x/20)|0)+','+((y/20)|0);
  const put=o=>{const k=key(o.x,o.y);if(!B.has(k))B.set(k,[]);B.get(k).push(o)};
- const free=(x,y,d)=>{if(x<(TL()?XMIN:0)+4||y<4||x>MS-4||y>MS-4)return false;if(nearPal(x,y,PHW+d+4)||Math.hypot(x-PALX,y-PALY)<DOMER+d+4||lmHit(x,y,Math.max(d*.5+1,CSZ()*6.5)))return false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.hypot(o.x-x,o.y-y)<d)return false}
+ const free=(x,y,d)=>{if(x<(TL()?XMIN:0)+4||y<4||x>MS-4||y>MS-4)return false;if(nearPal(x,y,PHW+d+4)||Math.hypot(x-PALX,y-PALY)<DOMER+d+4||lmHit(x,y,Math.max(d*.5+1,CSZ()*6.5)))return false;const nn=Math.ceil(d/20);for(let a=-nn;a<=nn;a++)for(let b=-nn;b<=nn;b++){const L=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.hypot(o.x-x,o.y-y)<d)return false}
   if(Math.abs(x%REG)<3||Math.abs(x%REG)>REG-3||Math.abs(y%REG)<3||Math.abs(y%REG)>REG-3)return false;if(mtHit(x,y,d*.5+1.5))return false;return true};
  const H=P.home;const me={k:'me',x:H[0],y:H[1]};put(me);
  const reals=[];for(const p of REAL){if(Math.hypot(p.x-H[0],p.y-H[1])<4)continue;const o={k:'city',real:1,uid:p.uid,x:p.x,y:p.y,lv:p.lv,civ:p.civ,nm:p.nm,sh:p.sh,pw:p.pw,al:p.al,an:p.an,aid:p.aid,sk:p.sk};cities.push(o);put(o);reals.push(o)}
  const civs=['fr','es','mn','ar','vk'];
  const nm=()=>{const n=238400000+Math.floor(r()*99999);const t=r();return t<.45?'الحاكم'+n:t<.6?'حاكم'+n:t<.75?'Governor'+n:t<.88?'Vali'+n:'Gobernador'+n};
  const city=(x,y)=>{if(Math.hypot(x-H[0],y-H[1])<11)return;const lvv=2+Math.floor(r()*r()*9);const o={k:'city',x,y,lv:lvv,civ:civs[Math.floor(r()*5)],nm:nm(),sh:lvv<=6||r()<.4,pw:lvv*900+Math.floor(r()*2000)};cities.push(o);put(o)};
- for(let k=0;k<14;k++){for(let t=0;t<40;t++){const a=r()*6.283,d=7+r()*26,x=Math.round(H[0]+Math.cos(a)*d),y=Math.round(H[1]+Math.sin(a)*d*.8);if(free(x,y,TL()?CSZ()*10:6.5)&&!(TL()&&GMON&&GTON===2&&gmBox(x,y))){city(x,y);break}}}
- for(let k=0;k<420*CAF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(free(x,y,TL()?CSZ()*10:7)&&!(TL()&&GMON&&GTON===2&&gmBox(x,y)))city(x,y)}
+ for(let k=0;k<14;k++){for(let t=0;t<40;t++){const a=r()*6.283,d=7+r()*26,x=Math.round(H[0]+Math.cos(a)*d),y=Math.round(H[1]+Math.sin(a)*d*.8);if(free(x,y,TL()?SPC():6.5)&&!(TL()&&GMON&&GTON===2&&gmBox(x,y))){city(x,y);break}}}
+ for(let k=0;k<420*CAF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(free(x,y,TL()?SPC():7)&&!(TL()&&GMON&&GTON===2&&gmBox(x,y)))city(x,y)}
  if(reals.length){const kill=new Set();for(const rp of reals){let best=null,bd=1e9;for(const c of cities){if(c.real||kill.has(c))continue;const d=Math.hypot(c.x-rp.x,c.y-rp.y);if(d<bd){bd=d;best=c}}if(best)kill.add(best)}
   cities.splice(0,cities.length,...cities.filter(c=>!kill.has(c)));for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!kill.has(o)))}
  for(let k=0;k<2600*AF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(!free(x,y,SPC())||Math.hypot(x-H[0],y-H[1])<7)continue;
   if(r()<.5){const d=Math.hypot(x-H[0],y-H[1]);const l=Math.max(1,Math.min(25,Math.round(1+d/14+r()*3)));const o={k:'bar',x,y,lv:l};if(((x*73856093^y*19349663)>>>0)%8===0)o.f=1;bars.push(o);put(o)}
   else{const t=['food','wood','stone','gold'][Math.floor(r()*r()*4)];const l=1+Math.floor(r()*r()*4);const o={k:'res',x,y,t,lv:l,amt:(l*20000+Math.floor(r()*8000))};res.push(o);put(o)}}
  /* ١٧ ديسمبر: الجزء الجديد يسار — مدن وهمية وبرابرة وموارد بنفس الكثافة (بعشوائية مستقلة عشان الباقي ما يتغير) */
- if(TL()){const r2=rng(5151),W2=-XMIN;for(let k=0;k<420*CAF*W2/MS;k++){const x=Math.round(XMIN+r2()*W2),y=Math.round(r2()*MS);if(free(x,y,CSZ()*10)&&!(GMON&&GTON===2&&gmBox(x,y)))city(x,y)}
+ if(TL()){const r2=rng(5151),W2=-XMIN;for(let k=0;k<420*CAF*W2/MS;k++){const x=Math.round(XMIN+r2()*W2),y=Math.round(r2()*MS);if(free(x,y,SPC())&&!(GMON&&GTON===2&&gmBox(x,y)))city(x,y)}
   for(let k=0;k<2600*AF*W2/MS;k++){const x=Math.round(XMIN+r2()*W2),y=Math.round(r2()*MS);if(!free(x,y,SPC())||Math.hypot(x-H[0],y-H[1])<7)continue;
    if(r2()<.5){const d=Math.hypot(x-H[0],y-H[1]);const l=Math.max(1,Math.min(25,Math.round(1+d/14+r2()*3)));const o={k:'bar',x,y,lv:l};if(((x*73856093^y*19349663)>>>0)%8===0)o.f=1;bars.push(o);put(o)}
    else{const t=['food','wood','stone','gold'][Math.floor(r2()*r2()*4)];const l=1+Math.floor(r2()*r2()*4);const o={k:'res',x,y,t,lv:l,amt:(l*20000+Math.floor(r2()*8000))};res.push(o);put(o)}}}
