@@ -405,7 +405,7 @@ function gmWater(){if(!wcv)return;const c=wctx;c.setTransform(1,0,0,1,0,0);c.cle
   for(let i=i0-1;i<=i0+1;i++)for(let j=j0-2;j<=j0+2;j++)if(i>=im&&i<=15&&j>=0&&j<=15)img((nn?'gmun_':'gmu_')+i+'_'+j+'.webp?v=2');
   const v=MS/8,a0=Math.floor(me.x/v),b0=Math.floor(me.y/v);for(let i=a0-1;i<=a0+1;i++)for(let j=b0-1;j<=b0+1;j++)if(i>=Math.floor(XMIN/v)&&i<=7&&j>=0&&j<=7)img((nn?'gmtn_':'gmt_')+i+'_'+j+'.webp?v=1')}catch(e){}};
  /* ١٧ ديسمبر: الآيفون (خصوصاً وضع توفير الطاقة) يمنع الفيديو يشتغل لحاله — أول لمسة بالشاشة نشغّل فيديوهات الماء ونوقفها، وبعدها تشتغل عادي، وكل لمسة تكمّل الواقفة */
- const wvKick=()=>{try{for(const k in EVV){const v=EVV[k].v;if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}}catch(e){}try{if(!WVS)wvInit();for(const k in WVS){const o=WVS[k],v=o.v;if(o.on){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}else if(!o.pr){o.pr=1;const p=v.play();if(p&&p.then)p.then(()=>{if(!o.on)v.pause()}).catch(()=>{o.pr=0});else if(!o.on)v.pause()}}}catch(e){}};
+ const wvKick=()=>{try{if(TL()){evVid('evt_castle.mp4?v=1',true);evVid('evt_shield.mp4?v=1','lum')}}catch(e){}try{for(const k in EVV){const o=EVV[k],v=o.v;if(o.on){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}else if(!o.pr){o.pr=1;const p=v.play();if(p&&p.then)p.then(()=>{if(!o.on)v.pause()}).catch(()=>{o.pr=0});else if(!o.on)v.pause()}}}catch(e){}try{if(!WVS)wvInit();for(const k in WVS){const o=WVS[k],v=o.v;if(o.on){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}else if(!o.pr){o.pr=1;const p=v.play();if(p&&p.then)p.then(()=>{if(!o.on)v.pause()}).catch(()=>{o.pr=0});else if(!o.on)v.pause()}}}catch(e){}};
  addEventListener('touchend',wvKick,{passive:true,capture:true});addEventListener('click',wvKick,{passive:true,capture:true});
  const wait=()=>{const f=()=>{setTimeout(gm,300);setTimeout(go,6000)};if(document.readyState==='complete')f();else addEventListener('load',f,{once:true})};wait()})();
 /* ماسك العوائق من الصورة (٥٠٠×٥٠٠، كل خانة ٢ وحدة): شجر وجبال وماء وجروف — ما ينحط عليها موارد ولا برابرة ولا قلاع */
@@ -866,8 +866,16 @@ const EVV={};function evVid(src,stk){let o=EVV[src];if(o)return o;const v=docume
  return o}
 /* يرجّع شي ينرسم (كانفس الفيديو) أو null لو الفيديو ما جهز — ويشغّل الفيديو لو واقف */
 function evFrame(src,stk){const o=evVid(src,stk),v=o.v,now=performance.now();if(!o.on||(v.paused&&now-o.t>2000)){o.on=true;o.t=now;const p=v.play();if(p&&p.catch)p.catch(()=>{})}WVFX=1;
- if(v.readyState<2||!v.videoWidth||v.paused)return null;if(!stk)return v;if(!o.gl)return null;const gl=o.gl,W2=v.videoWidth,H2=stk==='lum'?v.videoHeight:v.videoHeight/2;
- if(o.c.width!==W2||o.c.height!==H2){o.c.width=W2;o.c.height=H2;gl.viewport(0,0,W2,H2)}if(v.currentTime!==o.lt){o.lt=v.currentTime;try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}catch(e){return null}}return o.c}
+ /* ١٨ ديسمبر: حتى لو الفيديو واقف (توفير الطاقة بالآيفون) نرسم آخر فريم بدل ما يختفي */
+ if(v.readyState<2||!v.videoWidth)return null;if(!stk)return v;const W2=v.videoWidth,H2=stk==='lum'?v.videoHeight:v.videoHeight/2;
+ if(o.gl&&!o.bad){const gl=o.gl;if(o.c.width!==W2||o.c.height!==H2){o.c.width=W2;o.c.height=H2;gl.viewport(0,0,W2,H2)}if(v.currentTime!==o.lt||!o.ok){o.lt=v.currentTime;try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(gl.getError()!==gl.NO_ERROR)throw 0;o.ok=1}catch(e){o.bad=1}}if(!o.bad)return o.c}
+ /* احتياط بدون WebGL: نعالج البكسلات بنص الدقة */
+ try{const w=W2>>1,h=H2>>1;if(!o.c2){o.c2=document.createElement('canvas');o.x2=o.c2.getContext('2d');o.t2=document.createElement('canvas');o.tx=o.t2.getContext('2d',{willReadFrequently:true})}
+  if(o.c2.width!==w){o.c2.width=w;o.c2.height=h;o.t2.width=w;o.t2.height=stk==='lum'?h:h*2}
+  if(v.currentTime!==o.lt2||!o.ok2){o.lt2=v.currentTime;o.tx.drawImage(v,0,0,o.t2.width,o.t2.height);const sd=o.tx.getImageData(0,0,o.t2.width,o.t2.height).data,od=o.x2.createImageData(w,h),d=od.data,n=w*h;
+   if(stk==='lum'){for(let i=0,j=0;i<n;i++,j+=4){const r=sd[j],g=sd[j+1],b=sd[j+2],m=r>g?(r>b?r:b):(g>b?g:b);let a=(m-10)*1.1;a=a<0?0:a>255?255:a;const q=a>0?255/a:0;d[j]=r*q;d[j+1]=g*q;d[j+2]=b*q;d[j+3]=a}}
+   else{const off=n*4;for(let j=0;j<off;j+=4){const a=sd[j+off],q=a>0?255/a:0;d[j]=sd[j]*q;d[j+1]=sd[j+1]*q;d[j+2]=sd[j+2]*q;d[j+3]=a}}
+   o.x2.putImageData(od,0,0);o.ok2=1}return o.c2}catch(e){return null}}
 function evOff(src){const o=EVV[src];if(o&&o.on){try{o.v.pause()}catch(e){}o.on=false}}
 function evPause(){for(const k in EVV){const o=EVV[k];if(o.on){try{o.v.pause()}catch(e){}o.on=false}}}
 function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('evt_castle.webp?v=1'),w=PHW*2.15*1.6*s*k/* ١٨ ديسمبر: قلعة الحدث الجديدة أكبر ×١٫٦ */,h=w*594/616;
@@ -1009,7 +1017,7 @@ function twrObjs(L){if(!TL())return;twrSync();const s=cam.s;TWR.forEach(([tx,ty]
   if(q.open)need=true;
   hits.push({o:{k:'twr',i,x:tx,y:ty},x:X,y:Y-h*.25,r:w*.42})}})})}
 /* فقاعة الحماية الكبيرة: تغطي قلعة الظلام والقلاع الصغيرة، وتختفي وقت الحرب */
-function domeObj(L){if(!TL())return;L.push({y:PALY+DOMER*.5,f(){const q=palSt(),[X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;const D=DOMER*1.536*cam.s*k;if(!(q.open||window.__palWar)){const yb=Y+DOMER*.08*cam.s*k,VW=D*1.2*640/473,VH=VW*.75,sv=(X>-VW&&X<W+VW&&yb>-VH*.4&&yb<cv.height/dpr+VH)?evFrame('evt_shield.mp4?v=1','lum'):(evOff('evt_shield.mp4?v=1'),null);if(sv)ctx.drawImage(sv,X-VW/2,yb-VH*.68,VW,VH)}
+function domeObj(L){if(!TL())return;L.push({y:PALY+DOMER*.5,f(){const q=palSt(),[X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;const D=DOMER*1.536*cam.s*k;if(!(q.open||window.__palWar)){const yb=Y+DOMER*.08*cam.s*k,VW=D*1.2*640/473,VH=VW*.75,sv=(X>-VW&&X<W+VW&&yb>-VH*.4&&yb<cv.height/dpr+VH)?evFrame('evt_shield.mp4?v=1','lum'):(evOff('evt_shield.mp4?v=1'),null);if(sv)ctx.drawImage(sv,X-VW/2,yb-VH*.68,VW,VH);else{const si=img('evt_shield.webp?v=1');if(ready(si))ctx.drawImage(si,X-VW/2,yb-VH*.68,VW,VH)}}
  /* ١٨ ديسمبر: الدرع صار WebGL (الأسود يصير شفاف — screen ما يشتغل مع الفيديو بالآيفون)، وانشالت الدوامة البنفسجية والفقاعة القديمة */}})}
 function twrPop(i,x,y){twrSync(true);const el=$('mpop'),q=twrSt(i),me=palMy(),H=q.h,mine=H&&me.aid&&H.aid===me.aid,[tx,ty]=TWR[i],n=twrMine();el.style.width='min(300px,calc(92*var(--vw)))';el.oninput=null;
  const row=(a,b)=>`<div class="mpr"><span>${a}</span><b>${b}</b></div>`;
