@@ -685,7 +685,7 @@ setInterval(()=>{try{const now=Date.now();for(const o of (WD&&WD.bars)||[]){if(o
 const u3it2=(st,img,n,c,rar)=>`<div class="u3 u3it${img&&rar?' r_'+rar:''}" style="${st}">${img?`<img src="${img}" alt="">`:''}${n?`<em>${n}</em>`:''}${c?`<b>${c}</b>`:''}</div>`;
 function rkBar(o,x,y){const el=$('mpop');el.oninput=null;el.classList.add('rk');clearInterval(el._tm);
  const L=o.f?Object.entries(rkLoot(o)).map(([r,v])=>[RKI[r],v.toLocaleString('en'),'','green']):bar6(o),bt=barT(o),pic=o.f?'bf'+fortSt(o)+'.webp':`bt_${bt}.webp`,lk=barLock(o),nm=o.f?'حصن البرابرة':'البرابرة',tt=o.f?'حصن البرابرة':`${BTN[bt]} البرابرة`;let h;
- const img=`<img src="${pic}" alt="" onerror="this.onerror=null;this.src='barb.webp'">`;
+ const img=`<img ${o.f?'':'class="u3bt"'} src="${pic}" alt="" onerror="this.onerror=null;this.className='';this.src='barb.webp'">`;
  if(!lk){const P_=U3(1952,1768),SL=[[842,485],[1180,485],[1501,485],[842,812],[1179,812],[1501,812]];el.style.width='min(340px,calc(94*var(--vw)))';
   h=`<div class="u3w u3b">
   <div class="u3 u3tag" style="${P_(30,40,380,140)}">${nm}</div><div class="u3 u3xy" style="${P_(420,40,1540,140)}">X:${DX(o.x)} Y:${o.y}</div><button class="u3 u3shr" data-x="shr" aria-label="مشاركة" style="${P_(1560,6,1730,196)}"></button>

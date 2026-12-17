@@ -460,3 +460,5 @@ html.tall #map .mres span{flex:1 1 0;min-width:0;justify-content:center;text-ali
 .u3ap{display:none;width:1.9cqw;height:1.9cqw;vertical-align:middle;margin:0 .3cqw;background:url(ui4_ic_hglass.webp?v=1) center/contain no-repeat}
 .u3st small{font-size:1.6cqw;opacity:.85}
 .u3it.r_purple{background-image:url(ui4_rar_purple.webp?v=1)}.u3it.r_gray{background-image:url(ui4_rar_gray.webp?v=1)}
+.u3pic{overflow:visible}
+.u3pic img.u3bt{position:absolute;left:-6%;bottom:6%;width:112%!important;height:128%!important;object-fit:contain;object-position:50% 100%;clip-path:inset(-30% 0 0 0 round 0 0 50% 50%)}
