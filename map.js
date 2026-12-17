@@ -684,7 +684,7 @@ const BTN=['مروض الذئاب','رماة العظام','محاربو الف�
 setInterval(()=>{try{const now=Date.now();for(const o of (WD&&WD.bars)||[]){if(o.m||o.f)continue;const e=barEnd(o);if(e-now<1000&&!(o.dead&&o.dead>now)){o.dead=e+BGONE;need=true}}}catch(e){}},1000);
 const u3it2=(st,img,n,c,rar)=>`<div class="u3 u3it${img&&rar?' r_'+rar:''}" style="${st}">${img?`<img src="${img}" alt="">`:''}${n?`<em>${n}</em>`:''}${c?`<b>${c}</b>`:''}</div>`;
 function rkBar(o,x,y){const el=$('mpop');el.oninput=null;el.classList.add('rk');clearInterval(el._tm);
- const L=o.f?Object.entries(rkLoot(o)).map(([r,v])=>[RKI[r],v.toLocaleString('en'),'','green']):bar6(o),bt=barT(o),pic=o.f?'bf'+fortSt(o)+'.webp':`bt_${bt}.webp`,lk=barLock(o),nm=o.f?'حصن البرابرة':'البرابرة',tt=o.f?'حصن البرابرة':`${BTN[bt]} البرابرة`;let h;
+ const L=o.f?Object.entries(rkLoot(o)).map(([r,v])=>[RKI[r],v.toLocaleString('en'),'','green']):bar6(o),bt=barT(o),pic=o.f?'bf'+fortSt(o)+'.webp':'bt.webp?v=1',lk=barLock(o),nm=o.f?'حصن البرابرة':'البرابرة',tt=o.f?'حصن البرابرة':`${BTN[bt]} البرابرة`;let h;
  const img=`<img ${o.f?'':'class="u3bt"'} src="${pic}" alt="" onerror="this.onerror=null;this.className='';this.src='barb.webp'">`;
  if(!lk){const P_=U3(1952,1768),SL=[[842,485],[1180,485],[1501,485],[842,812],[1179,812],[1501,812]];el.style.width='min(340px,calc(94*var(--vw)))';
   h=`<div class="u3w u3b">
@@ -1663,7 +1663,7 @@ function ui(){
   $('mbs').classList.remove('on');flyTo(best.x,best.y,Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};
 
  /* بحث مثل رايز (وضع المطوّر): شريط تحت فيه ٥ أنواع + لوحة المستوى وزر بحث */
- const RKS=[['bar','برابرة','barb.webp','اهزم البرابرة واحصل على مكافآت'],['food','مزرعة','rs_food.webp','ابحث عن مزرعة واجمع منها الطعام'],['wood','مستودع أخشاب','rs_wood.webp','ابحث عن مستودع أخشاب واجمع منه'],['stone','منجم أحجار','rs_stone.webp','ابحث عن منجم أحجار واجمع منه'],['gold','منجم ذهب','rs_gold.webp','ابحث عن منجم ذهب واجمع منه']];
+ const RKS=[['bar','برابرة','ui5_sr_bar.webp','اهزم البرابرة واحصل على مكافآت'],['food','مزرعة','ui5_sr_food.webp','ابحث عن مزرعة واجمع منها الطعام'],['wood','مستودع أخشاب','ui5_sr_wood.webp','ابحث عن مستودع أخشاب واجمع منه'],['stone','منجم أحجار','ui5_sr_stone.webp','ابحث عن منجم أحجار واجمع منه'],['gold','منجم ذهب','ui5_sr_gold.webp','ابحث عن منجم ذهب واجمع منه']];
  const rksGo=()=>{const L=bsList();if(!L.length){G.toast('ما لقيت شي بهالمستوى، جرّب مستوى ثاني');return}
   const cx=WD.me.x,cy=WD.me.y;let best=null,bd=1e9;for(const o of L){const k=Math.round(o.x)+','+Math.round(o.y);if(BS.seen.has(k))continue;const d=Math.hypot(o.x-cx,o.y-cy);if(d<bd){bd=d;best=o}}
   if(!best){BS.seen.clear();return rksGo()}BS.seen.add(Math.round(best.x)+','+Math.round(best.y));
