@@ -1578,10 +1578,12 @@ let fly=null;
 function flyTo(x,y,s,ms=900){const a={...cam},t0=performance.now();fly=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
  const ls=Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e;cam.s=Math.exp(ls);cam.x=a.x+(x-a.x)*e;cam.y=a.y+(y-a.y)*e;need=true;if(k>=1)fly=null}}
 let FXON=0;
-function loop(t){if(!on)return;if(fly)fly(t);const fx=FXON,wf=WVFX;FXON=0;WVFX=0;if(need||MARCHES.length||SCL.length||cam.s>=DETV()||(fx&&cam.s>=CDET)||(wf&&cam.s>=WVMIN))draw();else{FXON=fx;WVFX=wf}raf=requestAnimationFrame(loop)}
+/* ١٧ ديسمبر (السرعة): لما ما تلمس الشاشة وما فيه جيوش تمشي، الحركات الخفيفة (دخان، أعلام، ماء) تنرسم ٣٠ مرة بالثانية بدل ٦٠ — الجوال يرتاح واللمس يستجيب أسرع. أول ما تلمس يرجع ٦٠ */
+let LIN=0,LDR=0;function loop(t){if(!on)return;if(fly)fly(t);const fx=FXON,wf=WVFX;FXON=0;WVFX=0;const act=need||fly||MARCHES.length||SCL.length||t-LIN<900,anim=cam.s>=DETV()||(fx&&cam.s>=CDET)||(wf&&cam.s>=WVMIN);if(act||(anim&&t-LDR>=31)){draw();LDR=t}else{FXON=fx;WVFX=wf}raf=requestAnimationFrame(loop)}
 
 function bind(){
  const pts=new Map();let st=null,moved=false,pinch=null;
+ for(const ev of ['pointerdown','pointermove','wheel'])cv.addEventListener(ev,()=>{LIN=performance.now()},{passive:true,capture:true});
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});fly=null;
   if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:cam.s};return}st={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};moved=false;
   if(TPG&&!TPFX){const r=cv.getBoundingClientRect(),[X,Y,k]=PJ(TPG.x,TPG.y),R=Math.max(40,cam.s*6*k);if(Math.hypot(e.clientX-r.left-X,(e.clientY-r.top-Y)*1.6)<R)st.g=1}});
