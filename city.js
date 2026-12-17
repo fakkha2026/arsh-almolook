@@ -1323,8 +1323,8 @@ if(!S.stB9){for(const b of S.blds)if(b.t==='statue'){b.i=Math.max(1,b.i-1);b.j=M
  <div class="win" id="cwin"></div>`;
  vp=$('cvp');world=$('cworld');try{setTimeout(sqInit,3500)}catch(e){}
  render();bindCam();
- const thb=S.blds.find(b=>b.t==='th');{const w=vp.clientWidth,h=vp.clientHeight;/* ١٧ ديسمبر: بالطول تفتح أبعد عشان يبين السور كامل بأطرافه */cam.s=h>w?Math.max(minS(),Math.min(1,w*.95/SQWW)):Math.min(1,Math.max(minS(),w/1100))}
- center(X(thb.i+7.5,thb.j+7.5),Y(thb.i+7.5,thb.j+7.5)+40);
+ const thb=S.blds.find(b=>b.t==='th');{const w=vp.clientWidth,h=vp.clientHeight;/* ١٧ ديسمبر: بالطول تفتح أبعد عشان يبين السور كامل بأطرافه */cam.s=h>w?Math.max(minS(),Math.min(1,h*.93/(SQ.bot-SQ.b.y))):Math.min(1,Math.max(minS(),w/1100))}
+ if(vp.clientHeight>vp.clientWidth)center(X(N/2,N/2),Y(N/2,N/2)+(SQ.b.y+SQ.bot)/2);else center(X(thb.i+7.5,thb.j+7.5),Y(thb.i+7.5,thb.j+7.5)+40);
  $('cbuild').onclick=buildMenu;$('cshd').onclick=e=>{e.stopPropagation();shieldWin()};$('cbst').onclick=e=>{e.stopPropagation();bagWin('bst')};$('cme').onclick=()=>govWin();$('cvip').onclick=e=>{e.stopPropagation();vipWin()};
  $('cmap').onclick=goMap;$('cqst').onclick=()=>questWin();$('cqpl').onclick=()=>questWin();$('cqph').onclick=()=>{S.qpc=S.qpc?0:1;save();qPan()};$('cevt').onclick=()=>evWin();$('cmail').onclick=()=>mailWin();$('cshop').onclick=()=>shopWin();$('cres').onclick=e=>{if(e.target.closest('.gm'))shopWin('gem')};$('chro').onclick=()=>heroesWin();$('cbag').onclick=()=>bagWin();$('caly').onclick=()=>allyWin();$('cchat').onclick=()=>{if(!S.ally)return allyWin();allyWin('chat')};$('bdim').onclick=()=>$('bmenu').classList.remove('on');
  $('btabs').onclick=e=>{const t=e.target.closest('.tab');if(t){tabNow=t.dataset.tab;buildMenu()}};
