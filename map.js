@@ -159,7 +159,12 @@ function buildMask(){
  for(let k=0;k<55;k++){const x=r()*512,y=r()*512,R=60+r()*80;puff(x+R*.2,y+R*.28,R*1.05,'rgba(160,186,218,.35)');puff(x,y,R,'rgba(244,248,253,.75)')}
  for(let k=0;k<160;k++){const x=r()*512,y=r()*512,R=16+r()*34;puff(x+R*.22,y+R*.3,R,'rgba(170,196,226,.3)');puff(x,y,R*.95,'rgba(255,255,255,.8)')}
 }
+/* الخريطة الصغيرة: بوضع المطوّر تعرض الخريطة الكبيرة كاملة (مع الجزء اليسار الجديد) من gm_3 */
+const MMX=()=>TL()?XMIN:0,MMW=()=>Math.round(150*(MS-MMX())/MS);
 function buildMini(){
+ if(TL()){mmBg=document.createElement('canvas');mmBg.width=MMW();mmBg.height=150;const m=mmBg.getContext('2d'),g=img((window.NIGHTK&&NIGHTK()>=.5)?'gm_3n.webp?v=1':'gm_3.webp?v=1');
+  m.fillStyle='#6f9a4a';m.fillRect(0,0,mmBg.width,150);if(ready(g))m.drawImage(g,0,0,mmBg.width,150);else setTimeout(buildMini,800);
+  if(mmCv&&mmCv.width!==mmBg.width)mmCv.width=mmBg.width;return}
  mmBg=document.createElement('canvas');mmBg.width=mmBg.height=150;const m=mmBg.getContext('2d'),k=150/MS;
  m.globalAlpha=.9;m.drawImage(mask,0,0,150,150);m.globalCompositeOperation='source-in';m.fillStyle='#6f9a4a';m.fillRect(0,0,150,150);
  m.globalCompositeOperation='destination-over';m.fillStyle='#2f3238';m.fillRect(0,0,150,150);m.globalCompositeOperation='source-over';m.globalAlpha=1;
@@ -1540,9 +1545,9 @@ function hud(){
  const s=cam.s;$('mfilter').classList.toggle('on',s<(TL()?8:MID+1));$('mmini').classList.toggle('on',s<8);
 }
 function mini(){
- if(cam.s>=8)return;const m=mmCv.getContext('2d'),k=150/MS;m.clearRect(0,0,150,150);m.drawImage(mmBg,0,0);
- m.strokeStyle='#fff';m.lineWidth=1.5;{const [xa,xb,ya,yb]=view(0);m.strokeRect(xa*k,ya*k,(xb-xa)*k,(yb-ya)*k)}
- m.fillStyle='#3dff7a';m.beginPath();m.arc(WD.me.x*k,WD.me.y*k,3,0,7);m.fill();
+ if(cam.s>=8)return;const m=mmCv.getContext('2d'),k=150/MS,o=MMX();if(mmCv.width!==mmBg.width)mmCv.width=mmBg.width;m.clearRect(0,0,mmCv.width,150);m.drawImage(mmBg,0,0);
+ m.strokeStyle='#fff';m.lineWidth=1.5;{const [xa,xb,ya,yb]=view(0);m.strokeRect((xa-o)*k,ya*k,(xb-xa)*k,(yb-ya)*k)}
+ m.fillStyle='#3dff7a';m.strokeStyle='#123';m.lineWidth=1;m.beginPath();m.arc((WD.me.x-o)*k,WD.me.y*k,3.2,0,7);m.fill();m.stroke();
 }
 function resize(){const r=$('map').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  PP=Math.max(W,H)*(TL()?4:1.15);/* بالطول: منظور أخف (شبه مستوي مثل رايز) عشان القلاع تثبت على الأرض وقت التحريك */const vT=(H/2)*PP/(PP*CT-(H/2)*ST),kT=PP/(PP+vT*ST);GH=Math.ceil(2*vT+60);GW=Math.ceil(W/kT+60);gd=Math.min(1.5,dpr);
@@ -1569,7 +1574,7 @@ function bind(){
  const up=e=>{pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;st=null;return}if(st&&!moved)tap(e);st=null};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=null;st=null});
  cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
- mmCv.addEventListener('click',e=>{const r=mmCv.getBoundingClientRect();flyTo((e.clientX-r.left)/r.width*MS,(e.clientY-r.top)/r.height*MS,cam.s,600)});
+ mmCv.addEventListener('click',e=>{const r=mmCv.getBoundingClientRect();flyTo(MMX()+(e.clientX-r.left)/r.width*(MS-MMX()),(e.clientY-r.top)/r.height*MS,cam.s,600)});
 }
 function tap(e){
  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;
