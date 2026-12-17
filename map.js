@@ -672,9 +672,9 @@ const barMx=()=>(P&&P.bmx)|0,barLock=o=>o.k==='bar'&&!o.f&&!o.m&&o.lv>barMx()+1,
  fkImg=id=>id==='gkey'?'key_g.webp':id==='book'?'it_book.webp':'it_spg.webp';
 /* ١٧ ديسمبر: صور جيمني (ui3_*) — كل شي بمكانه بالضبط مثل رايز */
 const U3=(W,H)=>(x0,y0,x1,y1)=>`left:${(x0/W*100).toFixed(2)}%;top:${(y0/H*100).toFixed(2)}%;width:${((x1-x0)/W*100).toFixed(2)}%;height:${((y1-y0)/H*100).toFixed(2)}%`;
-const u3it=(st,img,n)=>`<div class="u3 u3it" style="${st}">${img?`<img src="${img}" alt="">`:''}${n?`<em>${n}</em>`:''}</div>`;
+const u3it=(st,img,n,rar)=>`<div class="u3 u3it${img&&rar?' r_'+rar:''}" style="${st}">${img?`<img src="${img}" alt="">`:''}${n?`<em>${n}</em>`:''}</div>`;
 function rkBar(o,x,y){const el=$('mpop');el.oninput=null;el.classList.add('rk');
- const L=Object.entries(rkLoot(o)).map(([r,v])=>[RKI[r],v.toLocaleString('en')]),pic=o.f?'bf'+fortSt(o)+'.webp':'barb.webp',lk=barLock(o),nm=o.f?'حصن البرابرة':'البرابرة';let h;
+ const L=Object.entries(rkLoot(o)).map(([r,v])=>[RKI[r],v.toLocaleString('en'),'green']),pic=o.f?'bf'+fortSt(o)+'.webp':'barb.webp',lk=barLock(o),nm=o.f?'حصن البرابرة':'البرابرة';let h;
  if(!lk){const P_=U3(1952,1768),SL=[[842,485],[1180,485],[1501,485],[842,812],[1179,812],[1501,812]];el.style.width='min(340px,calc(94*var(--vw)))';
   h=`<div class="u3w u3b">
   <div class="u3 u3tag" style="${P_(30,40,380,140)}">${nm}</div><div class="u3 u3xy" style="${P_(420,40,1700,140)}">X:${DX(o.x)} Y:${o.y}</div>
@@ -684,7 +684,7 @@ function rkBar(o,x,y){const el=$('mpop');el.oninput=null;el.classList.add('rk');
   ${SL.map(([a,b],k)=>u3it(P_(a,b,a+267,b+272),...(L[k]||[]))).join('')}
   <button class="u3 u3btn" data-x="${o.f?'ral':'att'}" style="${P_(504,1195,1399,1503)}">${o.f?'حشد':'هجوم'}</button>
   <label class="u3 u3chk" style="${P_(492,1547,1760,1693)}"><input type="checkbox" ${P.stay?'checked':''}><i style="width:${(149/1268*100).toFixed(2)}%"></i><span>اثبت مكانك بعد الهجوم</span></label></div>`}
- else{const P_=U3(1393,1539),S6=[[603,345],[843,345],[1072,345],[603,578],[843,578],[1072,578]],S3=[[350,931],[586,931],[823,931]],F=fkLoot(o.lv).map(([id,n])=>[fkImg(id),n]);el.style.width='min(300px,calc(90*var(--vw)))';
+ else{const P_=U3(1393,1539),S6=[[603,345],[843,345],[1072,345],[603,578],[843,578],[1072,578]],S3=[[350,931],[586,931],[823,931]],F=fkLoot(o.lv).map(([id,n])=>[fkImg(id),n,id==='gkey'?'gold':'blue']);el.style.width='min(300px,calc(90*var(--vw)))';
   h=`<div class="u3w u3l">
   <div class="u3 u3tag" style="${P_(34,34,270,103)}">${nm}</div><div class="u3 u3xy" style="${P_(300,34,1300,103)}">X:${DX(o.x)} Y:${o.y}</div>
   <i class="u3 u3inf" style="${P_(46,150,150,256)}"></i><b class="u3 u3tt" style="${P_(170,152,1340,232)}">مستوى ${o.lv} ${nm}</b>
@@ -722,16 +722,19 @@ function rkWin(o,kind){const atk=kind!=='gat',isC=o.k==='city',T=window.City&&Ci
   w.innerHTML=`<div class="u3w u3m rkw-in2">
   <b class="u3 u3mt" style="${P_(300,18,1750,108)}">قوات جديدة</b><button class="u3 u3x" data-w="x" aria-label="إغلاق" style="${P_(1930,12,2042,112)}"></button>
   <button class="u3 u3ld" data-sl="0" style="${P_(190,210,840,1060)}"><b>${H0.nm||'اختر قائد'}</b>${hs[0]?`<img src="lead_${hs[0]}.webp" alt="">`:'<span>+</span>'}</button>
-  <div class="u3 u3tr" style="${P_(904,188,1895,934)}">${keys.length?keys.map(u=>`<div class="u3row" style="height:${(RW/746*100).toFixed(2)}%"><img src="p_${u}.webp" alt=""><div class="u3rc"><span>${RKU.find(r=>r[0]===u)[1]}</span><div class="u3rs"><input type="range" min="0" max="${T[u]}" value="${sel[u]||0}" data-u="${u}" style="--p:${T[u]?(sel[u]||0)/T[u]*100:0}%" aria-label="${RKU.find(r=>r[0]===u)[1]}"><b data-c="${u}">${(sel[u]||0).toLocaleString('en')}</b></div></div></div>`).join(''):'<p class="u3no">ما عندك جيش — درّب جنود من الثكنات</p>'}</div>
-  <div class="u3 u3st" style="${P_(930,962,1880,1158)}"><span>الوحدات: <b>${tot().toLocaleString('en')}/${cap().toLocaleString('en')}</b></span>${atk?`<span>القوة الإجمالية: <b>${Math.round(ap).toLocaleString('en')}</b></span>`:''}</div>
+  ${[206,320,430,542,652].map((x,k)=>`<i class="u3 u3sk" style="${P_(x,1114,x+91,1206)};background-image:url(ui4_sk_${k===0&&hs[0]&&SKT[hs[0]]?hs[0]:'lock'}.webp)"></i>`).join('')}
+  <div class="u3 u3pl u3pa" style="${P_(196,1236,436,1300)}">+${Math.round((window.City&&City.tv?City.tv('atk'):0)*100)}%</div><div class="u3 u3pl u3px" style="${P_(446,1236,686,1300)}">+${Math.round((window.City&&City.tv?City.tv('hxp'):0)*100)}%</div><button class="u3 u3pl u3pm2" data-sl="0" style="${P_(696,1236,846,1300)}">المزيد</button>
+  <button class="u3 u3fill" data-w="fill" aria-label="تعبئة سريعة" style="${P_(1908,232,2002,322)}"></button>
+  <div class="u3 u3tr" style="${P_(904,188,1895,934)}">${keys.length?keys.map(u=>`<div class="u3row" style="height:${(RW/746*100).toFixed(2)}%"><span class="u3sh"><img src="p_${u}.webp" alt=""><i style="background-image:url(ui4_un_t${window.City&&City.topTier?City.topTier(u):1}.webp)"></i></span><div class="u3rc"><span><i class="u3ut" style="background-image:url(ui4_un_${u}.webp)"></i>${RKU.find(r=>r[0]===u)[1]}</span><div class="u3rs"><input type="range" min="0" max="${T[u]}" value="${sel[u]||0}" data-u="${u}" style="--p:${T[u]?(sel[u]||0)/T[u]*100:0}%" aria-label="${RKU.find(r=>r[0]===u)[1]}"><b data-c="${u}">${(sel[u]||0).toLocaleString('en')}</b></div></div></div>`).join(''):'<p class="u3no">ما عندك جيش — درّب جنود من الثكنات</p>'}</div>
+  <div class="u3 u3st" style="${P_(930,962,1880,1158)}"><span><i class="u3q" data-w="h1"></i>الوحدات: <b>${tot().toLocaleString('en')}/${cap().toLocaleString('en')}</b></span>${atk?`<span><i class="u3q" data-w="h2"></i>القوة الإجمالية: <b>${Math.round(ap).toLocaleString('en')}</b></span>`:''}</div>
   <button class="u3 u3btn" data-w="clr" style="${P_(938,1182,1279,1323)}">مسح</button>
-  <button class="u3 u3btn u3go" data-w="go" ${tot()?'':'disabled'} style="${P_(1356,1180,1853,1323)}"><b>مسير</b><small>⏳ ${mmss(ttime())}</small></button>
+  <button class="u3 u3btn u3go" data-w="go" ${tot()?'':'disabled'} style="${P_(1356,1180,1853,1323)}"><b>مسير</b><small><i class="u3hg"></i>${mmss(ttime())}</small></button>
   ${atk&&tot()?`<div class="u3 u3pr" style="${P_(1356,1322,1853,1385)};color:${ap>=bp?'#7de07d':'#ff8a7a'}">${ap>=bp*1.5?'نصر حتمي':ap>=bp?'فوز متوقع':'خسارة متوقعة'}</div>`:''}</div>`}
   w.className='on'};
  const fill=()=>{keys.forEach(u=>sel[u]=0);let left=cap();for(const u of ['sie','cav','arc','inf'])if(keys.includes(u)){const v=Math.min(T[u],left);sel[u]=v;left-=v}};
  w.oninput=e=>{const u=e.target.dataset.u||e.target.dataset.n;if(!u)return;setU(u,+e.target.value);const r=w.querySelector(`[data-u="${u}"]`),n=w.querySelector(`[data-n="${u}"]`);if(e.target.dataset.u){r.value=sel[u];r.style.setProperty('--p',(T[u]?sel[u]/T[u]*100:0)+'%');if(n)n.value=sel[u];{const c=w.querySelector(`[data-c="${u}"]`);if(c)c.textContent=sel[u].toLocaleString('en')}clearTimeout(w._t);w._t=setTimeout(draw,250)}else{draw();const n2=w.querySelector(`[data-n="${u}"]`);if(n2){n2.focus();n2.setSelectionRange&&0}}};
  w.onclick=e=>{const s=e.target.closest('[data-sl]');if(s){pick(+s.dataset.sl);return}const b=e.target.closest('[data-w]');if(!b)return;const v=b.dataset.w;
-  if(v==='x'){w.className='';return}if(v==='clr'){keys.forEach(u=>sel[u]=0);draw();return}
+  if(v==='x'){w.className='';return}if(v==='clr'){keys.forEach(u=>sel[u]=0);draw();return}if(v==='fill'){fill();draw();return}if(v==='h1'){G.toast('الوحدات: عدد الجنود اللي اخترتهم / أكثر عدد يقدر القائد ياخذه');return}if(v==='h2'){G.toast('القوة الإجمالية: قوة جيشك مع القائد ومهارته');return}
   if(v==='go'&&tot()){const S2={};keys.forEach(u=>{if(sel[u]>0)S2[u]=sel[u]});w.className='';
    send(o,S2,hs[0],null,0,0,sec())}};
  fill();draw()}
@@ -1657,7 +1660,7 @@ function ui(){
   for(const b of w.querySelectorAll('.rks-i'))b.classList.toggle('on',b.dataset.t===BS.t)};
  window.rkSearch=()=>{rksClose();if(!['bar','food','wood','stone','gold'].includes(BS.t))BS.t='bar';BS.seen.clear();
   const w=document.createElement('div');w.id='rks';
-  w.innerHTML=`<div class="rks-bg" data-r="x"></div><div class="u3w u3s">${(P_=>`<b class="u3 rks-t" style="${P_(92,118,1740,408)}"></b><div class="u3 rks-lv" style="${P_(300,418,1540,524)}">المستوى: <span class="rks-v">1</span></div><button class="u3 u3pm" data-r="m" style="${P_(104,568,261,693)}" aria-label="أقل"></button><div class="u3 u3sl" style="${P_(323,566,1501,686)}"><input type="range" min="1" max="25" value="1"></div><button class="u3 u3pm" data-r="p" style="${P_(1577,561,1736,693)}" aria-label="أكثر"></button><small class="u3 rks-mx" style="${P_(150,722,1690,845)}"></small><button class="u3 u3btn" data-r="go" style="${P_(568,849,1280,1123)}">بحث</button>`)(U3(1838,1357))}</div><div class="rks-bar">${RKS.map(([k,n,i])=>`<button class="rks-i" data-t="${k}"><span><img src="${i}" alt=""></span><em>${n}</em></button>`).join('')}</div>`;
+  w.innerHTML=`<div class="rks-bg" data-r="x"></div><button class="u3back" data-r="x" aria-label="رجوع"></button><div class="u3w u3s">${(P_=>`<b class="u3 rks-t" style="${P_(92,118,1740,408)}"></b><div class="u3 rks-lv" style="${P_(300,418,1540,524)}">المستوى: <span class="rks-v">1</span></div><button class="u3 u3pm" data-r="m" style="${P_(104,568,261,693)}" aria-label="أقل"></button><div class="u3 u3sl" style="${P_(323,566,1501,686)}"><input type="range" min="1" max="25" value="1"></div><button class="u3 u3pm" data-r="p" style="${P_(1577,561,1736,693)}" aria-label="أكثر"></button><small class="u3 rks-mx" style="${P_(150,722,1690,845)}"></small><button class="u3 u3btn" data-r="go" style="${P_(568,849,1280,1123)}">بحث</button>`)(U3(1838,1357))}</div><div class="rks-bar">${RKS.map(([k,n,i])=>`<button class="rks-i" data-t="${k}"><span><img src="${i}" alt=""></span><em>${n}</em></button>`).join('')}</div>`;
   $('map').appendChild(w);rksUI();
   w.querySelector('input').oninput=e=>{BS.lv=+e.target.value;BS.seen.clear();rksUI()};
   w.onclick=e=>{const b=e.target.closest('[data-r],[data-t]');if(!b)return;if(b.dataset.t){BS.t=b.dataset.t;BS.seen.clear();rksUI();return}
