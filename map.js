@@ -744,6 +744,7 @@ function rkWin(o,kind){const atk=kind!=='gat',isC=o.k==='city',T=window.City&&Ci
   w.innerHTML=`<div class="u3w u3m rkw-in2">
   <b class="u3 u3mt" style="${P_(300,18,1750,108)}">قوات جديدة</b><button class="u3 u3x" data-w="x" aria-label="إغلاق" style="${P_(1930,12,2042,112)}"></button>
   <button class="u3 u3ld" data-sl="0" style="${P_(190,210,840,1060)}"><b>${H0.nm||'اختر قائد'}</b>${hs[0]?`<img src="lead_${hs[0]}.webp" alt="">`:'<span>+</span>'}</button>
+  ${[1,2].map(i=>{const x=i===1?214:686;return `<button class="u3 u3hs${hs[i]?' on':''}" data-sl="${i}" aria-label="قائد مساعد" style="${P_(x,300,x+130,430)}">${hs[i]?`<img src="lf_${hs[i]}.webp" alt="">`:''}</button>`}).join('')}
   ${[206,320,430,542,652].map((x,k)=>`<i class="u3 u3sk${k&&hs[0]&&HSK[hs[0]]&&HSK[hs[0]].sk2[k-1]&&!HSK[hs[0]].sk2[k-1].on?' u3skl':''}" data-sk="${k}" style="${P_(x,1114,x+91,1206)};background-image:url(${k===0?(hs[0]&&SKT[hs[0]]?'ui4_sk_'+hs[0]:'ui4_sk_lock'):(hs[0]&&SK2.has(hs[0])?'ui4_sk'+(k+1)+'_'+hs[0]:'ui4_sk_lock')}.webp?v=1)"></i>`).join('')}
   <div class="u3 u3pl u3pa" style="${P_(196,1236,436,1300)}">+${Math.round((window.City&&City.tv?City.tv('atk'):0)*100)}%</div><div class="u3 u3pl u3px" style="${P_(446,1236,686,1300)}">+${Math.round((window.City&&City.tv?City.tv('hxp'):0)*100)}%</div><button class="u3 u3pl u3pm2" data-sl="0" style="${P_(696,1236,846,1300)}">المزيد</button>
   <button class="u3 u3fill" data-w="fill" aria-label="تعبئة سريعة" style="${P_(1908,232,2002,322)}"></button>

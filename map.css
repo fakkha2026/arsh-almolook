@@ -483,3 +483,7 @@ html.tall #map .mres span{flex:1 1 0;min-width:0;justify-content:center;text-ali
 /* الخريطة الصغيرة بوضع المطوّر: عريضة بنسبة الخريطة الكبيرة */
 html.tall #map .mmini canvas{width:auto;height:clamp(84px,calc(15*var(--vw)),120px)}
 .u3sk{cursor:pointer}.u3skl{filter:grayscale(1) brightness(.55)}
+/* خانتي القائدين المساعدين فوق كرت القائد */
+.u3hs{border:0;padding:0;cursor:pointer;border-radius:50%;background:url(ui7_hs_add.webp?v=1) center/100% 100% no-repeat;filter:drop-shadow(0 .3cqw .4cqw rgba(0,0,0,.5));z-index:2}
+.u3hs.on{background:none}.u3hs.on img{position:absolute;inset:9%;width:82%;height:82%;object-fit:cover;border-radius:50%}
+.u3hs.on::after{content:'';position:absolute;inset:0;background:url(ui7_hs_ring.webp?v=1) center/100% 100% no-repeat}
