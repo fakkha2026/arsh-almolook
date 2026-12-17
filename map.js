@@ -1089,7 +1089,7 @@ const SKD={fr:['سيف الإمبراطور','tg',1.25,.9,8,193],ar:['عاصفة
  batu:['هجوم الفرسان','run',1.05,.9,4,150],subutai:['ضربة الثعلب','tg',1.5,.62,6,245],bjorn:['صرخة الدب','tg',1.35,.8,7,206]};
 const HEALS=new Set(['es','joan']);
 /* أيقونات المهارات ٢–٥ (ui4_sk{2..5}_*.webp) — التأثيرات تنتظر موافقته */
-const SK2=new Set(['fr','ar','es','mn','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun']);
+const SK2=new Set(['fr','ar','es','mn','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun','isabella']);
 /* تأثير المهارة الحقيقي على المعركة: [مضاعف الهجوم، مضاعف الخساير] */
 const SKB={fr:[1.08,1],ar:[1.05,.95],es:[1,.8],mn:[1.06,1],vk:[1.05,.95],joan:[1,.75],roland:[1.08,1],othman:[1.03,.85],diego:[1.06,1],ramon:[1.06,1],batu:[1.06,1],subutai:[1.07,1],bjorn:[1.05,1]};
 const skA=h=>(SKB[h]||[1,1])[0],skL=h=>(SKB[h]||[1,1])[1],rgT=h=>h==='bjorn'?2025:2700;
