@@ -465,3 +465,18 @@ html.tall #map .mres span{flex:1 1 0;min-width:0;justify-content:center;text-ali
 .rks-i span::before,.rks-i span::after{content:none!important}
 .rks-i span{width:64px;height:64px}.rks-i img{width:100%!important;height:100%!important}
 .u3ap{display:inline-block!important;background-image:url(ui4_ap.webp?v=1)!important;width:2.1cqw;height:2.4cqw}
+/* ui6: خطوط نوافذ رايز — خط عريض مدوّر + حدود غامقة للكتابة البيضا */
+@font-face{font-family:'Baloo Bhaijaan 2';src:url(baloo.woff2?v=1) format('woff2');font-weight:400 800;font-display:swap}
+.u3w,#rks,#rkw{--ol:#1c0d04}
+.u3w *{font-family:'Baloo Bhaijaan 2',Cairo,sans-serif!important;line-height:1.05}
+.u3w b,.u3w strong{font-weight:800}
+.u3tt,.u3mt,.u3xy,.u3btn,.u3it em,.u3it b,.u3rc span,.u3rs b,.u3no,.u3pr,.u3tm span,.u3ld span{
+ text-shadow:-.12cqw -.12cqw 0 var(--ol),.12cqw -.12cqw 0 var(--ol),-.12cqw .12cqw 0 var(--ol),.12cqw .12cqw 0 var(--ol),0 .25cqw .3cqw rgba(0,0,0,.6)}
+.u3tt{color:#ffe7b8;font-weight:800}
+.u3mt{color:#fff;font-weight:800;letter-spacing:.02em}
+.u3btn{font-weight:800}
+.u3m .u3btn{--ol:#123a5c}
+.u3go{--ol:#6b3a00;color:#fff!important}
+.u3lb,.u3dv,.u3lk,.u3pl,.u3tag{text-shadow:none}
+.u3st{font-weight:600}.u3st b{font-weight:800}
+.u3s .rks-t{font-weight:800}
