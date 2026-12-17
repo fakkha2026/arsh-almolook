@@ -733,11 +733,16 @@ const HD={fr:{cap:350000,sk:[['cav',.10,.30]],t:l=>`قوة الفرسان +${l.c
 /* القادة اللي يطلعون من الصندوق الذهبي (قائد حضارتك هو الأساسي) */
 const NEWH=['joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun','isabella'];
 function team(){S.team=(S.team||[]).filter(k=>S.heroes.includes(k)&&HEROES[k]);if(!S.team.length&&S.heroes.includes(civ.id))S.team=[civ.id];return S.team}
+/* ١٧ ديسمبر: مهارات القادة ٢–٥ (وافق عليها) — المهارة ن تنفتح لما نجوم القائد ≥ ن */
+const HSK2={fr:[['تاج الإمبراطور','cav'],['جواد الحرب','spd'],['درع الفرنجة','wd'],['مجد الإمبراطورية','cap']],ar:[['سيف العدل','all'],['خيل العرب','spd'],['صبر الصحراء','wd'],['هيبة السلطان','wd']],es:[['السور الصامد','wd'],['سيف تيزونا','all'],['حصن قشتالة','wd'],['لا يُهزم','wd']],mn:[['قوس الخان','arc'],['خيول السهوب','spd'],['جعبة لا تنتهي','arc'],['إمبراطورية الريح','cap']],vk:[['فأس الشمال','inf'],['سفينة التنين','spd'],['ترس الخشب','wd'],['كنوز البحار','bar']],joan:[['راية الأمل','wd'],['درع النور','wd'],['صرخة الشجاعة','all'],['العزيمة','wd']],roland:[['سيف دوراندال','cav'],['البوق العاجي','cav'],['الهجوم الكاسح','all'],['وفاء الفارس','wd']],diego:[['الجبل الحديدي','wd'],['رمح الحارس','all'],['رجعة سالمة','wd'],['الصف الأول','wd']],ramon:[['خطة المعركة','all'],['الأوامر الحكيمة','spd'],['الحديد المطروق','wd'],['ولاء الجنود','cap']],batu:[['سهم النار','arc'],['حفيد الخانات','cap'],['الغارة السريعة','spd'],['الرماة الخيالة','wd']],subutai:[['ذئب السهوب','all'],['لا يتعب','spd'],['الغنائم','lt'],['الكمين','all']],othman:[['صقر الصحراء','arc'],['سهم لا يخطئ','all'],['قافلة الغنائم','lt'],['رمال سريعة','spd']],bjorn:[['المنجنيق','sie'],['صياد البرابرة','bar'],['الجلد الحديدي','wd'],['صرخة الحرب','all']],khawla:[['اللثام الأسود','wd'],['سيف الفارسة','all'],['اقتحام الصفوف','all'],['تبعها المشاة','inf']],lagertha:[['ترس الشمال','wd'],['الفأس السريع','all'],['عاصفة الثلج','all'],['درع العائلة','wd']],khutulun:[['لا تُغلب','wd'],['سهم الأميرة','all'],['سرعة الخيل','spd'],['عين الصقر','all']],isabella:[['تاج قشتالة','cap'],['فرسان الملكة','cav'],['توحيد الممالك','wd'],['ذهب العالم الجديد','lt']]};
+const SK2V={cav:.05,inf:.05,arc:.05,sie:.05,all:.05,wd:.06,lt:.10,bar:.10,spd:.10,cap:.05},SK2T={cav:'قوة الفرسان',inf:'قوة المشاة',arc:'قوة الرماة',sie:'قوة المجانيق',all:'قوة كل الجيش',wd:'الجرحى أقل',lt:'الغنائم',bar:'ضد البرابرة',spd:'سرعة المسير',cap:'سعة الجيش'};
 const HCAPF=[0,.15,.35,.6,1],HUP=[[10,30000],[20,90000],[40,250000],[80,600000]];
 const hLv=k=>Math.min(5,Math.max(1,(S.hlv||{})[k]||1));
 function heroStat(k){const D=HD[k];if(!D)return {cap:10000,v:{},txt:''};const l=hLv(k),f=(l-1)/4,v={},pct={};
  for(const [n,a,b] of D.sk){v[n]=a+(b-a)*f;pct[n]=Math.round(v[n]*100)}
- const LL=S&&S.hxp?hLvl(k).l:1;return {lv:l,cap:Math.round((10000+(D.cap-10000)*HCAPF[l-1])*(1+(S?bon('cmd'):0))*(1+(LL-1)*.004)/1000)*1000,max:D.cap,v,txt:D.t(pct),nm:HEROES[k].nm}}
+ const sk2=(HSK2[k]||[]).map(([nm,e],i)=>({nm,e,v:SK2V[e],on:l>=i+2,st:i+2,t:`${SK2T[e]} ${e==='wd'?'':'+'}${Math.round(SK2V[e]*100)}٪`}));
+ for(const q of sk2)if(q.on)v[q.e]=(v[q.e]||0)+q.v;if(v.wd)v.wd=Math.min(.6,v.wd);
+ const LL=S&&S.hxp?hLvl(k).l:1;return {lv:l,cap:Math.round((10000+(D.cap-10000)*HCAPF[l-1])*(1+(S?bon('cmd'):0))*(1+(LL-1)*.004)*(1+(v.cap||0))/1000)*1000,max:D.cap,v,txt:D.t(pct),nm:HEROES[k].nm,sk2}}
 function heroImg(k){return HEROES[k]?`<img src="lead_${k}.webp" alt="">`:`<div class="hsil">؟</div>`}
 /* ===== صفحة القائد (نفس رايز) ===== */
 const HMAXL=st=>10+st*10; /* أقصى مستوى حسب النجوم: ★١=٢٠ … ★٥=٦٠ */
@@ -793,7 +798,7 @@ function heroesWin(keep,sel){S.hlv=S.hlv||{};S.hsh=S.hsh||{};S.hxp=S.hxp||{};
  <div class="ain hinfo">
   ${o?`<div class="hlv"><span>المستوى <b>${LV.l}</b>/${LV.mx}</span><div class="hxb"><i style="width:${LV.need?Math.round(100*LV.xp/LV.need):100}%"></i><em>${LV.need?fmt(LV.xp)+' / '+fmt(LV.need):'أقصى مستوى'}</em></div></div>`:''}
   <div class="hrow"><span>سعة الجيش</span><b>${fmt(st.cap)}</b></div>
-  <div class="hrow sk"><span>المهارة</span><b>${st.txt}</b></div>
+  <div class="hrow sk"><span>المهارة</span><b>${st.txt}</b></div>${(st.sk2||[]).map(q=>`<div class="hrow sk"${q.on?'':' style="opacity:.5"'}><span>${q.on?'✨':'🔒'} ${q.nm}</span><b>${q.t}${q.on?'':` (★${q.st})`}</b></div>`).join('')}
   <p class="hbio">${H.bio}</p>
   ${act}${pane}
  </div></div>`;

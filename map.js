@@ -604,7 +604,9 @@ let MARCH=null,MARCHES=[];
 const HMAX=4;
 /* بيانات القائد (الاسم، السعة، المهارة) من المدينة حسب مستواه */
 const HS=h=>{const st=h&&window.City&&City.heroStat?City.heroStat(h):null;if(!st||!st.nm)return null;const v=st.v,m={};for(const u of ['inf','arc','cav','sie'])if(v[u])m[u]=1+v[u];if(v.all)for(const u of ['inf','arc','cav','sie'])m[u]=(m[u]||1)+v.all;
- return {nm:st.nm,sk:st.txt,lv:st.lv,cap:st.cap,m,wd:v.wd?1-v.wd:1,lt:v.lt?1+v.lt:1,bar:v.bar?1+v.bar:1}};
+ return {nm:st.nm,sk:st.txt,lv:st.lv,cap:st.cap,m,wd:v.wd?1-v.wd:1,lt:v.lt?1+v.lt:1,bar:v.bar?1+v.bar:1,spd:v.spd||0,sk2:st.sk2||[]}};
+/* سرعة المسير مع مهارة القائد */
+const VMh=h=>VM()*(1+((h&&HSK[h]&&HSK[h].spd)||0));
 const HSK=new Proxy({},{get:(_,h)=>HS(h)});
 /* القادة المساعدين: كل واحد يضيف نص إضافاته على الأساسي */
 function rkMerge(H,h2){const m={...(H.m||{})};let bar=H.bar||1;for(const k of h2){const X=HSK[k];if(!X)continue;for(const u of ['inf','arc','cav','sie'])if(X.m&&X.m[u])m[u]=(m[u]||1)+(X.m[u]-1)*.5;if(X.bar&&X.bar!==1)bar+=(X.bar-1)*.5}return {...H,m,bar}}
@@ -732,7 +734,7 @@ function rkWin(o,kind){const atk=kind!=='gat',isC=o.k==='city',T=window.City&&Ci
  let w=$('rkw');if(!w){w=document.createElement('div');w.id='rkw';$('mside').parentNode.appendChild(w)}
  const cap=()=>hCap(hs[0]),tot=()=>keys.reduce((a,u)=>a+(sel[u]||0),0),sec=()=>hs.slice(1).filter(Boolean);
  const bp=atk?(isC?o.pw:barPow(o)):0,tgN=!atk?`جمع ${RNM[o.t]}`:isC?`مدينة ${o.nm}`:o.f?`حصن برابرة مستوى ${o.lv}`:`${BTN[barT(o)]} مستوى ${o.lv}`;
- const ttime=()=>{const a=[WD.me.x,WD.me.y],d=Math.hypot(o.x-a[0],o.y-a[1]);return Math.max(3,d/VM())*1000};
+ const ttime=()=>{const a=[WD.me.x,WD.me.y],d=Math.hypot(o.x-a[0],o.y-a[1]);return Math.max(3,d/VMh(hs[0]))*1000};
  const pick=(slot)=>{const used=hs.filter(Boolean),opts=FH.filter(k=>!used.includes(k)||k===hs[slot]);const box=document.createElement('div');box.className='rkw-pk';
   box.innerHTML=`<div class="rkw-pkh"><b>${slot?'اختر قائد مساعد':'اختر القائد الأساسي'}</b><button data-pk="x" aria-label="إغلاق">✕</button></div><div class="rkw-pkg">${slot&&hs[slot]?'<button class="rkw-pki rm" data-pk="-"><span>✕</span><small>شيله</small></button>':''}${opts.map(k=>{const H=HSK[k]||{};return `<button class="rkw-pki ${hs[slot]===k?'on':''}" data-pk="${k}"><img src="lead_${k}.webp" alt=""><small>${H.nm||k}</small><em>${'★'.repeat(H.lv||1)}</em></button>`}).join('')||'<p>ما فيه قادة فاضيين</p>'}</div>`;
   w.querySelector('.rkw-in2').appendChild(box);box.onclick=ev=>{ev.stopPropagation();const b=ev.target.closest('[data-pk]');if(!b)return;const v=b.dataset.pk;if(v!=='x'){if(v==='-')hs[slot]=null;else{const j=hs.indexOf(v);if(j>=0&&j!==slot)hs[j]=hs[slot];hs[slot]=v}if(!hs[0])hs[0]=FH[0]||''}box.remove();draw()}};
@@ -742,7 +744,7 @@ function rkWin(o,kind){const atk=kind!=='gat',isC=o.k==='city',T=window.City&&Ci
   w.innerHTML=`<div class="u3w u3m rkw-in2">
   <b class="u3 u3mt" style="${P_(300,18,1750,108)}">قوات جديدة</b><button class="u3 u3x" data-w="x" aria-label="إغلاق" style="${P_(1930,12,2042,112)}"></button>
   <button class="u3 u3ld" data-sl="0" style="${P_(190,210,840,1060)}"><b>${H0.nm||'اختر قائد'}</b>${hs[0]?`<img src="lead_${hs[0]}.webp" alt="">`:'<span>+</span>'}</button>
-  ${[206,320,430,542,652].map((x,k)=>`<i class="u3 u3sk" style="${P_(x,1114,x+91,1206)};background-image:url(${k===0?(hs[0]&&SKT[hs[0]]?'ui4_sk_'+hs[0]:'ui4_sk_lock'):(hs[0]&&SK2.has(hs[0])?'ui4_sk'+(k+1)+'_'+hs[0]:'ui4_sk_lock')}.webp?v=1)"></i>`).join('')}
+  ${[206,320,430,542,652].map((x,k)=>`<i class="u3 u3sk${k&&hs[0]&&HSK[hs[0]]&&HSK[hs[0]].sk2[k-1]&&!HSK[hs[0]].sk2[k-1].on?' u3skl':''}" data-sk="${k}" style="${P_(x,1114,x+91,1206)};background-image:url(${k===0?(hs[0]&&SKT[hs[0]]?'ui4_sk_'+hs[0]:'ui4_sk_lock'):(hs[0]&&SK2.has(hs[0])?'ui4_sk'+(k+1)+'_'+hs[0]:'ui4_sk_lock')}.webp?v=1)"></i>`).join('')}
   <div class="u3 u3pl u3pa" style="${P_(196,1236,436,1300)}">+${Math.round((window.City&&City.tv?City.tv('atk'):0)*100)}%</div><div class="u3 u3pl u3px" style="${P_(446,1236,686,1300)}">+${Math.round((window.City&&City.tv?City.tv('hxp'):0)*100)}%</div><button class="u3 u3pl u3pm2" data-sl="0" style="${P_(696,1236,846,1300)}">المزيد</button>
   <button class="u3 u3fill" data-w="fill" aria-label="تعبئة سريعة" style="${P_(1908,232,2002,322)}"></button>
   <div class="u3 u3tr" style="${P_(904,188,1895,934)}">${keys.length?keys.map(u=>`<div class="u3row" style="height:${(RW/746*100).toFixed(2)}%"><span class="u3sh"><img src="p_${u}.webp" alt=""><i style="background-image:url(ui4_un_t${window.City&&City.topTier?City.topTier(u):1}.webp)"></i></span><div class="u3rc"><span><i class="u3ut" style="background-image:url(ui4_un_${u}.webp)"></i>${RKU.find(r=>r[0]===u)[1]}</span><div class="u3rs"><input type="range" min="0" max="${T[u]}" value="${sel[u]||0}" data-u="${u}" style="--p:${T[u]?(sel[u]||0)/T[u]*100:0}%" aria-label="${RKU.find(r=>r[0]===u)[1]}"><b data-c="${u}">${(sel[u]||0).toLocaleString('en')}</b></div></div></div>`).join(''):'<p class="u3no">ما عندك جيش — درّب جنود من الثكنات</p>'}</div>
@@ -753,7 +755,7 @@ function rkWin(o,kind){const atk=kind!=='gat',isC=o.k==='city',T=window.City&&Ci
   w.className='on'};
  const fill=()=>{keys.forEach(u=>sel[u]=0);let left=cap();for(const u of ['sie','cav','arc','inf'])if(keys.includes(u)){const v=Math.min(T[u],left);sel[u]=v;left-=v}};
  w.oninput=e=>{const u=e.target.dataset.u||e.target.dataset.n;if(!u)return;setU(u,+e.target.value);const r=w.querySelector(`[data-u="${u}"]`),n=w.querySelector(`[data-n="${u}"]`);if(e.target.dataset.u){r.value=sel[u];r.style.setProperty('--p',(T[u]?sel[u]/T[u]*100:0)+'%');if(n)n.value=sel[u];{const c=w.querySelector(`[data-c="${u}"]`);if(c)c.textContent=sel[u].toLocaleString('en')}clearTimeout(w._t);w._t=setTimeout(draw,250)}else{draw();const n2=w.querySelector(`[data-n="${u}"]`);if(n2){n2.focus();n2.setSelectionRange&&0}}};
- w.onclick=e=>{const s=e.target.closest('[data-sl]');if(s){pick(+s.dataset.sl);return}const b=e.target.closest('[data-w]');if(!b)return;const v=b.dataset.w;
+ w.onclick=e=>{const s=e.target.closest('[data-sl]');if(s){pick(+s.dataset.sl);return}{const q=e.target.closest('[data-sk]');if(q){const H=hs[0]&&HSK[hs[0]],k=+q.dataset.sk;if(!H)return;if(!k){G.toast('⚔️ '+(SKD[hs[0]]?SKD[hs[0]][0]+': ':'')+H.sk);return}const S2=H.sk2[k-1];if(S2)G.toast((S2.on?'✨ ':'🔒 ')+S2.nm+': '+S2.t+(S2.on?'':' — تنفتح عند '+S2.st+' نجوم'));return}}const b=e.target.closest('[data-w]');if(!b)return;const v=b.dataset.w;
   if(v==='x'){w.className='';return}if(v==='clr'){keys.forEach(u=>sel[u]=0);draw();return}if(v==='fill'){fill();draw();return}if(v==='h1'){G.toast('الوحدات: عدد الجنود اللي اخترتهم / أكثر عدد يقدر القائد ياخذه');return}if(v==='h2'){G.toast('القوة الإجمالية: قوة جيشك مع القائد ومهارته');return}if(v==='h3'){G.toast(`نقاط الحرب: كل هجوم على البرابرة ياخذ ${AP_COST} نقطة، وترجع نقطة كل ${AP_REG/1000} ثواني (الأقصى ${AP_MAX})`);return}
   if(v==='go'&&tot()&&o.k==='bar'&&!o.f&&!o.m&&apNow()<AP_COST){G.toast(`نقاط الحرب ما تكفي (عندك ${apNow()} من ${AP_MAX}) — ترجع نقطة كل ${AP_REG/1000} ثواني`);return}if(v==='go'&&tot()){const S2={};keys.forEach(u=>{if(sel[u]>0)S2[u]=sel[u]});w.className='';
    send(o,S2,hs[0],null,0,0,sec())}};
@@ -770,7 +772,7 @@ function attackWin(o){if(barLock(o)){G.toast(`لازم تهزم البرابرة
 function tgR(o){if(o.thr)return 10;if(o.twr!=null)return 10;if(o.pal)return 15*PHW/18;if(o.k==='city'){const l=o.lv||1;return CSZ()*.5*(3.4+Math.min(30,l)*.14)*1.4+1.4}if(o.k==='bar'&&o.f)return .5*(3.6+fortSt(o)*.9)+1.3;if(o.k==='bar')return 2.4;return 1.6}
 function stopPt(o,a,GO){const tx=o.x+(GO?GO[0]:0),ty=o.y+(GO?GO[1]:0),dx=tx-a[0],dy=ty-a[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.8,tgR(o)+1.7);return [tx-dx/L*R,ty-dy/L*R]}
 function send(o,T,h,grp,quiet,noOut,h2){if(o.k==='city'&&City.breakShield)City.breakShield();const GO=[[0,0],[-2.2,1.3],[2.2,1.3],[0,2.6]][grp?grp.n++:0],a=[WD.me.x,WD.me.y],b=stopPt(o,a,GO),d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(City.sendOut&&!noOut)City.sendOut(T);
- if(o.k==='bar'&&!o.f&&!o.m&&!grp)apUse(AP_COST);const NM_={stay:o.k==='bar'&&!o.m&&P&&P.stay?1:0,h:h||'',h2:h2||[],grp:grp||null,tg:o,T,a:[a[0]+(MARCHES.length%2?.8:-.8)*Math.min(1,MARCHES.length),a[1]+MARCHES.length*.5],b,ph:'go',t0:performance.now(),dur:1};{const p0=wPath(NM_.a,b);NM_.a1=exitPt(NM_.a,p0.pts[1]);NM_.pg=wPath(NM_.a1,b);NM_.dur=Math.max(3,NM_.pg.L/VM())*1000}MARCHES.push(NM_);if(grp)grp.list.push(NM_);need=true;if(!quiet)G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع للهجوم')}
+ if(o.k==='bar'&&!o.f&&!o.m&&!grp)apUse(AP_COST);const NM_={stay:o.k==='bar'&&!o.m&&P&&P.stay?1:0,h:h||'',h2:h2||[],grp:grp||null,tg:o,T,a:[a[0]+(MARCHES.length%2?.8:-.8)*Math.min(1,MARCHES.length),a[1]+MARCHES.length*.5],b,ph:'go',t0:performance.now(),dur:1};{const p0=wPath(NM_.a,b);NM_.a1=exitPt(NM_.a,p0.pts[1]);NM_.pg=wPath(NM_.a1,b);NM_.dur=Math.max(3,NM_.pg.L/VMh(h))*1000}MARCHES.push(NM_);if(grp)grp.list.push(NM_);need=true;if(!quiet)G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع للهجوم')}
 
 
 /* ===== أراضي التحالف: الحصن والرايات ===== */
@@ -1267,7 +1269,7 @@ const capOf=T=>Object.keys(T).reduce((a,u)=>a+(T[u]||0)*(LOAD[u]||20),0)*(1+(win
 function gatherWin(o){armyPick(o,'gat')}
 function gTime(o,T){return Math.max(8,Math.min(capOf(T),o.amt)/(gRate(T)*(1+(window.City&&City.tv?City.tv('g_'+o.t):0)+(inTerr(o.x,o.y)?.25+(City.tv?City.tv('tgather'):0):0))))}
 function sendG(o,T,h){const a=[WD.me.x,WD.me.y],b=[o.x-1.2,o.y+.6],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(City.sendOut)City.sendOut(T);
- {const p0=wPath(a,b),a1=exitPt(a,p0.pts[1]),pg=wPath(a1,b);MARCHES.push({h:h||'',kind:'gat',tg:o,T,a,a1,b,pg,ph:'go',t0:performance.now(),dur:Math.max(3,pg.L/VM())*1000})}need=true;G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع يجمع '+RNM[o.t])}
+ {const p0=wPath(a,b),a1=exitPt(a,p0.pts[1]),pg=wPath(a1,b);MARCHES.push({h:h||'',kind:'gat',tg:o,T,a,a1,b,pg,ph:'go',t0:performance.now(),dur:Math.max(3,pg.L/VMh(h))*1000})}need=true;G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع يجمع '+RNM[o.t])}
 function gBar(X,Y,q,lab){const w=130,h=18;ctx.save();ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.roundRect(X-w/2-2,Y-h/2-2,w+4,h+4,8);ctx.fill();ctx.fillStyle='#5fd05f';ctx.beginPath();ctx.roundRect(X-w/2,Y-h/2,w*q,h,6);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 12px Cairo';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((lab||'يجمع')+' '+Math.round(q*100)+'%',X,Y+1);ctx.restore()}
 function finishGather(){const M=MARCH,o=M.tg,g=Math.min(capOf(M.T),o.amt);o.amt-=g;if(o.amt<=0)o.dead=Date.now()+10*60*1000;
  M.res={kind:'gat',t:o.t,lv:o.lv,x:Math.round(o.x),y:Math.round(o.y),sent:{...M.T},wounded:{},loot:{[o.t]:g},win:true};
@@ -1281,7 +1283,7 @@ function exitPt(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,R=Ma
 const inHome=(x,y)=>WD&&WD.me&&Math.hypot(x-WD.me.x,y-WD.me.y)<myR()*.92;
 function backStart(M){const n=lineup(M.T).length,COLS=Math.max(3,Math.min(12,Math.round(Math.sqrt(n*.9)))),DEP=Math.ceil(n/COLS)*.95,
   mR=myR(),p0=wPath(M.b,M.a),pv=p0.pts[p0.pts.length-2],dx=M.a[0]-pv[0],dy=M.a[1]-pv[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.85,mR+DEP+(M.h?1.7:0));
- M.a2=[M.a[0]-dx/L*R,M.a[1]-dy/L*R];M.pb=wPath(M.b,M.a2);M.ph='back';M.t0=performance.now();M.dur=Math.max(3,M.pb.L/VM())*1000}
+ M.a2=[M.a[0]-dx/L*R,M.a[1]-dy/L*R];M.pb=wPath(M.b,M.a2);M.ph='back';M.t0=performance.now();M.dur=Math.max(3,M.pb.L/VMh(M.h))*1000}
 function lineup(T){const L=[],tot=armyPow(T)||1,cnt=(T.inf||0)+(T.arc||0)+(T.cav||0)+(T.sie||0),n=Math.min(MAXS,Math.max(5,Math.round(cnt/1000)));
  const share=u=>Math.round(n*((T[u]||0)*(u==='cav'?2:u==='sie'?3:1))/tot);const c={cav:share('cav'),inf:share('inf'),arc:share('arc'),sie:share('sie')};
  let k=n-(c.cav+c.inf+c.arc+c.sie);c.inf+=k;if(c.inf<0)c.inf=0;

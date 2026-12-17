@@ -482,3 +482,4 @@ html.tall #map .mres span{flex:1 1 0;min-width:0;justify-content:center;text-ali
 .u3s .rks-t{font-weight:800}
 /* الخريطة الصغيرة بوضع المطوّر: عريضة بنسبة الخريطة الكبيرة */
 html.tall #map .mmini canvas{width:auto;height:clamp(84px,calc(15*var(--vw)),120px)}
+.u3sk{cursor:pointer}.u3skl{filter:grayscale(1) brightness(.55)}
