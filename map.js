@@ -1089,16 +1089,16 @@ function finishFight(){const M=MARCH,o=M.tg,GR=M.grp,isC=o.k==='city',win=M.res.
 
 
 /* ===== المعركة مثل رايز: الحامية، أرقام الضرر، الغضب والمهارات، الدخان، الاهتزاز ===== */
-const SKT={fr:'fr',ar:'ar',es:'es',mn:'mn',vk:'vk',roland:'roland',subutai:'subutai',joan:'joan',diego:'diego',batu:'batu',othman:'othman',ramon:'ramon',bjorn:'bjorn'};
+const SKT={khawla:'khawla',lagertha:'lagertha',khutulun:'khutulun',isabella:'isabella',fr:'fr',ar:'ar',es:'es',mn:'mn',vk:'vk',roland:'roland',subutai:'subutai',joan:'joan',diego:'diego',batu:'batu',othman:'othman',ramon:'ramon',bjorn:'bjorn'};
 /* مهارة خاصة لكل قائد من تصاميمه (ks_*.webp): [الاسم، المكان، العرض، نقطة الارتكاز، عدد الصور، عرض الصورة] — tg على الهدف، me على جيشك، fly رمح يطير، run فرسان يركضون */
 const SKD={fr:['سيف الإمبراطور','tg',1.25,.9,8,193],ar:['عاصفة الصحراء','tg',1.3,.93,8,193],es:['درع قشتالة','me',1.15,.88,6,212],mn:['مطر السهام','tg',1.55,.86,7,212],vk:['غضب الشمال','tg',1.45,.86,8,200],
  joan:['نور الأمل','me',1.25,.93,4,212],roland:['البوق الأخير','me',1.5,.62,5,240],othman:['راية الفتح','me',1.05,.92,7,193],diego:['طعنة الرمح','fly',1.1,.5,6,206],ramon:['المطرقة الحديدية','tg',1.55,.8,6,222],
- batu:['هجوم الفرسان','run',1.05,.9,4,150],subutai:['ضربة الثعلب','tg',1.5,.62,6,245],bjorn:['صرخة الدب','tg',1.35,.8,7,206]};
+ batu:['هجوم الفرسان','run',1.05,.9,4,150],khawla:['غارة الملثّمة','tg',1.3,.9,6,136],lagertha:['صاعقة الشمال','tg',1.2,.92,6,150],khutulun:['ريح السهوب','tg',1.6,.9,6,243],isabella:['مرسوم الملكة','me',1.0,.9,6,128],subutai:['ضربة الثعلب','tg',1.5,.62,6,245],bjorn:['صرخة الدب','tg',1.35,.8,7,206]};
 const HEALS=new Set(['es','joan']);
 /* أيقونات المهارات ٢–٥ (ui4_sk{2..5}_*.webp) — التأثيرات تنتظر موافقته */
 const SK2=new Set(['fr','ar','es','mn','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun','isabella']);
 /* تأثير المهارة الحقيقي على المعركة: [مضاعف الهجوم، مضاعف الخساير] */
-const SKB={fr:[1.08,1],ar:[1.05,.95],es:[1,.8],mn:[1.06,1],vk:[1.05,.95],joan:[1,.75],roland:[1.08,1],othman:[1.03,.85],diego:[1.06,1],ramon:[1.06,1],batu:[1.06,1],subutai:[1.07,1],bjorn:[1.05,1]};
+const SKB={khawla:[1.07,1],lagertha:[1.06,.9],khutulun:[1.06,1],isabella:[1.05,.9],fr:[1.08,1],ar:[1.05,.95],es:[1,.8],mn:[1.06,1],vk:[1.05,.95],joan:[1,.75],roland:[1.08,1],othman:[1.03,.85],diego:[1.06,1],ramon:[1.06,1],batu:[1.06,1],subutai:[1.07,1],bjorn:[1.05,1]};
 const skA=h=>(SKB[h]||[1,1])[0],skL=h=>(SKB[h]||[1,1])[1],rgT=h=>h==='bjorn'?2025:2700;
 const SKN=new Proxy({cres:'نصل الهلال',heal:'نفَس الحياة',bolt:'غضب السماء',ring:'ضربة الزلزال'},{get:(o,k)=>SKD[k]?SKD[k][0]:o[k]}),RGT=2700;
 const tsum=o=>Object.values(o||{}).reduce((a,b)=>a+(b||0),0),fN=n=>Math.round(n).toLocaleString('en');
