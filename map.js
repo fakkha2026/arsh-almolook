@@ -737,7 +737,7 @@ function rkWin(o,kind){const atk=kind!=='gat',isC=o.k==='city',T=window.City&&Ci
   w.innerHTML=`<div class="u3w u3m rkw-in2">
   <b class="u3 u3mt" style="${P_(300,18,1750,108)}">قوات جديدة</b><button class="u3 u3x" data-w="x" aria-label="إغلاق" style="${P_(1930,12,2042,112)}"></button>
   <button class="u3 u3ld" data-sl="0" style="${P_(190,210,840,1060)}"><b>${H0.nm||'اختر قائد'}</b>${hs[0]?`<img src="lead_${hs[0]}.webp" alt="">`:'<span>+</span>'}</button>
-  ${[206,320,430,542,652].map((x,k)=>`<i class="u3 u3sk" style="${P_(x,1114,x+91,1206)};background-image:url(ui4_sk_${k===0&&hs[0]&&SKT[hs[0]]?hs[0]:'lock'}.webp)"></i>`).join('')}
+  ${[206,320,430,542,652].map((x,k)=>`<i class="u3 u3sk" style="${P_(x,1114,x+91,1206)};background-image:url(${k===0?(hs[0]&&SKT[hs[0]]?'ui4_sk_'+hs[0]:'ui4_sk_lock'):(hs[0]&&SK2.has(hs[0])?'ui4_sk'+(k+1)+'_'+hs[0]:'ui4_sk_lock')}.webp?v=1)"></i>`).join('')}
   <div class="u3 u3pl u3pa" style="${P_(196,1236,436,1300)}">+${Math.round((window.City&&City.tv?City.tv('atk'):0)*100)}%</div><div class="u3 u3pl u3px" style="${P_(446,1236,686,1300)}">+${Math.round((window.City&&City.tv?City.tv('hxp'):0)*100)}%</div><button class="u3 u3pl u3pm2" data-sl="0" style="${P_(696,1236,846,1300)}">المزيد</button>
   <button class="u3 u3fill" data-w="fill" aria-label="تعبئة سريعة" style="${P_(1908,232,2002,322)}"></button>
   <div class="u3 u3tr" style="${P_(904,188,1895,934)}">${keys.length?keys.map(u=>`<div class="u3row" style="height:${(RW/746*100).toFixed(2)}%"><span class="u3sh"><img src="p_${u}.webp" alt=""><i style="background-image:url(ui4_un_t${window.City&&City.topTier?City.topTier(u):1}.webp)"></i></span><div class="u3rc"><span><i class="u3ut" style="background-image:url(ui4_un_${u}.webp)"></i>${RKU.find(r=>r[0]===u)[1]}</span><div class="u3rs"><input type="range" min="0" max="${T[u]}" value="${sel[u]||0}" data-u="${u}" style="--p:${T[u]?(sel[u]||0)/T[u]*100:0}%" aria-label="${RKU.find(r=>r[0]===u)[1]}"><b data-c="${u}">${(sel[u]||0).toLocaleString('en')}</b></div></div></div>`).join(''):'<p class="u3no">ما عندك جيش — درّب جنود من الثكنات</p>'}</div>
@@ -1088,6 +1088,8 @@ const SKD={fr:['سيف الإمبراطور','tg',1.25,.9,8,193],ar:['عاصفة
  joan:['نور الأمل','me',1.25,.93,4,212],roland:['البوق الأخير','me',1.5,.62,5,240],othman:['راية الفتح','me',1.05,.92,7,193],diego:['طعنة الرمح','fly',1.1,.5,6,206],ramon:['المطرقة الحديدية','tg',1.55,.8,6,222],
  batu:['هجوم الفرسان','run',1.05,.9,4,150],subutai:['ضربة الثعلب','tg',1.5,.62,6,245],bjorn:['صرخة الدب','tg',1.35,.8,7,206]};
 const HEALS=new Set(['es','joan']);
+/* أيقونات المهارات ٢–٥ (ui4_sk{2..5}_*.webp) — التأثيرات تنتظر موافقته */
+const SK2=new Set(['fr','ar','es','mn','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun']);
 /* تأثير المهارة الحقيقي على المعركة: [مضاعف الهجوم، مضاعف الخساير] */
 const SKB={fr:[1.08,1],ar:[1.05,.95],es:[1,.8],mn:[1.06,1],vk:[1.05,.95],joan:[1,.75],roland:[1.08,1],othman:[1.03,.85],diego:[1.06,1],ramon:[1.06,1],batu:[1.06,1],subutai:[1.07,1],bjorn:[1.05,1]};
 const skA=h=>(SKB[h]||[1,1])[0],skL=h=>(SKB[h]||[1,1])[1],rgT=h=>h==='bjorn'?2025:2700;
