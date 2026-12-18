@@ -18,5 +18,6 @@ for k,(a0,b0,a1,b1) in B.items():
     cut=g.crop((round((ix0-a0)*gs[0]),round((iy0-b0)*gs[1]),round((ix1-a0)*gs[0]),round((iy1-b0)*gs[1])))
     px,py=round((ix0-x0)*S),round((iy0-y0)*S); pw,ph=round((ix1-x0)*S)-px,round((iy1-y0)*S)-py
     img[py:py+ph,px:px+pw]=np.asarray(cut.resize((pw,ph),Image.LANCZOS)).astype(float); done[py:py+ph,px:px+pw]=1
+img[done==0]=255  # الباقي أبيض وجيمني يعبّيه
 Image.fromarray(img.clip(0,255).astype('uint8')).save(f'input64/madkhal_{n:02d}.jpg',quality=93)
 print(n,W,H,done.mean())
