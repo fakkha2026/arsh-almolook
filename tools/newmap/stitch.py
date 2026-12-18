@@ -3,8 +3,8 @@ import sys, json
 from PIL import Image
 import numpy as np
 B=json.load(open('pieces64/boxes.json'))
-a,b,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]; S=float(sys.argv[4]) if len(sys.argv)>4 else 2
-ks=range(a,b+1); X0=min(B[str(k)][0] for k in ks);Y0=min(B[str(k)][1] for k in ks)
+a,b,out=sys.argv[1],int(sys.argv[2]),sys.argv[3]; S=float(sys.argv[4]) if len(sys.argv)>4 else 2
+ks=[int(x) for x in a.split(",")] if "," in a else range(int(a),b+1); X0=min(B[str(k)][0] for k in ks);Y0=min(B[str(k)][1] for k in ks)
 X1=max(B[str(k)][2] for k in ks);Y1=max(B[str(k)][3] for k in ks)
 Wc,Hc=round((X1-X0)*S),round((Y1-Y0)*S)
 can=np.zeros((Hc,Wc,3),np.float32); ws=np.zeros((Hc,Wc,1),np.float32)
