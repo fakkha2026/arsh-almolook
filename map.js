@@ -208,7 +208,7 @@ function draw(){
  const gtOn=TL()&&GTON===1;
  const gbOn=TL()&&GTON===2,gb=img('nt_g.webp?v=1');
  if(gtOn){gtDraw(c,s);c.fillStyle='rgba(0,0,0,0)'}else if(gbOn){if(!(GMON&&gmDraw(c,s)))ngDraw(c,s,gb);ntDraw(c,s);c.fillStyle='rgba(0,0,0,0)'}else if(TL()){c.fillStyle=ready(g)?gpat(g,s*26,1024):'#8fbf5a'}else if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#c3c272';c.fillRect(0,0,GW,GH);
- if(FLA>0){const fm=img('gm_flat.webp?v=1');if(ready(fm)){c.save();c.globalAlpha=FLA;c.imageSmoothingQuality='high';c.drawImage(fm,x0,y0,x1-x0,y1-y0);c.restore()}dmLines(c,FLA)}
+ if(FLA>0){const fm=img('gm_flat.webp?v=1');if(ready(fm)){c.save();c.globalAlpha=FLA;c.imageSmoothingQuality='high';c.drawImage(fm,x0,y0,x1-x0,y1-y0);c.restore()}/* ١٨ ديسمبر ١١:٤٤: خطوط المعيّنات انشالت بطلبه */}
  if(gbOn&&s>=7&&0){const g2=img('g_lt.webp?v=1');if(ready(g2)){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(.55,(s-7)/20+.25);c.fillStyle=gpat(g2,s*26,1024);c.fillRect(0,0,GW,GH);c.restore()}c.fillStyle='rgba(0,0,0,0)'}
  if(TL()&&!gtOn&&!gbOn){heavySnow(c,s);c.save();c.globalCompositeOperation='multiply';c.fillStyle='#5b6fa8';c.fillRect(0,0,GW,GH);c.globalCompositeOperation='source-over';c.fillStyle='rgba(20,30,70,.18)';c.fillRect(0,0,GW,GH);c.restore()}else if(!TL())pcDraw(c,s);
  c.restore();
