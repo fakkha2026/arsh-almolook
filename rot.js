@@ -17,7 +17,7 @@
  const gIH=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight');
  const nW=()=>gIW.get.call(window),nH=()=>gIH.get.call(window);
  const coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
- let TALL=false;try{TALL=localStorage.getItem('tallUI')==='1'}catch(e){}
+ let TALL=true/* ١٨ ديسمبر: النسخة الجديدة لكل اللاعبين */;try{localStorage.setItem('tallUI','1')}catch(e){}
  let on=false,rot=false,K=1,W=0,T=0,CW=0,CH=0,SB=0;
  /* نقيس الحواف الآمنة */
  const pr=D.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
