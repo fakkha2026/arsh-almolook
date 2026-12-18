@@ -5,7 +5,9 @@ const MS=1000,XMIN=-440/* ١٧ ديسمبر: الخريطة كبرت يسار ٤
 const DET0=14,DETV=()=>document.documentElement.classList.contains('tall')?4.2:DET0/* ١٧ ديسمبر: بالطول أقصى زوم ٨، فالبرابرة والموارد تطلع بأشكالها من ٤٫٢ مثل القلاع */,MID=3,CDET=5,WVMIN=2;let WVFX=0;/* ١٦ ديسمبر: فيديوهات الماء تشتغل من زوم WVMIN (أبعد) */
 /* ١٥ ديسمبر: ظهور القلاع بالتدريج — بين زوم CF0 و CF1 القلعة تطلع وتكبر شوي شوي، والأيقونة البعيدة تختفي بنفس الوقت */
 /* ١٨ ديسمبر: التبعيد بثلاث مراحل مثل لعبة الثلج — قريب (≥ZN) تفاصيل كاملة، وسط (ZF–ZN) أرض مسطحة من تصميمه + أيقونات برقم المستوى، بعيد (<ZF) بس القلاع والحصون وقلعة الظلام + حدود المملكة والمناطق المظللة برا */
-const ZN=3.6,ZF=1.6;let FLA=0,FAR=0;const smz=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+const ZN=3.6,ZF=2.2;let FLA=0,FAR=0;
+/* ١٨ ديسمبر: الممالك اللي جنبنا (مثل المقاطعات بلعبة الثلج) — ٨ ممالك حول مملكتنا، بينها ممر غامق، وداخلها سحاب لين تنفتح */
+const NG=70,NBR=[[-1,-1,2],[0,-1,3],[1,-1,4],[-1,0,5],[1,0,6],[-1,1,7],[0,1,8],[1,1,9]],kRect=(i,j)=>{const w=MS-XMIN;return [XMIN+i*(w+NG),j*(MS+NG),XMIN+i*(w+NG)+w,j*(MS+NG)+MS]},kAt=(x,y)=>{if(x>=XMIN&&x<=MS&&y>=0&&y<=MS)return KID;for(const [i,j,n] of NBR){const [a,b,c,d]=kRect(i,j);if(x>=a&&x<=c&&y>=b&&y<=d)return n}return 0};const smz=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
 const CF0=3.8,CF1=4.2;const MF0=1.7,MF1=2.4;const mfA=s=>{const t=Math.min(1,Math.max(0,(s-MF0)/(MF1-MF0)));return t*t*(3-2*t)};/* قلعتي: تصغر مع الكاميرا لين زوم MF1، بعدها تختفي بالتدريج وتطلع القلعة الخضراء الصغيرة *//* ١٦ ديسمبر: القلعة تصغر عادي مع الكاميرا، وتتحول لقلعة رمادية بس لما تبعد أكثر */let CFA=1;const cfA=s=>mfA(s);/* ١٧ ديسمبر ١١:٤٣ م: بطلبه قلاع الكل تطلع بصورتها الكاملة من نفس زوم قلعتي (كانت تتحول لأيقونة من ٤٫٢)، وحجمها حسب مستواها */               /* حدود الزوم: تفاصيل / أيقونات / بعيد */
 let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hits=[],P=null,mmCv,mmBg;
 let filt={ally:true,exp:false,res:true,mark:false,bar:true,elite:true},fpOpen=true;
@@ -197,7 +199,7 @@ function clBorder(c,s){const I=CLI(),[st,co]=I;
  if(ready(co)){const w=380,h=w*co.height/co.width,IN=30;for(const [cx,cy,fx,fy] of [[XMIN,0,1,1],[MS,0,-1,1],[XMIN,MS,1,-1],[MS,MS,-1,-1]]){c.save();c.translate(SX(cx),SY(cy));c.scale(fx,fy);c.drawImage(co,(-.22*w+IN)*s,(-.22*h+IN)*s,w*s,h*s);c.restore()}}
  c.restore()}
 function draw(){
- need=false;hits=[];const s=cam.s;FLA=TL()?smz((ZN-s)/1.0):0;FAR=TL()?smz((ZF+.2-s)/.45):0;
+ need=false;hits=[];const s=cam.s;FLA=TL()?smz((ZN-s)/.8):0;FAR=TL()?smz((ZF+.2-s)/.45):0;
  /* الأرض */
  /* الأداء: الأرض والضباب ما تنعاد إلا لو الكاميرا تحركت أو انكشفت منطقة */
  const g=img(TL()?'g_lt.webp?v=1':'ground3.webp'),tl={},gk=(TL()&&GTON===1?gtKey():'')+(TL()&&GTON===2?NGI().map(i=>ready(i)?1:0).join('')+(ready(img('gm_1.webp?v=1'))?'m':'')+(ready(img('gm_f.webp?v=1'))?'f':'')+(ready(img('gm_g.webp?v=1'))?'g':'')+Object.keys(NTS).map(t=>ready(gbImg(t))?1:0).join('')+(s>=3?'n':s>=1?'m':'f')+realAt:'')+GMV+'|'+cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0)+(TL()?','+(palWar()?1:0)+CLI().map(i=>ready(i)?1:0).join(''):'');
@@ -1498,17 +1500,22 @@ function mIcon(X,Y,k,a=1){const im=img('mi_'+k+'.webp?v=1'),h=MIH();if(!ready(im
 /* خطوط المعيّنات على الأرض المسطحة (المرحلة الوسطى والبعيدة) */
 function dmLines(c,a){if(a<=.02)return;const D=REG,L=[];for(let k=XMIN-MS;k<=2*MS;k+=D){L.push([[XMIN,k-XMIN],[MS,k-MS]]);L.push([[XMIN,XMIN-k],[MS,MS-k]])}
  c.save();c.lineCap='round';for(const [w,col] of [[3.6,`rgba(30,60,50,${.25*a})`],[1.6,`rgba(255,255,255,${.85*a})`]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(const [p,q] of L){c.moveTo(SX(p[0]),SY(p[1]));c.lineTo(SX(q[0]),SY(q[1]))}c.stroke()}c.restore()}
-/* برا حدود المملكة: مظلل غامق بمعيّنات، والحد نفسه خط أصفر وأسود ورقم المملكة */
+/* ١٨ ديسمبر ١١:٥٠: برا حدود المملكة — ممر غامق، والممالك اللي جنبنا سحاب، وكل حد خط أصفر وأسود ورقم مملكته */
+let NFP=null;
 function stBorder(c,s,a){const x0=SX(XMIN),y0=SY(0),x1=SX(MS),y1=SY(MS);
- c.save();c.beginPath();c.rect(-GW,-GH,GW*3,GH*3);c.rect(x0,y1,x1-x0,y0-y1);c.globalAlpha=a;c.fillStyle='#24314a';c.fill('evenodd');
- c.clip('evenodd');{const D=REG,L=[];for(let k=XMIN-MS-3*MS;k<=5*MS;k+=D){L.push([[XMIN-2*MS,k-XMIN+2*MS],[MS+2*MS,k-MS-2*MS]]);L.push([[XMIN-2*MS,XMIN-2*MS-k],[MS+2*MS,MS+2*MS-k]])}c.strokeStyle='rgba(120,145,190,.28)';c.lineWidth=1.2;c.beginPath();for(const [p,q] of L){c.moveTo(SX(p[0]),SY(p[1]));c.lineTo(SX(q[0]),SY(q[1]))}c.stroke()}
- /* ظل خفيف على حافة الأرض من برا */
- c.restore();c.save();c.globalAlpha=a;const bw=Math.max(7,Math.min(16,s*9));
- c.lineJoin='miter';c.strokeStyle='#15161a';c.lineWidth=bw;c.strokeRect(x0-bw/2,y0-bw/2,x1-x0+bw,y1-y0+bw);
- c.strokeStyle='#ffcf2e';c.lineWidth=bw*.72;c.setLineDash([bw*1.3,bw*1.3]);c.strokeRect(x0-bw/2,y0-bw/2,x1-x0+bw,y1-y0+bw);c.setLineDash([]);
- const tx=String(KID),fs=Math.max(18,Math.min(34,s*22));c.font=`900 ${fs}px Cairo,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=fs*.22;c.strokeStyle='#0c0f16';c.fillStyle='#fff';
- const put=(x,y,r)=>{c.save();c.translate(x,y);c.rotate(r);c.strokeText(tx,0,0);c.fillText(tx,0,0);c.restore()},o=bw+fs*.7,st=Math.max(140,260/Math.max(.4,s));
- for(let u=XMIN+st/2;u<MS;u+=st){put(SX(u),y0-o,0);put(SX(u),y1+o,0)}for(let v=st/2;v<MS;v+=st){put(x0-o,SY(v),-Math.PI/2);put(x1+o,SY(v),Math.PI/2)}
+ c.save();c.globalAlpha=a;c.beginPath();c.rect(-GW,-GH,GW*3,GH*3);c.rect(x0,y1,x1-x0,y0-y1);c.fillStyle='#141a27';c.fill('evenodd');
+ /* الممالك اللي جنبنا: سحاب */
+ if(cloud){if(!NFP)NFP=c.createPattern(cloud,'repeat');const kc=Math.max(.4,s*60/512);NFP.setTransform(new DOMMatrix([kc,0,0,kc,SX(0)%(512*kc),SY(0)%(512*kc)]))}
+ for(const [i,j] of NBR){const [a0,b0,a1,b1]=kRect(i,j),X0=SX(a0),Y0=SY(b0),X1=SX(a1),Y1=SY(b1);if(X1<-50||X0>GW+50||Y1<-50||Y0>GH+50)continue;
+  c.fillStyle='#8ea6c6';c.fillRect(X0,Y0,X1-X0,Y1-Y0);if(NFP){c.fillStyle=NFP;c.globalAlpha=a*.75;c.fillRect(X0,Y0,X1-X0,Y1-Y0);c.globalAlpha=a}}
+ const bw=Math.max(7,Math.min(14,s*5)),fs=Math.max(15,Math.min(26,s*9));
+ const band=(X0,Y0,X1,Y1)=>{c.lineJoin='miter';c.strokeStyle='#15161a';c.lineWidth=bw;c.strokeRect(X0-bw/2,Y0-bw/2,X1-X0+bw,Y1-Y0+bw);c.strokeStyle='#ffcf2e';c.lineWidth=bw*.72;c.setLineDash([bw*1.3,bw*1.3]);c.strokeRect(X0-bw/2,Y0-bw/2,X1-X0+bw,Y1-Y0+bw);c.setLineDash([])};
+ const tag=(X0,Y0,X1,Y1,n)=>{const tx='المملكة #'+n;c.font=`900 ${fs}px Cairo,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.direction='rtl';const o=bw+fs*.85,st=Math.max(220,700/Math.max(.4,s))*s,
+  put=(x,y,r)=>{if(x<-200||x>GW+200||y<-200||y>GH+200)return;c.save();c.translate(x,y);c.rotate(r);c.lineWidth=fs*.2;c.strokeStyle='#0c0f16';c.strokeText(tx,0,0);c.fillStyle='#fff';c.fillText(tx,0,0);
+   /* سهم أبيض صغير يأشر على المملكة */c.fillStyle='rgba(255,255,255,.9)';const ax=c.measureText(tx).width/2+fs*.9;c.beginPath();c.moveTo(ax,fs*.45);c.lineTo(ax+fs*.5,-fs*.25);c.lineTo(ax-fs*.5,-fs*.25);c.closePath();c.fill();c.restore()};
+  for(let x=X0+st/2;x<X1;x+=st){put(x,Y0-o,Math.PI);put(x,Y1+o,0)}for(let y=Y0+st/2;y<Y1;y+=st){put(X0-o,y,Math.PI/2);put(X1+o,y,-Math.PI/2)}};
+ band(x0,y0,x1,y1);tag(x0,y0,x1,y1,KID);
+ for(const [i,j,n] of NBR){const [a0,b0,a1,b1]=kRect(i,j),X0=SX(a0),Y0=SY(b0),X1=SX(a1),Y1=SY(b1);if(X1<-300||X0>GW+300||Y1<-300||Y0>GH+300)continue;band(X0,Y0,X1,Y1);tag(X0,Y0,X1,Y1,n)}
  c.restore()}
 function objects(L){
  const s=cam.s,[xa,xb,ya,yb]=view(6),det=s>=DETV();
@@ -1602,7 +1609,7 @@ let fogC=null,fx=null,GK='',GM=null;
 /* ---------- الواجهة ---------- */
 function hud(){
  sideRender();
- const cx=Math.round(cam.x),cy=Math.round(cam.y);$('mcoord').textContent=`#${KID} X:${DX(cx)} Y:${cy}`;mresUI();
+ const cx=Math.round(cam.x),cy=Math.round(cam.y);const kn=TL()?kAt(cam.x,cam.y):KID;$('mcoord').textContent=`#${kn||KID} X:${DX(cx)} Y:${cy}`;if(TL()){const bn=$('mkban'),bk=$('mback');if(bn){const nb=kn&&kn!==KID;bn.classList.toggle('on',!!nb);if(nb){const h=`<b>المملكة #${kn}</b><small>تنفتح قريباً</small>`;if(bn.innerHTML!==h)bn.innerHTML=h}}if(bk)bk.classList.toggle('on',kn!==KID)}mresUI();
  const s=cam.s;$('mfilter').classList.toggle('on',s<(TL()?8:MID+1));if(TL()){const m=$('map');m.classList.toggle('zm',s<ZN);m.classList.toggle('zf',s<ZF)}$('mmini').classList.toggle('on',s<8);
 }
 function mini(){
@@ -1613,8 +1620,8 @@ function mini(){
 function resize(){const r=$('map').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  PP=Math.max(W,H)*(TL()?4:1.15);/* بالطول: منظور أخف (شبه مستوي مثل رايز) عشان القلاع تثبت على الأرض وقت التحريك */const vT=(H/2)*PP/(PP*CT-(H/2)*ST),kT=PP/(PP+vT*ST);GH=Math.ceil(2*vT+60);GW=Math.ceil(W/kT+60);gd=Math.min(1.5,dpr);
  gcv.width=Math.round(GW*gd);gcv.height=Math.round(GH*gd);GK='';Object.assign(gcv.style,{width:GW+'px',height:GH+'px',left:(W-GW)/2+'px',top:(H-GH)/2+'px',transform:`perspective(${PP}px) rotateX(${TILT}rad)`});if(wcv){wcv.width=gcv.width;wcv.height=gcv.height;wcv.style.cssText=gcv.style.cssText}need=true}
-const minS=()=>TL()?Math.max(.5,Math.max(W/(MS-XMIN),H/MS)*.6)/* ١٨ ديسمبر: نبعّد أكثر لين تبين حدود المملكة كاملة (المرحلة البعيدة) */:.55,maxS=()=>TL()?8:44;
-function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));if(TL()){const hx=Math.min((MS-XMIN)/2,W/2/cam.s),hy=Math.min(MS/2,H/2/cam.s*.8);cam.x=Math.max(XMIN+hx,Math.min(MS-hx,cam.x));cam.y=Math.max(hy,Math.min(MS-hy,cam.y));return}cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
+const minS=()=>TL()?Math.max(1.6,Math.max(W/(MS-XMIN),H/MS)*1.15)/* ١٨ ديسمبر ١١:٥٠: مثل لعبة الثلج — أقصى تبعيد يبين جزء من الخريطة بس، وتمشي عشان تشوف الباقي */:.55,maxS=()=>TL()?8:44;
+function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));if(TL()){const fl=smz((ZN-cam.s)/.8),ex=(MS-XMIN+NG)*fl,ey=(MS+NG)*fl,hx=Math.min((MS-XMIN)/2,W/2/cam.s),hy=Math.min(MS/2,H/2/cam.s*.8);cam.x=Math.max(XMIN-ex+hx,Math.min(MS+ex-hx,cam.x));cam.y=Math.max(-ey+hy,Math.min(MS+ey-hy,cam.y));return}cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
 function zoomAt(f,px,py){if(f>1&&cam.s>=maxS()-.01)return;zIn=0;const [wx,wy]=unPJ(px,py);cam.s*=f;clampCam();const [nx,ny]=unPJ(px,py);cam.x+=wx-nx;cam.y+=wy-ny;clampCam();need=true;closePop()}
 let zIn=0;
 let fly=null;
@@ -1705,7 +1712,7 @@ function ui(){
  <button class="mbtn home" id="mhome" aria-label="قلعتي"><img class="bti" src="bt_search.webp" alt=""></button>
  <button class="mbtn city" id="mcity" aria-label="المدينة"><img class="bti" src="bt_city.webp" alt=""></button>
  <button class="mbtn mail" id="mmail" aria-label="الرسائل"><img class="bti" src="bt_mail.webp" alt=""><i id="mmb"></i></button>
- <button class="mral" id="mral"></button>
+ <button class="mral" id="mral"></button>${TL()?'<div class="mkban" id="mkban"></div><button class="mback" id="mback"><span>↩</span> مدينتي</button>':''}
  <div class="mpop" id="mpop"></div><div id="mside"></div>
  <div class="mgo" id="mfs"><div class="mgb mfsb"><b>🔍 بحث عن صديق</b><div class="mfsr"><input id="mfn" maxlength="24" placeholder="اسم الحاكم" autocomplete="off"><button class="bt blue" id="mfk">بحث</button></div>
   <div id="mfres"></div><div class="mfsr"><label>X <input id="mfx" type="number" inputmode="numeric" min="0" max="${MS-XMIN}"></label><label>Y <input id="mfy" type="number" inputmode="numeric" min="0" max="${MS}"></label><button class="bt blue" id="mfg">روح</button></div>
@@ -1718,7 +1725,7 @@ function ui(){
  /* ١٦ ديسمبر: الليل على الخريطة مع وقت الجوال (وضع المطوّر) — طبقة كحلية فوق الأرض والماء، والقلاع تغمق شوي */
  {const nt=()=>{const el=$('mnight');if(!el||!cv)return;const k=TL()&&window.NIGHTK?NIGHTK():0;el.style.opacity='0';const wm=document.getElementById('wvnm');if(wm)wm.setAttribute('values',`${(1-.74*k).toFixed(3)} 0 0 0 0 0 ${(1-.53*k).toFixed(3)} 0 0 0 0 0 ${(1-.22*k).toFixed(3)} 0 0 0 0 0 1 0`);{const g=$('mgcv');if(g)g.style.filter=''}{const g=$('mwcv');if(g)g.style.filter=''}if(k>0&&window.__gk!==k){window.__gk=k;if(typeof gmDirty!=='undefined')gmDirty=1}cv.style.filter=k>0?`brightness(${(1-.2*k).toFixed(3)}) saturate(${(1-.2*k).toFixed(3)})`:''};nt();clearInterval(window.__nt);window.__nt=setInterval(nt,60000)}gcv=$('mgcv');gctx=gcv.getContext('2d');$('mside').addEventListener('click',sideClick);wcv=$('mwcv');wctx=wcv.getContext('2d');mmCv=$('mmcv');
  if(TL()){filt.mark=true;$('mstar').onclick=marksWin;$('mworldb').onclick=worldWin;const s0=$('mstar'),mt=document.querySelector('#map .mtop');if(mt&&s0)mt.appendChild(s0)}
- $('mcity').onclick=leave;$('mral').onclick=rallyInfo;$('mmail').onclick=mailWin;mailBadge();$('mhome').onclick=()=>bsOpen();
+ $('mcity').onclick=leave;if($('mback'))$('mback').onclick=()=>flyTo(WD.me.x,WD.me.y,Math.max(cam.s,2.4));$('mral').onclick=rallyInfo;$('mmail').onclick=mailWin;mailBadge();$('mhome').onclick=()=>bsOpen();
  /* البحث بالخريطة: نوع (برابرة/حصن/موارد) + مستوى، ويودّيك لأقرب واحد، وكل ضغطة بحث تجيب اللي بعده */
  const BS={t:'bar',lv:1,seen:new Set()},bsMax=t=>t==='dm'?30:t==='bar'?25:t==='elite'?25:4;
  const bsUI=()=>{for(const b of $('mbst').children)b.classList.toggle('on',b.dataset.t===BS.t);const m=bsMax(BS.t);BS.lv=Math.max(1,Math.min(m,BS.lv));$('mbsr').max=m;$('mbsr').value=BS.lv;$('mbsv').textContent=BS.lv;$('mbsn').textContent=BS.t==='dm'?(BS.lv>dmMax()+1?`🔒 مقفل — أعلى مستوى هزمته ${dmMax()}`:`${DMN[dmT(BS.lv)]} · قوته ${dmPow(BS.lv).toLocaleString('en')}${BS.lv>20?' · حشد':''}`):''};

@@ -502,3 +502,11 @@ html.tall #map.zm .mbtn.home{right:auto;left:calc(15px + var(--sl));bottom:calc(
 html.tall #map.zm #mside{top:76px}
 html.tall #map .msky{transition:opacity .3s}
 html.tall #map.zm .msky{opacity:0}
+/* ١٨ ديسمبر ١١:٥٠: لما تمشي لمملكة ثانية — شريط باسمها فوق، وزر «مدينتي» يرجعك */
+html.tall #map .mkban{position:absolute;left:0;right:0;top:calc(150px + var(--st));z-index:6;display:none;text-align:center;padding:6px 0;background:linear-gradient(90deg,#1b2a4ad0,#2a3f6af0,#1b2a4ad0);border-top:1px solid #6f8fc8;border-bottom:1px solid #6f8fc8;color:#fff;pointer-events:none}
+html.tall #map .mkban.on{display:block;animation:zmIn .25s ease}
+html.tall #map .mkban b{display:block;font:900 17px Cairo,sans-serif}
+html.tall #map .mkban small{display:block;font:700 12px Cairo,sans-serif;opacity:.8}
+html.tall #map .mback{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(170px + var(--sb));z-index:6;display:none;align-items:center;gap:6px;padding:7px 16px;border-radius:20px;background:rgba(20,30,50,.85);border:1px solid #ffffff40;color:#fff;font:800 14px Cairo,sans-serif}
+html.tall #map .mback.on{display:flex}
+html.tall #map .mback span{font-size:17px}
