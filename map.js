@@ -886,7 +886,7 @@ function evOff(src){const o=EVV[src];if(o&&o.on){try{o.v.pause()}catch(e){}o.on=
 function evPause(){for(const k in EVV){const o=EVV[k];if(o.on){try{o.v.pause()}catch(e){}o.on=false}}}
 function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('evt_castle.webp?v=2'),w=PHW*2.15*3.0*s*k/* ١٨ ديسمبر ١١:٥٨: أكبر ×١٫٥ زيادة عشان تبين أكبر من قلاع اللاعبين بفرق واضح */,h=w*594/616;
  const q0=palSt(),war=TL()&&(q0.open||window.__palWar),fy=Y+h*.06;if(war)palRing(X,fy,w*.98,0);
- ctx.save();ctx.globalAlpha=1-FAR;if(TL()&&FAR<1)groundBase(X,Y+h*.1,w*1.25,3);if(FAR<1){const vf=(X>-w&&X<W+w&&Y>-h&&Y<cv.height/dpr+h*1.5)?evFrame('evt_castle.mp4?v=2',true):(evOff('evt_castle.mp4?v=2'),null);if(vf)ctx.drawImage(vf,X-w/2,Y-h*.62,w,h);else if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.62,w,h)}else evOff('evt_castle.mp4?v=2');ctx.restore();
+ ctx.save();ctx.globalAlpha=1-FAR;if(TL()&&FAR<1)groundBase(X,Y+h*.1,w*1.25,3);ctx.restore();if(TL())domeDraw('back');ctx.save();ctx.globalAlpha=1-FAR;if(FAR<1){const vf=(X>-w&&X<W+w&&Y>-h&&Y<cv.height/dpr+h*1.5)?evFrame('evt_castle.mp4?v=2',true):(evOff('evt_castle.mp4?v=2'),null);if(vf)ctx.drawImage(vf,X-w/2,Y-h*.62,w,h);else if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.62,w,h)}else evOff('evt_castle.mp4?v=2');ctx.restore();
  /* ١٨ ديسمبر: من بعيد تتحول لأيقونة قلعة الظلام (تصميمه) */if(FAR>0){const pi=img('mi_pal.webp?v=1');if(ready(pi)){const ph=MIH()*1.9,pw=ph*pi.naturalWidth/pi.naturalHeight;ctx.save();ctx.globalAlpha=FAR;ctx.drawImage(pi,X-pw/2,Y-ph*.75,pw,ph);ctx.restore()}}
  if(war)palRing(X,fy,w*.98,1);
  /* الفقاعة صارت كبيرة تغطي القلاع الصغيرة (تنرسم بعد الكل: domeObj) */
@@ -1024,8 +1024,13 @@ function twrObjs(L){if(!TL())return;twrSync();const s=cam.s;TWR.forEach(([tx,ty]
   if(q.open)need=true;
   hits.push({o:{k:'twr',i,x:tx,y:ty},x:X,y:Y-h*.25,r:w*.42})}})})}
 /* فقاعة الحماية الكبيرة: تغطي قلعة الظلام والقلاع الصغيرة، وتختفي وقت الحرب */
-function domeObj(L){if(!TL())return;L.push({y:PALY+DOMER*.5,f(){const q=palSt(),[X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;if(FAR>=1){evOff('evt_shield.mp4?v=1');return}ctx.save();ctx.globalAlpha=1-FAR;try{const D=DOMER*1.536*1.45*cam.s*k;if(!(q.open||window.__palWar)){const yb=Y+DOMER*.116*cam.s*k,VW=D*1.2*640/473,VH=VW*.75,sv=(X>-VW&&X<W+VW&&yb>-VH*.4&&yb<cv.height/dpr+VH)?evFrame('evt_shield.mp4?v=1','lum'):(evOff('evt_shield.mp4?v=1'),null);if(sv)ctx.drawImage(sv,X-VW/2,yb-VH*.68,VW,VH);else{const si=img('evt_shield.webp?v=1');if(ready(si))ctx.drawImage(si,X-VW/2,yb-VH*.68,VW,VH)}}
- /* ١٨ ديسمبر: الدرع صار WebGL (الأسود يصير شفاف — screen ما يشتغل مع الفيديو بالآيفون)، وانشالت الدوامة البنفسجية والفقاعة القديمة */}finally{ctx.restore()}}})}
+/* ١٨ ديسمبر ١٢:٥٠: الدرع ينرسم قسمين — فوق خط قاعدة القلعة ينرسم ورا القلعة، وتحته قدّامها — عشان حلقة الدرع تلف حولها وما تقطعها من النص */
+function domeCut(Y,k){const w=PHW*2.15*3.0*cam.s*k,h=w*594/616;return Y+h*.3}
+function domeDraw(part){const q=palSt(),[X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;if(q.open||window.__palWar)return;if(FAR>=1){evOff('evt_shield.mp4?v=1');return}
+ const D=DOMER*1.536*DSC*cam.s*k,yb=Y+DOMER*DYO*cam.s*k,VW=D*1.2*640/473,VH=VW*.75,cut=domeCut(Y,k);
+ ctx.save();ctx.globalAlpha=1-FAR;ctx.beginPath();if(part==='back')ctx.rect(-W,-H,W*3,cut+H);else ctx.rect(-W,cut,W*3,H*3);ctx.clip();
+ try{const sv=(X>-VW&&X<W+VW&&yb>-VH*.4&&yb<cv.height/dpr+VH)?evFrame('evt_shield.mp4?v=1','lum'):(evOff('evt_shield.mp4?v=1'),null);if(sv)ctx.drawImage(sv,X-VW/2,yb-VH*.68,VW,VH);else{const si=img('evt_shield.webp?v=1');if(ready(si))ctx.drawImage(si,X-VW/2,yb-VH*.68,VW,VH)}}finally{ctx.restore()}}
+function domeObj(L){if(!TL())return;L.push({y:PALY+DOMER*.5,f(){domeDraw('front')}})}
 function twrPop(i,x,y){twrSync(true);const el=$('mpop'),q=twrSt(i),me=palMy(),H=q.h,mine=H&&me.aid&&H.aid===me.aid,[tx,ty]=TWR[i],n=twrMine();el.style.width='min(300px,calc(92*var(--vw)))';el.oninput=null;
  const row=(a,b)=>`<div class="mpr"><span>${a}</span><b>${b}</b></div>`;
  el.innerHTML=`<div class="mpt"><div><b>${TWR_NM[i]}</b><small>X:${DX(Math.round(tx))} Y:${Math.round(ty)}</small></div></div>`
@@ -1495,7 +1500,7 @@ function cliffSprites(L){
   if(o.b&&explored(o.x,o.y)>=.5)spr(L,{x:o.x+3,y:o.y+2,z:.8},BSH[o.t%3],!o.f)}
 }
 /* ١٨ ديسمبر: أيقونات الخريطة الوسطى (تصميمه mi_*) — حجم ثابت تقريباً على الشاشة مثل لعبة الثلج */
-let GBW_C=1.3;/* حجم قاعدة الرمل تحت قلاع اللاعبين */const MIH=()=>30*Math.min(1.25,.78+cam.s/9),fh2=()=>MIH()*.7;
+let GBW_C=1.3,DSC=1.45,DYO=.116;/* حجم قاعدة الرمل تحت قلاع اللاعبين */const MIH=()=>30*Math.min(1.25,.78+cam.s/9),fh2=()=>MIH()*.7;
 function mIcon(X,Y,k,a=1){const im=img('mi_'+k+'.webp?v=1'),h=MIH();if(!ready(im)||a<=0)return h;const w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.globalAlpha*=a;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Y-1,w*.38,w*.12,0,0,7);ctx.fill();ctx.drawImage(im,X-w/2,Y-h,w,h);ctx.restore();return h}
 /* خطوط المعيّنات على الأرض المسطحة (المرحلة الوسطى والبعيدة) */
 function dmLines(c,a){if(a<=.02)return;const D=REG,L=[];for(let k=XMIN-MS;k<=2*MS;k+=D){L.push([[XMIN,k-XMIN],[MS,k-MS]]);L.push([[XMIN,XMIN-k],[MS,MS-k]])}
@@ -1819,5 +1824,5 @@ async function tele(mode,tx,ty){if(!P)P=loadMap();if(!P)return false;const near=
   if(on&&!MARCHES.length&&WD){tpFx(j.x,j.y)}else{setHome(j.x,j.y);WD=null}
   G.toast(near?'🤝 انتقلت مدينتك جنب صديقك':mode==='adv'?'📍 انتقلت مدينتك للمكان اللي اخترته':'🎲 انتقلت مدينتك لمكان عشوائي');return true}
  catch(e){if(pay&&window.City&&City.refund)City.refund(cost);const m={taken:'المكان محجوز للاعب ثاني، اختر مكان ثاني',no_item:'ما عندك أداة نقل',same:'هذا مكانك الحين',bad_target:'ما ينفع تنتقل هنا',full:'السيرفر ممتلي (٥٠٠ لاعب)',no_near:'ما فيه مكان فاضي قريب منه، جرّب بعدين'}[e.message];G.toast(m||('ما قدرت أنقل المدينة: '+e.message));return false}}
-window.WMap={mq:()=>MARCHES.map(M=>({h:M.h,ph:M.ph,kind:M.kind})),fly:(x,y)=>flyTo(x,y,Math.max(cam.s,34),900),tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{gb:v=>{GBW_C=v;GK='';need=true},cz:(s,x,y)=>{cam.s=s;if(x!=null){cam.x=x;cam.y=y}clampCam();need=true;return [cam.s,cam.x,cam.y,minS()]},fogOff:()=>{maskD.fill(255);const m=mask.getContext("2d");m.fillStyle="#000";m.fillRect(0,0,300,300);GK=null;need=true},wf:()=>wfList(),mt:()=>mtList(),pc:()=>pcList(),pc:()=>pcList(),tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
+window.WMap={mq:()=>MARCHES.map(M=>({h:M.h,ph:M.ph,kind:M.kind})),fly:(x,y)=>flyTo(x,y,Math.max(cam.s,34),900),tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{dm:(a,b)=>{DSC=a;DYO=b;need=true},gb:v=>{GBW_C=v;GK='';need=true},cz:(s,x,y)=>{cam.s=s;if(x!=null){cam.x=x;cam.y=y}clampCam();need=true;return [cam.s,cam.x,cam.y,minS()]},fogOff:()=>{maskD.fill(255);const m=mask.getContext("2d");m.fillStyle="#000";m.fillRect(0,0,300,300);GK=null;need=true},wf:()=>wfList(),mt:()=>mtList(),pc:()=>pcList(),pc:()=>pcList(),tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
 }
