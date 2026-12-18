@@ -7,7 +7,7 @@ const DET0=14,DETV=()=>document.documentElement.classList.contains('tall')?4.2:D
 /* ١٨ ديسمبر: التبعيد بثلاث مراحل مثل لعبة الثلج — قريب (≥ZN) تفاصيل كاملة، وسط (ZF–ZN) أرض مسطحة من تصميمه + أيقونات برقم المستوى، بعيد (<ZF) بس القلاع والحصون وقلعة الظلام + حدود المملكة والمناطق المظللة برا */
 const ZN=3.6,ZF=2.2;let FLA=0,FAR=0;
 /* ١٨ ديسمبر: الممالك اللي جنبنا (مثل المقاطعات بلعبة الثلج) — ٨ ممالك حول مملكتنا، بينها ممر غامق، وداخلها سحاب لين تنفتح */
-const NG=70,NBR=[[-1,-1,2],[0,-1,3],[1,-1,4],[-1,0,5],[1,0,6],[-1,1,7],[0,1,8],[1,1,9]],kRect=(i,j)=>{const w=MS-XMIN;return [XMIN+i*(w+NG),j*(MS+NG),XMIN+i*(w+NG)+w,j*(MS+NG)+MS]},kAt=(x,y)=>{if(x>=XMIN&&x<=MS&&y>=0&&y<=MS)return KID;for(const [i,j,n] of NBR){const [a,b,c,d]=kRect(i,j);if(x>=a&&x<=c&&y>=b&&y<=d)return n}return 0};const smz=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+const NG=0/* ١٨ ديسمبر ١١:٥٨: الممالك ملاصقة بخط أصفر واحد (بدون ممر غامق) */,NBR=[[-1,-1,2],[0,-1,3],[1,-1,4],[-1,0,5],[1,0,6],[-1,1,7],[0,1,8],[1,1,9]],kRect=(i,j)=>{const w=MS-XMIN;return [XMIN+i*(w+NG),j*(MS+NG),XMIN+i*(w+NG)+w,j*(MS+NG)+MS]},kAt=(x,y)=>{if(x>=XMIN&&x<=MS&&y>=0&&y<=MS)return KID;for(const [i,j,n] of NBR){const [a,b,c,d]=kRect(i,j);if(x>=a&&x<=c&&y>=b&&y<=d)return n}return 0};const smz=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
 const CF0=3.8,CF1=4.2;const MF0=1.7,MF1=2.4;const mfA=s=>{const t=Math.min(1,Math.max(0,(s-MF0)/(MF1-MF0)));return t*t*(3-2*t)};/* قلعتي: تصغر مع الكاميرا لين زوم MF1، بعدها تختفي بالتدريج وتطلع القلعة الخضراء الصغيرة *//* ١٦ ديسمبر: القلعة تصغر عادي مع الكاميرا، وتتحول لقلعة رمادية بس لما تبعد أكثر */let CFA=1;const cfA=s=>mfA(s);/* ١٧ ديسمبر ١١:٤٣ م: بطلبه قلاع الكل تطلع بصورتها الكاملة من نفس زوم قلعتي (كانت تتحول لأيقونة من ٤٫٢)، وحجمها حسب مستواها */               /* حدود الزوم: تفاصيل / أيقونات / بعيد */
 let cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:0,s:40},civ,lv=1,on=false,need=true,raf=0,hits=[],P=null,mmCv,mmBg;
 let filt={ally:true,exp:false,res:true,mark:false,bar:true,elite:true},fpOpen=true;
@@ -884,7 +884,7 @@ function evFrame(src,stk){const o=evVid(src,stk),v=o.v,now=performance.now();if(
    o.x2.putImageData(od,0,0);o.ok2=1}return o.c2}catch(e){return null}}
 function evOff(src){const o=EVV[src];if(o&&o.on){try{o.v.pause()}catch(e){}o.on=false}}
 function evPause(){for(const k in EVV){const o=EVV[k];if(o.on){try{o.v.pause()}catch(e){}o.on=false}}}
-function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('evt_castle.webp?v=2'),w=PHW*2.15*2.0*s*k/* ١٨ ديسمبر: قلعة الحدث أكبر ×٢ (تاخذ المساحة اللي حددها بالصورة) */,h=w*594/616;
+function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('evt_castle.webp?v=2'),w=PHW*2.15*3.0*s*k/* ١٨ ديسمبر ١١:٥٨: أكبر ×١٫٥ زيادة عشان تبين أكبر من قلاع اللاعبين بفرق واضح */,h=w*594/616;
  const q0=palSt(),war=TL()&&(q0.open||window.__palWar),fy=Y+h*.06;if(war)palRing(X,fy,w*.98,0);
  ctx.save();ctx.globalAlpha=1-FAR;if(TL()&&FAR<1)groundBase(X,Y+h*.1,w*1.25,3);if(FAR<1){const vf=(X>-w&&X<W+w&&Y>-h&&Y<cv.height/dpr+h*1.5)?evFrame('evt_castle.mp4?v=2',true):(evOff('evt_castle.mp4?v=2'),null);if(vf)ctx.drawImage(vf,X-w/2,Y-h*.62,w,h);else if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.62,w,h)}else evOff('evt_castle.mp4?v=2');ctx.restore();
  /* ١٨ ديسمبر: من بعيد تتحول لأيقونة قلعة الظلام (تصميمه) */if(FAR>0){const pi=img('mi_pal.webp?v=1');if(ready(pi)){const ph=MIH()*1.9,pw=ph*pi.naturalWidth/pi.naturalHeight;ctx.save();ctx.globalAlpha=FAR;ctx.drawImage(pi,X-pw/2,Y-ph*.75,pw,ph);ctx.restore()}}
@@ -1024,7 +1024,7 @@ function twrObjs(L){if(!TL())return;twrSync();const s=cam.s;TWR.forEach(([tx,ty]
   if(q.open)need=true;
   hits.push({o:{k:'twr',i,x:tx,y:ty},x:X,y:Y-h*.25,r:w*.42})}})})}
 /* فقاعة الحماية الكبيرة: تغطي قلعة الظلام والقلاع الصغيرة، وتختفي وقت الحرب */
-function domeObj(L){if(!TL())return;L.push({y:PALY+DOMER*.5,f(){const q=palSt(),[X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;if(FAR>=1){evOff('evt_shield.mp4?v=1');return}ctx.save();ctx.globalAlpha=1-FAR;try{const D=DOMER*1.536*cam.s*k;if(!(q.open||window.__palWar)){const yb=Y+DOMER*.08*cam.s*k,VW=D*1.2*640/473,VH=VW*.75,sv=(X>-VW&&X<W+VW&&yb>-VH*.4&&yb<cv.height/dpr+VH)?evFrame('evt_shield.mp4?v=1','lum'):(evOff('evt_shield.mp4?v=1'),null);if(sv)ctx.drawImage(sv,X-VW/2,yb-VH*.68,VW,VH);else{const si=img('evt_shield.webp?v=1');if(ready(si))ctx.drawImage(si,X-VW/2,yb-VH*.68,VW,VH)}}
+function domeObj(L){if(!TL())return;L.push({y:PALY+DOMER*.5,f(){const q=palSt(),[X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;if(FAR>=1){evOff('evt_shield.mp4?v=1');return}ctx.save();ctx.globalAlpha=1-FAR;try{const D=DOMER*1.536*1.45*cam.s*k;if(!(q.open||window.__palWar)){const yb=Y+DOMER*.116*cam.s*k,VW=D*1.2*640/473,VH=VW*.75,sv=(X>-VW&&X<W+VW&&yb>-VH*.4&&yb<cv.height/dpr+VH)?evFrame('evt_shield.mp4?v=1','lum'):(evOff('evt_shield.mp4?v=1'),null);if(sv)ctx.drawImage(sv,X-VW/2,yb-VH*.68,VW,VH);else{const si=img('evt_shield.webp?v=1');if(ready(si))ctx.drawImage(si,X-VW/2,yb-VH*.68,VW,VH)}}
  /* ١٨ ديسمبر: الدرع صار WebGL (الأسود يصير شفاف — screen ما يشتغل مع الفيديو بالآيفون)، وانشالت الدوامة البنفسجية والفقاعة القديمة */}finally{ctx.restore()}}})}
 function twrPop(i,x,y){twrSync(true);const el=$('mpop'),q=twrSt(i),me=palMy(),H=q.h,mine=H&&me.aid&&H.aid===me.aid,[tx,ty]=TWR[i],n=twrMine();el.style.width='min(300px,calc(92*var(--vw)))';el.oninput=null;
  const row=(a,b)=>`<div class="mpr"><span>${a}</span><b>${b}</b></div>`;
@@ -1509,11 +1509,11 @@ function stBorder(c,s,a){const x0=SX(XMIN),y0=SY(0),x1=SX(MS),y1=SY(MS);
  for(const [i,j] of NBR){const [a0,b0,a1,b1]=kRect(i,j),X0=SX(a0),Y0=SY(b0),X1=SX(a1),Y1=SY(b1);if(X1<-50||X0>GW+50||Y1<-50||Y0>GH+50)continue;
   c.fillStyle='#8ea6c6';c.fillRect(X0,Y0,X1-X0,Y1-Y0);if(NFP){c.fillStyle=NFP;c.globalAlpha=a*.75;c.fillRect(X0,Y0,X1-X0,Y1-Y0);c.globalAlpha=a}}
  const bw=Math.max(7,Math.min(14,s*5)),fs=Math.max(15,Math.min(26,s*9));
- const band=(X0,Y0,X1,Y1)=>{c.lineJoin='miter';c.strokeStyle='#15161a';c.lineWidth=bw;c.strokeRect(X0-bw/2,Y0-bw/2,X1-X0+bw,Y1-Y0+bw);c.strokeStyle='#ffcf2e';c.lineWidth=bw*.72;c.setLineDash([bw*1.3,bw*1.3]);c.strokeRect(X0-bw/2,Y0-bw/2,X1-X0+bw,Y1-Y0+bw);c.setLineDash([])};
- const tag=(X0,Y0,X1,Y1,n)=>{const tx='المملكة #'+n;c.font=`900 ${fs}px Cairo,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.direction='rtl';const o=bw+fs*.85,st=Math.max(220,700/Math.max(.4,s))*s,
+ const band=(X0,Y0,X1,Y1)=>{c.lineJoin='miter';c.strokeStyle='#15161a';c.lineWidth=bw;c.strokeRect(X0,Y0,X1-X0,Y1-Y0);c.strokeStyle='#ffcf2e';c.lineWidth=bw*.72;c.setLineDash([bw*1.3,bw*1.3]);c.strokeRect(X0,Y0,X1-X0,Y1-Y0);c.setLineDash([])};
+ const tag=(X0,Y0,X1,Y1,n)=>{const tx='المملكة #'+n;c.font=`900 ${fs}px Cairo,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.direction='rtl';const o=-(bw*.5+fs*.9),st=Math.max(220,700/Math.max(.4,s))*s,
   put=(x,y,r)=>{if(x<-200||x>GW+200||y<-200||y>GH+200)return;c.save();c.translate(x,y);c.rotate(r);c.lineWidth=fs*.2;c.strokeStyle='#0c0f16';c.strokeText(tx,0,0);c.fillStyle='#fff';c.fillText(tx,0,0);
-   /* سهم أبيض صغير يأشر على المملكة */c.fillStyle='rgba(255,255,255,.9)';const ax=c.measureText(tx).width/2+fs*.9;c.beginPath();c.moveTo(ax,fs*.45);c.lineTo(ax+fs*.5,-fs*.25);c.lineTo(ax-fs*.5,-fs*.25);c.closePath();c.fill();c.restore()};
-  for(let x=X0+st/2;x<X1;x+=st){put(x,Y0-o,Math.PI);put(x,Y1+o,0)}for(let y=Y0+st/2;y<Y1;y+=st){put(X0-o,y,Math.PI/2);put(X1+o,y,-Math.PI/2)}};
+   /* سهم أبيض صغير يأشر على المملكة */c.restore()};
+  for(let x=X0+st/2;x<X1;x+=st){put(x,Y0-o,0);put(x,Y1+o,0)}for(let y=Y0+st/2;y<Y1;y+=st){put(X0-o,y,-Math.PI/2);put(X1+o,y,-Math.PI/2)}};
  band(x0,y0,x1,y1);tag(x0,y0,x1,y1,KID);
  for(const [i,j,n] of NBR){const [a0,b0,a1,b1]=kRect(i,j),X0=SX(a0),Y0=SY(b0),X1=SX(a1),Y1=SY(b1);if(X1<-300||X0>GW+300||Y1<-300||Y0>GH+300)continue;band(X0,Y0,X1,Y1);tag(X0,Y0,X1,Y1,n)}
  c.restore()}
