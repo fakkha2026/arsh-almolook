@@ -405,7 +405,7 @@ function gmWater(){if(!wcv)return;const c=wctx;c.setTransform(1,0,0,1,0,0);c.cle
   for(let i=i0-1;i<=i0+1;i++)for(let j=j0-2;j<=j0+2;j++)if(i>=im&&i<=15&&j>=0&&j<=15)img((nn?'gmun_':'gmu_')+i+'_'+j+'.webp?v=2');
   const v=MS/8,a0=Math.floor(me.x/v),b0=Math.floor(me.y/v);for(let i=a0-1;i<=a0+1;i++)for(let j=b0-1;j<=b0+1;j++)if(i>=Math.floor(XMIN/v)&&i<=7&&j>=0&&j<=7)img((nn?'gmtn_':'gmt_')+i+'_'+j+'.webp?v=1')}catch(e){}};
  /* ١٧ ديسمبر: الآيفون (خصوصاً وضع توفير الطاقة) يمنع الفيديو يشتغل لحاله — أول لمسة بالشاشة نشغّل فيديوهات الماء ونوقفها، وبعدها تشتغل عادي، وكل لمسة تكمّل الواقفة */
- const wvKick=()=>{try{if(TL()){evVid('evt_castle.mp4?v=1',true);evVid('evt_shield.mp4?v=1','lum')}}catch(e){}try{for(const k in EVV){const o=EVV[k],v=o.v;if(o.on){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}else if(!o.pr){o.pr=1;const p=v.play();if(p&&p.then)p.then(()=>{if(!o.on)v.pause()}).catch(()=>{o.pr=0});else if(!o.on)v.pause()}}}catch(e){}try{if(!WVS)wvInit();for(const k in WVS){const o=WVS[k],v=o.v;if(o.on){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}else if(!o.pr){o.pr=1;const p=v.play();if(p&&p.then)p.then(()=>{if(!o.on)v.pause()}).catch(()=>{o.pr=0});else if(!o.on)v.pause()}}}catch(e){}};
+ const wvKick=()=>{try{if(TL()){evVid('evt_castle.mp4?v=2',true);evVid('evt_shield.mp4?v=1','lum')}}catch(e){}try{for(const k in EVV){const o=EVV[k],v=o.v;if(o.on){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}else if(!o.pr){o.pr=1;const p=v.play();if(p&&p.then)p.then(()=>{if(!o.on)v.pause()}).catch(()=>{o.pr=0});else if(!o.on)v.pause()}}}catch(e){}try{if(!WVS)wvInit();for(const k in WVS){const o=WVS[k],v=o.v;if(o.on){if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}else if(!o.pr){o.pr=1;const p=v.play();if(p&&p.then)p.then(()=>{if(!o.on)v.pause()}).catch(()=>{o.pr=0});else if(!o.on)v.pause()}}}catch(e){}};
  addEventListener('touchend',wvKick,{passive:true,capture:true});addEventListener('click',wvKick,{passive:true,capture:true});
  const wait=()=>{const f=()=>{setTimeout(gm,300);setTimeout(go,6000)};if(document.readyState==='complete')f();else addEventListener('load',f,{once:true})};wait()})();
 /* ماسك العوائق من الصورة (٥٠٠×٥٠٠، كل خانة ٢ وحدة): شجر وجبال وماء وجروف — ما ينحط عليها موارد ولا برابرة ولا قلاع */
@@ -878,9 +878,9 @@ function evFrame(src,stk){const o=evVid(src,stk),v=o.v,now=performance.now();if(
    o.x2.putImageData(od,0,0);o.ok2=1}return o.c2}catch(e){return null}}
 function evOff(src){const o=EVV[src];if(o&&o.on){try{o.v.pause()}catch(e){}o.on=false}}
 function evPause(){for(const k in EVV){const o=EVV[k];if(o.on){try{o.v.pause()}catch(e){}o.on=false}}}
-function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('evt_castle.webp?v=1'),w=PHW*2.15*1.6*s*k/* ١٨ ديسمبر: قلعة الحدث الجديدة أكبر ×١٫٦ */,h=w*594/616;
+function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('evt_castle.webp?v=2'),w=PHW*2.15*1.6*s*k/* ١٨ ديسمبر: قلعة الحدث الجديدة أكبر ×١٫٦ */,h=w*594/616;
  const q0=palSt(),war=TL()&&(q0.open||window.__palWar),fy=Y+h*.06;if(war)palRing(X,fy,w*.98,0);
- if(TL())groundBase(X,Y+h*.1,w*1.25,3);{const vf=(X>-w&&X<W+w&&Y>-h&&Y<cv.height/dpr+h*1.5)?evFrame('evt_castle.mp4?v=1',true):(evOff('evt_castle.mp4?v=1'),null);if(vf)ctx.drawImage(vf,X-w/2,Y-h*.62,w,h);else if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.62,w,h)}
+ if(TL())groundBase(X,Y+h*.1,w*1.25,3);{const vf=(X>-w&&X<W+w&&Y>-h&&Y<cv.height/dpr+h*1.5)?evFrame('evt_castle.mp4?v=2',true):(evOff('evt_castle.mp4?v=2'),null);if(vf)ctx.drawImage(vf,X-w/2,Y-h*.62,w,h);else if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.62,w,h)}
  if(war)palRing(X,fy,w*.98,1);
  /* الفقاعة صارت كبيرة تغطي القلاع الصغيرة (تنرسم بعد الكل: domeObj) */
  /* عمود النور الأزرق فوق قلعة الظلام (فيديو كلينق) */
