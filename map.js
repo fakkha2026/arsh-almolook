@@ -878,7 +878,7 @@ function evFrame(src,stk){const o=evVid(src,stk),v=o.v,now=performance.now();if(
    o.x2.putImageData(od,0,0);o.ok2=1}return o.c2}catch(e){return null}}
 function evOff(src){const o=EVV[src];if(o&&o.on){try{o.v.pause()}catch(e){}o.on=false}}
 function evPause(){for(const k in EVV){const o=EVV[k];if(o.on){try{o.v.pause()}catch(e){}o.on=false}}}
-function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('evt_castle.webp?v=2'),w=PHW*2.15*1.6*s*k/* ١٨ ديسمبر: قلعة الحدث الجديدة أكبر ×١٫٦ */,h=w*594/616;
+function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('evt_castle.webp?v=2'),w=PHW*2.15*2.0*s*k/* ١٨ ديسمبر: قلعة الحدث أكبر ×٢ (تاخذ المساحة اللي حددها بالصورة) */,h=w*594/616;
  const q0=palSt(),war=TL()&&(q0.open||window.__palWar),fy=Y+h*.06;if(war)palRing(X,fy,w*.98,0);
  if(TL())groundBase(X,Y+h*.1,w*1.25,3);{const vf=(X>-w&&X<W+w&&Y>-h&&Y<cv.height/dpr+h*1.5)?evFrame('evt_castle.mp4?v=2',true):(evOff('evt_castle.mp4?v=2'),null);if(vf)ctx.drawImage(vf,X-w/2,Y-h*.62,w,h);else if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.62,w,h)}
  if(war)palRing(X,fy,w*.98,1);
