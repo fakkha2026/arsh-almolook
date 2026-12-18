@@ -487,3 +487,18 @@ html.tall #map .mmini canvas{width:auto;height:clamp(84px,calc(15*var(--vw)),120
 .u3hs{border:0;padding:0;cursor:pointer;border-radius:50%;background:url(ui7_hs_add.webp?v=1) center/100% 100% no-repeat;filter:drop-shadow(0 .3cqw .4cqw rgba(0,0,0,.5));z-index:2}
 .u3hs.on{background:none}.u3hs.on img{position:absolute;inset:9%;width:82%;height:82%;object-fit:cover;border-radius:50%}
 .u3hs.on::after{content:'';position:absolute;inset:0;background:url(ui7_hs_ring.webp?v=1) center/100% 100% no-repeat}
+
+/* ===== ١٨ ديسمبر: التبعيد مثل لعبة الثلج — لما تبعّد (zm) يختفي شريط الموارد، والخريطة الصغيرة والتصفية تطلع فوق، وأزرار خريطة العالم والمدينة تنتقل تحت يسار ===== */
+html.tall #map .mres{transition:opacity .25s,transform .25s}
+html.tall #map.zm .mres{opacity:0;transform:translateY(-130%);pointer-events:none}
+html.tall #map .mmini,html.tall #map .mfilter{transition:top .25s}
+html.tall #map.zm .mmini{top:calc(8px + var(--st))}
+html.tall #map.zm .mmini.on~.mfilter{top:calc(186px + var(--st))}
+html.tall #map.zm .mbtn.city{right:auto;left:calc(10px + var(--sl));bottom:calc(20px + var(--sb));width:64px;height:64px;animation:zmIn .25s ease}
+html.tall #map.zm .mbtn.world{right:auto;left:calc(15px + var(--sl));bottom:calc(98px + var(--sb));animation:zmIn .25s ease}
+html.tall #map.zm .mbtn.home{right:auto;left:calc(15px + var(--sl));bottom:calc(164px + var(--sb));animation:zmIn .25s ease}
+@keyframes zmIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+#mside{transition:top .25s}
+html.tall #map.zm #mside{top:76px}
+html.tall #map .msky{transition:opacity .3s}
+html.tall #map.zm .msky{opacity:0}
