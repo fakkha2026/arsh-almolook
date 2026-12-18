@@ -322,7 +322,7 @@ function groundBase(X,cy,bw,n){const im=img('nt_b'+n+'.webp?v=3');if(!ready(im))
 const GRB=new WeakMap();
 function baseOf(im){let v=GRB.get(im);if(v)return v;v={fy:.7,bw:1,cx:.5};try{const W=120,H=Math.max(1,Math.round(120*im.naturalHeight/im.naturalWidth)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data;let by=0,bn=-1,bl=0,br=W-1;for(let y=0;y<H;y++){let l=-1,r=-1,n=0;for(let i=0;i<W;i++)if(d[(y*W+i)*4+3]>100){n++;if(l<0)l=i;r=i}if(n>bn){bn=n;by=y;bl=l;br=r}}v={fy:by/H,bw:(br-bl+1)/W,cx:(bl+br+1)/2/W}}catch(e){}GRB.set(im,v);return v}
 const GRK={d:{ix:.503,sc:1.38},r:{ix:.4995,sc:1.4}};
-function grassRing(x0,top,w,h,im,part,kind){const k=kind||'d',K=GRK[k],b=baseOf(im),n=GNK()>=.5?'n':'',g=img(`gr_${k}${part}${n}.webp?v=1`);if(!ready(g))return;const fw=w*b.bw*K.sc,gh=fw*g.naturalHeight/g.naturalWidth,cx=x0+b.cx*w,cy=top+b.fy*h,fx=cx-fw*K.ix;ctx.drawImage(g,fx,part==='b'?cy-gh:cy,fw,gh)}
+function grassRing(x0,top,w,h,im,part,kind){const k=kind||'d',K=GRK[k],b=baseOf(im),n=GNK()>=.5?'n':'',g=img(`gr_${k}${part}${n}.webp?v=2`);if(!ready(g))return;const fw=w*b.bw*K.sc,gh=fw*g.naturalHeight/g.naturalWidth,cx=x0+b.cx*w,cy=top+b.fy*h,fx=cx-fw*K.ix;ctx.drawImage(g,fx,part==='b'?cy-gh:cy,fw,gh)}
 function castleShadow(x,y,w){ctx.save();ctx.translate(x,y);ctx.scale(1,.42);const r=w*.56,g=ctx.createRadialGradient(0,0,r*.15,0,0,r);g.addColorStop(0,'rgba(8,6,18,.3)');g.addColorStop(.6,'rgba(8,6,18,.14)');g.addColorStop(1,'rgba(8,6,18,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.restore()}
 const GTON=2,GBT=16,GBW=16,DKT=[],
  /* عالم مفتوح: ٢٨ قطعة طبيعة موزعة حسب مناطق (غابات، صخور، مويات، مزارع) بضجيج ناعم عشان ما يبين التكرار */
