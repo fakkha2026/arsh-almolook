@@ -85,7 +85,7 @@ const UNITS={
 let S,civ,root,vp,world,cam={x:0,y:0,s:1},sel=null,place=null,dirty=false,loop=null;
 
 const KEY='sahra_city';
-function save(){try{S.last=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{try{if(S&&S.st&&S.st._gl!=null){const g=Math.round(S.gems||0);if(g>S.st._gl)S.st.gg=(S.st.gg|0)+(g-S.st._gl);S.st._gl=g}}catch(e){}S.last=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
 function fresh(){
  let id=1;const b=(t,i,j,lv=1)=>({id:id++,t,i,j,lv});
@@ -924,7 +924,7 @@ const alyHelpN=()=>S.ally?S.jobs.filter(alyCanHelp).length+(S.ally.aid?raHelpabl
 const alyGiftN=()=>{const A=S.ally;if(!A)return 0;const n=Date.now();return (A.gifts||[]).filter(g=>g.exp>n).length+(A.big|0)};
 function allBadges(){if(!S)return;setBdg('cbb',bNew('eco')+bNew('mil'));setBdg('cmb',(S.reports||[]).filter(r=>!r.read).length);
  setBdg('cab',alyGiftN()+alyHelpN()+(S.ally?techReadyN()+warN():0));setBdg('chb',hUpN());setBdg('cvb',vipN())}
-function qGive(R){for(const r in R){if(r==='gem')S.gems+=R[r];else if(r==='gkey'||r==='skey')S.items[r]=(S.items[r]||0)+R[r];else S.res[r]=(S.res[r]||0)+R[r]}save();hud()}
+function qGive(R){stA('qst');for(const r in R){if(r==='gem')S.gems+=R[r];else if(r==='gkey'||r==='skey')S.items[r]=(S.items[r]||0)+R[r];else S.res[r]=(S.res[r]||0)+R[r]}save();hud()}
 function questWin(){const q=qDay(),M=QM[S.qm|0],W=$('cwin');
  const bar=(v,m)=>`<div class="qbar"><div class="qfw"><i style="width:${Math.min(100,v/m*100)}%"></i></div><span>${fmt(Math.min(v,m))} / ${fmt(m)}</span></div>`;
  const rw=R=>`<div class="qrw">${Object.entries(R).map(([r,v])=>`<span>${IC[r]}<b>${r==='gkey'||r==='skey'?'×'+v:fmt(v)}</b></span>`).join('')}</div>`;
@@ -952,7 +952,7 @@ const EVP=[
 let evTab='login';
 const evPer=()=>Math.floor(Date.now()/EVLEN);
 function evS(){S.ev=S.ev||{};const E=S.ev;if(E.per!==evPer()){E.per=evPer();E.p={};E.got={}}E.p=E.p||{};E.got=E.got||{};E.lg=E.lg||{n:0,day:''};return E}
-function evAdd(k,n){if(!S||!(n>0))return;const E=evS();E.p[k]=(E.p[k]||0)+n;evBadge()}
+function evAdd(k,n){if(!S||!(n>0))return;stA('evn');const E=evS();E.p[k]=(E.p[k]||0)+n;evBadge()}
 const evLgOk=()=>{const L=evS().lg;return L.day!==today()};
 function evN(){const E=evS();let n=(evLgOk()?1:0)+(whFree()?1:0);for(const e of EVP)e.M.forEach(([m],i)=>{if((E.p[e.k]||0)>=m&&!(E.got[e.k]||[]).includes(i))n++});return n}
 function evBadge(){const n=evN();setBdg('ceb',n);const b=$('cevt');if(b)b.classList.toggle('glw',n>0)}
@@ -1614,7 +1614,8 @@ function chatProfile(n){const A=S.ally,W=$('cwin'),bx=W.querySelector('.abox');i
  const nm=me?S.name+(isDev()&&S.dvB!==0?' 👑':''):n,pw=me?power():(m?m.pw:0),lv=me?((S.blds.find(b=>b.t==='th')||{}).lv||1):(m?m.lv:'—'),kp=me?((S.st&&S.st.kp)|0):(m?(m.kp||Math.round(m.pw*.12)):0);
  const o=document.createElement('div');o.className='chpf';o.innerHTML=`<div class="chpfb" role="dialog" aria-label="ملف ${escA(nm)}"><button class="ax chpx" aria-label="إغلاق">✕</button>
   <div class="chpft"><div class="chpfa"><img src="${me?myAv():(avOfName(n)||chAv(nm,cv))}" alt=""></div><div class="chpfi"><b>${A.tg?'['+escA(A.tg)+'] ':''}${escA(nm)}</b><span><img src="ban_${cv}.webp" alt="">${escA(C.nm||'')}</span><span class="chpfr">${me?(S.ally.aid?raRk(RA.myR):'R5 · قائد التحالف'):m?(m.r?raRk(m.r):'R1 · عضو'):'لاعب سابق بالتحالف'}</span></div></div>
-  <div class="chpfs"><div><small><img class="tic" src="ic_power.webp" alt=""> القوة</small><b>${fmt(pw)}</b></div><div><small><img class="tic" src="ic_th.webp" alt=""> مستوى القاعة</small><b>${lv}</b></div><div><small><img class="tic" src="ic_kp.webp" alt=""> نقاط القتل</small><b>${fmt(kp)}</b></div></div></div>`;
+  <div class="chpfs"><div><small><img class="tic" src="ic_power.webp" alt=""> القوة</small><b>${fmt(pw)}</b></div><div><small><img class="tic" src="ic_th.webp" alt=""> مستوى القاعة</small><b>${lv}</b></div><div><small><img class="tic" src="ic_kp.webp" alt=""> نقاط القتل</small><b>${fmt(kp)}</b></div></div><div class="gtro chtro"><div class="gtroh"><b>🏆 الإنجازات</b></div><div class="chtrb">${me?trRow(null,0):'<p class="trnote">…</p>'}</div></div></div>`;
+ if(!me&&m&&m.id&&typeof raPub==='function')raPub(m.id).then(p=>{const el=o.querySelector('.chtrb');if(el)el.innerHTML=p&&p.tro?trRow(p.tro,0):'<p class="trnote">ما فيه إنجازات للحين</p>'}).catch(()=>{});
  o.onclick=e=>{if(e.target===o||e.target.closest('.chpx'))o.remove()};bx.appendChild(o)}
 /* أرض التحالف الحقيقي من السيرفر (RA.terrRaw)، ونحسب الحالة وموارد التحالف من الوقت */
 function tView(R,now){const st=o=>o?Object.assign({},o,{st:o.end<=now?'done':'build'}):null;if(!R||!R.fort)return {flags:[],farm:null,traps:[],ar:0,srv:1};
@@ -2127,7 +2128,7 @@ function allyWin(view){view=view||'hub';const W=$('cwin');let h='',title='الت
   if(a==='raconv'){b.disabled=true;raConv();return}
   if(a==='amode'){raDo('set',{mode:b.dataset.v},'تغيّرت طريقة الانضمام ✅');return}
   if(a==='acond'){const lv=+(($('amLv')||{}).value||0),pw=+(($('amPw')||{}).value||0);raDo('set',{mode:'cond',mlv:lv,mpw:pw},'انحفظت الشروط ✅');return}
-  if(a==='rhelp'){raDo('help',{},j=>j.n?`ساعدت ${j.n} 🤝`:'ما فيه أحد تساعده الحين');return}
+  if(a==='rhelp'){raDo('help',{},j=>{if(j.n)stA('hlp',j.n);return j.n?`ساعدت ${j.n} 🤝`:'ما فيه أحد تساعده الحين'});return}
   if(a==='join'){raDo('join',{aid:b.dataset.k},j=>j.req?'أرسلت طلب انضمام ✉️ — انتظر موافقة القائد':'انضميت للتحالف 🤝',j=>{if(j.aid){S.ally=null;raSub(j.aid);closeWin()}else{RA.list=null;allyWin(view)}});return}
   if(a==='unreq'){raDo('unreq',{aid:b.dataset.k},'لغيت الطلب',()=>{RA.list=null;allyWin(view)});return}
   if(a==='acc'||a==='rej'){raDo(a==='acc'?'accept':'reject',{u:b.dataset.u},a==='acc'?'قبلت العضو 🤝':'رفضت الطلب');return}
@@ -2397,7 +2398,46 @@ function speedWin(j,back){const W=$('cwin');clearInterval(spdT);
 
 /* ===== الحاكم (نفس رايز) ===== */
 let govTab='all';
-function govWin(tab){if(tab)govTab=tab;S.st=S.st||{};const st=S.st,AR=n=>fmt(n),W=$('cwin');syncTiers();
+/* ===== ١٨ ديسمبر: التروفيات (الإنجازات والجوائز) — كل تروفي ٣ مستويات: برونزي ← فضي ← ذهبي، وكل مستوى له جواهر تستلمها (تصميمه tro*_b/s/g) ===== */
+const TRO=[
+ ['win','ملك المعارك','انتصر في المعارك',[10,50,100],[100,200,300]],
+ ['pw','محارب أسطوري','وصّل قوتك',[1e5,5e5,1e6],[100,200,300]],
+ ['kp','محارب لا يُقهر','اجمع نقاط قتل',[1e5,5e5,1e6],[150,300,500]],
+ ['gg','جامع الكنوز','اجمع جواهر',[200,500,1000],[100,150,200]],
+ ['qst','رحّالة الدروب','أكمل مهام',[20,50,100],[100,150,200]],
+ ['scout','مستكشف العالم','استكشف بالكشّافين',[20,50,100],[100,150,200]],
+ ['evn','نجم المجتمع','شارك في الأحداث',[10,25,50],[150,200,300]],
+ ['hlp','صديق الجميع','ساعد أعضاء تحالفك',[10,25,50],[100,150,200]],
+ ['rk','أسطورة الساحة','أعلى ترتيب بالقوة',[100,50,10],[150,300,500]],
+ ['pal','فاتح الممالك','يمسك تحالفك قلعة الظلام',[1,2,3],[300,600,1000]],
+ ['res','باحث المعرفة','خلّص أبحاث',[10,20,30],[100,150,200]],
+ ['all','نجم الإنجازات','وصّل كل التروفيات للمستوى',[1,2,3],[500,1000,2000]]];
+const TROK=['','برونزي','فضي','ذهبي'],TROC=['b','s','g'];
+function trSync(){if(!S)return;S.st=S.st||{};const st=S.st;const g=Math.round(S.gems||0);if(st._gl==null)st._gl=g;if(g>st._gl)st.gg=(st.gg|0)+(g-st._gl);st._gl=g;
+ const p=power();if(p>(st.hp|0))st.hp=p;
+ try{const t=typeof rkTab!=='undefined'?rkTab:'pw';rkTab='pw';const L=rkList();rkTab=t;const i=L.findIndex(x=>x.me);if(i>=0&&L.length>1){const r=i+1;if(!st.rkb||r<st.rkb)st.rkb=r}}catch(e){}}
+function trVal(k){const st=(S&&S.st)||{};switch(k){case 'pw':return Math.max(st.hp|0,power());case 'rk':return st.rkb||0;case 'pal':return Object.keys(S.palC||{}).length;case 'res':return Object.values(S.acad||{}).reduce((a,b)=>a+(b|0),0);case 'all':return Math.min(...TRO.filter(x=>x[0]!=='all').map(x=>trTier(x[0])));default:return st[k]|0}}
+function trTier(k){const d=TRO.find(x=>x[0]===k),v=trVal(k);let n=0;for(let i=0;i<3;i++){const ok=k==='rk'?(v>0&&v<=d[3][i]):v>=d[3][i];if(ok)n=i+1;else break}return n}
+const trGot=k=>((S.trc||{})[k]|0);
+const trReady=()=>TRO.reduce((a,d)=>a+Math.max(0,trTier(d[0])-trGot(d[0])),0);
+function trImg(i,tier){return tier?`tro${i+1}_${TROC[tier-1]}.webp`:`tro${i+1}_b.webp`}
+function trCode(){return TRO.map(d=>trTier(d[0])).join('')}
+/* صف صغير بملف الحاكم: أعلى ٦ تروفيات */
+function trRow(code,mine){const T=TRO.map((d,i)=>({d,i,t:code?(+code[i]||0):trTier(d[0]),r:mine?trTier(d[0])>trGot(d[0]):false}));const L=T.slice().sort((a,b)=>(b.r-a.r)||(b.t-a.t)||(a.i-b.i)).slice(0,6);
+ return `<div class="trrow">${L.map(o=>`<div class="tri ${o.t?'':'lk'}"><span><img src="${trImg(o.i,o.t)}" alt="">${o.r?'<i></i>':''}</span><b>${o.d[1]}</b><small>${o.t?TROK[o.t]:'ما تحقق'}</small></div>`).join('')}</div>`}
+function trophyWin(){trSync();const W=$('cwin'),fm=n=>fmt(n);
+ const card=(d,i)=>{const k=d[0],t=trTier(k),g=trGot(k),v=trVal(k),nx=Math.min(2,t),goal=d[3][nx],can=t>g;
+  const pr=k==='rk'?(v?`ترتيبك ${v} · الهدف أول ${goal}`:'ما عندك ترتيب للحين'):k==='all'?`المستوى ${TROK[nx+1]} لكل التروفيات`:`${fm(Math.min(v,goal))} / ${fm(goal)}`;
+  const pc=k==='rk'?(v?Math.min(100,goal/v*100):0):k==='all'?(t>=3?100:0):Math.min(100,v/goal*100);
+  return `<div class="trc ${t?'':'lk'} ${can?'can':''}"><div class="trci"><img src="${trImg(i,t)}" alt=""></div><b>${d[1]}</b><div class="trpp">${[1,2,3].map(n=>`<em class="${n<=t?'on '+TROC[n-1]:''}"></em>`).join('')}</div>
+   <small>${d[2]}</small><div class="trbar"><i style="width:${t>=3?100:pc}%"></i><span>${t>=3?'مكتمل ✓':pr}</span></div>
+   ${can?`<button class="trbt" data-trg="${k}">استلم <img src="i_gem.webp" alt="">${d[4][g]}</button>`:`<div class="trrw"><img src="i_gem.webp" alt="">${t>=3&&g>=3?'✓':d[4][Math.min(2,g)]}</div>`}</div>`};
+ W.innerHTML=`<div class="abox gbox" data-v="tro" role="dialog" aria-label="الإنجازات"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>🏆 الإنجازات والجوائز</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
+ <p class="trnote">كل إنجاز له ٣ مستويات: <em class="b"></em> برونزي ← <em class="s"></em> فضي ← <em class="g"></em> ذهبي، وكل مستوى تاخذ عليه جواهر</p>
+ <div class="trgrid">${TRO.map(card).join('')}</div></div></div>`;
+ W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
+ W.querySelectorAll('[data-trg]').forEach(b=>b.onclick=()=>{const k=b.dataset.trg,d=TRO.find(x=>x[0]===k),g=trGot(k);if(trTier(k)<=g)return;S.trc=S.trc||{};S.trc[k]=g+1;S.gems+=d[4][g];save();hud();G.toast(`🏆 ${d[1]} ${TROK[g+1]} · +${d[4][g]} 💎`);const sc=W.querySelector('.ain').scrollTop;trophyWin();W.querySelector('.ain').scrollTop=sc})}
+function govWin(tab){if(tab)govTab=tab;S.st=S.st||{};trSync();const st=S.st,AR=n=>fmt(n),W=$('cwin');syncTiers();
  const U4=[['inf','المشاة'],['arc','الرماة'],['cav','الفرسان'],['sie','المجانيق']],RM=['I','II','III','IV','V'];
  const away=S.away||{},city={},map={};
  for(const [u] of U4){const a=(S.tiers&&S.tiers[u])||[0,0,0,0,S.troops[u]|0];city[u]=a.slice();const top=a.reduce((m,c,i)=>c>0?i:m,0);map[u]=[0,0,0,0,0];map[u][top]=away[u]|0}
@@ -2411,6 +2451,7 @@ function govWin(tab){if(tab)govTab=tab;S.st=S.st||{};const st=S.st,AR=n=>fmt(n),
  <div class="gtop"><div class="ghex"><div class="ghi"><img src="${myAv()}" alt=""></div></div><div class="gid"><b>${dnm(S.name)}</b>${ttlAct()?`<span class="dvttl ${TTL[S.ttl.k].good?'g':'b'}">${TTL[S.ttl.k].good?'👑':'⚠️'} ${TTL[S.ttl.k].nm} · ${TTL[S.ttl.k].ds}</span>`:''}<span><img src="ban_${civ.id}.webp" alt="">${civ.nm}</span><span>🛡️ ${S.ally?(S.ally.tg?'['+escA(S.ally.tg)+'] ':'')+escA(S.ally.nm||''):'بدون تحالف'}</span><span class="avrow"><button class="avb2" data-av="1">📷 غيّر صورتك</button>${S.av?'<button class="avb2 rs" data-av="0">↺ صورة الحاكم</button>':''}</span></div></div>
  <div class="ggold"><div><small>نقاط القتل</small><b>${AR(st.kp|0)}</b></div><div><small>القوة</small><b>${AR(pw)}</b></div><div><small>أعلى قوة</small><b>${AR(Math.max(st.hp|0,pw))}</b></div><div><small>الانتصارات</small><b>${AR(st.win|0)}</b></div></div>
  <div class="grib"><div><span>عدد الوحدات</span><b>${AR(tot)}</b></div><div><span>قوة القوات</span><b>${AR(Math.round(tpw))}</b></div><div><span>المسيرات</span><b>${mq}/4</b></div><div><span>سعة المستشفى</span><b>${AR(woundTot())}/${AR(hosCap())}</b></div></div>
+ <div class="gtro"><div class="gtroh"><b>🏆 الإنجازات والجوائز</b><button data-trw="1">عرض الكل${trReady()?` <i>${trReady()}</i>`:''} ‹</button></div>${trRow(null,1)}</div>
  <button class="gdet" data-tr="1">⚔ تفاصيل القوات <span>‹</span></button>
  <button class="gdet" data-sk="1">🏰 مظاهر القلعة <span>‹</span></button>
  <button class="gdet" data-rkw="1"><img class="tic" src="ic_cup.webp" alt=""> الترتيب <span>‹</span></button>
@@ -2422,7 +2463,7 @@ function govWin(tab){if(tab)govTab=tab;S.st=S.st||{};const st=S.st,AR=n=>fmt(n),
  <button class="gdet" data-out="1" style="color:#ff8a80">🚪 تسجيل خروج <span>‹</span></button>
  </div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
- W.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>troopWin('all'));W.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>skinWin());W.querySelectorAll('[data-rkw]').forEach(b=>b.onclick=()=>rankWin());W.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acctWin());W.querySelectorAll('[data-dvw]').forEach(b=>b.onclick=()=>devWin());W.querySelectorAll('[data-gcd]').forEach(b=>b.onclick=()=>codeWin());W.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{const CS=window.CloudSave,I=CS&&CS.info?CS.info():{};if(!CS||!CS.logout)return G.toast('ما فيه اتصال');if(!confirm(I.anon?'⚠️ حسابك غير مربوط وبيضيع نهائياً! اربطه أول من 🔐 حسابي. متأكد تبي تطلع؟':'متأكد تبي تسجّل خروج؟ ترجع لحسابك بالدخول بالإيميل أو قوقل.'))return;b.disabled=true;save();G.toast('جاري الحفظ والخروج…');CS.logout()});chBind()}
+ W.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>troopWin('all'));W.querySelectorAll('[data-trw]').forEach(b=>b.onclick=()=>trophyWin());W.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>skinWin());W.querySelectorAll('[data-rkw]').forEach(b=>b.onclick=()=>rankWin());W.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acctWin());W.querySelectorAll('[data-dvw]').forEach(b=>b.onclick=()=>devWin());W.querySelectorAll('[data-gcd]').forEach(b=>b.onclick=()=>codeWin());W.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{const CS=window.CloudSave,I=CS&&CS.info?CS.info():{};if(!CS||!CS.logout)return G.toast('ما فيه اتصال');if(!confirm(I.anon?'⚠️ حسابك غير مربوط وبيضيع نهائياً! اربطه أول من 🔐 حسابي. متأكد تبي تطلع؟':'متأكد تبي تسجّل خروج؟ ترجع لحسابك بالدخول بالإيميل أو قوقل.'))return;b.disabled=true;save();G.toast('جاري الحفظ والخروج…');CS.logout()});chBind()}
 
 /* ===== حسابي: ربط الحساب بقوقل والإيميل ===== */
 let accMode='';
@@ -2525,7 +2566,7 @@ function tickUI(){let e=$('dvtick');const t=GCFG.tick;const on=t&&t.msg&&(!t.unt
 setInterval(()=>{try{tickUI()}catch(e){}},60e3);
 /* الملف العام اللي يشوفه المطوّر */
 function dvPub(){if(!S)return null;const away=S.away||{};let tr=0;for(const u in S.troops)tr+=(S.troops[u]|0)+(away[u]|0);
- return {nm:S.name,civ:civ.id,pw:power(),th:th(),gm:Math.round(S.gems),tr,rs:Math.round(['food','wood','stone','gold'].reduce((a,r)=>a+(S.res[r]||0),0)),al:S.ally?(S.ally.tg||''):'',an:S.ally?(S.ally.nm||''):'',vip:vipLv(),kp:(S.st&&S.st.kp)|0,ttl:ttlAct()?S.ttl.k:'',sh:S.shield>Date.now()?Math.round(S.shield):0,sk:skinOn()?S.skin.use:'',av:S.av||''}}
+ return {nm:S.name,civ:civ.id,pw:power(),th:th(),gm:Math.round(S.gems),tr,rs:Math.round(['food','wood','stone','gold'].reduce((a,r)=>a+(S.res[r]||0),0)),al:S.ally?(S.ally.tg||''):'',an:S.ally?(S.ally.nm||''):'',vip:vipLv(),kp:(S.st&&S.st.kp)|0,ttl:ttlAct()?S.ttl.k:'',sh:S.shield>Date.now()?Math.round(S.shield):0,sk:skinOn()?S.skin.use:'',av:S.av||'',tro:trCode()}}
 /* فحص الأسماء قبل الحفظ (الاسم ما يتكرر) */
 async function nameOk(coll,v,old){if(!window.CloudSave||!CloudSave.claim)return true;G.toast('جاري التأكد من الاسم…');const ok=await CloudSave.claim(coll,v,old);if(!ok)G.toast('❌ «'+v+'» مستخدم، اختر غيره');return ok}
 function nameLive(inp,coll){if(!inp||!window.CloudSave)return;let tm=0,lab=document.createElement('small');lab.className='nmchk';inp.after(lab);

@@ -1272,3 +1272,37 @@ html.tall #city{background:#2e4648}
 .ngt{position:absolute;left:0;top:0;z-index:8003;pointer-events:none;background:rgba(22,36,92,.16)}
 
 .skuse{display:flex;gap:8px}.skuse .abt.big{width:auto}.skuse .off{flex:1}.skuse .skx{flex:none;min-width:110px;background:linear-gradient(#ff7a7a,#c62f2f);border-color:#ffc2c2;color:#fff;box-shadow:0 3px 0 #7a1717}
+/* ===== ١٨ ديسمبر: التروفيات — برونزي/فضي/ذهبي ===== */
+.gtro{margin:8px 0;padding:8px 8px 6px;border-radius:12px;background:linear-gradient(#24386acc,#1a2a52cc);border:1px solid #c9a24a80}
+.gtroh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.gtroh b{font:900 14px Cairo,sans-serif;color:#ffe08a}
+.gtroh button{font:800 12px Cairo,sans-serif;color:#fff;padding:3px 10px;border-radius:12px;background:linear-gradient(#3d72c9,#2a54a0);border:1px solid #8fb6ff80}
+.gtroh button i{font-style:normal;display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#e3263b;font-size:11px;text-align:center;margin-inline-start:2px}
+.trrow{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.tri{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.tri span{position:relative;width:44px;height:44px;display:block}
+.tri img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 2px #0007)}
+.tri span i{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#e3263b;box-shadow:0 0 0 2px #fff}
+.tri b{font:800 9.5px/1.2 Cairo,sans-serif;color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tri small{font:700 9px Cairo,sans-serif;color:#c9d6ff;opacity:.85}
+.tri.lk img,.trc.lk .trci img{filter:grayscale(1) brightness(.6) contrast(.9)}
+.trnote{font:700 12px Cairo,sans-serif;color:#d8e2ff;text-align:center;margin:2px 0 8px}
+.trnote em,.trpp em{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;background:#5a6480}
+.trnote em.b,.trpp em.on.b{background:linear-gradient(#e7a266,#9a5a2a)}
+.trnote em.s,.trpp em.on.s{background:linear-gradient(#ffffff,#9aa6b8)}
+.trnote em.g,.trpp em.on.g{background:linear-gradient(#ffe27a,#c58a12)}
+.trgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.trc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 4px;border-radius:10px;background:linear-gradient(#2b4479,#1d305c);border:1px solid #6f8fc880;min-width:0}
+.trc.can{border-color:#ffd54a;box-shadow:0 0 8px #ffd54a80}
+.trci img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
+.trc>b{font:900 11.5px Cairo,sans-serif;color:#fff;margin-top:2px}
+.trc>small{font:700 9.5px/1.3 Cairo,sans-serif;color:#c9d6ff;min-height:24px}
+.trpp{display:flex;gap:3px;margin:2px 0}
+.trbar{position:relative;width:100%;height:15px;border-radius:8px;background:#0d1730;overflow:hidden;margin:3px 0}
+.trbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3fb55a,#7be08f)}
+.trbar span{position:relative;font:800 9px/15px Cairo,sans-serif;color:#fff;text-shadow:0 1px 1px #000}
+.trbt{font:900 11px Cairo,sans-serif;color:#3a2600;padding:3px 10px;border-radius:10px;background:linear-gradient(#ffe27a,#e0a823);border:1px solid #fff6}
+.trbt img,.trrw img{width:14px;height:14px;vertical-align:middle}
+.trrw{font:800 11px Cairo,sans-serif;color:#d9b8ff}
+.chtro{margin-top:10px}
+.trbar span{direction:ltr;unicode-bidi:isolate;display:block;white-space:nowrap}
