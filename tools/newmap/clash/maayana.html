@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>معاينة القلاع على الخريطة</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1d3a12;touch-action:none;font-family:system-ui,sans-serif}
+#vp{position:fixed;inset:0;overflow:hidden}
+#world{position:absolute;left:0;top:0;width:2048px;height:2048px;transform-origin:0 0;will-change:transform}
+#world img.map{position:absolute;left:0;top:0;width:2048px;height:2048px;user-select:none;-webkit-user-drag:none}
+#world img.c{position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#tag{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:6px 14px;border-radius:14px;font-size:14px;z-index:5;pointer-events:none}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;background:#1d3a12;z-index:9}
+</style>
+</head>
+<body>
+<div id="load">جاري التحميل…</div>
+<div id="tag">معاينة فقط — حرّك بإصبع، وكبّر بإصبعين</div>
+<div id="vp"><div id="world"><img class="map" id="map" src="sq36/kharita_kamla_4k.jpg" alt=""></div></div>
+<script>
+// [ملف القلعة، المركز x، المركز y، العرض] بمقياس ٢٠٤٨
+const C=[['fr3',1714,1734,260],['ar2',318,319,210],['es1',1750,299,170],['vk3',342,1749,260],['mn2',1361,683,210],['ar1',684,678,170],['fr2',677,1371,210],['vk1',1366,1375,170],['fr1',152,1027,170],['es2',1887,1021,210],['vk2',1039,147,210],['mn1',1022,1893,170]];
+const world=document.getElementById('world');
+C.sort((a,b)=>a[2]-b[2]).forEach(([f,x,y,w])=>{
+  const im=new Image();im.className='c';im.src='v2/'+f+'.webp';
+  im.onload=()=>{const h=w*im.naturalHeight/im.naturalWidth;im.style.width=w+'px';im.style.left=(x-w/2)+'px';im.style.top=(y-h/2)+'px';};
+  world.appendChild(im);
+});
+document.getElementById('map').onload=()=>document.getElementById('load').remove();
+let s,tx,ty;
+function fit(){const v=Math.min(innerWidth,innerHeight);s=v/2048;tx=(innerWidth-2048*s)/2;ty=(innerHeight-2048*s)/2;apply();}
+function clamp(){const mn=Math.min(innerWidth,innerHeight)/2048;s=Math.max(mn,Math.min(s,2.5));
+  const W=2048*s;tx=W<innerWidth?(innerWidth-W)/2:Math.min(0,Math.max(innerWidth-W,tx));
+  ty=W<innerHeight?(innerHeight-W)/2:Math.min(0,Math.max(innerHeight-W,ty));}
+function apply(){clamp();world.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+const pts=new Map();let last=null;
+addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=null;});
+addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+  if(pts.size===1){tx+=e.clientX-p.x;ty+=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;apply();return;}
+  p.x=e.clientX;p.y=e.clientY;const [a,b]=[...pts.values()];
+  const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  if(last){const k=d/last.d,ns=s*k;const wx=(last.mx-tx)/s,wy=(last.my-ty)/s;s=ns;tx=mx-wx*s;ty=my-wy*s;apply();}
+  last={d,mx,my};});
+const up=e=>{pts.delete(e.pointerId);last=null;};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+addEventListener('wheel',e=>{e.preventDefault();const k=Math.exp(-e.deltaY*0.0015);const wx=(e.clientX-tx)/s,wy=(e.clientY-ty)/s;s*=k;tx=e.clientX-wx*s;ty=e.clientY-wy*s;apply();},{passive:false});
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>
