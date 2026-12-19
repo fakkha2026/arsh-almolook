@@ -180,7 +180,7 @@ function buildMini(){
 
 /* ---------- الرسم ---------- */
 /* ---------- الرسم (منظور مائل) ---------- */
-const TILT=34*Math.PI/180,ST=Math.sin(TILT),CT=Math.cos(TILT);
+const TILT=(NMAP?52:34)*Math.PI/180/* ١٩ ديسمبر: ميلان الكاميرا مثل رايز (طلبه) بالخريطة الجديدة */,ST=Math.sin(TILT),CT=Math.cos(TILT);
 let gcv,gctx,GW=0,GH=0,gd=1,PP=1000;
 const SX=x=>(x-cam.x)*cam.s+GW/2,SY=y=>(y-cam.y)*cam.s+GH/2;     /* إحداثيات الأرض المسطحة */
 function PJ(x,y){const u=(x-cam.x)*cam.s,v=(y-cam.y)*cam.s,k=PP/(PP-v*ST);return [W/2+u*k,H/2+v*CT*k,k]}   /* الشاشة */
