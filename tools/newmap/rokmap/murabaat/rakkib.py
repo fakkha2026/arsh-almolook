@@ -23,5 +23,5 @@ for n,I in sorted(imgs.items()):
   x0,y0,x1,y1=round(i*Q*k),round(j*Q*k),round((i+1)*Q*k),round((j+1)*Q*k)
   base.paste(Image.fromarray(core).resize((x1-x0,y1-y0),Image.LANCZOS),(x0,y0))
 base.save(R+'gm_3c.webp',quality=88);base.resize((820,820),Image.LANCZOS).save(R+'gm_3cs.webp',quality=82)
-base.crop((0,0,int(4*Q*k),int(Q*k))).save('/tmp/stitch.jpg',quality=90)
+base.crop((0,0,int(6*Q*k),int(Q*k))).save('/tmp/stitch.jpg',quality=90)
 print('المربعات:',sorted(imgs))
