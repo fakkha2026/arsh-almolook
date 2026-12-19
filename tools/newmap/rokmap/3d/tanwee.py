@@ -15,6 +15,9 @@ for i,(sig,keep) in zip(range(2,6),[(120,0),(120,0),(120,0),(70,.13)]):
   a=a*(mean/a.reshape(-1,3).mean(0))                # نفس لون الأصل
   o=a*win+base*(1-win)                              # الأطراف = أطراف الأصل
   tiles.append(np.clip(o,0,255))
+# ٩:٤٠م: لون رايز (مقاس من لقطته): متوسط 153،180،85
+TM=np.array([153,180,85.]);m0=base.reshape(-1,3).mean(0);s0=base.reshape(-1,3).std(0)
+tiles=[np.clip((t-m0)*0.8+TM,0,255) for t in tiles]
 for k,t in enumerate(tiles):
   Image.fromarray(t.astype(np.uint8)).resize((1536,1536),Image.LANCZOS).save(f'/home/claude/arsh-almolook/gmush3_{k}.webp',quality=80,method=6)
 # تجربة: ٦×٦ عشوائي
