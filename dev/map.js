@@ -180,7 +180,11 @@ function buildMini(){
 
 /* ---------- الرسم ---------- */
 /* ---------- الرسم (منظور مائل) ---------- */
-const TILT=(NMAP?52:34)*Math.PI/180/* ١٩ ديسمبر: ميلان الكاميرا مثل رايز (طلبه) بالخريطة الجديدة */,ST=Math.sin(TILT),CT=Math.cos(TILT);
+let TILT=(NMAP?52:34)*Math.PI/180/* ١٩ ديسمبر: ميلان الكاميرا مثل رايز (طلبه) بالخريطة الجديدة */,ST=Math.sin(TILT),CT=Math.cos(TILT);
+/* ١٩ ديسمبر ٢:٣٠ م: مثل فيديو رايز — كل ما تبعّد الكاميرا يقل الميلان لين تصير شبه من فوق، وكل ما تقرّب ترجع تميل */
+function tiltFor(s){if(!NMAP||!TL())return TILT;const a=Math.log(minS()),b=Math.log(3),t=Math.max(0,Math.min(1,(Math.log(s)-a)/(b-a))),e=t*t*(3-2*t);return Math.round((16+(52-16)*e)/2)*2*Math.PI/180}
+function tiltUpd(){const t=tiltFor(cam.s);if(Math.abs(t-TILT)>1e-4){TILT=t;ST=Math.sin(t);CT=Math.cos(t);resize()}}
+
 let gcv,gctx,GW=0,GH=0,gd=1,PP=1000;
 const SX=x=>(x-cam.x)*cam.s+GW/2,SY=y=>(y-cam.y)*cam.s+GH/2;     /* إحداثيات الأرض المسطحة */
 function PJ(x,y){const u=(x-cam.x)*cam.s,v=(y-cam.y)*cam.s,k=PP/(PP-v*ST);return [W/2+u*k,H/2+v*CT*k,k]}   /* الشاشة */
@@ -1636,7 +1640,7 @@ function resize(){const r=$('map').getBoundingClientRect();dpr=Math.min(2,device
  PP=Math.max(W,H)*(TL()?4:1.15);/* بالطول: منظور أخف (شبه مستوي مثل رايز) عشان القلاع تثبت على الأرض وقت التحريك */const vT=(H/2)*PP/(PP*CT-(H/2)*ST),kT=PP/(PP+vT*ST);GH=Math.ceil(2*vT+60);GW=Math.ceil(W/kT+60);gd=Math.min(1.5,dpr);
  gcv.width=Math.round(GW*gd);gcv.height=Math.round(GH*gd);GK='';Object.assign(gcv.style,{width:GW+'px',height:GH+'px',left:(W-GW)/2+'px',top:(H-GH)/2+'px',transform:`perspective(${PP}px) rotateX(${TILT}rad)`});if(wcv){wcv.width=gcv.width;wcv.height=gcv.height;wcv.style.cssText=gcv.style.cssText}need=true}
 const minS=()=>TL()?NMAP?Math.max(.42,Math.min(W,H)/MS*.9):Math.max(1.6,Math.max(W/(MS-XMIN),H/MS)*1.15)/* ١٨ ديسمبر ١١:٥٠: مثل لعبة الثلج — أقصى تبعيد يبين جزء من الخريطة بس، وتمشي عشان تشوف الباقي */:.55,maxS=()=>TL()?8:44;
-function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));if(TL()){const fl=smz((ZN-cam.s)/.8),ex=(MS-XMIN+NG)*fl,ey=(MS+NG)*fl,hx=Math.min((MS-XMIN)/2,W/2/cam.s),hy=Math.min(MS/2,H/2/cam.s*.8);cam.x=Math.max(XMIN-ex+hx,Math.min(MS+ex-hx,cam.x));cam.y=Math.max(-ey+hy,Math.min(MS+ey-hy,cam.y));return}cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
+function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));if(NMAP&&typeof gcv!=='undefined'&&gcv)tiltUpd();if(TL()){const fl=smz((ZN-cam.s)/.8),ex=(MS-XMIN+NG)*fl,ey=(MS+NG)*fl,hx=Math.min((MS-XMIN)/2,W/2/cam.s),hy=Math.min(MS/2,H/2/cam.s*.8);cam.x=Math.max(XMIN-ex+hx,Math.min(MS+ex-hx,cam.x));cam.y=Math.max(-ey+hy,Math.min(MS+ey-hy,cam.y));return}cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
 function zoomAt(f,px,py){if(f>1&&cam.s>=maxS()-.01)return;zIn=0;const [wx,wy]=unPJ(px,py);cam.s*=f;clampCam();const [nx,ny]=unPJ(px,py);cam.x+=wx-nx;cam.y+=wy-ny;clampCam();need=true;closePop()}
 let zIn=0;
 let fly=null;
