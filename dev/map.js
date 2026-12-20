@@ -84,6 +84,16 @@ async function realSync(force){if(!P)P=loadMap();if(realBusy||!P)return false;if
   L.sort((a,b)=>a.uid<b.uid?-1:1);const k=L.map(p=>p.uid+p.x+'_'+p.y+(p.sh?1:0)+p.aid+p.sk).join('|');if(k!==realKey){realKey=k;REAL=L;changed=true}realAt=now}
  catch(e){}finally{realBusy=false}return changed}
 
+/* ٢٠ ديسمبر: تحديث قلاع اللاعبين الحقيقيين بدون إعادة بناء العالم */
+function updReals(){if(!WD)return;const B=WD.B,key=(x,y)=>((x/20)|0)+','+((y/20)|0),H=[WD.me.x,WD.me.y];
+ const old=new Set(WD.cities.filter(c=>c.real));if(old.size){WD.cities=WD.cities.filter(c=>!c.real);for(const [k,L] of B)B.set(k,L.filter(o=>!old.has(o)))}
+ const kill=new Set();
+ for(const p of REAL){if(Math.hypot(p.x-H[0],p.y-H[1])<4)continue;const o={k:'city',real:1,uid:p.uid,x:p.x,y:p.y,lv:p.lv,civ:p.civ,nm:p.nm,sh:p.sh,pw:p.pw,al:p.al,an:p.an,aid:p.aid,ar:p.ar,sk:p.sk};
+  for(const c of WD.cities)if(!c.real&&!kill.has(c)&&Math.hypot(c.x-o.x,c.y-o.y)<(TL()?SPC():6.5))kill.add(c);
+  for(const L of [WD.bars,WD.res])for(const c of L)if(Math.hypot(c.x-o.x,c.y-o.y)<SPC()*.5)kill.add(c);
+  WD.cities.push(o);const k=key(o.x,o.y);if(!B.has(k))B.set(k,[]);B.get(k).push(o)}
+ if(kill.size){WD.cities=WD.cities.filter(c=>!kill.has(c));WD.bars=WD.bars.filter(c=>!kill.has(c));WD.res=WD.res.filter(c=>!kill.has(c));for(const [k,L] of B)B.set(k,L.filter(o=>!kill.has(o)))}
+ try{buildMini()}catch(e){}}
 /* ---------- بناء العالم ---------- */
 let WD=null,WFP=[];
 function build(){
@@ -209,12 +219,12 @@ function draw(){
  /* الأداء: الأرض والضباب ما تنعاد إلا لو الكاميرا تحركت أو انكشفت منطقة */
  const g=img(TL()?'g_lt.webp?v=1':'ground3.webp'),tl={},gk=(TL()&&GTON===1?gtKey():'')+(TL()&&GTON===2?NGI().map(i=>ready(i)?1:0).join('')+(ready(img('gm_1.webp?v=1'))?'m':'')+(ready(img('gm_f.webp?v=1'))?'f':'')+(ready(img('gm_g.webp?v=1'))?'g':'')+Object.keys(NTS).map(t=>ready(gbImg(t))?1:0).join('')+(s>=3?'n':s>=1?'m':'f')+realAt:'')+GMV+'|'+cam.x+','+cam.y+','+s+','+GW+','+GH+','+gd+','+(ready(g)?1:0)+(TL()?','+(palWar()?1:0)+CLI().map(i=>ready(i)?1:0).join(''):'');
  if(gk!==GK||GM!==mask){GK=gk;GM=mask;
- const c=gctx;c.setTransform(gd,0,0,gd,0,0);c.fillStyle='#d9e6f2';c.fillRect(0,0,GW,GH);
+ const c=gctx;c.setTransform(gd,0,0,gd,0,0);if(NMAP)c.clearRect(0,0,GW,GH);else{c.fillStyle='#d9e6f2';c.fillRect(0,0,GW,GH)}
  const x0=SX(TL()?XMIN:0),y0=SY(0),x1=SX(MS),y1=SY(MS);
  c.save();c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.clip();
  const gtOn=TL()&&GTON===1;
  const gbOn=TL()&&GTON===2,gb=img('nt_g.webp?v=1');
- if(gtOn){gtDraw(c,s);c.fillStyle='rgba(0,0,0,0)'}else if(gbOn){if(!(GMON&&gmDraw(c,s)))ngDraw(c,s,gb);ntDraw(c,s);c.fillStyle='rgba(0,0,0,0)'}else if(TL()){c.fillStyle=ready(g)?gpat(g,s*26,1024):'#8fbf5a'}else if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#c3c272';c.fillRect(0,0,GW,GH);
+ if(gtOn){gtDraw(c,s);c.fillStyle='rgba(0,0,0,0)'}else if(gbOn){if(!(GMON&&gmDraw(c,s)))ngDraw(c,s,gb);ntDraw(c,s);c.fillStyle='rgba(0,0,0,0)'}else if(TL()){c.fillStyle=ready(g)?gpat(g,s*26,1024):'#8fbf5a'}else if(ready(g)&&s>=2.2){c.fillStyle=gpat(g,s*40,1024)}else c.fillStyle='#c3c272';if(!(gtOn||gbOn))c.fillRect(0,0,GW,GH);
  if(FLA>0){const fm=img((NMAP?'gm_3c.webp?v=42':'gm_flat.webp?v=2'));if(ready(fm)){c.save();c.globalAlpha=FLA;c.imageSmoothingQuality='high';c.drawImage(fm,x0,y0,x1-x0,y1-y0);c.restore()}/* ١٨ ديسمبر ١١:٤٤: خطوط المعيّنات انشالت بطلبه */}
  if(gbOn&&s>=7&&0){const g2=img('g_lt.webp?v=1');if(ready(g2)){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(.55,(s-7)/20+.25);c.fillStyle=gpat(g2,s*26,1024);c.fillRect(0,0,GW,GH);c.restore()}c.fillStyle='rgba(0,0,0,0)'}
  if(TL()&&!gtOn&&!gbOn){heavySnow(c,s);c.save();c.globalCompositeOperation='multiply';c.fillStyle='#5b6fa8';c.fillRect(0,0,GW,GH);c.globalCompositeOperation='source-over';c.fillStyle='rgba(20,30,70,.18)';c.fillRect(0,0,GW,GH);c.restore()}else if(!TL())pcDraw(c,s);
@@ -1825,7 +1835,7 @@ function open(c,level,ringPx){
  if(!P){P=loadMap();if(!P){const r=rng(Date.now()&0xffff);let hx=0,hy=0;/* ١٦ ديسمبر: ما فيه مناطق حضارات — اللاعب الجديد بأي مكان فاضي بالخريطة (السيرفر يحدد المكان النهائي) */for(let t=0;t<200;t++){hx=Math.round(60+r()*(MS-120));hy=Math.round(60+r()*(MS-120));if(Math.hypot(hx-PALX,hy-PALY)>130&&!(TL()&&GMON&&GTON===2?gmBox(hx,hy):lmHit(hx,hy,8)))break}P={w2:1,w3:1,w4:1,w5:1,w6:1,w7:1,home:[hx,hy],name:'الحاكم'+(238480000+Math.floor(r()*9999)),exp:[[hx-34,hy-24,hx+30,hy+16],[hx-6,hy+16,hx+30,hy+30],[hx-34,hy-34,hx-10,hy-24]]};saveMap()}}
  if(window.City&&City.name){P.name=City.name();saveMap()}
  if(!WD){build()}
- realSync().then(ch=>{if(ch&&on&&!MARCHES.length){WD=null;build();cam.x=WD.me.x;cam.y=WD.me.y;need=true}else if(ch)WD=null});
+ realSync().then(ch=>{if(!ch)return;/* ٢٠ ديسمبر: لو مكاني ما تغير نحدّث قلاع اللاعبين بس بدل ما نبني العالم كله من جديد (كان يعلّق الجوال) */if(WD&&P&&WD.me.x===P.home[0]&&WD.me.y===P.home[1]){updReals();need=true;return}if(on&&!MARCHES.length){WD=null;build();cam.x=WD.me.x;cam.y=WD.me.y;need=true}else WD=null});
  if(!cv){fpOpen=innerHeight>=560;ui();$('mfb').style.display=fpOpen?'':'none';$('mfa').textContent=fpOpen?'▲':'▼'}
  G.show('map');resize();rallyRestore();rallyTick();
  cam.x=WD.me.x;cam.y=WD.me.y;cam.s=TL()?Math.min(58,maxS()*1.5):58;need=true;flyTo(WD.me.x,WD.me.y,TL()?Math.min(maxS(),5.5):Math.max(30,Math.min(44,W/10)),700);on=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);

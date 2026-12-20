@@ -1255,7 +1255,7 @@ function tick(){shUI();if(S&&S.inc&&S.inc.length)incTick();
   else if(j.bid==='wall'){S.wall++;G.toast(`الجدار صار مستوى ${S.wall}`);tev('built','wall');upd.push('wall')}
   else{const b=S.blds.find(x=>x.id===j.bid);if(b){b.lv++;G.toast(j.isNew?`تم بناء ${T[b.t].nm}`:`${T[b.t].nm} صار مستوى ${b.lv}`);tev('built',b.t);upd.push(b)}}
  }}
- const bk=bubKey();if(ch)drawBlds();if(upd.length){const dp=Math.max(0,power()-pw0);upd.forEach((b,i)=>upFx(b,i?0:dp))}else if(S.jobs.length||bk!==S._bk){scafSync();overlay()}S._bk=bk;
+ const bk=bubKey();if(ch)drawBlds();if(upd.length){const dp=Math.max(0,power()-pw0);upd.forEach((b,i)=>upFx(b,i?0:dp))}else if((S.jobs.length||bk!==S._bk)&&cityVis()){scafSync();overlay()}/* ٢٠ ديسمبر: ما نحدّث رسم المدينة وهي مخفية (الخريطة مفتوحة) */S._bk=bk;
  hud();if(++S._n%8===0)save();
 }
 function refresh(){drawBlds();hud();save()}
