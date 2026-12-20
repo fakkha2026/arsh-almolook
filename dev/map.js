@@ -158,9 +158,10 @@ function build(){
  {const ok=o=>!WFP.some(([c,hw])=>under(c,hw+.8,o));rp.splice(0,rp.length,...rp.filter(ok))}
  if(NMAP){/* ٢٠ ديسمبر ٨:٣٤م: بطلبه أقل زحمة — نخلي نص البرابرة والموارد بس */const hk=o=>((Math.round(o.x)*73856093^Math.round(o.y)*19349663)>>>0)%100,cut=new Set();for(const o of bars)if(!o.m&&hk(o)>=50)cut.add(o);for(const o of res)if(hk(o)>=50)cut.add(o);if(cut.size){bars.splice(0,bars.length,...bars.filter(o=>!cut.has(o)));res.splice(0,res.length,...res.filter(o=>!cut.has(o)));for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!cut.has(o)))}}
  if(NMAP){/* ٢٠ ديسمبر: كل مستوى برابرة له نصيبه بالتساوي — الأقرب لك أصغر مستوى (فيه دايم مستوى ١ قريب) */const nb=bars.filter(o=>!o.m&&!o.f).sort((a,b)=>Math.hypot(a.x-H[0],a.y-H[1])-Math.hypot(b.x-H[0],b.y-H[1]));nb.forEach((o,i)=>{o.lv=Math.max(1,Math.min(30,1+Math.floor(i*30/nb.length)))})}
- if(NMAP){/* ٢١ ديسمبر: الموارد الأربعة موزعة (طعام ٣٥٪، خشب ٣٠٪، حجر ٢٠٪، ذهب ١٥٪) وكل نوع فيه المستويات ١–٨ بالتساوي — الأقرب لك أصغر */
-  for(const o of res){const q=((Math.round(o.x)*19349663^Math.round(o.y)*83492791)>>>0)%100;o.t=q<35?'food':q<65?'wood':q<85?'stone':'gold'}
-  for(const t of ['food','wood','stone','gold']){const L=res.filter(o=>o.t===t).sort((a,b)=>Math.hypot(a.x-H[0],a.y-H[1])-Math.hypot(b.x-H[0],b.y-H[1]));L.forEach((o,i)=>{o.lv=Math.max(1,Math.min(8,1+Math.floor(i*8/L.length)));o.amt=rAmt(t,o.lv)})}}WD={me,cities,bars,res,B,lines,chunks,rp};
+ if(NMAP){/* ٢١ ديسمبر: توزيع الموارد مثل رايز — الطعام والخشب أكثر شي، الحجر أقل، والذهب أندر شي. والمستوى حسب المنطقة: الأطراف ١–٣، الوسط ٣–٦، حول القصر ٦–٨ (نص قطر ٢٠٠ و٣٤٠) */
+  const hh=(o,k)=>((Math.round(o.x)*k^Math.round(o.y)*83492791)>>>0)%1000/1000;
+  for(const o of res){const q=hh(o,19349663),u=hh(o,73856093),d=Math.hypot(o.x-PALX,o.y-PALY);o.t=q<.33?'food':q<.66?'wood':q<.87?'stone':'gold';
+   o.lv=d>340?(u<.5?1:u<.85?2:3):d>200?(u<.3?3:u<.6?4:u<.85?5:6):(u<.45?6:u<.8?7:8);o.amt=rAmt(o.t,o.lv)}}WD={me,cities,bars,res,B,lines,chunks,rp};
  buildMask();buildMini();
 }
 const near=(x,y,d)=>{const out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=WD.B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.abs(o.x-x)<d&&Math.abs(o.y-y)<d)out.push(o)}return out};
