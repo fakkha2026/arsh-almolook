@@ -84,6 +84,11 @@ async function realSync(force){if(!P)P=loadMap();if(realBusy||!P)return false;if
   L.sort((a,b)=>a.uid<b.uid?-1:1);const k=L.map(p=>p.uid+p.x+'_'+p.y+(p.sh?1:0)+p.aid+p.sk).join('|');if(k!==realKey){realKey=k;REAL=L;changed=true}realAt=now}
  catch(e){}finally{realBusy=false}return changed}
 
+/* ٢٠ ديسمبر: صور اللي على الخريطة (القلاع والبرابرة والموارد والأيقونات) تتحمل وتنفك مسبقاً، عشان تطلع مع الأرض بنفس اللحظة */
+let OBJP=0;function objPre(){if(OBJP||!NMAP)return;OBJP=1;const L=[];for(const c of ['fr','es','mn','ar','vk'])for(let i=1;i<=3;i++)L.push(`mc_${c}${i}.webp?v=1`);
+ L.push('n2_barb.webp?v=5','n2_ban.webp?v=5','bfn1.webp','bfn2.webp','bfn3.webp','bz_bear.webp?v=1','bz_mammoth.webp?v=1','fx_shield_sheet.webp?v=1','pin_g.webp?v=1','pin_b.webp?v=1','pin_o.webp?v=1','mr_n.webp?v=1','mr_r.webp?v=1');
+ for(const t of ['food','wood','stone','gold'])L.push('rsm_'+t+'.webp?v=1');for(const k of ['bar','elite','dark','food','wood','stone','gold','city','fort','pal'])L.push('mi_'+k+'.webp?v=1');
+ for(const u of L){const im=img(u);try{im.decode&&im.decode().catch(()=>{})}catch(e){}}}
 /* ٢٠ ديسمبر: تحديث قلاع اللاعبين الحقيقيين بدون إعادة بناء العالم */
 function updReals(){if(!WD)return;const B=WD.B,key=(x,y)=>((x/20)|0)+','+((y/20)|0),H=[WD.me.x,WD.me.y];
  const old=new Set(WD.cities.filter(c=>c.real));if(old.size){WD.cities=WD.cities.filter(c=>!c.real);for(const [k,L] of B)B.set(k,L.filter(o=>!old.has(o)))}
@@ -428,7 +433,7 @@ function gmWater(){if(NMAP)return;if(!wcv)return;const c=wctx;c.setTransform(1,0
   const nx=()=>{if(n>=ks.length)return;const o=WVS[ks[n++]],v=o.v;let d=0;const done=()=>{if(d)return;d=1;if(!o.on)try{v.pause()}catch(e){}setTimeout(nx,300)};v.addEventListener('canplaythrough',done,{once:true});setTimeout(done,9000);v.load();const p=v.play();if(p&&p.catch)p.catch(()=>{})};
   setTimeout(nx,1500)}catch(e){}};
  /* ١٧ ديسمبر: أرض الخريطة الصغيرة تتحمل أول ما تكتمل المدينة، والكبيرة بعدها بثانيتين، والماء بعد ٦ */
- const gm=()=>{const nn=(window.NIGHTK&&NIGHTK()>=.5);img(nn?(NMAP?'gm_3cs.webp?v=42':'gm_3ns.webp?v=2'):(NMAP?'gm_3cs.webp?v=42':'gm_3s.webp?v=2'));setTimeout(gmNear,700);/* ٢٠ ديسمبر: نجهّز العالم بالخلفية وأنت بالمدينة، عشان زر الخريطة يفتح على طول */setTimeout(()=>{const pb=()=>{try{if(!WD&&!on){if(!P)P=loadMap();if(P&&P.home)build()}}catch(e){WD=null}};window.requestIdleCallback?requestIdleCallback(pb,{timeout:4000}):pb()},2500);setTimeout(()=>img(nn?(NMAP?'gm_3c.webp?v=42':'gm_3n.webp?v=2'):(NMAP?'gm_3c.webp?v=42':'gm_3.webp?v=2')),3000)};
+ const gm=()=>{const nn=(window.NIGHTK&&NIGHTK()>=.5);img(nn?(NMAP?'gm_3cs.webp?v=42':'gm_3ns.webp?v=2'):(NMAP?'gm_3cs.webp?v=42':'gm_3s.webp?v=2'));setTimeout(gmNear,700);/* ٢٠ ديسمبر: نجهّز العالم بالخلفية وأنت بالمدينة، عشان زر الخريطة يفتح على طول */setTimeout(()=>{const pb=()=>{objPre();try{if(!WD&&!on){if(!P)P=loadMap();if(P&&P.home)build()}}catch(e){WD=null}};window.requestIdleCallback?requestIdleCallback(pb,{timeout:4000}):pb()},2500);setTimeout(()=>img(nn?(NMAP?'gm_3c.webp?v=42':'gm_3n.webp?v=2'):(NMAP?'gm_3c.webp?v=42':'gm_3.webp?v=2')),3000)};
  /* ١٧ ديسمبر: نحمّل مسبقاً قطع الأرض الواضحة اللي حول قلعتك (اللي تطلع أول ما تفتح الخريطة) عشان تبين كاملة من أول ضغطة */
  const gmNear=()=>{try{let me=WD&&WD.me;if(!me){const pp=P||loadMap(),h=pp&&pp.home;if(h)me={x:h[0],y:h[1]}}if(!me)return;const nn=GNK()>=.5,u=MS/16,i0=Math.floor(me.x/u),j0=Math.floor(me.y/u),im=Math.floor(XMIN/u);
   for(let i=i0-1;i<=i0+1;i++)for(let j=j0-2;j<=j0+2;j++)if(i>=im&&i<=15&&j>=0&&j<=15)(NMAP||img((nn?'gmun_':'gmu_')+i+'_'+j+'.webp?v=2'));
@@ -1831,7 +1836,7 @@ function leave(){if(!on)return;try{evPause()}catch(e){}closePop();SIDE.pick=null
 
 let SNAP=null;
 function open(c,level,ringPx){
- civ=c;lv=level||1;SNAP=window.City&&City.snapshot?City.snapshot():null;if(SNAP){img(SNAP.ring.b);img(SNAP.ring.f);SNAP.blds.forEach(o=>img(o.src))}
+ try{objPre()}catch(e){}civ=c;lv=level||1;SNAP=window.City&&City.snapshot?City.snapshot():null;if(SNAP){img(SNAP.ring.b);img(SNAP.ring.f);SNAP.blds.forEach(o=>img(o.src))}
  if(!P){P=loadMap();if(!P){const r=rng(Date.now()&0xffff);let hx=0,hy=0;/* ١٦ ديسمبر: ما فيه مناطق حضارات — اللاعب الجديد بأي مكان فاضي بالخريطة (السيرفر يحدد المكان النهائي) */for(let t=0;t<200;t++){hx=Math.round(60+r()*(MS-120));hy=Math.round(60+r()*(MS-120));if(Math.hypot(hx-PALX,hy-PALY)>130&&!(TL()&&GMON&&GTON===2?gmBox(hx,hy):lmHit(hx,hy,8)))break}P={w2:1,w3:1,w4:1,w5:1,w6:1,w7:1,home:[hx,hy],name:'الحاكم'+(238480000+Math.floor(r()*9999)),exp:[[hx-34,hy-24,hx+30,hy+16],[hx-6,hy+16,hx+30,hy+30],[hx-34,hy-34,hx-10,hy-24]]};saveMap()}}
  if(window.City&&City.name){P.name=City.name();saveMap()}
  if(!WD){build()}
