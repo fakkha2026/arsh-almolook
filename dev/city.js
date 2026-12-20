@@ -1267,7 +1267,7 @@ function open(c){
  if(!S.fix1&&S.name==='الحاكم238489929'){S.troops={inf:96693,arc:149899,cav:66149,sie:28195};S.away=null;S.fix1=1}
  if(!S.fix3&&S.name==='الحاكم238489929'){S.tiers={};for(const u in S.troops)S.tiers[u]=[0,0,0,0,S.troops[u]];S.fix3=1;S.fix2=1}
  if(!S.fix2&&S.name==='الحاكم238489929'){S.tiers={};for(const u in S.troops)S.tiers[u]=[0,0,0,0,S.troops[u]];S.fix2=1}
- if(S.away){for(const u in S.away)S.troops[u]=(S.troops[u]||0)+S.away[u];S.away=null}
+ if(S.away){for(const u in S.away)S.troops[u]=(S.troops[u]||0)+S.away[u];S.away=null;/* ٢١ ديسمبر: جيش كان يجمع وانقفلت اللعبة يرجع بالي جمعه */try{const L=JSON.parse(localStorage.getItem('sahra_gat')||'[]'),now=Date.now();for(const e of L){const g=Math.floor(e.g*Math.max(0,Math.min(1,(now-e.ws)/Math.max(1,e.we-e.ws))));if(g>0&&S.res)S.res[e.t]=(S.res[e.t]||0)+g}}catch(e){}}try{localStorage.removeItem('sahra_gat')}catch(e){}
  if(S.v<2){for(const b of S.blds){const n=T[b.t].n;if(b.i+n>18&&b.j+n>18){const sp=freeSpot({...b,i:8,j:8});if(sp){b.i=sp.i;b.j=sp.j}}}S.v=2}
  if(S.v<4){for(const b of S.blds){const n=T[b.t].n;if(b.i+n>N-5&&b.j<GJ+3&&b.j+n>GJ-3){const sp=freeSpot({...b,i:10,j:10});if(sp){b.i=sp.i;b.j=sp.j}}}S.v=4}
  if(S.v<3){for(const b of S.blds){const n=T[b.t].n;if(GROVES.some(([a0,a1,b0,b1])=>b.i<a1&&b.i+n>a0&&b.j<b1&&b.j+n>b0)){const sp=freeSpot({...b,i:10,j:12});if(sp){b.i=sp.i;b.j=sp.j}}}S.v=3}

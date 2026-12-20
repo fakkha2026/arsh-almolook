@@ -119,12 +119,12 @@ function build(){
   cities.splice(0,cities.length,...cities.filter(c=>!kill.has(c)));for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!kill.has(o)))}
  for(let k=0;k<2600*AF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(!free(x,y,NMAP?SPC()*.6:SPC())||Math.hypot(x-H[0],y-H[1])<7)continue;
   if(r()<.5){const d=Math.hypot(x-H[0],y-H[1]);const l=NMAP?Math.max(1,Math.min(25,Math.floor(1+d/32+r()*2.5)))/* ٢٠ ديسمبر: المستويات الصغيرة قريبة منك وتكبر كل ما بعدت */:Math.max(1,Math.min(25,Math.round(1+d/14+r()*3)));const o={k:'bar',x,y,lv:l};if(((x*73856093^y*19349663)>>>0)%8===0)o.f=1;bars.push(o);put(o)}
-  else{const t=['food','wood','stone','gold'][Math.floor(r()*r()*4)];const l=1+Math.floor(r()*r()*4);const o={k:'res',x,y,t,lv:l,amt:(l*20000+Math.floor(r()*8000))};res.push(o);put(o)}}
+  else{const t=['food','wood','stone','gold'][Math.floor(r()*r()*4)];const q=r()*r(),l=NMAP?Math.max(1,Math.min(8,Math.floor(1+Math.hypot(x-H[0],y-H[1])/85+q*2.2))):1+Math.floor(q*4),j=r();const o={k:'res',x,y,t,lv:l,amt:NMAP?rAmt(t,l):(l*20000+Math.floor(j*8000))};res.push(o);put(o)}}
  /* ١٧ ديسمبر: الجزء الجديد يسار — مدن وهمية وبرابرة وموارد بنفس الكثافة (بعشوائية مستقلة عشان الباقي ما يتغير) */
  if(TL()){const r2=rng(5151),W2=-XMIN;for(let k=0;k<420*CAF*W2/MS;k++){const x=Math.round(XMIN+r2()*W2),y=Math.round(r2()*MS);if(free(x,y,SPC())&&!(GMON&&GTON===2&&gmBox(x,y)))city(x,y)}
   for(let k=0;k<2600*AF*W2/MS;k++){const x=Math.round(XMIN+r2()*W2),y=Math.round(r2()*MS);if(!free(x,y,SPC())||Math.hypot(x-H[0],y-H[1])<7)continue;
    if(r2()<.5){const d=Math.hypot(x-H[0],y-H[1]);const l=Math.max(1,Math.min(25,Math.round(1+d/14+r2()*3)));const o={k:'bar',x,y,lv:l};if(((x*73856093^y*19349663)>>>0)%8===0)o.f=1;bars.push(o);put(o)}
-   else{const t=['food','wood','stone','gold'][Math.floor(r2()*r2()*4)];const l=1+Math.floor(r2()*r2()*4);const o={k:'res',x,y,t,lv:l,amt:(l*20000+Math.floor(r2()*8000))};res.push(o);put(o)}}}
+   else{const t=['food','wood','stone','gold'][Math.floor(r2()*r2()*4)];const q=r2()*r2(),l=NMAP?Math.max(1,Math.min(8,Math.floor(1+Math.hypot(x-H[0],y-H[1])/85+q*2.2))):1+Math.floor(q*4),j=r2();const o={k:'res',x,y,t,lv:l,amt:NMAP?rAmt(t,l):(l*20000+Math.floor(j*8000))};res.push(o);put(o)}}}
  /* وحوش الظلام: ٤٠ لكل مستوى (١–٣٠) موزعة على الخريطة كلها */
  for(let lv=1;lv<=30;lv++)for(let n=0,t=0;n<40&&t<400;t++){const x=Math.round(20+r()*(MS-40)),y=Math.round(20+r()*(MS-40));if(!free(x,y,4.5)||Math.hypot(x-H[0],y-H[1])<10)continue;n++/* وحوش الظلام انلغت */}
  /* ما تركب صورتين على بعض: نشيل الموارد والبرابرة والمدن الوهمية اللي تحت صورة أي قلعة (حسب حجمها ومظهرها) */
@@ -157,7 +157,10 @@ function build(){
     if(hsh(x*9|0,y*9|0,6)<.3){const s2=hsh(x*9|0,y*9|0,7)<.5?-1:1;rp.push({x:x+(y1-y0)/d*6*s2,y:y-(x1-x0)/d*6*s2+1,bush:Math.floor(hsh(x*9|0,y*9|0,8)*3),z:.8+q*.4})}}}}
  {const ok=o=>!WFP.some(([c,hw])=>under(c,hw+.8,o));rp.splice(0,rp.length,...rp.filter(ok))}
  if(NMAP){/* ٢٠ ديسمبر ٨:٣٤م: بطلبه أقل زحمة — نخلي نص البرابرة والموارد بس */const hk=o=>((Math.round(o.x)*73856093^Math.round(o.y)*19349663)>>>0)%100,cut=new Set();for(const o of bars)if(!o.m&&hk(o)>=50)cut.add(o);for(const o of res)if(hk(o)>=50)cut.add(o);if(cut.size){bars.splice(0,bars.length,...bars.filter(o=>!cut.has(o)));res.splice(0,res.length,...res.filter(o=>!cut.has(o)));for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!cut.has(o)))}}
- if(NMAP){/* ٢٠ ديسمبر: كل مستوى برابرة له نصيبه بالتساوي — الأقرب لك أصغر مستوى (فيه دايم مستوى ١ قريب) */const nb=bars.filter(o=>!o.m&&!o.f).sort((a,b)=>Math.hypot(a.x-H[0],a.y-H[1])-Math.hypot(b.x-H[0],b.y-H[1]));nb.forEach((o,i)=>{o.lv=Math.max(1,Math.min(30,1+Math.floor(i*30/nb.length)))})}WD={me,cities,bars,res,B,lines,chunks,rp};
+ if(NMAP){/* ٢٠ ديسمبر: كل مستوى برابرة له نصيبه بالتساوي — الأقرب لك أصغر مستوى (فيه دايم مستوى ١ قريب) */const nb=bars.filter(o=>!o.m&&!o.f).sort((a,b)=>Math.hypot(a.x-H[0],a.y-H[1])-Math.hypot(b.x-H[0],b.y-H[1]));nb.forEach((o,i)=>{o.lv=Math.max(1,Math.min(30,1+Math.floor(i*30/nb.length)))})}
+ if(NMAP){/* ٢١ ديسمبر: الموارد الأربعة موزعة (طعام ٣٥٪، خشب ٣٠٪، حجر ٢٠٪، ذهب ١٥٪) وكل نوع فيه المستويات ١–٨ بالتساوي — الأقرب لك أصغر */
+  for(const o of res){const q=((Math.round(o.x)*19349663^Math.round(o.y)*83492791)>>>0)%100;o.t=q<35?'food':q<65?'wood':q<85?'stone':'gold'}
+  for(const t of ['food','wood','stone','gold']){const L=res.filter(o=>o.t===t).sort((a,b)=>Math.hypot(a.x-H[0],a.y-H[1])-Math.hypot(b.x-H[0],b.y-H[1]));L.forEach((o,i)=>{o.lv=Math.max(1,Math.min(8,1+Math.floor(i*8/L.length)));o.amt=rAmt(t,o.lv)})}}WD={me,cities,bars,res,B,lines,chunks,rp};
  buildMask();buildMini();
 }
 const near=(x,y,d)=>{const out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=WD.B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.abs(o.x-x)<d&&Math.abs(o.y-y)<d)out.push(o)}return out};
@@ -698,7 +701,7 @@ function troopWin(o,kind,keepHs){
  const upd=()=>{if($('hsk'))$('hsk').innerHTML=hs.map(k=>{const H=HSK[k];return H?`<div><b>${H.nm}</b> ${'★'.repeat(H.lv)} · ${H.sk}</div>`:''}).join('');el.querySelectorAll('.hpk').forEach(b=>b.classList.toggle('on',hs.includes(b.dataset.h)));
   $('hcapl').textContent=hs.length>1?`سعة ${hs.length} قادة`:'سعة القائد';$('hcap').textContent=`${tot().toLocaleString('en')} / ${capT().toLocaleString('en')}`;
   if(atk){const ap=splitT(sel,hs).reduce((a,[k,t])=>a+heroPow(t,k,o),0)*10,e=$('apw');e.textContent=ap.toLocaleString('en');e.style.color=ap>=bp?'#6f6':'#f86'}
-  else if(!bld){const c=capOf(sel),g=Math.min(c,o.amt);$('gcap').textContent=`${RIC[o.t]} ${g.toLocaleString('en')}`;$('gtm').textContent=Math.round(gTime(o,sel))+' ثانية'}
+  else if(!bld){const c=capOf(sel),g=Math.min(c,o.amt);$('gcap').textContent=`${RIC[o.t]} ${g.toLocaleString('en')}`;$('gtm').textContent=hms(gTime(o,sel)*1000)}
   const g=el.querySelector('[data-x="go"]');if(g)g.disabled=!tot()};
  el.oninput=e=>{const u=e.target.dataset.u;if(!u)return;setU(u,+e.target.value);upd()};
  /* نافذة القائد: يهجم/ما يهجم + تبديله بقائد ثاني من قادتك */
@@ -1139,7 +1142,7 @@ const VMAR=1.1*WK,MAXS=120,VM=()=>VMAR*(1+(window.City&&City.tv?City.tv('march')
 function marchPos(){const M=MARCH,now=performance.now(),p=Math.min(1,(now-M.t0)/M.dur);
  if(M.ph==='go'&&p>=1&&M.kind==='bld'){M.ph='stay';M.t0=now;M.dur=1;M.res={kind:'bld',sent:{...M.T},wounded:{},loot:{}};City.tBuildOn&&City.tBuildOn(M.tg.bk,M.tg.x,M.tg.y,1);G.toast('⚒️ جيشك وصل وبدأ يبني');need=true}
   else if(M.ph==='stay'&&M.kind==='bld'){const f=City.tFind&&City.tFind(M.tg.bk,M.tg.x,M.tg.y);if(!f||f.end<=Date.now()){backStart(M);G.toast(f?'✅ خلص البناء وجيشك راجع':'جيشك راجع للمدينة')}}
-  if(M.ph==='go'&&p>=1){if(M.kind==='gat'){M.ph='gather';M.t0=now;M.dur=gTime(M.tg,M.T)*1000}else{M.ph='fight';M.t0=now;M.dur=FDUR;MARCH=M;resolveFight();btStart(M)}}
+  if(M.ph==='go'&&p>=1){if(M.kind==='gat'){M.ph='gather';M.t0=now;M.dur=gTime(M.tg,M.T)*1000;M.ws=Date.now();M.we=M.ws+M.dur;M.g=Math.min(capOf(M.T),M.tg.amt);gSave()}else{M.ph='fight';M.t0=now;M.dur=FDUR;MARCH=M;resolveFight();btStart(M)}}
  else if(M.ph==='gather'&&p>=1){finishGather();return marchPos()}
  else if(M.ph==='fight'&&p>=1){finishFight();return marchPos()}
  else if(M.ph==='back'&&p>=1){const r=M.res;MARCHES.splice(MARCHES.indexOf(M),1);MARCH=null;const dead=City.returnHome?City.returnHome(r):{};const nw=Object.values(r.wounded).reduce((a,b)=>a+b,0);
@@ -1346,18 +1349,23 @@ function sideClick(e){const b=e.target.closest('[data-sd],[data-sh],[data-ss]');
   if(pk&&pk.kind==='scout'){if(C){G.toast('هالكشّاف طالع، اختر غيره');return}SIDE.pick=null;SIDE.open=false;sideRender(1);pk.cb(i);return}
   if(C){const p=scoutPos(C);if(p)flyTo(p.x,p.y,Math.max(cam.s,9))}return}}
 /* ===== جمع الموارد: ترسل جيشك لحقل، يجمع ويرجع بالموارد ===== */
+/* ٢١ ديسمبر: كميات الموارد ٨ مستويات (الخشب اعتمده، والباقي تختلف) ووقت جمع الموقع كامل */
+const RAMT={wood:[3e5,6e5,12e5,25e5,5e6,9e6,15e6,25e6],food:[3e5,55e4,11e5,22e5,45e5,8e6,13e6,22e6],stone:[3e5,5e5,9e5,18e5,35e5,6e6,1e7,16e6],gold:[3e5,4e5,7e5,13e5,25e5,4e6,65e5,1e7]},RTIM=[1800,3600,7200,10800,18000,28800,43200,64800],RMX=NMAP?8:4,
+ rAmt=(t,l)=>NMAP?RAMT[t][Math.max(1,Math.min(8,l))-1]:l*20000+5000;
 const LOAD={inf:20,arc:20,cav:30,sie:40},RNM={food:'طعام',wood:'خشب',stone:'حجر',gold:'ذهب'},RIC={food:'🌾',wood:'🪵',stone:'🪨',gold:'🪙'};
 const capOf=T=>Object.keys(T).reduce((a,u)=>a+(T[u]||0)*(LOAD[u]||20),0)*(1+(window.City&&City.tv?City.tv('load'):0)),gRate=T=>100+Object.values(T).reduce((a,b)=>a+b,0)*.5;
 function gatherWin(o){armyPick(o,'gat')}
-function gTime(o,T){return Math.max(8,Math.min(capOf(T),o.amt)/(gRate(T)*(1+(window.City&&City.tv?City.tv('g_'+o.t):0)+(inTerr(o.x,o.y)?.25+(City.tv?City.tv('tgather'):0):0))))}
+function gTime(o,T){const bon=(1+(window.City&&City.tv?City.tv('g_'+o.t):0)+(inTerr(o.x,o.y)?.25+(City.tv?City.tv('tgather'):0):0));if(NMAP&&!o.af&&RAMT[o.t]){const l=Math.max(1,Math.min(8,o.lv));return Math.max(8,RTIM[l-1]*Math.min(capOf(T),o.amt)/RAMT[o.t][l-1]/bon)}return Math.max(8,Math.min(capOf(T),o.amt)/(gRate(T)*(1+(window.City&&City.tv?City.tv('g_'+o.t):0)+(inTerr(o.x,o.y)?.25+(City.tv?City.tv('tgather'):0):0))))}
 /* ٢٠ ديسمبر: جيش يروح يبني الحصن أو الراية ويوقف عنده لين يخلص */
 function sendB(o,T,h){const a=[WD.me.x,WD.me.y],b=[o.x-2,o.y+1.4];if(City.sendOut)City.sendOut(T);{const p0=wPath(a,b),a1=exitPt(a,p0.pts[1]),pg=wPath(a1,b);MARCHES.push({h:h||'',kind:'bld',tg:o,T,a,a1,b,pg,ph:'go',t0:performance.now(),dur:Math.max(3,pg.L/VMh(h))*1000})}need=true;G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع يبني ⚒️')}
 function sendG(o,T,h){const a=[WD.me.x,WD.me.y],b=[o.x-1.2,o.y+.6],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(City.sendOut)City.sendOut(T);
  {const p0=wPath(a,b),a1=exitPt(a,p0.pts[1]),pg=wPath(a1,b);MARCHES.push({h:h||'',kind:'gat',tg:o,T,a,a1,b,pg,ph:'go',t0:performance.now(),dur:Math.max(3,pg.L/VMh(h))*1000})}need=true;G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع يجمع '+RNM[o.t])}
 function gBar(X,Y,q,lab){const w=130,h=18;ctx.save();ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.roundRect(X-w/2-2,Y-h/2-2,w+4,h+4,8);ctx.fill();ctx.fillStyle='#5fd05f';ctx.beginPath();ctx.roundRect(X-w/2,Y-h/2,w*q,h,6);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 12px Cairo';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((lab||'يجمع')+' '+Math.round(q*100)+'%',X,Y+1);ctx.restore()}
+/* ٢١ ديسمبر: الجمع صار ساعات، فلو انقفلت اللعبة والجيش يجمع يرجع بالكمية اللي جمعها لين ذاك الوقت */
+function gSave(){try{localStorage.setItem('sahra_gat',JSON.stringify(MARCHES.filter(m=>m.kind==='gat'&&m.ph==='gather'&&m.we).map(m=>({t:m.tg.t,g:m.g,ws:m.ws,we:m.we}))))}catch(e){}}
 function finishGather(){const M=MARCH,o=M.tg,g=Math.min(capOf(M.T),o.amt);o.amt-=g;if(o.amt<=0)o.dead=Date.now()+10*60*1000;
  M.res={kind:'gat',t:o.t,lv:o.lv,x:Math.round(o.x),y:Math.round(o.y),sent:{...M.T},wounded:{},loot:{[o.t]:g},win:true};
- backStart(M)}
+ backStart(M);gSave()}
 /* تشكيلة الجيش: صفوف ورا بعض حسب أنواع الجنود */
 /* عدد الجنود المرسومين: جندي لكل ١٠٠٠ جندي، وأقصى ١٢٠ للقائد الواحد (أكثر من كذا يثقّل الجوال) */
 /* الرجوع: الجيش يوقف عند طرف مدينتك (القائد قدّام عند السور) ويدخل — ما يمشي داخل القلعة */
@@ -1585,7 +1593,7 @@ function objects(L){
    }else if(o.k==='bar'){
     if(det){if(o.dead&&Date.now()<o.dead)return;if(o.m){const fight=MARCHES.some(M=>M.tg===o&&M.ph==='fight'),hh=sk*OSZ()*(2.3+o.m*.45),tt=performance.now()/1000;frameN(DMS[o.m],fight?1:0,Math.floor(tt*(fight?11:7)+((o.x*7+o.y)%8)),X,Y,hh,false,dmLock(o)?.55:1);labels.push(()=>badge(X,Y+sk*OSZ()*.6,o.lv));hits.push({o,x:X,y:Y-hh*.45,r:hh*.5})}else if(o.f){const st=fortSt(o),im=img(TL()?`bfn${st}.webp`:`bf${st}.webp`),FS=[[597,477],[700,662],[700,625]][st-1],w=sk*OSZ()*(3.6+st*.9),h=w*FS[1]/FS[0];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);barbGroup(o,X,Y+h*.3,sk*OSZ(),k);labels.push(()=>badge(X,Y+h*.42,o.lv));hits.push({o,x:X,y:Y-h*.2,r:w*.45})}else if(BZ(o)){const sz=sk*OSZ(),bz=BZ(o),A=BZA[bz],im=img('bz_'+bz+'.webp?v=1');if(ready(im)){const h=sz*(bz==='mammoth'?4.2:3.4),w=h*A.cw/A.ch,f=Math.floor(performance.now()/1000*4.8+o.x)%48;ctx.save();ctx.fillStyle='rgba(30,40,20,.25)';ctx.beginPath();ctx.ellipse(X,Y,w*.38,h*.1,0,0,7);ctx.fill();ctx.drawImage(im,(f%8)*A.cw,Math.floor(f/8)*A.ch,A.cw,A.ch,X-w/2,Y-h*.97,w,h);ctx.restore();need=true;labels.push(()=>badge(X,Y+sz*.6,o.lv));hits.push({o,x:X,y:Y-h*.5,r:w*.5})}}else{const sz=sk*OSZ();barbGroup(o,X,Y,sz,k);labels.push(()=>badge(X,Y+sz*.6,o.lv));hits.push({o,x:X,y:Y-sz*.8,r:sz*1.6})}}
     else{if(NMAP)return;/* ٢٠ ديسمبر: من بعيد ما تطلع أيقونات البرابرة (تطلع لما تقرّب بس) */if(o.dead&&Date.now()<o.dead)return;const zz=TL()?Math.min(1.1,.42+s/20):Math.min(1.1,.55+s/24);if(TL()){const ia=1-FAR,ih=mIcon(X,Y,o.m?'dark':o.f?'elite':'bar',ia);labels.push(()=>{ctx.save();ctx.globalAlpha=ia;badge(X,Y+6,o.lv,.72,o.f);ctx.restore()});if(ia>.5)hits.push({o,x:X,y:Y-ih*.5,r:Math.max(16,ih*.55)})}else{axe(X,Y,zz);labels.push(()=>badge(X,Y+12*zz,o.lv,.85));hits.push({o,x:X,y:Y-6,r:18})}}
-   }else{if(o.dead&&Date.now()<o.dead)return;if(o.dead){o.dead=0;o.amt=o.lv*20000+5000}
+   }else{if(o.dead&&Date.now()<o.dead)return;if(o.dead){o.dead=0;o.amt=rAmt(o.t,o.lv)}
     const RI={food:['rs_food.webp',233/360,3.2],wood:['rs_wood.webp',261/360,3],stone:['rs_stone.webp',258/360,2.8],gold:['rs_gold.webp',282/360,2.6]}[o.t];
     if(det&&NMAP){/* ٢٠ ديسمبر: موارد تصميمه بأسلوب أرض الخريطة */const im=img('rsm_'+o.t+'.webp?v=2'),w=sk*RSZ()*3.4,h=ready(im)?w*im.naturalHeight/im.naturalWidth:w*.67;if(ready(im)){ctx.fillStyle='rgba(30,40,20,.28)';ctx.beginPath();ctx.ellipse(X,Y+h*.26,w*.4,w*.13,0,0,7);ctx.fill();ctx.drawImage(im,X-w/2,Y-h*.62,w,h)}labels.push(()=>badge(X,Y+h*.32,o.lv));hits.push({o,x:X,y:Y-h*.2,r:w*.45})}
      else if(det){const im=img(TL()?RI[0].replace('rs_','rsn_'):RI[0]),w=sk*RSZ()*RI[2],h=w*RI[1];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.75,w,h);labels.push(()=>badge(X,Y+h*.3,o.lv));hits.push({o,x:X,y:Y-h*.3,r:w*.45})}
@@ -1779,7 +1787,7 @@ function ui(){
  if(TL()){filt.mark=true;$('mstar').onclick=marksWin;$('mworldb').onclick=worldWin;const s0=$('mstar'),mt=document.querySelector('#map .mtop');if(mt&&s0)mt.appendChild(s0)}
  $('mcity').onclick=leave;if($('mback'))$('mback').onclick=()=>flyTo(WD.me.x,WD.me.y,Math.max(cam.s,2.4));$('mral').onclick=rallyInfo;$('mmail').onclick=mailWin;mailBadge();$('mhome').onclick=()=>bsOpen();
  /* البحث بالخريطة: نوع (برابرة/حصن/موارد) + مستوى، ويودّيك لأقرب واحد، وكل ضغطة بحث تجيب اللي بعده */
- const BS={t:'bar',lv:1,seen:new Set()},bsMax=t=>t==='dm'?30:t==='bar'?(NMAP?30:25):t==='elite'?25:4;
+ const BS={t:'bar',lv:1,seen:new Set()},bsMax=t=>t==='dm'?30:t==='bar'?(NMAP?30:25):t==='elite'?25:RMX;
  const bsUI=()=>{for(const b of $('mbst').children)b.classList.toggle('on',b.dataset.t===BS.t);const m=bsMax(BS.t);BS.lv=Math.max(1,Math.min(m,BS.lv));$('mbsr').max=m;$('mbsr').value=BS.lv;$('mbsv').textContent=BS.lv;$('mbsn').textContent=BS.t==='dm'?(BS.lv>dmMax()+1?`🔒 مقفل — أعلى مستوى هزمته ${dmMax()}`:`${DMN[dmT(BS.lv)]} · قوته ${dmPow(BS.lv).toLocaleString('en')}${BS.lv>20?' · حشد':''}`):''};
  const bsList=()=>BS.t==='dm'?WD.bars.filter(o=>o.m&&!(o.dead&&Date.now()<o.dead)&&o.lv===BS.lv):BS.t==='bar'?WD.bars.filter(o=>!(o.dead&&Date.now()<o.dead)&&!o.m&&!o.f&&o.lv===BS.lv):BS.t==='elite'?WD.bars.filter(o=>!o.dead&&o.f&&o.lv===BS.lv):WD.res.filter(o=>o.t===BS.t&&o.lv===BS.lv&&!(o.amt<=0));
  window.bsOpen=()=>{if(TL()&&window.rkSearch)return rkSearch();BS.seen.clear();bsUI();$('mbs').classList.add('on')};
