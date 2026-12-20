@@ -1569,7 +1569,8 @@ function objects(L){
     else{if(o.dead&&Date.now()<o.dead)return;const zz=TL()?Math.min(1.1,.42+s/20):Math.min(1.1,.55+s/24);if(TL()){const ia=1-FAR,ih=mIcon(X,Y,o.m?'dark':o.f?'elite':'bar',ia);labels.push(()=>{ctx.save();ctx.globalAlpha=ia;badge(X,Y+6,o.lv,.72,o.f);ctx.restore()});if(ia>.5)hits.push({o,x:X,y:Y-ih*.5,r:Math.max(16,ih*.55)})}else{axe(X,Y,zz);labels.push(()=>badge(X,Y+12*zz,o.lv,.85));hits.push({o,x:X,y:Y-6,r:18})}}
    }else{if(o.dead&&Date.now()<o.dead)return;if(o.dead){o.dead=0;o.amt=o.lv*20000+5000}
     const RI={food:['rs_food.webp',233/360,3.2],wood:['rs_wood.webp',261/360,3],stone:['rs_stone.webp',258/360,2.8],gold:['rs_gold.webp',282/360,2.6]}[o.t];
-    if(det){const im=img(TL()?RI[0].replace('rs_','rsn_'):RI[0]),w=sk*RSZ()*RI[2],h=w*RI[1];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.75,w,h);labels.push(()=>badge(X,Y+h*.3,o.lv));hits.push({o,x:X,y:Y-h*.3,r:w*.45})}
+    if(det&&NMAP){/* ٢٠ ديسمبر: موارد تصميمه بأسلوب أرض الخريطة */const im=img('rsm_'+o.t+'.webp?v=1'),w=sk*RSZ()*3.4,h=ready(im)?w*im.naturalHeight/im.naturalWidth:w*.67;if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.62,w,h);labels.push(()=>badge(X,Y+h*.32,o.lv));hits.push({o,x:X,y:Y-h*.2,r:w*.45})}
+     else if(det){const im=img(TL()?RI[0].replace('rs_','rsn_'):RI[0]),w=sk*RSZ()*RI[2],h=w*RI[1];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.75,w,h);labels.push(()=>badge(X,Y+h*.3,o.lv));hits.push({o,x:X,y:Y-h*.3,r:w*.45})}
     else if(TL()){const ia=1-FAR,ih=mIcon(X,Y,o.t,ia);labels.push(()=>{ctx.save();ctx.globalAlpha=ia;badge(X,Y+6,o.lv,.72);ctx.restore()});if(ia>.5)hits.push({o,x:X,y:Y-ih*.5,r:Math.max(16,ih*.55)})}
     else{const zz=Math.min(1.1,.55+s/24);resIcon(X,Y,o.t,zz);labels.push(()=>badge(X,Y+12*zz,o.lv,.85));hits.push({o,x:X,y:Y-8,r:18})}
    }}})}}
