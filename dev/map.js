@@ -748,6 +748,22 @@ const BTN=['مروض الذئاب','رماة العظام','محاربو الف�
 setInterval(()=>{try{const now=Date.now();for(const o of (WD&&WD.bars)||[]){if(o.m||o.f)continue;const e=barEnd(o);if(e-now<1000&&!(o.dead&&o.dead>now)){o.dead=e+BGONE;need=true}}}catch(e){}},1000);
 const u3it2=(st,img,n,c,rar)=>`<div class="u3 u3it${img&&rar?' r_'+rar:''}" style="${st}">${img?`<img src="${img}" alt="">`:''}${n?`<em>${n}</em>`:''}${c?`<b>${c}</b>`:''}</div>`;
 const BZA={bear:{cw:257,ch:220},mammoth:{cw:232,ch:220}};
+/* ٢١ ديسمبر: نافذة نقطة الموارد مثل رايز (خلفية من تصميمه) */
+const RKN={food:'مزرعة',wood:'مستودع أخشاب',stone:'محجر',gold:'منجم ذهب'};
+function rkRes(o,x,y){const el=$('mpop');el.oninput=null;el.classList.add('rk');clearInterval(el._tm);const P_=U3(1619,1226);el.style.width='min(330px,calc(92*var(--vw)))';
+ const gm=MARCHES.find(M=>M.tg===o&&M.kind==='gat'),me=(window.City&&City.name?City.name():'')||'أنت',own=inTerr(o.x,o.y)&&City.aTag&&City.aTag()?'['+esc(City.aTag())+']':'لا يوجد';
+ const row=(y0,l,v)=>`<div class="u3 u3row" style="${P_(585,y0,1519,y0+90)}"><span>${l}</span><b>${v}</b></div>`;
+ el.innerHTML=`<div class="u3w u3r">
+ <div class="u3 u3tag" style="${P_(26,45,356,115)}">نقطة موارد</div><div class="u3 u3xy" style="${P_(380,45,1380,115)}">X:${DX(o.x)} Y:${o.y}</div><button class="u3 u3shr" data-x="shr" aria-label="مشاركة" style="${P_(1401,5,1556,158)}"></button>
+ <b class="u3 u3tt" style="${P_(120,135,1380,225)}">مستوى ${o.lv} ${RKN[o.t]}</b>
+ <div class="u3 u3pic" style="${P_(161,270,521,630)}"><img src="rsm_${o.t}.webp?v=2" alt=""></div>
+ ${row(351,'الاحتياطيات',o.amt.toLocaleString('en'))}${row(459,'المحصل',gm?esc(me):'لا يوجد')}${row(567,'المالك',own)}
+ <button class="u3 u3btn" data-x="gat" style="${P_(450,908,1146,1163)}">جمع</button><i class="u3arw"></i></div>`;
+ el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight,lx=Math.max(8,Math.min(W-w-8,x-w/2)),ty=Math.max(60,Math.min(H-hh-8,y-hh-14));el.style.left=lx+'px';el.style.top=ty+'px';
+ {const a=el.querySelector('.u3arw');if(a){if(ty+hh<y+4){a.style.left=Math.max(14,Math.min(w-14,x-lx))+'px'}else a.remove()}}
+ el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;
+  if(b.dataset.x==='shr'){const t=`${RKN[o.t]} مستوى ${o.lv} — X:${DX(o.x)} Y:${o.y}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>G.toast('انسخت الإحداثيات 📋')).catch(()=>{});return}
+  if(b.dataset.x==='gat'){closePop();gatherWin(o)}}}
 function rkBar(o,x,y){const el=$('mpop');el.oninput=null;el.classList.add('rk');clearInterval(el._tm);
  const L=o.f?Object.entries(rkLoot(o)).map(([r,v])=>[RKI[r],v.toLocaleString('en'),'','green']).concat([['it_spb.webp','15د','1','blue'],['it_sph.webp','15د','1','blue']]):bar6(o),bt=barT(o),bz=BZ(o),pic=o.f?'bf'+fortSt(o)+'.webp':bz?'bzp_'+bz+'.webp?v=1':'bt.webp?v=1',lk=barLock(o),nm=o.f?'حصن البرابرة':bz?(bz==='bear'?'الدب':'الماموث'):'البرابرة',tt=o.f?'حصن البرابرة':bz?BZN[bz]:`${BTN[bt]} البرابرة`;let h;
  const img=`<img ${o.f?'':'class="u3bt"'} src="${pic}" alt="" onerror="this.onerror=null;this.className='';this.src='barb.webp'">`;
@@ -1734,6 +1750,7 @@ function pop(o,x,y){
  else if(o.k==='city')h=`<div class="mpt"><img src="ban_${o.civ}.webp" alt=""><div><b>${o.nm}</b><small>${C.nm} · مستوى ${o.lv}</small></div></div><div class="mpr"><span>القوة</span><b>${o.pw.toLocaleString('en')}</b></div>${o.sh?'<div class="mpr"><span>🛡️ درع السلام</span><b>محمية، ما تنهاجم</b></div>':'<div class="mbb"><button class="bt blue" data-x="att">هجوم</button>'+ralBtn()+'<button class="bt" data-x="spy">🔍 تجسس</button></div>'}`;
  else if(o.k==='bar'&&o.m)h=`<div class="mpt"><img src="dmi_${o.m}.webp" alt=""><div><b>${DMN[o.m]}</b><small>مستوى ${o.lv}${o.m===3?' · يحتاج حشد':''}</small></div></div><div class="mpr"><span>القوة</span><b>${barPow(o).toLocaleString('en')}</b></div>${dmLock(o)?`<p class="mrp">🔒 مقفل — اهزم وحش مستوى ${o.lv-1} أول (أعلى مستوى هزمته: ${dmMax()})</p>`:`<div class="mbb">${o.m<3?'<button class="bt blue" data-x="att">هجوم</button>':''}${ralBtn()}<button class="bt" data-x="spy">🔍 تجسس</button></div>${o.m===3&&!ralBtn()?'<p class="mrp">الملعون ما ينهزم إلا بحشد مع تحالفك</p>':''}`}`;
  else if(o.k==='bar'&&TL()){rkBar(o,x,y);return}
+ else if(o.k==='res'&&TL()){rkRes(o,x,y);return}
  else if(o.k==='bar')h=`<div class="mpt"><img src="${o.f?'bf'+fortSt(o)+'.webp':'barb.webp'}" alt=""><div><b>${o.f?'حصن برابرة':'برابرة'}</b><small>مستوى ${o.lv}${o.f?' · غنائم أكبر':''}</small></div></div><div class="mpr"><span>القوة</span><b>${(barPow(o)).toLocaleString('en')}</b></div><div class="mbb"><button class="bt blue" data-x="att">هجوم</button>${o.f?ralBtn():''}<button class="bt" data-x="spy">🔍 تجسس</button></div>`;
  else h=`<div class="mpt"><img src="rs_${o.t}.webp" alt=""><div><b>${RN[o.t]}</b><small>مستوى ${o.lv}</small></div></div><div class="mpr"><span>الكمية</span><b>${o.amt.toLocaleString('en')}</b></div><button class="bt blue" data-x="gat">جمع</button>`;
  const el=$('mpop');el.classList.remove('rk');el.style.width='';el.oninput=null;el.innerHTML=h+`<div class="mpc">X:${DX(o.x)} Y:${o.y}</div>`;el.classList.add('on');
