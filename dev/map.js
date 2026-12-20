@@ -161,7 +161,7 @@ function build(){
  if(NMAP){/* ٢١ ديسمبر: توزيع الموارد مثل رايز — الطعام والخشب أكثر شي، الحجر أقل، والذهب أندر شي. والمستوى حسب المنطقة: الأطراف ١–٣، الوسط ٣–٦، حول القصر ٦–٨ (نص قطر ٢٠٠ و٣٤٠) */
   const hh=(o,k)=>((Math.round(o.x)*k^Math.round(o.y)*83492791)>>>0)%1000/1000;
   for(const o of res){const q=hh(o,19349663),u=hh(o,73856093),d=Math.hypot(o.x-PALX,o.y-PALY);o.t=q<.33?'food':q<.66?'wood':q<.87?'stone':'gold';
-   o.lv=d>340?(u<.5?1:u<.85?2:3):d>200?(u<.3?3:u<.6?4:u<.85?5:6):(u<.45?6:u<.8?7:8);o.amt=rAmt(o.t,o.lv)}}WD={me,cities,bars,res,B,lines,chunks,rp};
+   o.lv=d>340?(u<.5?1:u<.85?2:3):d>200?(u<.3?3:u<.6?4:u<.85?5:6):(u<.45?6:u<.8?7:8);o.amt=rAmt(o.t,o.lv)}}WD={me,cities,bars,res,B,lines,chunks,rp};try{gRestore()}catch(e){}
  buildMask();buildMini();
 }
 const near=(x,y,d)=>{const out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=WD.B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.abs(o.x-x)<d&&Math.abs(o.y-y)<d)out.push(o)}return out};
@@ -1379,8 +1379,22 @@ function sendG(o,T,h){const a=[WD.me.x,WD.me.y],b=[o.x-1.2,o.y+.6],d=Math.hypot(
  {const p0=wPath(a,b),a1=exitPt(a,p0.pts[1]),pg=wPath(a1,b);MARCHES.push({h:h||'',kind:'gat',tg:o,T,a,a1,b,pg,ph:'go',t0:performance.now(),dur:Math.max(3,pg.L/VMh(h))*1000})}need=true;G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع يجمع '+RNM[o.t])}
 function gBar(X,Y,q,lab){const w=130,h=18;ctx.save();ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.roundRect(X-w/2-2,Y-h/2-2,w+4,h+4,8);ctx.fill();ctx.fillStyle='#5fd05f';ctx.beginPath();ctx.roundRect(X-w/2,Y-h/2,w*q,h,6);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 12px Cairo';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((lab||'يجمع')+' '+Math.round(q*100)+'%',X,Y+1);ctx.restore()}
 /* ٢١ ديسمبر: الجمع صار ساعات، فلو انقفلت اللعبة والجيش يجمع يرجع بالكمية اللي جمعها لين ذاك الوقت */
-function gSave(){try{localStorage.setItem('sahra_gat',JSON.stringify(MARCHES.filter(m=>m.kind==='gat'&&m.ph==='gather'&&m.we).map(m=>({t:m.tg.t,g:m.g,ws:m.ws,we:m.we}))))}catch(e){}}
-function finishGather(){const M=MARCH,o=M.tg,g=Math.min(capOf(M.T),o.amt);o.amt-=g;if(o.amt<=0)o.dead=Date.now()+10*60*1000;
+function gSave(){try{localStorage.setItem('sahra_gat',JSON.stringify(MARCHES.filter(m=>m.kind==='gat'&&m.ph==='gather'&&m.we).map(m=>({t:m.tg.t,lv:m.tg.lv,x:m.tg.x,y:m.tg.y,T:m.T,h:m.h||'',g:m.g,ws:m.ws,we:m.we}))))}catch(e){}}
+/* ٢١ ديسمبر (بطلبه): لو طلعت من اللعبة والجيش يجمع، يكمل جمع ولا يرجع إلا إذا خلص */
+let GREST=0;
+function gRestore(){if(GREST||!WD)return;GREST=1;let L=[];try{L=JSON.parse(localStorage.getItem('sahra_gat')||'[]')}catch(e){}
+ const pn=performance.now(),dn=Date.now();
+ for(const e of L){if(!e||!e.T||!e.we)continue;let o=WD.res.find(r=>r.t===e.t&&Math.abs(r.x-e.x)<1&&Math.abs(r.y-e.y)<1);if(!o)o={k:'res',t:e.t,lv:e.lv||1,x:e.x,y:e.y,amt:e.g};
+  const a=[WD.me.x,WD.me.y],b=[o.x-1.2,o.y+.6];MARCHES.push({h:e.h||'',kind:'gat',tg:o,T:e.T,a,a1:a,b,ph:'gather',t0:pn-(dn-e.ws),dur:Math.max(1,e.we-e.ws),ws:e.ws,we:e.we,g:e.g})}
+ need=true}
+/* الجمع يخلص حتى لو الخريطة مسكّرة: الجيش يرجع بالكمية كاملة */
+setInterval(()=>{try{const cityOk=window.City&&City.name&&City.name();if(!WD){/* الخريطة ما انبنت لسا: الجمع اللي خلص يرجع على طول من السجل */if(!cityOk||GREST)return;let L=[];try{L=JSON.parse(localStorage.getItem('sahra_gat')||'[]')}catch(e){}const dn=Date.now(),keep=[];
+  for(const e of L){if(e&&e.we&&dn>=e.we&&e.T){City.returnHome&&City.returnHome({kind:'gat',t:e.t,lv:e.lv,x:Math.round(e.x),y:Math.round(e.y),sent:{...e.T},wounded:{},loot:{[e.t]:e.g||0},win:true});G.toast(`رجع جيشك من الجمع بـ ${RIC[e.t]} ${(e.g||0).toLocaleString('en')} ${RNM[e.t]} · التقرير في ✉️`)}else keep.push(e)}
+  if(keep.length!==L.length)try{localStorage.setItem('sahra_gat',JSON.stringify(keep))}catch(e){}return}
+ gRestore();if(on||!cityOk)return;const dn=Date.now();
+ for(const M of [...MARCHES]){if(M.kind!=='gat'||M.ph!=='gather'||!M.we||dn<M.we)continue;const o=M.tg,g=Math.min(M.g||capOf(M.T),o.amt);o.amt-=g;if(o.amt<=0)o.dead=dn+10*60*1000;
+  MARCHES.splice(MARCHES.indexOf(M),1);City.returnHome&&City.returnHome({kind:'gat',t:o.t,lv:o.lv,x:Math.round(o.x),y:Math.round(o.y),sent:{...M.T},wounded:{},loot:{[o.t]:g},win:true});gSave();G.toast(`رجع جيشك من الجمع بـ ${RIC[o.t]} ${g.toLocaleString('en')} ${RNM[o.t]} · التقرير في ✉️`)}}catch(e){}},2000);
+function finishGather(){const M=MARCH,o=M.tg,g=Math.min(M.g||capOf(M.T),o.amt);o.amt-=g;if(o.amt<=0)o.dead=Date.now()+10*60*1000;
  M.res={kind:'gat',t:o.t,lv:o.lv,x:Math.round(o.x),y:Math.round(o.y),sent:{...M.T},wounded:{},loot:{[o.t]:g},win:true};
  backStart(M);gSave()}
 /* تشكيلة الجيش: صفوف ورا بعض حسب أنواع الجنود */
