@@ -1350,8 +1350,8 @@ function sideClick(e){const b=e.target.closest('[data-sd],[data-sh],[data-ss]');
   if(pk&&pk.kind==='scout'){if(C){G.toast('هالكشّاف طالع، اختر غيره');return}SIDE.pick=null;SIDE.open=false;sideRender(1);pk.cb(i);return}
   if(C){const p=scoutPos(C);if(p)flyTo(p.x,p.y,Math.max(cam.s,9))}return}}
 /* ===== جمع الموارد: ترسل جيشك لحقل، يجمع ويرجع بالموارد ===== */
-/* ٢١ ديسمبر: كميات الموارد ٨ مستويات (الخشب اعتمده، والباقي تختلف) ووقت جمع الموقع كامل */
-const RAMT={wood:[3e5,6e5,12e5,25e5,5e6,9e6,15e6,25e6],food:[3e5,55e4,11e5,22e5,45e5,8e6,13e6,22e6],stone:[3e5,5e5,9e5,18e5,35e5,6e6,1e7,16e6],gold:[3e5,4e5,7e5,13e5,25e5,4e6,65e5,1e7]},RTIM=[1800,3600,7200,10800,18000,28800,43200,64800],RMX=NMAP?8:4,
+/* ٢١ ديسمبر: كميات الموارد ٨ مستويات مثل رايز — الطعام والخشب نفس الكمية، الحجر ٧٥٪، الذهب ٥٠٪ ووقت جمع الموقع كامل */
+const RAMT={wood:[300000,600000,1200000,2500000,5000000,9000000,15000000,25000000],food:[300000,600000,1200000,2500000,5000000,9000000,15000000,25000000],stone:[225000,450000,900000,1875000,3750000,6750000,11250000,18750000],gold:[150000,300000,600000,1250000,2500000,4500000,7500000,12500000]},RTIM=[1800,3600,7200,10800,18000,28800,43200,64800],RMX=NMAP?8:4,
  rAmt=(t,l)=>NMAP?RAMT[t][Math.max(1,Math.min(8,l))-1]:l*20000+5000;
 const LOAD={inf:20,arc:20,cav:30,sie:40},RNM={food:'طعام',wood:'خشب',stone:'حجر',gold:'ذهب'},RIC={food:'🌾',wood:'🪵',stone:'🪨',gold:'🪙'};
 const capOf=T=>Object.keys(T).reduce((a,u)=>a+(T[u]||0)*(LOAD[u]||20),0)*(1+(window.City&&City.tv?City.tv('load'):0)),gRate=T=>100+Object.values(T).reduce((a,b)=>a+b,0)*.5;
