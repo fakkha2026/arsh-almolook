@@ -91,8 +91,8 @@ function build(){
  const r=rng(4231),cities=[],bars=[],res=[],B=new Map();
  const key=(x,y)=>((x/20)|0)+','+((y/20)|0);
  const put=o=>{const k=key(o.x,o.y);if(!B.has(k))B.set(k,[]);B.get(k).push(o)};
- const free=(x,y,d)=>{if(x<(TL()?XMIN:0)+4||y<4||x>MS-4||y>MS-4)return false;if(nearPal(x,y,PHW+d+4)||Math.hypot(x-PALX,y-PALY)<DOMER+d+4||lmHit(x,y,Math.max(d*.5+1,CSZ()*6.5)))return false;const nn=Math.ceil(d/20);for(let a=-nn;a<=nn;a++)for(let b=-nn;b<=nn;b++){const L=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.hypot(o.x-x,o.y-y)<d)return false}
-  if(Math.abs(x%REG)<3||Math.abs(x%REG)>REG-3||Math.abs(y%REG)<3||Math.abs(y%REG)>REG-3)return false;if(mtHit(x,y,d*.5+1.5))return false;return true};
+ const free=(x,y,d)=>{if(x<(TL()?XMIN:0)+4||y<4||x>MS-4||y>MS-4)return false;if(nearPal(x,y,PHW+d+4)||Math.hypot(x-PALX,y-PALY)<DOMER+d+4||lmHit(x,y,NMAP?Math.max(d*.5+1,6):Math.max(d*.5+1,CSZ()*6.5)))return false;const nn=Math.ceil(d/20);for(let a=-nn;a<=nn;a++)for(let b=-nn;b<=nn;b++){const L=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.hypot(o.x-x,o.y-y)<d)return false}
+  if(NMAP)return true;/* ٢٠ ديسمبر: بالخريطة المرسومة ما فيه خطوط مناطق ولا قطع قديمة */if(Math.abs(x%REG)<3||Math.abs(x%REG)>REG-3||Math.abs(y%REG)<3||Math.abs(y%REG)>REG-3)return false;if(mtHit(x,y,d*.5+1.5))return false;return true};
  const H=P.home;const me={k:'me',x:H[0],y:H[1]};put(me);
  const reals=[];for(const p of REAL){if(Math.hypot(p.x-H[0],p.y-H[1])<4)continue;const o={k:'city',real:1,uid:p.uid,x:p.x,y:p.y,lv:p.lv,civ:p.civ,nm:p.nm,sh:p.sh,pw:p.pw,al:p.al,an:p.an,aid:p.aid,ar:p.ar,sk:p.sk};cities.push(o);put(o);reals.push(o)}
  const civs=['fr','es','mn','ar','vk'];
@@ -102,8 +102,8 @@ function build(){
  for(let k=0;k<420*CAF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(free(x,y,TL()?SPC():7)&&!(TL()&&GMON&&GTON===2&&gmBox(x,y)))city(x,y)}
  if(reals.length){const kill=new Set();for(const rp of reals){let best=null,bd=1e9;for(const c of cities){if(c.real||kill.has(c))continue;const d=Math.hypot(c.x-rp.x,c.y-rp.y);if(d<bd){bd=d;best=c}}if(best)kill.add(best)}
   cities.splice(0,cities.length,...cities.filter(c=>!kill.has(c)));for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!kill.has(o)))}
- for(let k=0;k<2600*AF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(!free(x,y,SPC())||Math.hypot(x-H[0],y-H[1])<7)continue;
-  if(r()<.5){const d=Math.hypot(x-H[0],y-H[1]);const l=Math.max(1,Math.min(25,Math.round(1+d/14+r()*3)));const o={k:'bar',x,y,lv:l};if(((x*73856093^y*19349663)>>>0)%8===0)o.f=1;bars.push(o);put(o)}
+ for(let k=0;k<2600*AF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(!free(x,y,NMAP?SPC()*.6:SPC())||Math.hypot(x-H[0],y-H[1])<7)continue;
+  if(r()<.5){const d=Math.hypot(x-H[0],y-H[1]);const l=NMAP?Math.max(1,Math.min(25,Math.floor(1+d/32+r()*2.5)))/* ٢٠ ديسمبر: المستويات الصغيرة قريبة منك وتكبر كل ما بعدت */:Math.max(1,Math.min(25,Math.round(1+d/14+r()*3)));const o={k:'bar',x,y,lv:l};if(((x*73856093^y*19349663)>>>0)%8===0)o.f=1;bars.push(o);put(o)}
   else{const t=['food','wood','stone','gold'][Math.floor(r()*r()*4)];const l=1+Math.floor(r()*r()*4);const o={k:'res',x,y,t,lv:l,amt:(l*20000+Math.floor(r()*8000))};res.push(o);put(o)}}
  /* ١٧ ديسمبر: الجزء الجديد يسار — مدن وهمية وبرابرة وموارد بنفس الكثافة (بعشوائية مستقلة عشان الباقي ما يتغير) */
  if(TL()){const r2=rng(5151),W2=-XMIN;for(let k=0;k<420*CAF*W2/MS;k++){const x=Math.round(XMIN+r2()*W2),y=Math.round(r2()*MS);if(free(x,y,SPC())&&!(GMON&&GTON===2&&gmBox(x,y)))city(x,y)}
@@ -125,7 +125,7 @@ function build(){
   WFP=big}
  /* حدود المناطق (جروف طبيعية) */
  const lines=[],chunks=[],rr=rng(991),ns=(t,ph,f)=>Math.sin(t*f+ph)+.5*Math.sin(t*f*2.3+ph*1.7)+.25*Math.sin(t*f*5.1+ph*.3);
- for(let v=0;v<2;v++)for(let g=1;g<MS/REG;g++){
+ if(!NMAP)/* ٢٠ ديسمبر: الجروف القديمة كانت تمسح البرابرة والموارد */for(let v=0;v<2;v++)for(let g=1;g<MS/REG;g++){
   const p1=rr()*9,p2=rr()*9,base=g*REG+(rr()-.5)*30;let cur=[];
   for(let t=-4;t<=MS+4;t+=2.5){const j=ns(t,p1,.016)*18+ns(t,p2,.05)*2.5,p=v?[t,base+j]:[base+j,t];
    const occ=(()=>{const [x,y]=p;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const LL=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(LL&&LL.some(o=>(o.k==='me'||o.k==='city')&&Math.hypot(o.x-x,o.y-y)<Math.max(o.k==='me'?12:7,(o.k==='me'||o.real)?fpHW(o)*1.4+3:0)))return true}return false})();
@@ -133,7 +133,7 @@ function build(){
    if(gap){if(cur.length>2)lines.push(cur);cur=[]}else cur.push(p)}
   if(cur.length>2)lines.push(cur)}
  /* كتل جروف متفرقة */
- for(let k=0;k<150*AF;k++){let x=rr()*MS,y=rr()*MS;if(Math.hypot(x-H[0],y-H[1])<26)continue;{let bad=false;for(let a=-1;a<=1&&!bad;a++)for(let b=-1;b<=1;b++){const LL=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(LL&&LL.some(o=>Math.hypot(o.x-x,o.y-y)<8)){bad=true;break}}if(bad)continue}if(WFP.some(([c,hw])=>under(c,hw+2,{x,y})))continue;  chunks.push({x,y,t:[0,1,2,2,0][Math.floor(rr()*5)],f:rr()<.5,z:.8+rr()*.5,b:rr()<.45})}
+ for(let k=0;k<(NMAP?0:150*AF);k++){let x=rr()*MS,y=rr()*MS;if(Math.hypot(x-H[0],y-H[1])<26)continue;{let bad=false;for(let a=-1;a<=1&&!bad;a++)for(let b=-1;b<=1;b++){const LL=B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(LL&&LL.some(o=>Math.hypot(o.x-x,o.y-y)<8)){bad=true;break}}if(bad)continue}if(WFP.some(([c,hw])=>under(c,hw+2,{x,y})))continue;  chunks.push({x,y,t:[0,1,2,2,0][Math.floor(rr()*5)],f:rr()<.5,z:.8+rr()*.5,b:rr()<.45})}
  {const dead=new Set();for(const Ln of lines)for(const [x,y] of Ln)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const kk=(((x/20)|0)+a)+','+(((y/20)|0)+b),LL=B.get(kk);if(!LL)continue;for(const o of LL)if((o.k==='bar'||o.k==='res')&&Math.hypot(o.x-x,o.y-y)<5.5)dead.add(o)}
   if(dead.size){for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!dead.has(o)));bars.splice(0,bars.length,...bars.filter(o=>!dead.has(o)));res.splice(0,res.length,...res.filter(o=>!dead.has(o)))}}
  const rp=[];for(const Ln of lines){let acc=0;for(let i=1;i<Ln.length;i++){const [x0,y0]=Ln[i-1],[x1,y1]=Ln[i],d=Math.hypot(x1-x0,y1-y0);acc+=d;
@@ -141,7 +141,7 @@ function build(){
     if(hsh(x*9|0,y*9|0,11)<.22)rp.push({x:x+(hsh(x*9|0,y*9|0,12)-.5)*3,y:y+3.2,pil:1,z:.35+hsh(x*9|0,y*9|0,13)*.25,f:q>.5});
     if(hsh(x*9|0,y*9|0,6)<.3){const s2=hsh(x*9|0,y*9|0,7)<.5?-1:1;rp.push({x:x+(y1-y0)/d*6*s2,y:y-(x1-x0)/d*6*s2+1,bush:Math.floor(hsh(x*9|0,y*9|0,8)*3),z:.8+q*.4})}}}}
  {const ok=o=>!WFP.some(([c,hw])=>under(c,hw+.8,o));rp.splice(0,rp.length,...rp.filter(ok))}
- WD={me,cities,bars,res,B,lines,chunks,rp};
+ if(NMAP){/* ٢٠ ديسمبر: كل مستوى برابرة له نصيبه بالتساوي — الأقرب لك أصغر مستوى (فيه دايم مستوى ١ قريب) */const nb=bars.filter(o=>!o.m&&!o.f).sort((a,b)=>Math.hypot(a.x-H[0],a.y-H[1])-Math.hypot(b.x-H[0],b.y-H[1]));nb.forEach((o,i)=>{o.lv=Math.max(1,Math.min(25,1+Math.floor(i*25/nb.length)))})}WD={me,cities,bars,res,B,lines,chunks,rp};
  buildMask();buildMini();
 }
 const near=(x,y,d)=>{const out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=WD.B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.abs(o.x-x)<d&&Math.abs(o.y-y)<d)out.push(o)}return out};
@@ -754,7 +754,7 @@ function rkBar(o,x,y){const el=$('mpop');el.oninput=null;el.classList.add('rk');
  const cb=el.querySelector('.u3chk input');if(cb)cb.onchange=()=>{P.stay=cb.checked?1:0;saveMap()};
  el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;
   if(b.dataset.x==='shr'){const t=`${tt} مستوى ${o.lv} — X:${DX(o.x)} Y:${o.y}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>G.toast('انسخت الإحداثيات 📋')).catch(()=>{});return}
-  closePop();if(b.dataset.x==='srch'){BS.t='bar';BS.lv=barMx()+1;window.rkSearch&&window.rkSearch();return}if(b.dataset.x==='ral'){rallyTimeWin(o);return}attackWin(o)}}
+  closePop();if(b.dataset.x==='srch'){BS.t='bar';BS.lv=barMx()+1;BS.seen.clear();/* ٢٠ ديسمبر: يوديك على طول لأقرب برابرة بالمستوى المطلوب */if(window.rksGo)window.rksGo();else window.rkSearch&&window.rkSearch();return}if(b.dataset.x==='ral'){rallyTimeWin(o);return}attackWin(o)}}
 /* قائمة الانتظار يمين الشاشة: الجيوش الطالعة + خانة «+» ولوحة «إرسال جيش جديد من مدينتك» */
 function rkQueue(o,kind){if(MARCHES.length>=HMAX){G.toast(`عندك ${HMAX} جيوش طالعة، انتظر واحد يرجع`);return}if(!freeH().length&&myHeroes().some(k=>k)){G.toast('كل قادتك طالعين بمهمات، انتظر واحد يرجع');return}
  let q=$('rkq');if(!q){q=document.createElement('div');q.id='rkq';$('mside').parentNode.appendChild(q)}
@@ -1766,7 +1766,7 @@ function ui(){
  const rksGo=()=>{const L=bsList();if(!L.length){G.toast('ما لقيت شي بهالمستوى، جرّب مستوى ثاني');const m=document.querySelector('#rks .rks-mx');if(m)m.textContent='ما لقيت شي بهالمستوى قريب منك، جرّب مستوى ثاني';return}
   const cx=WD.me.x,cy=WD.me.y;let best=null,bd=1e9;for(const o of L){const k=Math.round(o.x)+','+Math.round(o.y);if(BS.seen.has(k))continue;const d=Math.hypot(o.x-cx,o.y-cy);if(d<bd){bd=d;best=o}}
   if(!best){BS.seen.clear();return rksGo()}BS.seen.add(Math.round(best.x)+','+Math.round(best.y));
-  rksClose();flyTo(best.x,best.y,TL()?Math.min(maxS(),Math.max(cam.s,6)):Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};
+  rksClose();flyTo(best.x,best.y,TL()?Math.min(maxS(),Math.max(cam.s,6)):Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};window.rksGo=rksGo;
  const rksClose=()=>{const w=$('rks');if(w)w.remove()};
  const rksUI=()=>{const w=$('rks');if(!w)return;const m=bsMax(BS.t);BS.lv=Math.max(1,Math.min(m,BS.lv));const T=RKS.find(r=>r[0]===BS.t)||RKS[0];
   w.querySelector('.rks-t').textContent=T[3];w.querySelector('.rks-v').textContent=BS.lv;w.querySelector('.rks-mx').textContent=BS.t==='bar'?`الحد الأقصى للمستوى ${Math.min(25,barMx()+1)} برابرة يُمكن مهاجمته.`:`المستويات من ١ لين ${m}`;
