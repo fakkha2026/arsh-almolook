@@ -34,13 +34,13 @@ const T={
  wall:{nm:'الجدار',ds:'يحمي مدينتك من الهجمات. كل مستوى يزيد صموده ودفاعه.',pw:5,base:{food:1200,wood:1500},
   stats:l=>[['الحد الأقصى لصمود الجدار',15000+500*(l-1)],['دفاع الجدار',5+10*(l-1)]]},
  bar:{nm:'الثكنات',ds:'هنا تدرّب المشاة، أساس أي جيش.',n:7,cat:'mil',max:()=>1,unit:'inf',w:'#e7d3a8',h:30,r:30,pw:3,base:{food:600,wood:600},
-  stats:l=>[['عدد التدريب بالدفعة',50*l],['سرعة التدريب','+'+2*(l-1)+'%']]},
+  stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
  arc:{nm:'ميدان الرماة',ds:'تدريب الرماة بدقة.',n:7,cat:'mil',req:2,max:()=>1,unit:'arc',w:'#dcc79c',h:24,r:34,pw:3,base:{food:700,wood:900},
-  stats:l=>[['عدد التدريب بالدفعة',50*l],['سرعة التدريب','+'+2*(l-1)+'%']]},
+  stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
  sta:{nm:'الإسطبل',ds:'تدريب الفرسان الشجعان.',n:7,cat:'mil',req:3,max:()=>1,unit:'cav',w:'#cdb58a',h:26,r:28,pw:3,base:{food:900,wood:900},
-  stats:l=>[['عدد التدريب بالدفعة',50*l],['سرعة التدريب','+'+2*(l-1)+'%']]},
+  stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
  sie:{nm:'ورشة المجانيق',ds:'تصنيع المجانيق اللي تهدم الأسوار.',n:7,cat:'mil',req:4,max:()=>1,unit:'sie',w:'#bfa47a',h:26,r:26,pw:3,base:{food:1000,wood:1400},
-  stats:l=>[['عدد التدريب بالدفعة',30*l],['سرعة التدريب','+'+2*(l-1)+'%']]},
+  stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
  tav:{nm:'الحانة',ds:'فيها قادة يبحثون عن حاكم يخدمونه. افتح الصناديق تحصل على قادة وجوائز.',n:7,cat:'mil',max:()=>1,w:'#d8b98a',h:28,r:26,pw:2,base:{food:300,wood:400},
   stats:l=>[['صناديق فضية مجانية باليوم',3],['فرصة قائد نادر','+'+(l-1)+'%']]},
  hos:{nm:'المستشفى',ds:'يعالج الجنود الجرحى بعد المعارك.',n:7,cat:'mil',max:()=>1,w:'#f3ead6',h:30,r:26,pw:3,base:{food:500,wood:700},
@@ -103,7 +103,7 @@ const gemsFor=s=>Math.max(1,Math.ceil(s/60));
 const can=c=>Object.entries(c).every(([r,v])=>S.res[r]>=v);
 const pay=c=>{if(devOn())return;for(const r in c)S.res[r]-=c[r]};
 /* مستويات الجنود I-V: كل مستوى يفتح بمستوى مبنى التدريب، أقوى وأغلى */
-const TIER=[{r:'I',lv:1,f:1},{r:'II',lv:5,f:1.5},{r:'III',lv:10,f:2.2},{r:'IV',lv:17,f:3.2},{r:'V',lv:25,f:4.5}];
+/* ٢٠ ديسمبر: عدد الدفعة حسب مستوى القوات (بطلبه): I ١٠ آلاف، II ٨٠٠٠، III ٦٠٠٠، IV ٤٠٠٠، V ٢٠٠٠ — وتزيد مع أبحاث سعة التدريب والتعزيز */const TCAP=[10000,8000,6000,4000,2000];const TIER=[{r:'I',lv:1,f:1},{r:'II',lv:5,f:1.5},{r:'III',lv:10,f:2.2},{r:'IV',lv:17,f:3.2},{r:'V',lv:25,f:4.5}];
 function syncTiers(){S.tiers=S.tiers||{};for(const u in S.troops){const a=S.tiers[u]=S.tiers[u]||[0,0,0,0,0],tot=S.troops[u]|0,sum=a.reduce((x,y)=>x+y,0);if(sum===tot)continue;
  if(!tot)continue;if(!sum){a.fill(0);a[0]=tot;continue}const k=tot/sum;let acc=0;for(let i=0;i<5;i++){a[i]=Math.floor(a[i]*k);acc+=a[i]}let r=tot-acc;for(let i=4;i>=0&&r>0;i--)if(a[i]||i===0){a[i]+=r;r=0}}}
 function tierF(u){syncTiers();const a=(S.tiers||{})[u];if(!a)return 1;const s=a.reduce((x,y)=>x+y,0);return s?a.reduce((x,c,i)=>x+c*TIER[i].f,0)/s:1}
@@ -622,7 +622,7 @@ function upMissG(c){if(devOn())return 0;let m=0;for(const r in c)m+=Math.max(0,c
 function payInst(c){if(devOn())return;for(const r in c)S.res[r]=Math.max(0,(S.res[r]||0)-c[r])}
 function startBuild(b,t){const bid=b==='wall'?'wall':b.id;S.jobs.push({key:'b:'+bid,kind:'build',bid,end:Date.now()+t*1000,dur:t});refresh()}
 function trainWin(){
- const b=sel,u=T[b.t].unit,U=UNITS[u],cap=Math.round(T[b.t].stats(b.lv)[0][1]*(1+bon('army')));syncTiers();let ti=0;for(let i=4;i>=0;i--)if(b.lv>=TIER[i].lv&&(!i||acLv('t'+(i+1)+'_'+u))){ti=i;break}let n=Math.min(cap,Math.floor(Math.min(S.res.food/U.cost.food,S.res.wood/U.cost.wood)));n=Math.max(1,n);
+ const b=sel,u=T[b.t].unit,U=UNITS[u],capOf=i=>Math.round(TCAP[i]*(1+bon('army')));syncTiers();let ti=0;for(let i=4;i>=0;i--)if(b.lv>=TIER[i].lv&&(!i||acLv('t'+(i+1)+'_'+u))){ti=i;break}let cap=capOf(ti),n=Math.min(cap,Math.floor(Math.min(S.res.food/U.cost.food,S.res.wood/U.cost.wood)));n=Math.max(1,n);
  const fig=`<img id="tpic" src="p_${u}${ti?ti+1:''}.webp" alt="${U.nm}" style="max-width:100%;max-height:100%;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))">`;
  const body=()=>{const F=TIER[ti].f,c={food:Math.round(U.cost.food*n*F),wood:Math.round(U.cost.wood*n*F)},t=U.t*n*F*(1-0.02*(b.lv-1))*(1-bon('trs')),g=gemsFor(t)+Math.ceil(n/20)+upMissG(c);return {c,t,g}};
  win(`تدريب ${U.nm}`,`<div class="two"><div class="pic" style="height:300px">${fig}</div><div>
@@ -631,8 +631,8 @@ function trainWin(){
   <div class="slide"><button id="tm" aria-label="أقل">−</button><input type="range" id="tr" min="1" max="${cap}" value="${n}" aria-label="العدد"><button id="tp" aria-label="أكثر">+</button><output id="to">${n}</output></div>
   <div id="tc"></div>
   <div class="btns"><button class="bt gold" id="tNow">فوري<small id="tg"></small></button><button class="bt blue" id="tGo">تدريب<small id="tt"></small></button></div></div></div>`);
- const upd=()=>{const {c,t,g}=body();$('tpic').src=`p_${u}${ti?ti+1:''}.webp`;$('tnm').textContent=TIER[ti].r;$('tinf').innerHTML=`المستوى ${TIER[ti].r}: القوة ×${TIER[ti].f} · عندك منه ${fmt(S.tiers[u][ti])}`;document.querySelectorAll('#tiers .tier').forEach((e,i)=>e.classList.toggle('on',i===ti));$('to').textContent=n;$('tc').innerHTML=costHtml(c);$('tg').innerHTML=IC.gem+g;$('tt').innerHTML='⌛ '+tfmt(t);$('tGo').disabled=!can(c)};
- $('tr').oninput=e=>{n=+e.target.value;upd()};$('tiers').onclick=e=>{const x=e.target.closest('[data-ti]');if(!x)return;const i=+x.dataset.ti;if(b.lv<TIER[i].lv)return G.toast(`المستوى ${TIER[i].r} يفتح لما يوصل ${T[b.t].nm} مستوى ${TIER[i].lv}`);if(i&&!acLv('t'+(i+1)+'_'+u))return G.toast(`المستوى ${TIER[i].r} يحتاج بحث «${AK['t'+(i+1)+'_'+u].nm}» من الأكاديمية`);ti=i;upd()};
+ const upd=()=>{const {c,t,g}=body();$('tpic').src=`p_${u}${ti?ti+1:''}.webp`;$('tnm').textContent=TIER[ti].r;$('tinf').innerHTML=`المستوى ${TIER[ti].r}: القوة ×${TIER[ti].f} · الدفعة لين ${fmt(cap)} · عندك منه ${fmt(S.tiers[u][ti])}`;document.querySelectorAll('#tiers .tier').forEach((e,i)=>e.classList.toggle('on',i===ti));$('to').textContent=n;$('tc').innerHTML=costHtml(c);$('tg').innerHTML=IC.gem+g;$('tt').innerHTML='⌛ '+tfmt(t);$('tGo').disabled=!can(c)};
+ $('tr').oninput=e=>{n=+e.target.value;upd()};$('tiers').onclick=e=>{const x=e.target.closest('[data-ti]');if(!x)return;const i=+x.dataset.ti;if(b.lv<TIER[i].lv)return G.toast(`المستوى ${TIER[i].r} يفتح لما يوصل ${T[b.t].nm} مستوى ${TIER[i].lv}`);if(i&&!acLv('t'+(i+1)+'_'+u))return G.toast(`المستوى ${TIER[i].r} يحتاج بحث «${AK['t'+(i+1)+'_'+u].nm}» من الأكاديمية`);ti=i;cap=capOf(ti);n=Math.max(1,Math.min(n,cap));$('tr').max=cap;$('tr').value=n;upd()};
  $('tm').onclick=()=>{n=Math.max(1,n-1);$('tr').value=n;upd()};$('tp').onclick=()=>{n=Math.min(cap,n+1);$('tr').value=n;upd()};
  $('tGo').onclick=()=>{const {c,t}=body();pay(c);S.jobs.push({key:'t:'+b.id,kind:'train',bid:b.id,u,n,ti,end:Date.now()+t*1000,dur:t});closeWin();refresh();tev('trained')};
  $('tNow').onclick=()=>{const {c,g}=body();if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);syncTiers();S.troops[u]+=n;S.tiers[u][ti]+=n;closeWin();G.toast(`تدرّب ${n} من ${U.nm}`);refresh();tev('trained')};
