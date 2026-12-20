@@ -182,7 +182,7 @@ function buildMini(){
 /* ---------- الرسم (منظور مائل) ---------- */
 let TILT=(NMAP?40:34)*Math.PI/180/* ١٩ ديسمبر: ميلان الكاميرا مثل رايز (طلبه) بالخريطة الجديدة */,ST=Math.sin(TILT),CT=Math.cos(TILT);
 /* ١٩ ديسمبر ٢:٣٠ م: مثل فيديو رايز — كل ما تبعّد الكاميرا يقل الميلان لين تصير شبه من فوق، وكل ما تقرّب ترجع تميل */
-function tiltFor(s){if(!NMAP||!TL())return TILT;const a=Math.log(minS()),b=Math.log(3),t=Math.max(0,Math.min(1,(Math.log(s)-a)/(b-a))),e=t*t*(3-2*t);return (24+(40-24)*e)*Math.PI/180}
+function tiltFor(s){if(!NMAP||!TL())return TILT;const a=Math.log(NMAP?.42:minS()),b=Math.log(3),t=Math.max(0,Math.min(1,(Math.log(s)-a)/(b-a))),e=t*t*(3-2*t);return (24+(40-24)*e)*Math.PI/180}
 function tiltUpd(){const t=tiltFor(cam.s);if(Math.abs(t-TILT)>1e-4){TILT=t;ST=Math.sin(t);CT=Math.cos(t);/* بدون إعادة بناء الكانفس: نغير الزاوية بس عشان التبعيد يكون ناعم */const tf=`perspective(${PP}px) rotateX(${TILT}rad)`;if(gcv)gcv.style.transform=tf;if(typeof wcv!=='undefined'&&wcv)wcv.style.transform=tf;need=true}}
 
 let gcv,gctx,GW=0,GH=0,gd=1,PP=1000;
@@ -1521,7 +1521,7 @@ function dmLines(c,a){if(a<=.02)return;const D=REG,L=[];for(let k=XMIN-MS;k<=2*M
  c.save();c.lineCap='round';for(const [w,col] of [[3.6,`rgba(30,60,50,${.25*a})`],[1.6,`rgba(255,255,255,${.85*a})`]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(const [p,q] of L){c.moveTo(SX(p[0]),SY(p[1]));c.lineTo(SX(q[0]),SY(q[1]))}c.stroke()}c.restore()}
 /* ١٨ ديسمبر ١١:٥٠: برا حدود المملكة — ممر غامق، والممالك اللي جنبنا سحاب، وكل حد خط أصفر وأسود ورقم مملكته */
 let NFP=null;
-function stBorder(c,s,a){const x0=SX(XMIN),y0=SY(0),x1=SX(MS),y1=SY(MS);
+function stBorder(c,s,a){if(NMAP)return;const x0=SX(XMIN),y0=SY(0),x1=SX(MS),y1=SY(MS);
  c.save();c.globalAlpha=a;c.beginPath();c.rect(-GW,-GH,GW*3,GH*3);c.rect(x0,y1,x1-x0,y0-y1);c.fillStyle='#141a27';c.fill('evenodd');
  /* الممالك اللي جنبنا: سحاب */
  if(cloud){if(!NFP)NFP=c.createPattern(cloud,'repeat');const kc=Math.max(.4,s*60/512);NFP.setTransform(new DOMMatrix([kc,0,0,kc,SX(0)%(512*kc),SY(0)%(512*kc)]))}
@@ -1642,8 +1642,8 @@ function mini(){
 function resize(){const r=$('map').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  PP=Math.max(W,H)*(NMAP&&TL()?1.6:TL()?4:1.15);/* ١٩ ديسمبر ٩م: عدسة رايز (منظور قوي: البعيد أصغر ٣٠٪ من بعيد و٧٠٪ من قريب) */const _T=TILT,_S=ST,_C=CT;if(NMAP&&TL()){TILT=44*Math.PI/180;ST=Math.sin(TILT);CT=Math.cos(TILT)}/* بالطول: منظور أخف (شبه مستوي مثل رايز) عشان القلاع تثبت على الأرض وقت التحريك */const vT=(H/2)*PP/(PP*CT-(H/2)*ST),kT=PP/(PP+vT*ST);GH=Math.ceil(2*vT+60);GW=Math.ceil(W/kT+60);gd=Math.min(1.5,dpr);TILT=_T;ST=_S;CT=_C;
  gcv.width=Math.round(GW*gd);gcv.height=Math.round(GH*gd);GK='';Object.assign(gcv.style,{width:GW+'px',height:GH+'px',left:(W-GW)/2+'px',top:(H-GH)/2+'px',transform:`perspective(${PP}px) rotateX(${TILT}rad)`});if(wcv){wcv.width=gcv.width;wcv.height=gcv.height;wcv.style.cssText=gcv.style.cssText}need=true}
-const minS=()=>TL()?NMAP?Math.max(.42,Math.min(W,H)/MS*.9):Math.max(1.6,Math.max(W/(MS-XMIN),H/MS)*1.15)/* ١٨ ديسمبر ١١:٥٠: مثل لعبة الثلج — أقصى تبعيد يبين جزء من الخريطة بس، وتمشي عشان تشوف الباقي */:.55,maxS=()=>TL()?(NMAP?11/WK:8):44/* ٢٠ ديسمبر: يقدر يقرب أكثر من قلعته (كان ٨) */;
-function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));if(NMAP&&typeof gcv!=='undefined'&&gcv)tiltUpd();if(TL()){const fl=NMAP?0:smz((ZN-cam.s)/.8),ex=(MS-XMIN+NG)*fl,ey=(MS+NG)*fl,hx=Math.min((MS-XMIN)/2,W/2/cam.s),hy=Math.min(MS/2,H/2/cam.s*.8);cam.x=Math.max(XMIN-ex+hx,Math.min(MS+ex-hx,cam.x));cam.y=Math.max(-ey+hy,Math.min(MS+ey-hy,cam.y));return}cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
+const minS=()=>TL()?NMAP?1.5/* ٢٠ ديسمبر ٣ م: أقصى تبعيد مثل لقطته */:Math.max(1.6,Math.max(W/(MS-XMIN),H/MS)*1.15)/* ١٨ ديسمبر ١١:٥٠: مثل لعبة الثلج — أقصى تبعيد يبين جزء من الخريطة بس، وتمشي عشان تشوف الباقي */:.55,maxS=()=>TL()?(NMAP?11/WK:8):44/* ٢٠ ديسمبر: يقدر يقرب أكثر من قلعته (كان ٨) */;
+function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));if(NMAP&&typeof gcv!=='undefined'&&gcv)tiltUpd();if(TL()&&NMAP){/* ٢٠ ديسمبر ٣ م: الشاشة ما تطلع برا حدود السيرفر أبداً (بدون الخط الأصفر والأسود) */for(let it=0;it<3;it++){const tl=unPJ(0,0),tr=unPJ(W,0),bm=unPJ(W/2,H);let dx=0,dy=0;if(tr[0]-tl[0]>=MS)dx=MS/2-(tl[0]+tr[0])/2;else if(tl[0]<0)dx=-tl[0];else if(tr[0]>MS)dx=MS-tr[0];if(bm[1]-tl[1]>=MS)dy=MS/2-(tl[1]+bm[1])/2;else if(tl[1]<0)dy=-tl[1];else if(bm[1]>MS)dy=MS-bm[1];if(!dx&&!dy)break;cam.x+=dx;cam.y+=dy}return}if(TL()){const fl=NMAP?0:smz((ZN-cam.s)/.8),ex=(MS-XMIN+NG)*fl,ey=(MS+NG)*fl,hx=Math.min((MS-XMIN)/2,W/2/cam.s),hy=Math.min(MS/2,H/2/cam.s*.8);cam.x=Math.max(XMIN-ex+hx,Math.min(MS+ex-hx,cam.x));cam.y=Math.max(-ey+hy,Math.min(MS+ey-hy,cam.y));return}cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
 function zoomAt(f,px,py){if(f>1&&cam.s>=maxS()-.01)return;zIn=0;const [wx,wy]=unPJ(px,py);cam.s*=f;clampCam();const [nx,ny]=unPJ(px,py);cam.x+=wx-nx;cam.y+=wy-ny;clampCam();need=true;closePop()}
 let zIn=0;
 let fly=null;
