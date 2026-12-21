@@ -64,14 +64,14 @@ const TP_PRICE={adv:1500,rnd:500};
 let TPFX=null,ME_A=1;
 /* النقل المتقدم: دايرة تسحبها بيدك، خضرا = متاح، حمرا = مو متاح */
 const snap=v=>Math.floor(v/10)*10+5;
-function tpOk(x,y){if(x<(TL()?XMIN:0)+10||y<10||x>MS-10||y>MS-10)return false;if(TL()&&!palWar()?Math.hypot(x-PALX,y-PALY)<DOMER+6:nearPal(x,y,40))return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(TL()&&GMON&&GTON===2?gmBox(x,y):lmHit(x,y,TL()?CSZ()*6.5:3))return false;/* ١٦ ديسمبر: نتحقق من مساحة القلعة نفسها بس (مثل السيرفر) */if(mtHit(x,y,4))return false;
+function tpOk(x,y){if(x<(TL()?XMIN:0)+10||y<10||x>MS-10||y>MS-10)return false;if(inPZ(x,y))return false;if(TL()&&!palWar()?Math.hypot(x-PALX,y-PALY)<DOMER+6:nearPal(x,y,40))return false;if(Math.hypot(x-WD.me.x,y-WD.me.y)<6)return false;if(TL()&&GMON&&GTON===2?gmBox(x,y):lmHit(x,y,TL()?CSZ()*6.5:3))return false;/* ١٦ ديسمبر: نتحقق من مساحة القلعة نفسها بس (مثل السيرفر) */if(mtHit(x,y,4))return false;
  if(WD.cities.some(c=>Math.hypot(x-c.x,y-c.y)<(TL()?(c.real?35*WK:CSZ()*10):6.5)))return false;if(WD.bars.some(c=>!c.dead&&Math.hypot(x-c.x,y-c.y)<3.5))return false;if(WD.res.some(c=>Math.hypot(x-c.x,y-c.y)<3.5))return false;
  return explored(x,y)>=.4}
 function tpSet(x,y){TPG={x:snap(Math.max((TL()?XMIN:0)+5,Math.min(MS-5,x))),y:snap(Math.max(5,Math.min(MS-5,y)))};TPG.ok=tpOk(TPG.x,TPG.y);tpBar();need=true}
 function tpBar(){let b=$('tpbar');if(!TPG){if(b)b.remove();return}
  if(!b){b=document.createElement('div');b.id='tpbar';$('map').appendChild(b);b.onclick=async e=>{const t=e.target.closest('[data-tb]');if(!t)return;
   if(t.dataset.tb==='no'){TPG=null;tpBar();need=true;return}if(!TPG||!TPG.ok)return;t.disabled=true;const g={...TPG};const ok=await tele('adv',g.x,g.y);if(ok){TPG=null;tpBar()}else t.disabled=false;need=true}}
- const n=INV.tpA|0;b.innerHTML=`<div class="tpi"><b>📍 X:${DX(TPG.x)} Y:${TPG.y}</b><small class="${TPG.ok?'g':'r'}">${TPG.ok?'✅ مكان متاح — اسحب الدايرة لو تبي تغيّر':'⛔ مو متاح — اسحب الدايرة لمكان ثاني'}</small></div>
+ const n=INV.tpA|0;b.innerHTML=`<div class="tpi"><b>📍 X:${DX(TPG.x)} Y:${TPG.y}</b><small class="${TPG.ok?'g':'r'}">${TPG.ok?'✅ مكان متاح — اسحب الدايرة لو تبي تغيّر':(inPZ(TPG.x,TPG.y)?'⛔ منطقة حرب الحدث — ممنوع تحط قلعتك فيها':'⛔ مو متاح — اسحب الدايرة لمكان ثاني')}</small></div>
   <button class="bt blue" data-tb="go" ${TPG.ok?'':'disabled'}>انقل ${n>0?`<small>(عندك ${n})</small>`:`<small>${TP_PRICE.adv.toLocaleString('en')} 💎</small>`}</button><button class="bt" data-tb="no">✕</button>`}
 async function srv(path,body){const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;if(!u)throw new Error('ما فيه اتصال');const t=await u.getIdToken();
  const r=await fetch(SRV+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.err||('خطأ '+r.status));return j}
@@ -112,7 +112,7 @@ function build(){
  const reals=[];for(const p of REAL){if(Math.hypot(p.x-H[0],p.y-H[1])<4)continue;const o={k:'city',real:1,uid:p.uid,x:p.x,y:p.y,lv:p.lv,civ:p.civ,nm:p.nm,sh:p.sh,pw:p.pw,al:p.al,an:p.an,aid:p.aid,ar:p.ar,sk:p.sk};cities.push(o);put(o);reals.push(o)}
  const civs=['fr','es','mn','ar','vk'];
  const nm=()=>{const n=238400000+Math.floor(r()*99999);const t=r();return t<.45?'الحاكم'+n:t<.6?'حاكم'+n:t<.75?'Governor'+n:t<.88?'Vali'+n:'Gobernador'+n};
- const city=(x,y)=>{if(Math.hypot(x-H[0],y-H[1])<11)return;const lvv=2+Math.floor(r()*r()*9);const o={k:'city',x,y,lv:lvv,civ:civs[Math.floor(r()*5)],nm:nm(),sh:lvv<=6||r()<.4,pw:lvv*900+Math.floor(r()*2000)};cities.push(o);put(o)};
+ const city=(x,y)=>{if(Math.hypot(x-H[0],y-H[1])<11)return;const lvv=2+Math.floor(r()*r()*9);const o={k:'city',x,y,lv:lvv,civ:civs[Math.floor(r()*5)],nm:nm(),sh:lvv<=6||r()<.4,pw:lvv*900+Math.floor(r()*2000)};if(inPZ(x,y))return/* ٢١ ديسمبر: ما فيه قلاع بمنطقة حرب الحدث */;cities.push(o);put(o)};
  for(let k=0;k<14;k++){for(let t=0;t<40;t++){const a=r()*6.283,d=7+r()*26,x=Math.round(H[0]+Math.cos(a)*d),y=Math.round(H[1]+Math.sin(a)*d*.8);if(free(x,y,TL()?SPC():6.5)&&!(TL()&&GMON&&GTON===2&&gmBox(x,y))){city(x,y);break}}}
  for(let k=0;k<420*CAF;k++){const x=Math.round(r()*MS),y=Math.round(r()*MS);if(free(x,y,TL()?SPC():7)&&!(TL()&&GMON&&GTON===2&&gmBox(x,y)))city(x,y)}
  if(reals.length){const kill=new Set();for(const rp of reals){let best=null,bd=1e9;for(const c of cities){if(c.real||kill.has(c))continue;const d=Math.hypot(c.x-rp.x,c.y-rp.y);if(d<bd){bd=d;best=c}}if(best)kill.add(best)}
@@ -244,7 +244,7 @@ function draw(){
  if(!TL())pcWater();else gmWater();
  /* فوق الأرض */
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
- terrDraw();lmFlat();
+ terrDraw();lmFlat();zoneDraw();
  const L=[];
  if(!TL())mountains(L);
  if(s>=MID)(TL()?snowScenery:scenery)(L);
@@ -306,11 +306,18 @@ function worldWin(){let el=$('mworld');if(!el){el=document.createElement('div');
 function palRing(X,Y,RW,front){if(!(RW>1)||RW>W*6)return;const im=img('pal_fire.webp?v=3');if(!ready(im)){palFire(X,Y,RW/.98);return}const cw=320,ch=180,fr=Math.floor(performance.now()/110)%36,k=RW/270.4,dw=cw*k,dh=ch*k,dx=X-160*k,dy=Y-99.2*k;
  ctx.save();ctx.globalCompositeOperation='source-over';if(front){ctx.beginPath();ctx.rect(dx,Y,dw,dh);ctx.clip()}ctx.drawImage(im,(fr%6)*cw,Math.floor(fr/6)*ch,cw,ch,dx,dy,dw,dh);ctx.restore();need=true}
 
+/* ٢١ ديسمبر: منطقة حرب الحدث — مربع حول قلعة الظلام ممنوع ينحط فيه قلاع (نفس السيرفر PZH) */
+const PZH=NMAP?85:0,inPZ=(x,y)=>PZH>0&&Math.abs(x-PALX)<PZH&&Math.abs(y-PALY)<PZH;
 const palWar=()=>{try{return palSt().open||!!window.__palWar}catch(e){return false}};
 /* خطوط المناطق المايلة على الأرض نفسها (تحت السحاب) */
 function regGround(c){const D=REG,L=[];for(let k=-MS;k<=2*MS;k+=D){for(const sgn of [1,-1]){const p=[];
   const pts=sgn>0?[[0,k],[k,0],[MS,k-MS],[k-MS,MS]]:[[0,-k],[k,0],[MS,MS-k],[MS+k,MS]];for(const [x,y] of pts)if(x>=0&&x<=MS&&y>=0&&y<=MS&&!p.some(q=>Math.abs(q[0]-x)<.01&&Math.abs(q[1]-y)<.01))p.push([x,y]);if(p.length>=2)L.push(p)}}
  c.save();c.lineCap='round';for(const [w,col] of [[4,'rgba(120,150,190,.35)'],[1.6,'rgba(255,255,255,.95)']]){c.strokeStyle=col;c.lineWidth=w;for(const p of L){c.beginPath();c.moveTo(SX(p[0][0]),SY(p[0][1]));c.lineTo(SX(p[1][0]),SY(p[1][1]));c.stroke()}}c.restore()}
+/* ٢١ ديسمبر: حدود منطقة حرب الحدث على الأرض — أحمر مقفلة، ذهبي وقت الحرب */
+function zoneDraw(){if(!PZH||!TL())return;const C=[[PALX-PZH,PALY-PZH],[PALX+PZH,PALY-PZH],[PALX+PZH,PALY+PZH],[PALX-PZH,PALY+PZH]].map(([x,y])=>PJ(x,y));if(C.some(p=>!(p[2]>0)))return;
+ const war=palWar(),t=performance.now()/600;ctx.save();ctx.beginPath();C.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+ ctx.fillStyle=war?'rgba(255,200,60,.07)':'rgba(220,40,40,.07)';ctx.fill();ctx.lineJoin='round';
+ ctx.setLineDash([14,9]);ctx.lineWidth=Math.max(2,Math.min(5,cam.s*.5));ctx.strokeStyle=war?'rgba(255,210,80,.9)':'rgba(235,60,50,.85)';ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=4;ctx.stroke();ctx.restore()}
 /* قلعة الظلام: مغطاة بالسحاب لين يبدأ الحدث */
 function palHidden(L){const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;const R=PHW*2.3*s*k;
  if(cloud){if(!CPAT)CPAT=ctx.createPattern(cloud,'repeat');const kc=Math.max(.25,s*30/512);CPAT.setTransform(new DOMMatrix([kc,0,0,kc,0,0]));
