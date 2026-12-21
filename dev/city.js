@@ -822,8 +822,8 @@ function chestWin(){
  </div><button class="bt blue" id="cHero" style="width:100%;margin-top:12px">⭐ القادة وتطويرهم</button>`);
  $('cHero').onclick=()=>heroesWin();
  $('cSil').onclick=()=>{if(!silverLeft())return;S.tav.free--;const r=['food','wood'][Math.random()<.5?0:1],v=(2+Math.floor(Math.random()*4))*1000;S.res[r]+=v;const sk=SPKD[Math.floor(Math.random()*SPKD.length)][0];itAdd('sp_'+sk+'5',1);save();hud();
-  reward('الصندوق الفضي','chest_s.webp',[[IC[r],fmt(v)],['⏩',itNm('sp_'+sk+'5')+' ×١']])};
- const openGold=()=>{
+  chestFx('s',()=>reward('الصندوق الفضي','chest_s.webp',[[IC[r],fmt(v)],['⏩',itNm('sp_'+sk+'5')+' ×١']]))};
+ const openGold=()=>chestFx('g',openGold0),openGold0=()=>{
   let h=!S.heroes.includes(civ.id)?civ.id:null;if(!h){const pool=NEWH.filter(k=>!S.heroes.includes(k));if(pool.length&&Math.random()<GHERO)h=pool[Math.floor(Math.random()*pool.length)]}
   if(!h&&S.heroes.length){const own=S.heroes.filter(k=>HEROES[k]),k=own[Math.floor(Math.random()*own.length)],n=Math.random()<.85?2+Math.floor(Math.random()*3):5+Math.floor(Math.random()*4);S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+n;S.items.book=(S.items.book||0)+5;save();hud();return reward('الصندوق الذهبي','chest_g.webp',[['⭐',`شارات ${HEROES[k].nm} ×${n}`],['📘','كتاب خبرة ×5']])}
   const extra=[['📘','كتاب خبرة ×'+(h?5:10)],['⏩','تسريع ١٥ دقيقة ×'+(h?2:3)]];
@@ -831,11 +831,29 @@ function chestWin(){
   if(h){S.heroes.push(h);if(team().length<4&&!S.team.includes(h))S.team.push(h);save();closeWin();heroCard(h,extra)}else{save();reward('الصندوق الذهبي','chest_g.webp',extra)}};
  $('cGoldK').onclick=()=>{if(!(S.items.gkey>0))return G.toast('ما عندك مفاتيح ذهبية، تحصلها من المهام');S.items.gkey--;openGold();raGift(1,'فتح صندوق ذهبي')};
  $('cGold').onclick=()=>{if(S.gems<GCH)return G.toast('ما عندك جواهر كافية');S.gems-=GCH;openGold();raGift(1,'فتح صندوق ذهبي')};
- tev('chestwin');
+ tev('chestwin');setTimeout(()=>{cfxImg('s');cfxImg('g');cfxImg('gs');cfxImg('gg')},300)
 }
+/* ٢١ ديسمبر: فتح الصناديق بفيديو من تصميمه (شيت إطارات بخلفية شفافة) + لمعة خلف الجوائز */
+const CFX={s:'fx_chest_s.webp?v=1',g:'fx_chest_g.webp?v=1',gs:'fx_glow_s.webp?v=1',gg:'fx_glow_g.webp?v=1'},CFXI={};
+function cfxImg(k){if(!CFXI[k]){const i=new Image();i.decoding='async';i.src=CFX[k];CFXI[k]=i}return CFXI[k]}
+function sheetPlay(cv,im,{n,fs,cols=10,fps=14,loop=null,onEnd=null}){const x=cv.getContext('2d');let t0=0,dead=false,last=-1;
+ const f=t=>{if(dead||!cv.isConnected)return;if(!t0)t0=t;let i=Math.floor((t-t0)/1000*fps);
+  if(i>=n){if(loop){i=loop[0]+(i-loop[0])%(loop[1]-loop[0])}else{dead=true;onEnd&&onEnd();return}}
+  if(i!==last&&im.complete&&im.naturalWidth){last=i;x.clearRect(0,0,cv.width,cv.height);x.drawImage(im,(i%cols)*fs,Math.floor(i/cols)*fs,fs,fs,0,0,cv.width,cv.height)}
+  requestAnimationFrame(f)};requestAnimationFrame(f);return ()=>{dead=true}}
+function chestFx(k,cb){const im=cfxImg(k),o=document.createElement('div');o.className='cfx';o.innerHTML='<canvas width="440" height="440"></canvas><small>اضغط للتخطي</small>';document.body.appendChild(o);
+ let done=false;const fin=()=>{if(done)return;done=true;stop&&stop();o.classList.add('out');setTimeout(()=>o.remove(),250);cb()};
+ let stop=null;const go=()=>{stop=sheetPlay(o.querySelector('canvas'),im,{n:84,fs:220,fps:16,onEnd:fin})};
+ if(im.complete&&im.naturalWidth)go();else{im.onload=go;im.onerror=fin;setTimeout(()=>{if(!stop)fin()},4000)}
+ o.onclick=fin}
 function reward(t,img,list){
- win(t,`<div class="rwd"><img src="${img}" alt=""><h4>حصلت على</h4><div class="rlist">${list.map(([i,x])=>`<span>${i.startsWith('<svg')?i:`<b>${i}</b>`}${x}</span>`).join('')}</div><button class="bt blue" id="rOk">تم</button></div>`);
+ const gk=/chest_g/.test(img)?'gg':/chest_s/.test(img)?'gs':null;
+ win(t,`<div class="rwd">${gk?'<div class="rglow"><canvas width="400" height="400"></canvas>':''}<img src="${img}" alt="">${gk?'</div>':''}<h4>حصلت على</h4><div class="rlist">${list.map(([i,x])=>`<span>${i.startsWith('<svg')?i:`<b>${i}</b>`}${x}</span>`).join('')}</div><button class="bt blue" id="rOk">تم</button></div>`);
  $('rOk').onclick=()=>{closeWin();chestWin()};
+ if(gk){const cv=document.querySelector('#cwin .rglow canvas');if(cv)sheetPlay(cv,cfxImg(gk),{n:60,fs:200,fps:12,loop:[24,60]});
+  /* الصندوق مفتوح (آخر إطار من الفيديو) بدل الصورة المقفولة */const ck=gk==='gg'?'g':'s',im=cfxImg(ck),pi=document.querySelector('#cwin .rglow img');
+  const put=()=>{if(!pi||!pi.isConnected||!im.naturalWidth)return;const c=document.createElement('canvas');c.width=c.height=300;const fs=220,i=83;c.getContext('2d').drawImage(im,(i%10)*fs+30,Math.floor(i/10)*fs+42,160,160,0,0,300,300);c.className='rck';pi.replaceWith(c)};
+  if(im.complete)put();else im.addEventListener('load',put,{once:true})}
 }
 function heroCard(k,extra){
  const H=HEROES[k],C=G.CIVS.find(c=>c.id===H.civ);
