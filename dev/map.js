@@ -315,9 +315,13 @@ function regGround(c){const D=REG,L=[];for(let k=-MS;k<=2*MS;k+=D){for(const sgn
  c.save();c.lineCap='round';for(const [w,col] of [[4,'rgba(120,150,190,.35)'],[1.6,'rgba(255,255,255,.95)']]){c.strokeStyle=col;c.lineWidth=w;for(const p of L){c.beginPath();c.moveTo(SX(p[0][0]),SY(p[0][1]));c.lineTo(SX(p[1][0]),SY(p[1][1]));c.stroke()}}c.restore()}
 /* ٢١ ديسمبر: حدود منطقة حرب الحدث على الأرض — أحمر مقفلة، ذهبي وقت الحرب */
 function zoneDraw(){if(!PZH||!TL())return;const C=[[PALX-PZH,PALY-PZH],[PALX+PZH,PALY-PZH],[PALX+PZH,PALY+PZH],[PALX-PZH,PALY+PZH]].map(([x,y])=>PJ(x,y));if(C.some(p=>!(p[2]>0)))return;
- const war=palWar(),t=performance.now()/600;ctx.save();ctx.beginPath();C.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
- ctx.fillStyle=war?'rgba(255,200,60,.07)':'rgba(220,40,40,.07)';ctx.fill();ctx.lineJoin='round';
- ctx.setLineDash([14,9]);ctx.lineWidth=Math.max(2,Math.min(5,cam.s*.5));ctx.strokeStyle=war?'rgba(255,210,80,.9)':'rgba(235,60,50,.85)';ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=4;ctx.stroke();ctx.restore()}
+ /* ٢١ ديسمبر: المربع الأحمر الشفاف من تصميمه (zone_tex) — الملمس داخل المنطقة والحافة الغامقة حولها */
+ const war=palWar(),tx=img('zone_tex.webp?v=1');ctx.save();ctx.beginPath();C.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.clip();
+ if(ready(tx)){const xs=C.map(p=>p[0]),ys=C.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=tx.naturalWidth,h=tx.naturalHeight;ctx.globalAlpha=.55;ctx.setTransform(ctx.getTransform().multiply(new DOMMatrix([(Math.max(...xs)-x0)/w,0,0,(Math.max(...ys)-y0)/h,x0,y0])));ctx.drawImage(tx,0,0);
+  if(war){ctx.globalCompositeOperation='color';ctx.globalAlpha=.35;ctx.fillStyle='#e0a020';ctx.fillRect(0,0,w,h)}}
+ else{ctx.globalAlpha=.4;ctx.fillStyle='#9e3821';ctx.fill()}
+ ctx.restore();ctx.save();ctx.beginPath();C.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.lineJoin='miter';
+ ctx.lineWidth=Math.max(2.5,Math.min(6,cam.s*.55));ctx.strokeStyle=war?'rgba(150,100,20,.85)':'rgba(119,37,23,.85)';ctx.stroke();ctx.restore()}
 /* قلعة الظلام: مغطاة بالسحاب لين يبدأ الحدث */
 function palHidden(L){const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY);if(!(k>0))return;const R=PHW*2.3*s*k;
  if(cloud){if(!CPAT)CPAT=ctx.createPattern(cloud,'repeat');const kc=Math.max(.25,s*30/512);CPAT.setTransform(new DOMMatrix([kc,0,0,kc,0,0]));
