@@ -413,6 +413,12 @@ window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of documen
  setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 })();
 </script>
-<div id="devTag" style="position:fixed;left:6px;bottom:6px;z-index:99999;background:#c0392b;color:#fff;font:700 11px sans-serif;padding:2px 6px;border-radius:6px;pointer-events:none;opacity:.85">نسخة التطوير</div>
+<div id="devTag" style="position:fixed;left:6px;bottom:6px;z-index:99999;background:#c0392b;color:#fff;font:700 11px sans-serif;padding:2px 6px;border-radius:6px;opacity:.85">نسخة التطوير</div>
+<script>/* ٢١ ديسمبر: فحص الجوال — اضغط «نسخة التطوير» يطلع تقرير */
+(function(){window.__ERR=[];addEventListener('error',e=>{__ERR.push((e.message||'')+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)});addEventListener('unhandledrejection',e=>{__ERR.push('P:'+(e.reason&&e.reason.message||e.reason))});
+document.getElementById('devTag').onclick=function(){const R=document.documentElement,q=s=>document.querySelector(s),cs=e=>e?getComputedStyle(e):{};const sd=q('#cside'),nv=q('#cnav')||q('.cnav');
+ const ss=[...document.styleSheets].map(s=>{let n='?';try{n=s.cssRules.length}catch(e){n='x'}return (s.href||'inline').split('/').pop().slice(0,22)+':'+n}).join(' | ');
+ const t=['html: '+R.className,'iw:'+innerWidth+' ih:'+innerHeight+' sw:'+screen.width+' k:'+(window.Rot?Rot.k():'-'),'UA: '+navigator.userAgent.slice(0,90),'cside: '+(sd?cs(sd).left+' / '+cs(sd).right+' pos '+cs(sd).position:'none'),'cnav: '+(nv?cs(nv).position+' h '+cs(nv).height:'none'),'css: '+ss,'errors: '+(__ERR.slice(-6).join(' ## ')||'لا يوجد')];
+ let d=q('#devRep');if(!d){d=document.createElement('pre');d.id='devRep';d.style.cssText='position:fixed;left:4px;right:4px;top:40px;z-index:100000;background:#000d;color:#0f0;font:11px monospace;white-space:pre-wrap;padding:8px;border-radius:8px;direction:ltr;max-height:70vh;overflow:auto';d.onclick=()=>d.remove();document.body.appendChild(d)}d.textContent=t.join('\n')}})()</script>
 </body>
 </html>
