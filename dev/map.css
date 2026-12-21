@@ -522,3 +522,5 @@ html.tall #map .mback span{font-size:17px}
 .u3r .u3btn{--ol:#0b5a8a;font-size:5cqw}
 .u3r .u3shr{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3C/g%3E%3Cpath d='M8.6 13.5l6.8 4M15.4 6.5l-6.8 4' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 50% 42%/42% no-repeat}
 .u3r .u3pic img{width:86%;height:86%}
+/* ٢١ ديسمبر: نافذة «قوات جديدة» بعرض الشاشة كامل بالجوال */
+html.tall #rkw .u3m{width:min(calc(100*var(--vw)),calc(96*var(--vh)*2059/1404))}
