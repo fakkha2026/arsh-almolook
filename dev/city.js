@@ -216,7 +216,7 @@ const STR={0:['sn_t1.webp',314/520,1.3,.92],1:['sn_t2.webp',330/520,1.15,.92],2:
 let NGC=null;
 function nightCanvas(){if(NGC)return NGC;const q=4,cw=Math.ceil(WW/q),ch=Math.ceil(WH/q),c=document.createElement('canvas');c.width=cw;c.height=ch;
  c.style.cssText=`position:absolute;left:0;top:0;width:${WW}px;height:${WH}px;pointer-events:none`;NGC=c;
- const a=new Image(),b=new Image();let n=0;const go=()=>{if(++n<2)return;const g=c.getContext('2d'),T=2400/q;
+ const a=new Image(),b=new Image();let n=0;const go=()=>{if(++n<2)return;const g=c.getContext('2d'),T=760/q;/* ٢١ ديسمبر: أرض المدينة نفس عشب الخريطة */
   const pat=(im)=>{const p=g.createPattern(im,'repeat');p.setTransform(new DOMMatrix([T/im.width,0,0,T/im.height,0,0]));return p};
   g.fillStyle=pat(a);g.fillRect(0,0,cw,ch);
   const t=document.createElement('canvas');t.width=cw;t.height=ch;const x=t.getContext('2d');x.fillStyle=(()=>{const p=x.createPattern(b,'repeat');p.setTransform(new DOMMatrix([T/b.width,0,0,T/b.height,0,0]));return p})();x.fillRect(0,0,cw,ch);
@@ -226,7 +226,7 @@ function nightCanvas(){if(NGC)return NGC;const q=4,cw=Math.ceil(WW/q),ch=Math.ce
    mx.save();mx.translate(ox,oy);mx.scale(1,.62);const gr=mx.createRadialGradient(0,0,0,0,0,rr);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.85)');gr.addColorStop(1,'rgba(0,0,0,0)');mx.fillStyle=gr;mx.beginPath();mx.arc(0,0,rr,0,7);mx.fill();mx.restore()}}
   x.drawImage(m,0,0);g.drawImage(t,0,0);
   const v=g.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.42,cw/2,ch/2,Math.max(cw,ch)*.7);v.addColorStop(0,'rgba(10,21,48,0)');v.addColorStop(1,'rgba(10,21,48,.35)');g.fillStyle=v;g.fillRect(0,0,cw,ch)};
- a.onload=b.onload=go;a.src='cg_night.webp?v=1';b.src='cg_night.webp?v=1';return c}
+ a.onload=b.onload=go;a.src='cg_map_n.webp?v=1';b.src='cg_map_n.webp?v=1';return c}
 function nightGround(){const T=3000;let seed=21;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;let bl='';
  for(let k=0;k<9;k++){const cx=WW*(.08+r()*.84),cy=WH*(.08+r()*.84),R=1500+r()*1300;for(let j=0;j<4;j++){const ox=cx+(r()-.5)*R*.9,oy=cy+(r()-.5)*R*.6,rr=R*(.55+r()*.45);bl+=`<ellipse cx="${ox|0}" cy="${oy|0}" rx="${rr|0}" ry="${(rr*.62)|0}" fill="url(#hvg)"/>`}}
  return `<defs><pattern id="gtx" patternUnits="userSpaceOnUse" width="${T}" height="${T}"><image href="gc_night.webp?v=2" width="${T}" height="${T}"/></pattern><pattern id="gtx2" patternUnits="userSpaceOnUse" width="${T}" height="${T}"><image href="gc_night_hv.webp?v=2" width="${T}" height="${T}"/></pattern>
@@ -238,7 +238,7 @@ function ground(){
  const P=(i,j)=>`${X(i,j)},${Y(i,j)}`;
  let s=`<svg width="${WW}" height="${WH}" viewBox="0 0 ${WW} ${WH}">
  <defs><radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="${CNT()?'#0a1530':'#2c4a12'}" stop-opacity="${CNT()?.35:.18}"/></radialGradient></defs>
- ${CNT()?nightGround():`<defs><pattern id="gtx" patternUnits="userSpaceOnUse" width="2400" height="2400"><image href="cg_day.webp?v=1" width="2400" height="2400"/></pattern></defs><rect width="${WW}" height="${WH}" fill="#92a04a"/><rect width="${WW}" height="${WH}" fill="url(#gtx)"/>`}
+ ${CNT()?nightGround():`<defs><pattern id="gtx" patternUnits="userSpaceOnUse" width="760" height="760"><image href="cg_map.webp?v=1" width="760" height="760"/></pattern></defs><rect width="${WW}" height="${WH}" fill="#92a04a"/><rect width="${WW}" height="${WH}" fill="url(#gtx)"/>`}
  <rect width="${WW}" height="${WH}" fill="url(#vig)"/>
  <defs><pattern id="rds" patternUnits="userSpaceOnUse" width="150" height="150" patternTransform="scale(1 ${TH/TW*2}) rotate(45)"><image href="road2.webp" width="150" height="150"/></pattern>
  <filter id="rbl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
