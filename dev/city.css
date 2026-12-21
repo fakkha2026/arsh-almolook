@@ -1306,3 +1306,10 @@ html.tall #city{background:#2e4648}
 .trrw{font:800 11px Cairo,sans-serif;color:#d9b8ff}
 .chtro{margin-top:10px}
 .trbar span{direction:ltr;unicode-bidi:isolate;display:block;white-space:nowrap}
+/* ٢١ ديسمبر: نافذة المهام بالجوال الطويل — العنوان ما ينقص فوق والصفوف ما تنقص يمين */
+html.tall #cwin .qbox{width:100%;height:calc(100*var(--vh));max-height:none;margin:0;padding:92px 10px 12px;border:0;border-image:none;background:linear-gradient(#1d3f73,#122a4d);filter:none}
+html.tall #cwin .qrib{top:10px;width:min(330px,calc(78*var(--vw)))}
+html.tall #cwin .qx{top:22px;left:12px}
+html.tall #cwin .qin{margin:0;padding:0 2px 10px;max-height:none;flex:1}
+html.tall #cwin .qcd{margin:0}
+html.tall #cwin .qsec{color:#ffe1a0}
