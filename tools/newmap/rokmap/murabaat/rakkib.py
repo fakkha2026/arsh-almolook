@@ -23,6 +23,9 @@ for n,I in sorted(imgs.items()):
   M[j*step:(j+1)*step,i*step:(i+1)*step]=core
 if os.path.exists(D+'islah.py'):
   import importlib.util as U;sp=U.spec_from_file_location('islah',D+'islah.py');mod=U.module_from_spec(sp);sp.loader.exec_module(mod);mod.apply(M,step)
+if os.path.exists(D+'markaz.py'):                     # ساحة قلعة الظلام (جبال مربعة بأربع بوابات)
+  import importlib.util as U;sp=U.spec_from_file_location('markaz',D+'markaz.py');mod=U.module_from_spec(sp);sp.loader.exec_module(mod);mod.apply(M,step)
+np.save('/tmp/mosaic.npy',M)
 np.save('/tmp/mosaic_step.npy',np.array([step]))
 for n in sorted(imgs):
   i,j=(n-1)%6,(n-1)//6;core=M[j*step:(j+1)*step,i*step:(i+1)*step]
