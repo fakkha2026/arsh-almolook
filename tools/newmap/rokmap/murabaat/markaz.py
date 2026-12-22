@@ -1,6 +1,7 @@
 # ٢٢ ديسمبر: ساحة قلعة الظلام — جبال مربعة حول القلعة بأربع بوابات، مركبة من جبال الخريطة المرسومة نفسها
 # الإحداثيات بوحدة الخريطة (١٠٠٠). يشتغل على الخريطة الكاملة بعد islah
-import numpy as np,cv2
+import os,numpy as np,cv2
+DIR=os.path.dirname(os.path.abspath(__file__))+'/'
 C=500;L=146;GAP=15            # نص ضلع المربع، ونص عرض البوابة
 GRASS=[(265,370,348,560),(410,640,620,712),(445,765,585,830),(432,515,580,580),(500,95,640,205),(262,560,340,620)]
 def apply(M,step):
@@ -74,7 +75,23 @@ def apply(M,step):
     if flip:S=S[:,::-1];m=m[:,::-1]
     a,b=P(dx)-ox,P(dy)-oy;u0,v0=max(0,a),max(0,b);u1,v1=min(W,a+w),min(H,b+h);D=O[v0:v1,u0:u1];T=S[v0-b:v1-b,u0-a:u1-a].astype(np.float32);m=m[v0-b:v1-b,u0-a:u1-a,None]
     O[v0:v1,u0:u1]=D*(1-m)+T*m
-  for f in LAYERS:lay(*f[0],**f[1])
+  # رسم جيمني (تصميمه): sNN.jpg لكل زاوية، ويحل محل جبالي المؤقتة في زاويته
+  have=[n for n in (15,16,21,22) if os.path.exists(DIR+f's{n}.jpg')]
+  for a_,k_ in LAYERS:
+    cx,cy=a_[4]+(a_[2]-a_[0])/2,a_[5]+(a_[3]-a_[1])/2;tip=(cx,cy) in TIPS
+    if not tip:
+      if k_.get('road'):qs=[q for q,(x,y) in QC.items() if (abs(cx-C)<9 or (cx<C)==(x<C)) and (abs(cy-C)<9 or (cy<C)==(y<C))]
+      else:qs=[15+(cx>C)+6*(cy>C)]
+      if any(q in have for q in qs):continue
+    lay(*a_,**k_)
+  U=1000/6;mg=U*.12
+  for n in have:
+    I=cv2.cvtColor(cv2.imread(DIR+f's{n}.jpg'),cv2.COLOR_BGR2RGB);i,j=(n-1)%6,(n-1)//6;x0,y0=i*U-mg,j*U-mg;w=P(U+2*mg)
+    I=cv2.resize(I,(w,w),interpolation=cv2.INTER_AREA if I.shape[0]>w else cv2.INTER_CUBIC).astype(np.float32);z=(np.arange(w)+.5)/s
+    def ramp(o,first,nb):                            # برا الساحة يدخل بسرعة عند الطرف، وبين الزوايا نص بنص
+      v=o+z;return np.clip((v-(o+1.5))/8,0,1)*(np.clip((C+9-v)/18,0,1) if nb in have else np.clip((C+18.5-v)/8,0,1)) if first else (np.clip((v-(C-9))/18,0,1) if nb in have else np.clip((v-(C-18.5))/8,0,1))*np.clip((o+U+2*mg-1.5-v)/8,0,1)
+    m=(ramp(y0,j==2,n+6 if j==2 else n-6)[:,None]*ramp(x0,i==2,n+1 if i==2 else n-1)[None,:])[...,None].astype(np.float32)
+    a,b=P(x0)-ox,P(y0)-oy;O[b:b+w,a:a+w]=O[b:b+w,a:a+w]*(1-m)+I*m
   M[oy:oy+H,ox:ox+W]=O.clip(0,255).astype(np.uint8)
 lo,hi=C-L,C+L
 K=lambda *a,**k:(a,k)
@@ -103,3 +120,5 @@ LAYERS=[
  K(211,523,223,539.5,lo-15,630,tree=True),K(211,523,223,539.5,lo-9,640,tree=True),
  K(211,523,223,539.5,hi+3,630,True,tree=True),K(211,523,223,539.5,hi-3,640,True,tree=True),
 ]
+TIPS=[(a[4]+(a[2]-a[0])/2,a[5]+(a[3]-a[1])/2) for a,_ in LAYERS[4:6]]
+QC={15:(400,400),16:(600,400),21:(400,600),22:(600,600)}
