@@ -834,6 +834,105 @@ function rkQueue(o,kind){if(MARCHES.length>=HMAX){G.toast(`عندك ${HMAX} جي
   <div class="rkq-pop"><div class="rkq-msg">إرسال جيش جديد من مدينتك</div><button class="rkb blue" data-q="new">${kind==='gat'?'جمع':'قوات جديدة'}</button></div>`;
  q.className='on';const off=e=>{if(!q.contains(e.target)){q.className='';document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true),0);
  q.onclick=e=>{if(e.target.closest('[data-q="new"]')){q.className='';document.removeEventListener('pointerdown',off,true);rkWin(o,kind)}}}
+/* ===== ٢٣ ديسمبر (طلبه): صفحة الهجوم الكاملة — نفس ترتيب ومقاسات الصورة اللي أرسلها، بقادتنا وجنودنا وألوان قائمة البحث =====
+   kind: 'att' هجوم عادي (قائد + مساعدين) · 'ral' حشد (كل قائد بجيشه) */
+const K7I={inf:'<path d="M12 5.2l5 1.6v4.4c0 3.6-2.2 6-5 7.4-2.8-1.4-5-3.8-5-7.4V6.8z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 8.6v6.2" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>',
+ arc:'<path d="M9 4.8c7.4 1.2 9.6 6.2 7.6 13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M9 4.8l7.6 13" stroke="#fff" stroke-width=".9"/><path d="M6 15.6l11.4-6.9M17.9 8.4l-3.2.2 1.7 2.8z" fill="#fff" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>',
+ cav:'<path d="M8.2 17.2c-1.7-2-2.2-4.2-2.2-6C6 7.5 8.5 5.5 12 5.5s6 2 6 5.7c0 1.8-.5 4-2.2 6l-1.9-1.2c1.1-1.5 1.6-3.1 1.6-4.6 0-2.2-1.3-3.4-3.5-3.4s-3.5 1.2-3.5 3.4c0 1.5.5 3.1 1.6 4.6z" fill="#fff"/>',
+ sie:'<circle cx="12" cy="11.6" r="5.3" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M12 6.3v10.6M6.7 11.6h10.6M8.3 7.9l7.4 7.4M15.7 7.9l-7.4 7.4" stroke="#fff" stroke-width="1.2"/>',
+ all:'<path d="M7 6l9.5 9.5M17 6l-9.5 9.5M6.5 13.5l3.5 3.5M17.5 13.5L14 17" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>'};
+const k7b=(u,c)=>`<svg class="k7bd ${c||''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8c3 1.6 6.5 2.2 9.6 2v8.7c0 6-4 9.6-9.6 11.9C6.4 21.1 2.4 17.5 2.4 11.5V2.8C5.5 3 9 2.4 12 .8z" fill="#2c4f94" stroke="#f0c457" stroke-width="1.5"/>${K7I[u]}</svg>`;
+const K7S={back:'<svg viewBox="0 0 24 20"><path d="M2 6.5h10.5V2.2c0-.9 1-1.3 1.7-.7l8 7.5c.6.6.6 1.4 0 2l-8 7.5c-.7.6-1.7.2-1.7-.7v-4.3H2c-.6 0-1-.4-1-1v-5c0-.6.4-1 1-1z" fill="#ffe08a" stroke="#c98a1c" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+ save:'<svg viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="#fff"/><path d="M7.5 3h8v5h-8z" fill="#c9851a"/><path d="M12.3 4h2v3h-2zM6.5 12h11v7h-11z" fill="#fff"/><path d="M6.5 12h11v8h-11z" fill="#c9851a"/><path d="M8 14h8M8 17h8" stroke="#fff" stroke-width="1.6"/></svg>',
+ men:'<svg viewBox="0 0 24 24"><g fill="#c9d3ee"><circle cx="9" cy="8" r="4.2"/><path d="M1.5 21c0-5 3-7.5 7.5-7.5 1 0 2 .1 2.8.4V21z"/></g><g fill="#fff"><circle cx="15" cy="8.5" r="4.7"/><path d="M6.5 22c0-5.6 3.4-8 8.5-8s8.5 2.4 8.5 8z"/></g></svg>',
+ clr:'<svg viewBox="0 0 24 24"><path d="M4 12.5C4 7.5 7.5 4 12 4s8 3.5 8 8.5v1.5H4z" fill="#fff"/><path d="M2.5 14h19v2.2h-19z" fill="#fff"/><path d="M11 4h2v10h-2z" fill="#d99322"/><path d="M8 18.5h8M8 18.5l2-1.8M8 18.5l2 1.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>',
+ fill:'<svg viewBox="0 0 24 24"><path d="M4 12.5C4 7.5 7.5 4 12 4s8 3.5 8 8.5v1.5H4z" fill="#fff"/><path d="M2.5 14h19v2.2h-19z" fill="#fff"/><path d="M11 4h2v10h-2z" fill="#d99322"/><path d="M12 17v5M9.5 19.5h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ bal:'<svg viewBox="0 0 24 24"><path d="M11 3h2v16h-2zM7 19h10v2.3H7zM4 5.2h16v1.9H4z" fill="#fff"/><path d="M5.5 6.5L2.5 13h6zM18.5 6.5l-3 6.5h6z" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M1.8 13h7.4c0 2.2-1.6 3.5-3.7 3.5S1.8 15.2 1.8 13zM14.8 13h7.4c0 2.2-1.6 3.5-3.7 3.5s-3.7-1.3-3.7-3.5z" fill="#fff"/></svg>',
+ rat:'<svg viewBox="0 0 24 24"><path d="M3 5.5h18M3 12h18M3 18.5h18" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><g fill="#fff" stroke="#d99322" stroke-width="1"><circle cx="6.5" cy="5.5" r="3"/><circle cx="12.5" cy="12" r="3"/><circle cx="17.5" cy="18.5" r="3"/></g></svg>',
+ clk:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#fff6dc" stroke="#e0a030" stroke-width="2.6"/><path d="M12 6.5V12l4 2.5" fill="none" stroke="#a03a1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ flag:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2c4f94" stroke="#f0c457" stroke-width="1.8"/><path d="M8 5.5v13.5" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><path d="M8.5 6h9l-2.6 3.3L17.5 12.5h-9z" fill="#fff"/></svg>'};
+/* نوع القائد: أكثر نوع يقويه */
+const hTyp=k=>{const m=(HSK[k]||{}).m||{};let b='all',v=1.0001,n=0;for(const u of ['inf','arc','cav','sie']){const x=m[u]||1;if(x>v+1e-6){v=x;b=u;n=1}else if(n&&Math.abs(x-v)<1e-6)n++}return n>1?'all':b};
+const k7star=n=>'<span class="k7st">'+[0,1,2,3,4].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 1.800l3.1 6.5 7.1.9-5.2 4.9 1.3 7.100L12 17.800l-6.3 3.400L7 14.1 1.8 9.200l7.1-.9z"/></svg>`).join('')+'</span>';
+function rkAtk(o,kind){const ral=kind==='ral',jid=ral?JN:null,isC=o.k==='city',ap50=!ral&&o.k==='bar'&&!o.f&&!o.m;
+ if(MARCHES.length>=HMAX){G.toast(`عندك ${HMAX} جيوش طالعة، انتظر واحد يرجع`);return}if(!freeH().length&&myHeroes().some(k=>k)){G.toast('كل قادتك طالعين بمهمات، انتظر واحد يرجع');return}
+ const T=window.City&&City.troops?City.troops():{inf:0,arc:0,cav:0,sie:0},FH=freeH().filter(k=>k),NS=ral?HMAX:3,ROM=['I','II','III','IV','V'],f=v=>Math.round(v).toLocaleString('en');
+ let hs=FH[0]?[FH[0]]:[],svM=0;const sel={},TT={},keys=[],TN=window.City&&City.tiersNow?City.tiersNow():{};
+ for(let t=4;t>=0;t--)for(const [u] of RKU){const a=TN[u]||[0,0,0,0,T[u]|0],n=Math.min(a[t]|0,T[u]|0);if(n>0){const k=u+t;keys.push(k);TT[k]={u,t,n}}}
+ const US=RKU.map(r=>r[0]).filter(u=>keys.some(k=>TT[k].u===u)),uN=u=>keys.reduce((a,k)=>a+(TT[k].u===u?TT[k].n:0),0);
+ let w=$('rkw');if(!w){w=document.createElement('div');w.id='rkw';$('mside').parentNode.appendChild(w)}
+ const cap=()=>hs.length?(ral?hs.reduce((a,k)=>a+hCap(k),0):hCap(hs[0])):hCap(''),tot=()=>keys.reduce((a,k)=>a+(sel[k]||0),0),
+  selU=()=>{const r={};keys.forEach(k=>{const v=sel[k]||0;if(v)r[TT[k].u]=(r[TT[k].u]||0)+v});return r},
+  parts=()=>splitT(selU(),hs.length?hs:['']),
+  pow=()=>tot()?(ral?parts().reduce((a,[k,t])=>a+heroPow(t,k,o),0)*10:heroPow(selU(),hs[0]||'',o,hs.slice(1))*10*skA(hs[0])):0,
+  bp=isC?o.pw:barPow(o);
+ const from=()=>{const r=jid&&City.ralDoc?City.ralDoc(jid):null;return r?[r.hx,r.hy]:[WD.me.x,WD.me.y]},ttime=()=>{const a=from();return Math.max(3,Math.hypot(o.x-a[0],o.y-a[1])/(ral?VMAR:VMh(hs[0])))*1000};
+ const set=(k,v)=>{sel[k]=Math.max(0,Math.min(Math.round(v)||0,TT[k].n,cap()-(tot()-(sel[k]||0))))};
+ const zero=()=>keys.forEach(k=>sel[k]=0);
+ /* يوزع n جندي من نوع u على مستوياته من الأقوى */
+ const giveU=(u,n)=>{for(const k of keys)if(TT[k].u===u&&n>0){const v=Math.min(TT[k].n,Math.floor(n));sel[k]=v;n-=v}};
+ const fill=()=>{zero();let left=cap();for(let t=4;t>=0;t--)for(const u of ['sie','cav','arc','inf']){const k=u+t;if(TT[k]){const v=Math.min(TT[k].n,left);sel[k]=v;left-=v}}};
+ const even=()=>{zero();let left=cap();[...US].sort((a,b)=>uN(a)-uN(b)).forEach((u,i,A)=>{const v=Math.min(uN(u),Math.floor(left/(A.length-i)));giveU(u,v);left-=v})};
+ const ratio=R=>{zero();const S=US.reduce((a,u)=>a+(R[u]||0),0);if(!S)return;/* أكبر جيش يحافظ على النسبة */let m=cap();for(const u of US)if(R[u])m=Math.min(m,uN(u)*S/R[u]);US.forEach(u=>giveU(u,m*(R[u]||0)/S))};
+ const TV=k=>window.City&&City.tv?City.tv(k):0,pc=v=>'+'+(+(v*100).toFixed(1))+'%';
+ const bons=()=>{const L=[];if(TV('all'))L.push(['قوة كل القوات',TV('all')]);for(const [u,nm] of RKU){for(const [e,x] of [['atk_','هجوم'],['def_','دفاع'],['hp_','صحة']])if(TV(e+u))L.push([x+' '+nm,TV(e+u)])}
+  if(inTerr(o.x,o.y))L.push(['القتال في أرض تحالفك',.05+TV('tatk')]);if(palBuff())L.push(['بف القلعة لتحالفك',palBuff()]);return L};
+ const close=()=>{w.className='';w.innerHTML='';if(ral)JN=null};
+ const sheet=(t,h)=>{const e=w.querySelector('.k7sh');if(e)e.remove();const d=document.createElement('div');d.className='k7sh';d.innerHTML=`<div class="k7sb"><div class="k7sth"><b>${t}</b><button class="k7sx" aria-label="إغلاق">✕</button></div><div class="k7sc">${h}</div></div>`;w.querySelector('.k7').appendChild(d);d.addEventListener('click',e=>{e.stopPropagation();if(e.target===d||e.target.closest('.k7sx'))d.remove()});return d};
+ const ln=(a,b)=>`<p class="k7ln"><span>${a}</span><b>${b}</b></p>`;
+ const frm=()=>(P.frm=P.frm||{});
+ const cards=()=>{w.querySelector('.k7h').innerHTML=Array.from({length:NS},(_,i)=>{const k=hs[i],H=k&&HSK[k];if(!H)return i>hs.length?`<div class="k7c emp off"><span>+</span></div>`:`<button class="k7c emp" data-hs="${i}" aria-label="أضف قائد"><span>+</span></button>`;
+   const L=window.City&&City.heroLvl?City.heroLvl(k):0;return `<div class="k7c"><button class="k7ci" data-hs="${i}" aria-label="تغيير ${H.nm}"><img src="hc_${k}.webp" alt="" onerror="this.onerror=null;this.src='lead_${k}.webp'"><b>${H.nm}</b><i>${L?`المستوى <u>${L}</u>`:''}</i>${k7star(H.lv)}</button>${k7b(hTyp(k),'tl')}${i===0?`<span class="k7fl">${K7S.flag}</span>`:''}<button class="k7mn" data-hr="${i}" aria-label="شيل ${H.nm}"></button></div>`}).join('')};
+ const upd=skip=>{const S=tot(),C=cap(),pw=pow(),U=selU();
+  w.querySelector('[data-o=n]').innerHTML=`<bdi>${f(C)}/${f(S)}</bdi>`;w.querySelector('[data-o=p]').textContent=f(pw);
+  const pr=w.querySelector('.k7pr'),v=pw>=bp*1.5?['من المحتمل جداً انتصارك','#35e56b']:pw>=bp?['انتصارك محتمل','#ffd76a']:['من المحتمل خسارتك','#ff8272'];
+  pr.textContent=!S?'اختر جنودك أول':jid?'جيشك ينضم لقوة الحشد':v[0];pr.style.color=!S||jid?'#c9d3ee':v[1];
+  if(S&&isC&&City.shield&&City.shield()>0)pr.innerHTML+=' <small>⚠️ الهجوم يكسر درعك</small>';
+  for(const k of keys){const r=w.querySelector(`[data-r="${k}"]`),n=sel[k]||0;r.querySelector('.k7t').style.setProperty('--q',n/TT[k].n);const i=r.querySelector('input');if(skip!==k)i.value=f(n)}
+  for(const [u] of RKU)w.querySelector(`[data-pu="${u}"]`).textContent=(S?Math.round((U[u]||0)/S*100):0)+'%';
+  w.querySelector('[data-o=t]').textContent=hms(ttime());const g=w.querySelector('.k7go');g.classList.toggle('dim',!S);
+  const c=w.querySelector('[data-w=clr]');c.querySelector('i').innerHTML=S?K7S.clr:K7S.fill;c.querySelector('em').textContent=S?'انسحاب الكل':'تعبئة الكل'};
+ const nums=()=>{const F=frm();w.querySelector('.k7ps').classList.toggle('sv',!!svM);w.querySelector('.k7pl').innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<button data-f="${i}" class="${F[i]?'has':''}" aria-label="تشكيلة ${i}">${i}</button>`).join('')};
+ const pick=i=>{const L=FH.filter(k=>!hs.includes(k)||hs[i]===k);const d=sheet(i?(ral?'أضف قائد للحشد':'اختر قائد مساعد'):'اختر القائد الأساسي',L.length?`<div class="k7pk">${L.map(k=>{const H=HSK[k];return `<button data-k="${k}" class="${hs[i]===k?'on':''}"><img src="hc_${k}.webp" alt="" onerror="this.onerror=null;this.src='lead_${k}.webp'"><b>${H.nm}</b>${k7star(H.lv)}</button>`}).join('')}</div>`:'<p class="k7no">ما فيه قادة فاضيين غيرهم</p>');
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;hs[i]=b.dataset.k;hs=hs.filter(Boolean);d.remove();ch()})};
+ /* بعد تغيير القادة: لو العدد فوق السعة ينقص بنفس النسبة */
+ const ch=()=>{const S=tot(),C=cap();if(S>C)keys.forEach(k=>sel[k]=Math.floor(sel[k]*C/S));cards();upd()};
+ const ratW=()=>{const S=tot(),U=selU();let R=P.rat?{...P.rat}:{};if(!US.some(u=>R[u]))US.forEach(u=>R[u]=S?Math.round((U[u]||0)/S*20)*5:Math.round(20/US.length)*5);
+  const d=sheet('معدل القوات',`<p class="k7no">حدد نسبة كل نوع، والجيش يتوزع عليها</p>${US.map(u=>`<div class="k7rt">${k7b(u)}<span>${RKU.find(r=>r[0]===u)[1]}</span><button class="k7pm m" data-ru="${u}" data-d="-5" aria-label="نقص"></button><b data-rv="${u}"></b><button class="k7pm p" data-ru="${u}" data-d="5" aria-label="زيد"></button></div>`).join('')}<p class="k7no" data-rs></p><button class="k7ok" data-rok>تطبيق</button>`);
+  const u2=()=>{const s=US.reduce((a,u)=>a+R[u],0);US.forEach(u=>d.querySelector(`[data-rv="${u}"]`).textContent=R[u]+'%');const e=d.querySelector('[data-rs]');e.textContent=`المجموع ${s}%`;e.style.color=s===100?'#1d8a3e':'#c0392b'};US.forEach(u=>R[u]=R[u]||0);{const s=US.reduce((a,u)=>a+R[u],0),m=[...US].sort((a,b)=>R[b]-R[a])[0];if(m&&s!==100)R[m]=Math.max(0,R[m]+100-s)}u2();
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-ru]');if(b){R[b.dataset.ru]=Math.max(0,Math.min(100,R[b.dataset.ru]+ +b.dataset.d));u2();return}if(e.target.closest('[data-rok]')){const s=US.reduce((a,u)=>a+R[u],0);if(s!==100)return G.toast('لازم المجموع يصير ١٠٠٪');P.rat={...P.rat,...R};saveMap();ratio(R);d.remove();upd()}})};
+ w.innerHTML=`<div class="k7" role="dialog" aria-label="صفحة الهجوم"><div class="k7hd"><button class="k7bk" data-w="x" aria-label="رجوع">${K7S.back}</button><b>الهدف: ${tgNm(o)}</b><button class="k7q" data-w="inf" aria-label="معلومات الهدف">!</button></div>
+  <div class="k7ps"><div class="k7pl"></div><button class="k7sv" data-w="sv" aria-label="حفظ التشكيلة">${K7S.save}</button></div>
+  <div class="k7in"><div class="k7r1"><span class="a"><i>${K7S.men}</i><b data-o="n"></b><button class="k7q" data-w="cap" aria-label="السعة">!</button></span><s></s><span class="b"><i><img src="ic_power.webp" alt=""></i><b data-o="p"></b></span></div>
+  <div class="k7r2"><b>مكافأة المعركة</b><s></s><span>${(L=>L.length?L.map(([a,b])=>`${a} <u>${pc(b)}</u>`).join('، '):'لا توجد مكافآت للمعركة لإظهارها')(bons())}</span><button class="k7ad" data-w="bon" aria-label="تفاصيل المكافآت"></button></div></div>
+  <div class="k7h n${NS}"></div><div class="k7pr"></div>
+  <div class="k7l">${keys.map(k=>{const {u,t,n}=TT[k],nm=RKU.find(r=>r[0]===u)[1];return `<div class="k7r" data-r="${k}"><div class="k7hx"><span><img src="p_${u}${t?t+1:''}.webp" class="${u}" alt=""></span>${k7b(u)}<em>${ROM[t]}</em></div><div class="k7nm">${nm} ${ROM[t]}</div><div class="k7ct"><input inputmode="numeric" data-i="${k}" aria-label="عدد ${nm} ${ROM[t]}"><b>${f(n)}/</b></div><button class="k7pm m" data-s="${k}" data-d="-1" aria-label="نقص"></button><div class="k7t" data-t="${k}"><i></i></div><button class="k7pm p" data-s="${k}" data-d="1" aria-label="زيد"></button></div>`}).join('')||'<p class="k7e">ما عندك جيش — درّب جنود من الثكنات</p>'}</div>
+  <div class="k7pc"><b>نسبة القوات:</b>${RKU.map(([u])=>`<span>${k7b(u)}<b data-pu="${u}"></b></span>`).join('')}</div>
+  <div class="k7ft">${[['clr','انسحاب الكل'],['bal','تكافؤ'],['rat','معدل']].map(([a,t])=>`<button class="k7tb" data-w="${a}"><i>${K7S[a]}</i><em>${t}</em></button>`).join('')}<div class="k7gw"><span class="k7tm">${K7S.clk}<b data-o="t"></b></span><button class="k7go" data-w="go"><b>${ral?(jid?'انضمام':'ابدأ الحشد'):'نشر'}</b>${ap50?`<small><img src="ui4_ap.webp" alt="">${AP_COST}</small>`:''}</button></div></div></div>`;
+ w.className='on k7o';fill();cards();nums();upd();
+ /* الشريط يتبع الإصبع: يمين = صفر، يسار = الكل */
+ w.querySelectorAll('.k7t').forEach(t=>{let dg=0,x0=0,y0=0;const mv=e=>{const r=t.getBoundingClientRect(),h=r.height*.36;set(t.dataset.t,Math.max(0,Math.min(1,(r.right-h-e.clientX)/(r.width-2*h)))*TT[t.dataset.t].n);upd()};
+  t.onpointerdown=e=>{dg=1;x0=e.clientX;y0=e.clientY;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()};
+  t.onpointermove=e=>{if(!dg)return;if(dg===1){if(Math.abs(e.clientX-x0)<4)return;dg=2;try{t.setPointerCapture(e.pointerId)}catch(_){}}mv(e)};
+  t.onpointerup=e=>{if(dg===1)mv(e);dg=0};t.onpointercancel=()=>{dg=0}});
+ const go=()=>{if(!tot())return G.toast('اختر جنودك أول');if(!hs.length&&FH.length)return G.toast('اختر قائد للجيش أول');
+  if(ap50&&apNow()<AP_COST)return G.toast(`نقاط الحرب ما تكفي (عندك ${apNow()} من ${AP_MAX}) — ترجع نقطة كل ${AP_REG/1000} ثواني`);
+  const S2=selU(),PT={},ps=ral?parts():null;keys.forEach(k=>{const v=sel[k]||0;if(v){const {u,t}=TT[k];(PT[u]=PT[u]||[0,0,0,0,0])[t]+=v}});close();const pf=x=>window.City&&City.prefTiers&&City.prefTiers(x);pf(PT);
+  if(ral){JN=jid;Promise.resolve(startRally(o,ps)).finally(()=>pf(null))}else{send(o,S2,hs[0]||'',null,0,0,hs.slice(1));pf(null)}};
+ w.oninput=e=>{const k=e.target.dataset.i;if(!k)return;const v=+String(e.target.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'')||0;set(k,v);upd(k)};
+ w.onfocusin=null;w.onchange=e=>{if(e.target.dataset.i)upd()};w.querySelectorAll('.k7ct input').forEach(i=>{i.onfocus=()=>i.select();i.onkeydown=e=>{if(e.key==='Enter')i.blur()}});
+ w.onclick=e=>{let b;
+  if(b=e.target.closest('[data-hr]')){hs.splice(+b.dataset.hr,1);ch();return}
+  if(b=e.target.closest('[data-hs]')){pick(Math.min(+b.dataset.hs,hs.length));return}
+  if(b=e.target.closest('[data-s]')){const k=b.dataset.s;set(k,(sel[k]||0)+ +b.dataset.d);upd();return}
+  if(b=e.target.closest('[data-f]')){const i=b.dataset.f,F=frm();if(svM){F[i]={h:[...hs],s:Object.fromEntries(keys.filter(k=>sel[k]).map(k=>[k,sel[k]]))};saveMap();svM=0;nums();G.toast(`انحفظت التشكيلة ${i} 💾`);return}
+   const q=F[i];if(!q)return G.toast(`الرقم ${i} فاضي — رتّب جيشك واضغط زر الحفظ ثم الرقم`);const hv=q.h.filter(k=>FH.includes(k)).slice(0,NS);if(hv.length<q.h.length)G.toast('بعض قادة التشكيلة طالعين بمهمة');if(hv.length)hs=hv;zero();keys.forEach(k=>{if(q.s[k])set(k,q.s[k])});cards();upd();return}
+  if(!(b=e.target.closest('[data-w]')))return;const v=b.dataset.w;
+  if(v==='x')close();else if(v==='clr'){tot()?zero():fill();upd()}else if(v==='bal'){even();upd()}else if(v==='rat')ratW();else if(v==='go')go();
+  else if(v==='sv'){svM=svM?0:1;nums();if(svM)G.toast('اختر رقم تحفظ فيه هالتشكيلة')}
+  else if(v==='inf')sheet(tgNm(o),ln('قوة الهدف',f(bp))+ln('قوة جيشك',f(pow()))+ln('المكان',`<bdi>X:${DX(o.x)} Y:${o.y}</bdi>`)+(ap50?ln('نقاط الحرب عندك',`<bdi>${apNow()}/${AP_MAX}</bdi>`):''));
+  else if(v==='cap')sheet('سعة الجيش',(ral?hs:hs.slice(0,1)).map(k=>ln((HSK[k]||{}).nm||'',f(hCap(k)))).join('')+ln('السعة كاملة',f(cap()))+`<p class="k7no">${ral?'في الحشد كل قائد ياخذ جيشه معه':'السعة على القائد الأساسي، والمساعدين يزيدون القوة بمهاراتهم'}</p>`);
+  else if(v==='bon'){const L=bons();sheet('مكافأة المعركة',(L.map(([a,x])=>ln(a,`<bdi>${pc(x)}</bdi>`)).join('')||'<p class="k7no">لا توجد مكافآت للمعركة لإظهارها</p>')+hs.map(k=>`<p class="k7sk"><b>مهارة ${HSK[k].nm}</b>${HSK[k].sk}</p>`).join(''))}}}
 /* نافذة «قوات جديدة» */
 function rkWin(o,kind){const atk=kind!=='gat',isC=o.k==='city',T=window.City&&City.troops?City.troops():{inf:0,arc:0,cav:0,sie:0};
  const FH=freeH().filter(k=>k);let hs=[FH[0]||'',null,null];const sel={};
@@ -1226,7 +1325,7 @@ function rallyTimeWin(o){JN=null;if(RL)return G.toast('عندك حشد شغّا�
  const el=$('mpop');el.style.width='min(300px,calc(92*var(--vw)))';el.oninput=null;
  el.innerHTML=`<div class="mpt"><div><b>🚩 حشد على ${tgNm(o)}</b><small>أعضاء التحالف ينضمون لك خلال وقت التجمّع، وبعدها تمشون مع بعض</small></div></div><p class="mrp">اختار وقت التجمّع:</p><div class="mrt">${[5,10,30,60].map(v=>`<button class="bt ${v===RLW?'gold':'blue'}" data-w="${v}">${v} دقيقة</button>`).join('')}</div>`;
  el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=(W-w)/2+'px';el.style.top=Math.max(60,(H-hh)/2)+'px';
- el.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;RLW=+b.dataset.w;closePop();troopWin(o,'ral')}}
+ el.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;RLW=+b.dataset.w;closePop();rkAtk(o,'ral')}}
 function rallySave(){if(!City.rallySet)return;City.rallySet(RL?{k:RL.o.k,x:RL.o.x,y:RL.o.y,nm:RL.o.nm||'',lv:RL.o.lv,tn:tgNm(RL.o),parts:RL.parts,t0:RL.t0,until:RL.until,joined:RL.joined,nx:RL.nx,...(RL.id?{id:RL.id,lead:RL.lead?1:0,ldr:RL.ldr||'',from:RL.from,go:RL.go||null,o:{k:RL.o.k,x:RL.o.x,y:RL.o.y,lv:RL.o.lv,nm:RL.o.nm||'',f:RL.o.f?1:0,pal:RL.o.pal?1:0,thr:RL.o.thr||'',twr:RL.o.twr!=null?RL.o.twr:null,pw:RL.o.pw||0,civ:RL.o.civ||''}}:{})}:null)}
 async function startRally(o,parts){if(!parts.length||RBUSY)return;const jid=JN;JN=null;if(RL)return G.toast('عندك حشد شغّال، انتظره يخلص');
  if(City.raMe&&City.raMe().aid&&City.raSrv){RBUSY=1;const pw=ralPw(o,parts)+(City.allyAtk&&!jid?City.allyAtk():0);let j=null,er=null;
@@ -1276,7 +1375,7 @@ function ralHtml(id){const r=City.ralDoc?City.ralDoc(id):null,now=srvNow();if(!r
 function ralLive(){const el=$('mpop');if(!el||!el.classList.contains('on'))return;const q=el.querySelector('[data-rl]');if(q){const l=el.querySelector('.mlist'),s=l?l.scrollTop:0;el.innerHTML=ralHtml(q.dataset.rl);const n=el.querySelector('.mlist');if(n)n.scrollTop=s}}
 function ralWin(id){const el=$('mpop');if(!el)return;el.classList.remove('rk');el.style.width='min(320px,calc(92*var(--vw)))';el.oninput=null;el.innerHTML=ralHtml(id);
  el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=(W-w)/2+'px';el.style.top=Math.max(60,(H-hh)/2)+'px';
- el.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='rj'){const r=City.ralDoc(id);if(!r)return;closePop();const o=ralTg(r);JN=id;troopWin(o,'ral');return}
+ el.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='rj'){const r=City.ralDoc(id);if(!r)return;closePop();const o=ralTg(r);JN=id;rkAtk(o,'ral');return}
   if(b.dataset.x==='rc'){if(RBUSY)return;RBUSY=1;b.disabled=true;const ld=RL&&RL.lead;try{await City.raSrv('rleave',{id})}catch(x){if(x.message!=='r_off'||(RL&&srvNow()>=RL.until)){RBUSY=0;G.toast(City.raErr(x));return}}RBUSY=0;if(City.ralPut)City.ralPut(id,null);if(RL&&RL.id===id&&!RL.grp)ralBack(ld?'انلغى الحشد ورجعت الجيوش':'انسحبت من الحشد ورجع جيشك');closePop()}}}
 function rallyInfo(){if(!RL)return;if(RL.id)return ralWin(RL.id);const el=$('mpop'),now=Date.now(),jp=RL.joined.reduce((a,j)=>a+j.pw,0);el.style.width='min(320px,calc(92*var(--vw)))';el.oninput=null;
  el.innerHTML=`<div class="mpt"><div><b>🚩 حشد على ${tgNm(RL.o)}</b><small>يطلع بعد ${mmss(RL.until-now)} · قوة الأعضاء ${jp.toLocaleString('en')}</small></div></div>
@@ -1461,7 +1560,7 @@ function scoutDraw(L){const s=cam.s;
 
 /* ===== القائمة اليمين (مثل رايز): الجيوش والكشّافين — تختار مين ترسل وتشوف وش يسوون ===== */
 let SIDE={pick:null,open:false},SDT=0;
-function armyPick(o,kind){if(TL()&&kind==='att'){rkQueue(o,kind);return}const MH=myHeroes().filter(k=>k);if(!MH.length){troopWin(o,kind);return}
+function armyPick(o,kind){if(kind==='att'){rkAtk(o,kind);return}const MH=myHeroes().filter(k=>k);if(!MH.length){troopWin(o,kind);return}
  if(MARCHES.length>=HMAX){G.toast('عندك ٤ جيوش طالعة، انتظر واحد يرجع');return}if(!freeH().length){G.toast('كل قادتك طالعين بمهمات، انتظر واحد يرجع');return}
  sidePick('army',kind==='gat'?'اختر جيش يروح يجمع':kind==='bld'?'اختر جيش يروح يبني':'اختر جيش للهجوم',h=>troopWin(o,kind,[h]))}
 function sidePick(kind,title,cb){SIDE.pick={kind,title,cb};SIDE.open=true;sideRender(1)}
