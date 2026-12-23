@@ -579,3 +579,4 @@ html.tall #rkw .u3m{width:min(calc(100*var(--vw)),calc(96*var(--vh)*2059/1404))}
 .k6p[data-r=p]::before{box-shadow:0 .3cqw 0 #8a5208}.k6p[data-r=p]::after{clip-path:inset(0 0 -.3cqw 0)}
 .k6t{touch-action:none;cursor:pointer}.k6r{pointer-events:none}
 .k6t::after{content:'';position:absolute;inset:-1.6cqw 0}
+.k6z{display:none}.k6b.bz{justify-content:center;padding:0}.k6b.bz>*{display:none}.k6b.bz>.k6z{display:flex;align-items:center;gap:2.4cqw;direction:rtl;color:#b9c8ec;font-weight:700;font-size:4.2cqw}.k6z b{color:#ffd76a;font-weight:800;font-size:6cqw}
