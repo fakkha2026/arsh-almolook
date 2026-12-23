@@ -1,0 +1,42 @@
+--- a/server/src/index.js
++++ b/server/src/index.js
+@@ -97,7 +97,9 @@
+ /* ١٧ ديسمبر: الخريطة كبرت يسار ٤٤٠ (x من -٤٤٠) — خانات cx من -٤٤ لين ٦ من صورة القطع الجديدة (٥١×١٠٠) */
+ const XMIN = -440, XC = XMIN / CELL;
+ const SMKL = (() => { const b = atob('///////////////////////////////////////////////////////////////+/////w//g8P//+P/8AP///5//gB////v/8AP///9//gB////j//wB///4f//+P//8B///////wP///////h////////n/4f//3/+/+AB/+////wAP/3///8P3/+/4+/9///3/H3/h//+/4+/+A//3/3///D///////4f///////H///////+7////////P///////wAf////x+AD////+AAA/////wAAH/8H//AAA//gP/4AAH/wAH/wAB//AA//gAf/4AD/+AD//wAf/wA//+AD/+AH//wAf/gA//+AB/4AB//gAPgAA//8AB8AB///8AAHAf///4B94/////APv/////7h9/////4cPgH////j54A////8fAH3////7+//f///n///7///48P//f///Dh//5wf/gAP/4AD/+AD//AAB/wA//wAAf+AH88AAH/gA8OAAD/8AAD8AAf/wAAf4AD/+AAD/4Af/4AA//AD//gAH/+D///gP//x////h4P+P///8PP5x////8P/H3///7///+//////v/x/////8P/////////////////////////////////z///////+f///////4H///////gef//////Dz///f//4ef/8D///AAf/w///AAD//3//4AH//////AA///8f/AA//////4AHj/+///OA8//g/PxwAH/4//APAA//////8Dv//////7/////////////////////////////////////////////////////////////A='), a = new Uint8Array(5100); for (let i = 0; i < 5100; i++) a[i] = (b.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return a; })();
+-const okCell = (cx, cy) => cx >= XC + 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1 && !(cx < 7 ? SMKL[cy * 51 + cx - XC] : SMK[cy * 100 + cx]) && Math.hypot(ctr(cx) - MS / 2, ctr(cy) - MS / 2) > 40; /* حول قلعة الظلام محجوز */
++/* ساحة قلعة الظلام: ولا قلعة داخلها إلا وقت الحدث */
++const PZH = 146, palOpen = () => { const n = Date.now(); return n - palWk(n) < PAL_DUR; }, inPZ = (x, y) => Math.abs(x - MS / 2) < PZH && Math.abs(y - MS / 2) < PZH;
++const okCell = (cx, cy) => !(inPZ(ctr(cx), ctr(cy)) && !palOpen()) && cx >= XC + 1 && cy >= 1 && cx < MS / CELL - 1 && cy < MS / CELL - 1 && !(cx < 7 ? SMKL[cy * 51 + cx - XC] : SMK[cy * 100 + cx]) && Math.hypot(ctr(cx) - MS / 2, ctr(cy) - MS / 2) > 40; /* حول قلعة الظلام محجوز */
+ const inZone = (cx, cy) => ctr(cx) >= ZONE.x0 && ctr(cx) <= ZONE.x1 && ctr(cy) >= ZONE.y0 && ctr(cy) <= ZONE.y1;
+ 
+ /* يحجز خانة للاعب ويكتب مكانه بملفه العام، ويحرر خانته القديمة */
+@@ -180,13 +182,14 @@
+ }
+ /* ١٧ ديسمبر: تنظيف مرة وحدة — كل قلعة على مكان ممنوع (شجر/صخر/ماء/حول قلعة الظلام) تنتقل لأقرب مكان متاح،
+    وصاحبها ياخذ نقل متقدم مجاني تعويض (comp) يختار فيه مكانه */
+-const FXV = '1217b';
+-let FIXED = false;
++const FXV = '1223pz';
++let FIXED = '';
+ async function fixBad(env) {
+-  if (FIXED) return;
++  if (palOpen()) return; /* وقت الحدث ما ننقل أحد، وبعد ما يخلص كل حدث تفضى الساحة مرة وحدة */
++  const tag = FXV + '_' + palWk(Date.now()); if (FIXED === tag) return;
+   const w = await getDoc(env, 'config/world', true);
+-  if (w && w.fx === FXV) { FIXED = true; return; }
+-  const lock = await commit(env, [wSet('config/world', { fx: FXV }, ['fx'], w ? { updateTime: w._t } : { exists: false })]);
++  if (w && w.fx === tag) { FIXED = tag; return; }
++  const lock = await commit(env, [wSet('config/world', { fx: tag }, ['fx'], w ? { updateTime: w._t } : { exists: false })]);
+   if (!lock) return;
+   const cells = (await listIds(env, 'cells').catch(() => [])).filter(c => c.uid);
+   const O = cells.filter(c => c.x > XMIN).map(c => ({ uid: c.uid, x: c.x, y: c.y, t: c.t || 0 })), used = new Set(cells.map(c => c.id));
+@@ -203,7 +206,7 @@
+     const ok = await commit(env, [wSet('cells/' + k, { uid: c.uid, x, y, t: c.t || Date.now() }, null, { exists: false }), wDel('cells/' + c.id), wSet('pub/' + c.uid, { x, y }, ['x', 'y']), wSet('srv/' + c.uid, { tpA: (d.tpA | 0) + 1, comp: 1 }, ['tpA', 'comp'])]).catch(() => false);
+     if (ok) { used.add(k); used.delete(c.id); const o = O.find(o => o.uid === c.uid); if (o) { o.x = x; o.y = y; } else O.push({ uid: c.uid, x, y }); }
+   }
+-  FIXED = true;
++  FIXED = tag;
+ }
+ async function apiHome(env, uid, b) {
+   const d = await inv(env, uid);
