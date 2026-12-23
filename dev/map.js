@@ -90,7 +90,7 @@ async function realSync(force){if(!P)P=loadMap();if(realBusy||!P)return false;if
  catch(e){}finally{realBusy=false}return changed}
 
 /* ٢٠ ديسمبر: صور اللي على الخريطة (القلاع والبرابرة والموارد والأيقونات) تتحمل وتنفك مسبقاً، عشان تطلع مع الأرض بنفس اللحظة */
-let OBJP=0;function objPre(){if(OBJP||!NMAP)return;OBJP=1;const L=[];for(const c of ['fr','es','mn','ar','vk'])for(let i=1;i<=3;i++)L.push(`mc_${c}${i}.webp?v=1`);
+let OBJP=0;function objPre(){if(OBJP||!NMAP)return;OBJP=1;const L=['al_fort.webp?v=2','al_fort_b.webp?v=1','al_fort_f.webp?v=1','al_flag_b.webp?v=1','gm_rock.webp?v=1','zone_tex.webp?v=1'];for(const c of ['fr','es','mn','ar','vk'])for(let i=1;i<=3;i++)L.push(`mc_${c}${i}.webp?v=1`);
  L.push(ITR,'n2_barb.webp?v=5','n2_ban.webp?v=5','bfn1.webp','bfn2.webp','bfn3.webp','bz_bear.webp?v=1','bz_mammoth.webp?v=1','fx_shield_sheet.webp?v=1','pin_g.webp?v=1','pin_b.webp?v=1','pin_o.webp?v=1','mr_n.webp?v=1','mr_r.webp?v=1');
  for(const t of ['food','wood','stone','gold'])L.push('rsm_'+t+'.webp?v=2');for(const k of ['bar','elite','dark','food','wood','stone','gold','city','fort','pal'])L.push('mi_'+k+'.webp?v=1');
  for(const u of L){const im=img(u);try{im.decode&&im.decode().catch(()=>{})}catch(e){}}}
@@ -889,7 +889,7 @@ const TFX=new WeakMap();function terrFix(T){if(!NMAP||!T||!T.fort)return T;const
 function terrCircles(all){const t=terr();if(!t||!t.fort)return [];const C=[];if(all||t.fort.st==='done')C.push([t.fort.x,t.fort.y,TR_F]);for(const f of t.flags||[])if(all||f.st==='done')C.push([f.x,f.y,TR_G]);return C}
 function inTerr(x,y){return terrCircles().some(([cx,cy,r])=>Math.max(Math.abs(x-cx),Math.abs(y-cy))<=r)}
 /* ٢٣ ديسمبر (قراره): أرض الحصن والرايات مربعات بملمس مربع الحدث (zone_tex) وبلون التحالف اللي يختاره القائد */
-let TBC=null;const TTX={};
+const TTX={};
 function terrTex(col){if(TTX[col])return TTX[col];const tx=img('zone_tex.webp?v=1');if(!ready(tx))return null;try{const N=256,a=document.createElement('canvas');a.width=a.height=N;const x=a.getContext('2d');x.drawImage(tx,0,0,N,N);const D=x.getImageData(0,0,N,N),d=D.data,n=parseInt(col.slice(1),16),C=[n>>16,n>>8&255,n&255];let m=0;for(let i=0;i<d.length;i+=4)m+=d[i]+d[i+1]+d[i+2];m/=d.length/4;
  for(let i=0;i<d.length;i+=4){const q=1+((d[i]+d[i+1]+d[i+2])/m-1)*1.6;for(let k=0;k<3;k++)d[i+k]=C[k]*q}x.putImageData(D,0,0);const c=document.createElement('canvas');c.width=c.height=N*2;const y=c.getContext('2d');for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){y.setTransform(u?-1:1,0,0,v?-1:1,u?N*2:0,v?N*2:0);y.drawImage(a,0,0)}
  return TTX[col]=ctx.createPattern(c,'repeat')}catch(e){return null}}
@@ -901,22 +901,39 @@ function landClr(){if(!WD)return;const T=xLands().map(q=>q.t),me=terr();if(me&&m
  if(!kill.size)return;for(const k of ['bars','res','cities'])WD[k]=WD[k].filter(o=>!kill.has(o));for(const [k,L] of WD.B)if(L.some(o=>kill.has(o)))WD.B.set(k,L.filter(o=>!kill.has(o)));need=true}
 /* أرض أي تحالف ثاني عند هالمكان */
 function landAt(x,y){for(const {a,t} of xLands())if(circOf(t).some(([cx,cy,r])=>Math.max(Math.abs(x-cx),Math.abs(y-cy))<=r))return a;return null}
-function terrDraw(){const yl=ST>0?cam.y+PP*.75/(ST*cam.s):1e9,[xa,xb,ya,yb]=view(4),A=[];
- for(const [C,col] of [...xLands().map(({a,t})=>[circOf(t),a.col]),[terrCircles(),window.City&&City.aCol?City.aCol():'#2f86e8']]){if(!C.length)continue;
-  const Q=C.filter(([cx,cy,r])=>cy-r<yl&&cx+r>xa&&cx-r<xb&&cy+r>ya&&cy-r<yb).map(([cx,cy,r])=>{const b=Math.min(yl,cy+r);return [PJ(cx-r,cy-r),PJ(cx+r,cy-r),PJ(cx+r,b),PJ(cx-r,b)]});if(Q.length)A.push({C,col,Q})}
- if(!A.length)return;
- const path=(c,Q)=>{c.beginPath();for(const q of Q){q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()}};
- /* التعبئة: مربعات كل تحالف دفعة وحدة عشان اللون ما يتضاعف وين تتداخل */
- for(const {C,col,Q} of A){const pt=terrTex(col),o=PJ(C[0][0],C[0][1]),z=cam.s*o[2]*80/512;ctx.save();ctx.globalAlpha=.42;if(pt&&z>.02&&z<1e3){pt.setTransform(new DOMMatrix([z,0,0,z*CT,o[0],o[1]]));ctx.fillStyle=pt}else ctx.fillStyle=col;path(ctx,Q);ctx.fill('nonzero');ctx.restore()}
- /* الحد: نرسم حدود مربعات كل تحالف على طبقة لحالها ونمسح داخلها، فيطلع خط واحد حول أرضه كلها */
- const lw=Math.max(2.5,Math.min(7,cam.s*.45)),cw=cv.width,ch=cv.height;if(!TBC)TBC=document.createElement('canvas');if(TBC.width!==cw||TBC.height!==ch){TBC.width=cw;TBC.height=ch}
- const c=TBC.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cw,ch);c.setTransform(ctx.getTransform());c.lineJoin='round';
- for(const {col,Q} of A){path(c,Q);c.strokeStyle=col;c.lineWidth=lw;c.stroke();c.globalCompositeOperation='destination-out';c.fill('nonzero');c.globalCompositeOperation='source-over'}
- ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(TBC,0,0);ctx.restore()}
+/* حدود أرض التحالف = مربعاته ناقص صخور الجبال (gm_rock.webp، ٢ بكسل للوحدة) — نفس طريقة ساحة قلعة الظلام. تنحسب مرة وتنحفظ */
+const LPY=new Map();let LPC=null;
+function landPoly(C){const key=C.map(c=>c.join()).join('|'),had=LPY.get(key);if(had)return had;
+ const sq=()=>C.map(([x,y,r])=>[[x-r,y-r],[x+r,y-r],[x+r,y+r],[x-r,y+r]]),rk=NMAP?img('gm_rock.webp?v=1'):null;if(!NMAP||!ready(rk))return {L:sq(),sq:1};
+ let out;try{const K=2,x0=Math.floor(Math.min(...C.map(c=>c[0]-c[2])))-2,y0=Math.floor(Math.min(...C.map(c=>c[1]-c[2])))-2,w=(Math.ceil(Math.max(...C.map(c=>c[0]+c[2])))+2-x0)*K,h=(Math.ceil(Math.max(...C.map(c=>c[1]+c[2])))+2-y0)*K;
+  if(!LPC)LPC=document.createElement('canvas');LPC.width=w;LPC.height=h;const x=LPC.getContext('2d',{willReadFrequently:true});for(const [a,b,q] of C)x.fillRect((a-q-x0)*K,(b-q-y0)*K,q*2*K,q*2*K);x.globalCompositeOperation='destination-out';x.drawImage(rk,-x0*K,-y0*K);
+  const d=x.getImageData(0,0,w,h).data,f=(a,b)=>d[(b*w+a)*4+3],T=128,seg=new Map(),pt={};
+  /* مربعات زاحفة: كل حافة لها رقم، والنقطة بين البكسلين حسب الشفافية */
+  const H=(a,b)=>{const k=b*w+a,u=f(a,b),v=f(a+1,b);pt[k]=[a+(T-u)/(v-u),b];return k},V=(a,b)=>{const k=w*h+b*w+a,u=f(a,b),v=f(a,b+1);pt[k]=[a,b+(T-u)/(v-u)];return k};
+  for(let b=0;b<h-1;b++)for(let a=0;a<w-1;a++){const c=(f(a,b)>=T?8:0)|(f(a+1,b)>=T?4:0)|(f(a+1,b+1)>=T?2:0)|(f(a,b+1)>=T?1:0);if(!c||c===15)continue;const tp=()=>H(a,b),bt=()=>H(a,b+1),lf=()=>V(a,b),rt=()=>V(a+1,b),A=(m,n)=>seg.set(m,n);
+   switch(c){case 1:A(bt(),lf());break;case 2:A(rt(),bt());break;case 3:A(rt(),lf());break;case 4:A(tp(),rt());break;case 5:A(tp(),lf());A(bt(),rt());break;case 6:A(tp(),bt());break;case 7:A(tp(),lf());break;case 8:A(lf(),tp());break;case 9:A(bt(),tp());break;case 10:A(lf(),bt());A(rt(),tp());break;case 11:A(rt(),tp());break;case 12:A(lf(),rt());break;case 13:A(bt(),rt());break;case 14:A(lf(),bt())}}
+  const L=[];while(seg.size){const s=seg.keys().next().value;let k=s;const P=[];while(seg.has(k)){const n=seg.get(k);seg.delete(k);P.push(pt[k]);k=n}if(P.length<8)continue;
+   let ar=0;for(let q=0;q<P.length;q++){const [a,b]=P[q],[c,e]=P[(q+1)%P.length];ar+=a*e-c*b}if(Math.abs(ar)/2<14*K*K)continue;/* القطع الصغيرة ما تنرسم */
+   /* تبسيط */const S=(a,b,o)=>{let m=0,z=-1;const [ax,ay]=P[a],[bx,by]=P[b],dx=bx-ax,dy=by-ay,n=Math.hypot(dx,dy)||1e-6;for(let q=a+1;q<b;q++){const e=n<1e-3?Math.hypot(P[q][0]-ax,P[q][1]-ay):Math.abs((P[q][0]-ax)*dy-(P[q][1]-ay)*dx)/n;if(e>m){m=e;z=q}}if(m>.3){S(a,z,o);S(z,b,o)}else o.push(P[a])};
+   const o=[],mid=P.length>>1;S(0,mid,o);S(mid,P.length-1,o);o.push(P[P.length-1]);L.push(o.map(([a,b])=>[(a+.5)/K+x0,(b+.5)/K+y0]))}
+  out={L}}catch(e){out={L:sq(),sq:1}}
+ if(LPY.size>400)LPY.clear();LPY.set(key,out);return out}
+/* قاعدة عشب وظل تحت الحصن والراية، نفس عشب القلاع: تنرسم مع الأرض فوق لون التحالف وتتلاشى فيه */
+function terrBase(){const [xa,xb,ya,yb]=view(16),s=cam.s,me=terr(),T=xLands().map(q=>q.t);if(me&&me.fort)T.push(me);
+ const dr=(o,fort)=>{if(!(o.x>xa&&o.x<xb&&o.y>ya&&o.y<yb))return;const [X,Y,k]=PJ(o.x,o.y),im=img(fort?'al_fort_b.webp?v=1':'al_flag_b.webp?v=1');if(!ready(im))return;const h=(fort?13.5:3)*s*k,w=h*(fort?900/931:196/640);ctx.globalAlpha=(o.st!=='done'?.55:1)*(TL()?1-FAR:1);
+  if(fort)ctx.drawImage(im,X-w/2-w*190/900,Y-h*.85+h*440/931,w*1280/900,h*701/931);else{const bw=w*2.3,bh=bw*200/360;ctx.drawImage(im,X+w*.03-bw/2,Y+h*.09-bh/2,bw,bh)}};
+ if(TL()&&FAR>=1)return;ctx.save();for(const q of T){dr(q.fort,1);(q.flags||[]).forEach(f=>dr(f,0))}ctx.restore()}
+function terrDraw(){const yl=ST>0?cam.y+PP*.75/(ST*cam.s):1e9,[xa,xb,ya,yb]=view(4);
+ for(const [C,col] of [...xLands().map(({a,t})=>[circOf(t),a.col]),[terrCircles(),window.City&&City.aCol?City.aCol():'#2f86e8']]){if(!C.length||!C.some(([cx,cy,r])=>cy-r<yl&&cx+r>xa&&cx-r<xb&&cy+r>ya&&cy-r<yb))continue;
+  const G=landPoly(C);ctx.save();ctx.beginPath();
+  for(const p of G.L){let n=0;for(let i=0;i<p.length;i++){/* اللي ورا الكاميرا ينقص على الخط */const a=p[i],b=p[(i+1)%p.length],ia=a[1]<=yl,ib=b[1]<=yl,go=(x,y)=>{const q=PJ(x,y);n++?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])};if(ia)go(a[0],a[1]);if(ia!==ib){const u=(yl-a[1])/(b[1]-a[1]);go(a[0]+(b[0]-a[0])*u,yl)}}if(n)ctx.closePath()}
+  const pt=terrTex(col),o=PJ(C[0][0],C[0][1]),z=cam.s*o[2]*80/512,rl=G.sq?'nonzero':'evenodd';ctx.globalAlpha=.42;if(pt&&z>.02&&z<1e3){pt.setTransform(new DOMMatrix([z,0,0,z*CT,o[0],o[1]]));ctx.fillStyle=pt}else ctx.fillStyle=col;ctx.fill(rl);
+  ctx.globalAlpha=1;ctx.lineJoin='round';ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.5,Math.min(4,cam.s*.25));if(!G.sq)ctx.stroke();ctx.restore()}
+ terrBase()}
 function terrObjs(L){const t=terr(),s=cam.s,now=Date.now();
  const one=(o,kind,xa)=>L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y);const im=img(kind==='fort'?'al_fort.webp?v=2':'al_flagb.webp'),h=(kind==='fort'?13.5:3)*s*k,bld=o.st!=='done';
   if(TL()&&kind==='fort'&&FAR>0){const fi=img('mi_fort.webp?v=1');if(ready(fi)){const fh=MIH()*1.5,fw=fh*fi.naturalWidth/fi.naturalHeight;ctx.save();ctx.globalAlpha=FAR;ctx.drawImage(fi,X-fw/2,Y-fh*.85,fw,fh);ctx.restore()}if(FAR>=1){hits.push({o:{k:xa?'xland':'afort',aid:xa&&xa.aid,ref:o,x:o.x,y:o.y},x:X,y:Y-fh2(),r:22});return}}
-  if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.globalAlpha=(bld?.55:1)*(TL()&&kind==='fort'?1-FAR:1);if(!(window.flagCanvas&&flagCanvas(ctx,kind==='fort'?'al_fort.webp?v=2':'al_flagb.webp',X-w/2,Y-h*.85,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.85,w,h);else FXON=1;ctx.restore()}
+  if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.globalAlpha=(bld?.55:1)*(TL()&&kind==='fort'?1-FAR:1);if(!(window.flagCanvas&&flagCanvas(ctx,kind==='fort'?'al_fort.webp?v=2':'al_flagb.webp',X-w/2,Y-h*.85,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.85,w,h);else FXON=1;if(kind==='fort'){const gf=img('al_fort_f.webp?v=1');/* عشب قدام الجدار */if(ready(gf))ctx.drawImage(gf,X-w/2-w*190/900,Y-h*.85+h*440/931,w*1280/900,h*701/931)}ctx.restore()}
   /* الصورة لسا تتحمّل: ما نرسم مربع بدالها */
   if(bld){const wt=o.w&&!Object.keys(o.bu||{}).length,q=wt?Math.max(0,1-(+o.rem||o.dur)/o.dur):Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-h-10,q,wt?'ينتظر جيش':'بناء');need=true}
   if(xa&&kind==='fort'&&s>=2.6){const kk=Math.min(1,Math.max(.62,s*k/9));labels.push(()=>plate(X,Y+h*.17+11*kk,`[${xa.tg}] ${xa.nm}`,'#fff',null,kk))}
