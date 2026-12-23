@@ -85,7 +85,7 @@ async function realSync(force){if(!P)P=loadMap();if(realBusy||!P)return false;if
  catch(e){}finally{realBusy=false}return changed}
 
 /* ٢٠ ديسمبر: صور اللي على الخريطة (القلاع والبرابرة والموارد والأيقونات) تتحمل وتنفك مسبقاً، عشان تطلع مع الأرض بنفس اللحظة */
-let OBJP=0;function objPre(){if(OBJP||!NMAP)return;OBJP=1;const L=[];for(const c of ['fr','es','mn','ar','vk'])for(let i=1;i<=3;i++)L.push(`mc_${c}${i}.webp?v=1`);
+let OBJP=0;function objPre(){if(OBJP||!NMAP)return;OBJP=1;setTimeout(()=>{try{if(!CES)ceMake()}catch(e){}},1500);const L=[];for(const c of ['fr','es','mn','ar','vk'])for(let i=1;i<=3;i++)L.push(`mc_${c}${i}.webp?v=1`);
  L.push('n2_barb.webp?v=5','n2_ban.webp?v=5','bfn1.webp','bfn2.webp','bfn3.webp','bz_bear.webp?v=1','bz_mammoth.webp?v=1','fx_shield_sheet.webp?v=1','pin_g.webp?v=1','pin_b.webp?v=1','pin_o.webp?v=1','mr_n.webp?v=1','mr_r.webp?v=1');
  for(const t of ['food','wood','stone','gold'])L.push('rsm_'+t+'.webp?v=2');for(const k of ['bar','elite','dark','food','wood','stone','gold','city','fort','pal'])L.push('mi_'+k+'.webp?v=1');
  for(const u of L){const im=img(u);try{im.decode&&im.decode().catch(()=>{})}catch(e){}}}
@@ -239,7 +239,7 @@ function draw(){
  if(gbOn&&s>=7&&0){const g2=img('g_lt.webp?v=1');if(ready(g2)){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(.55,(s-7)/20+.25);c.fillStyle=gpat(g2,s*26,1024);c.fillRect(0,0,GW,GH);c.restore()}c.fillStyle='rgba(0,0,0,0)'}
  if(TL()&&!gtOn&&!gbOn){heavySnow(c,s);c.save();c.globalCompositeOperation='multiply';c.fillStyle='#5b6fa8';c.fillRect(0,0,GW,GH);c.globalCompositeOperation='source-over';c.fillStyle='rgba(20,30,70,.18)';c.fillRect(0,0,GW,GH);c.restore()}else if(!TL())pcDraw(c,s);
  c.restore();
- if(TL()&&GTON===2){if(FLA<1){c.save();c.globalAlpha=1-FLA;clBorder(c,s);c.restore()}if(FLA>0)stBorder(c,s,FLA)}else{c.save();c.setLineDash([10,8]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.strokeRect(x0-4,y0-4,x1-x0+8,y1-y0+8);c.restore()}
+ if(TL()&&NMAP)cloudEdge(c,s);else if(TL()&&GTON===2){if(FLA<1){c.save();c.globalAlpha=1-FLA;clBorder(c,s);c.restore()}if(FLA>0)stBorder(c,s,FLA)}else{c.save();c.setLineDash([10,8]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.strokeRect(x0-4,y0-4,x1-x0+8,y1-y0+8);c.restore()}
  if(!TL())fog(s);else FOGON=false;}
  if(!TL())pcWater();else gmWater();
  /* فوق الأرض */
@@ -1606,6 +1606,26 @@ function dmLines(c,a){if(a<=.02)return;const D=REG,L=[];for(let k=XMIN-MS;k<=2*M
  c.save();c.lineCap='round';for(const [w,col] of [[3.6,`rgba(30,60,50,${.25*a})`],[1.6,`rgba(255,255,255,${.85*a})`]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(const [p,q] of L){c.moveTo(SX(p[0]),SY(p[1]));c.lineTo(SX(q[0]),SY(q[1]))}c.stroke()}c.restore()}
 /* ١٨ ديسمبر ١١:٥٠: برا حدود المملكة — ممر غامق، والممالك اللي جنبنا سحاب، وكل حد خط أصفر وأسود ورقم مملكته */
 let NFP=null;
+/* ٢٣ ديسمبر: سحاب ورا حدود السيرفر — شريط سحاب ناعم متعرج على كل حافة، وبعده سحاب كامل. ما ينرسم إلا لو الحافة على الشاشة */
+let CES=null,CEP=null,CET=null,CED=null;const CEL=240,CEH=84,CEI=20;/* طول الشريط، عرضه، وكم يدخل على الخريطة (بوحدة الخريطة) */
+/* كتلة سحاب: ظل أزرق تحت، وجسم أبيض من كرات متراكبة، ولمعة فوق */
+function cePuffs(c,k,w,h,r,list,wy){const blob=(x,y,R,col,a)=>{for(const ox of [-w,0,w])for(const oy of wy?[-h,0,h]:[0]){const X=x+ox,Y=y+oy;if(X+R<0||X-R>w||Y+R<0||Y-R>h)continue;const g=c.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.62,`rgba(${col},${a*.88})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.beginPath();c.arc(X,Y,R,0,7);c.fill()}};
+ for(const [x,y,R] of list){const n=7,P=[];for(let i=0;i<n;i++){const f=i/(n-1)*2-1;P.push([x+f*R*1.15+(r()-.5)*R*.2,y-(1-f*f)*R*.42+(r()-.5)*R*.18,R*(.42+.3*(1-f*f))])}
+  for(const q of P)blob(q[0]+q[2]*.1,q[1]+q[2]*.42,q[2]*1.12,'140,166,204',.42);for(const q of P)blob(q[0],q[1],q[2],'234,241,250',.9);for(const q of P)blob(q[0]-q[2]*.12,q[1]-q[2]*.2,q[2]*.68,'255,255,255',.8)}}
+function ceMake(){const k=5,r=rng(2312);
+ {const n=1200;CET=document.createElement('canvas');CET.width=CET.height=n;const c=CET.getContext('2d');c.fillStyle='#b4c7e0';c.fillRect(0,0,n,n);const L=[];for(let i=0;i<44;i++)L.push([r()*n,r()*n,(13+r()*13)*k]);L.sort((a,b)=>a[1]-b[1]);cePuffs(c,k,n,n,r,L,1)}
+ const w=CEL*k,h=CEH*k,E=h-CEI*k;/* خط الحد. فوق = برا، تحت = داخل الخريطة */
+ CES=document.createElement('canvas');CES.width=w;CES.height=h;{const c=CES.getContext('2d'),g=c.createLinearGradient(0,0,0,E+4*k);g.addColorStop(0,'rgba(180,199,224,0)');g.addColorStop(.35,'rgba(180,199,224,1)');g.addColorStop(.95,'rgba(206,220,238,1)');g.addColorStop(1,'rgba(224,234,246,0)');c.fillStyle=g;c.fillRect(0,0,w,E+4*k);
+  const L=[];for(let i=0;i<13;i++)L.push([r()*w,E-(20+r()*20)*k,(12+r()*10)*k]);for(let i=0;i<17;i++){const f=(i+r()*.6)/17,q=Math.sin(f*Math.PI*4+1)*.6+Math.sin(f*Math.PI*10)*.4;/* حافة متموجة */L.push([f*w,E+(q*3.2-2.2)*k,(8+r()*4.5)*k])}L.sort((a,b)=>a[1]-b[1]);cePuffs(c,k,w,h,r,L,0)}
+ CED=document.createElement('canvas');CED.width=w;CED.height=h;{const c=CED.getContext('2d');for(let i=0;i<46;i++){const x=r()*w,y=E+(2+r()*4)*k,R=(8+r()*6)*k;for(const ox of [-w,0,w]){const g=c.createRadialGradient(x+ox,y,0,x+ox,y,R);g.addColorStop(0,'rgba(28,44,34,.17)');g.addColorStop(1,'rgba(28,44,34,0)');c.fillStyle=g;c.fillRect(x+ox-R,y-R,R*2,R*2)}}}}
+function cloudEdge(c,s){const [xa,xb,ya,yb]=view(2),I=CEI;if(xa>I&&ya>I&&xb<MS-I&&yb<MS-I)return;if(!CES)ceMake();
+ if(!CEP||CEP.c!==c)CEP={c,p:c.createPattern(CET,'repeat')};const kc=s/5;CEP.p.setTransform(new DOMMatrix([kc,0,0,kc,SX(0),SY(0)]));
+ const side=(im,ox,oy,ang,lo,hi)=>{c.save();c.translate(SX(ox),SY(oy));c.rotate(ang);for(let i=-1;i*CEL<MS+CEL;i++){const a=i*CEL;if(a>hi||a+CEL<lo)continue;c.drawImage(im,a*s-.4,-(CEH-CEI)*s,CEL*s+.8,CEH*s)}c.restore()};
+ const all=im=>{if(ya<I)side(im,0,0,0,xa,xb);if(yb>MS-I)side(im,MS,MS,Math.PI,MS-xb,MS-xa);if(xa<I)side(im,0,MS,-Math.PI/2,MS-yb,MS-ya);if(xb>MS-I)side(im,MS,0,Math.PI/2,ya,yb)};
+ c.save();c.imageSmoothingEnabled=true;c.save();c.beginPath();c.rect(SX(0),SY(0),MS*s,MS*s);c.clip();all(CED);c.restore();
+ const O=30,x0=SX(-O),y0=SY(-O),x1=SX(MS+O),y1=SY(MS+O);c.fillStyle=CEP.p;
+ if(y0>0)c.fillRect(0,0,GW,y0);if(y1<GH)c.fillRect(0,y1,GW,GH-y1);{const a=Math.max(0,y0),b=Math.min(GH,y1);if(b>a){if(x0>0)c.fillRect(0,a,x0,b-a);if(x1<GW)c.fillRect(x1,a,GW-x1,b-a)}}
+ all(CES);c.restore()}
 function stBorder(c,s,a){if(NMAP)return;const x0=SX(XMIN),y0=SY(0),x1=SX(MS),y1=SY(MS);
  c.save();c.globalAlpha=a;c.beginPath();c.rect(-GW,-GH,GW*3,GH*3);c.rect(x0,y1,x1-x0,y0-y1);c.fillStyle='#141a27';c.fill('evenodd');
  /* الممالك اللي جنبنا: سحاب */
@@ -1735,7 +1755,7 @@ function resize(){const r=$('map').getBoundingClientRect();dpr=Math.min(2,device
  PP=Math.max(W,H)*(NMAP&&TL()?1.6:TL()?4:1.15);/* ١٩ ديسمبر ٩م: عدسة رايز (منظور قوي: البعيد أصغر ٣٠٪ من بعيد و٧٠٪ من قريب) */const _T=TILT,_S=ST,_C=CT;if(NMAP&&TL()){TILT=44*Math.PI/180;ST=Math.sin(TILT);CT=Math.cos(TILT)}/* بالطول: منظور أخف (شبه مستوي مثل رايز) عشان القلاع تثبت على الأرض وقت التحريك */const vT=(H/2)*PP/(PP*CT-(H/2)*ST),kT=PP/(PP+vT*ST);GH=Math.ceil(2*vT+60);GW=Math.ceil(W/kT+60);gd=Math.min(1.5,dpr);TILT=_T;ST=_S;CT=_C;
  /* ٢٠ ديسمبر: ما نعيد إنشاء الكانفس الكبير لو مقاسه ما تغيّر (كان يتعب الجوال بكل فتحة) */const gw2=Math.round(GW*gd),gh2=Math.round(GH*gd);if(gcv.width!==gw2||gcv.height!==gh2){gcv.width=gw2;gcv.height=gh2;GK=''}Object.assign(gcv.style,{width:GW+'px',height:GH+'px',left:(W-GW)/2+'px',top:(H-GH)/2+'px',transform:`perspective(${PP}px) rotateX(${TILT}rad)`});if(wcv){if(NMAP){if(wcv.width!==1){wcv.width=1;wcv.height=1}wcv.style.display='none'}else{wcv.width=gcv.width;wcv.height=gcv.height;wcv.style.cssText=gcv.style.cssText}}need=true}
 const minS=()=>TL()?NMAP?1.5/* ٢٠ ديسمبر ٣ م: أقصى تبعيد مثل لقطته */:Math.max(1.6,Math.max(W/(MS-XMIN),H/MS)*1.15)/* ١٨ ديسمبر ١١:٥٠: مثل لعبة الثلج — أقصى تبعيد يبين جزء من الخريطة بس، وتمشي عشان تشوف الباقي */:.55,maxS=()=>TL()?(NMAP?11/WK:8):44/* ٢٠ ديسمبر: يقدر يقرب أكثر من قلعته (كان ٨) */;
-function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));if(NMAP&&typeof gcv!=='undefined'&&gcv)tiltUpd();if(TL()&&NMAP){/* ٢٠ ديسمبر ٣ م: الشاشة ما تطلع برا حدود السيرفر أبداً (بدون الخط الأصفر والأسود) */for(let it=0;it<3;it++){const tl=unPJ(0,0),tr=unPJ(W,0),bm=unPJ(W/2,H);let dx=0,dy=0;if(tr[0]-tl[0]>=MS)dx=MS/2-(tl[0]+tr[0])/2;else if(tl[0]<0)dx=-tl[0];else if(tr[0]>MS)dx=MS-tr[0];if(bm[1]-tl[1]>=MS)dy=MS/2-(tl[1]+bm[1])/2;else if(tl[1]<0)dy=-tl[1];else if(bm[1]>MS)dy=MS-bm[1];if(!dx&&!dy)break;cam.x+=dx;cam.y+=dy}return}if(TL()){const fl=NMAP?0:smz((ZN-cam.s)/.8),ex=(MS-XMIN+NG)*fl,ey=(MS+NG)*fl,hx=Math.min((MS-XMIN)/2,W/2/cam.s),hy=Math.min(MS/2,H/2/cam.s*.8);cam.x=Math.max(XMIN-ex+hx,Math.min(MS+ex-hx,cam.x));cam.y=Math.max(-ey+hy,Math.min(MS+ey-hy,cam.y));return}cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
+function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));if(NMAP&&typeof gcv!=='undefined'&&gcv)tiltUpd();if(TL()&&NMAP){/* ٢٣ ديسمبر: الكاميرا تعدي حدود السيرفر حوالي ربع الشاشة عشان تبان جبال الأطراف كاملة، وورا الحدود سحاب (cloudEdge) */const l=unPJ(W*.24,H*.55)[0],rr=unPJ(W*.76,H*.55)[0],a=unPJ(W/2,H*.27)[1],b=unPJ(W/2,H*.72)[1];if(rr-l>=MS)cam.x+=MS/2-(l+rr)/2;else if(l<0)cam.x-=l;else if(rr>MS)cam.x+=MS-rr;if(b-a>=MS)cam.y+=MS/2-(a+b)/2;else if(a<0)cam.y-=a;else if(b>MS)cam.y+=MS-b;return}if(TL()){const fl=NMAP?0:smz((ZN-cam.s)/.8),ex=(MS-XMIN+NG)*fl,ey=(MS+NG)*fl,hx=Math.min((MS-XMIN)/2,W/2/cam.s),hy=Math.min(MS/2,H/2/cam.s*.8);cam.x=Math.max(XMIN-ex+hx,Math.min(MS+ex-hx,cam.x));cam.y=Math.max(-ey+hy,Math.min(MS+ey-hy,cam.y));return}cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
 function zoomAt(f,px,py){if(f>1&&cam.s>=maxS()-.01)return;zIn=0;const [wx,wy]=unPJ(px,py);cam.s*=f;clampCam();const [nx,ny]=unPJ(px,py);cam.x+=wx-nx;cam.y+=wy-ny;clampCam();need=true;closePop()}
 let zIn=0;
 let fly=null;
