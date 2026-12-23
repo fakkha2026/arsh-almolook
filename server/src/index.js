@@ -294,6 +294,47 @@ async function bearHit(env, uid, aid, b, now) {
   }
   throw new Error('busy');
 }
+/* ٢٣ ديسمبر: الحشد الحقيقي بين أعضاء التحالف. محفوظ داخل ملف التحالف (ral) فيوصل كل الأعضاء لحظياً.
+   بعد until ما أحد يدخل ولا يطلع، فكل جوال يحسب نفس النتيجة: مجموع قوة الجيوش × بحث القائد مقابل قوة الهدف */
+const RAL_KEEP = 3 * 864e5, RAL_MAX = 10, RAL_MEM = 30, RAL_PW = 2e10;
+const ralBp = t => t.pal ? 0 : t.k === 'city' ? t.pw : !t.f && t.lv >= 26 ? 300000000 : !t.f && t.lv >= 21 ? 110870244 : (t.lv * t.lv * 120 + 800) * (t.f ? 3 : 1);
+const num = (v, a, z) => Math.max(a, Math.min(z, Number.isFinite(+v) ? +v : a));
+function ralTarget(o) {
+  if (!o || typeof o !== 'object' || !['bar', 'city'].includes(o.k)) throw new Error('bad_target');
+  const t = { k: o.k, x: Math.round(num(o.x, XMIN, MS) * 100) / 100, y: Math.round(num(o.y, 0, MS) * 100) / 100, lv: Math.round(num(o.lv, 1, 30)), nm: String(o.nm || '').slice(0, 20) };
+  if (o.k === 'city') { t.pw = Math.round(num(o.pw, 1, 1e9)); t.civ = String(o.civ || 'ar').replace(/[^a-z]/g, '').slice(0, 4); }
+  else { if (o.f) t.f = 1; if (o.pal) { t.pal = 1; if (Number.isFinite(o.twr)) t.twr = Math.round(num(o.twr, 0, 9)); if (o.thr) t.thr = String(o.thr).replace(/[^a-z]/g, '').slice(0, 4); } else if (!t.f && t.lv < 21) throw new Error('bad_target'); }
+  return t;
+}
+async function rally(env, uid, aid, op, b, now) {
+  const pub = await getDoc(env, 'pub/' + uid) || {}, nm = String(pub.nm || 'حاكم').slice(0, 20), pw = Math.round(num(b.pw, 0, RAL_PW));
+  if (op !== 'rleave' && !(pw > 0)) throw new Error('r_pw');
+  const tg = op === 'rnew' ? ralTarget(b.o) : null, id0 = String(b.id || ''), nid = 'r' + now.toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  if (op !== 'rnew' && !/^r[a-z0-9]{4,20}$/.test(id0)) throw new Error('r_off');
+  for (let k = 0; k < 6; k++) {
+    now = Date.now();
+    const a = await getDoc(env, 'alliances/' + aid, true); if (!a) throw new Error('no_ally');
+    const R = a.ral || {}, set = {}, mask = [], open = Object.entries(R).filter(([, r]) => r && r.until > now);
+    let id = id0, out;
+    if (op !== 'rleave' && open.some(([, r]) => r.j && r.j[uid])) throw new Error('r_in');
+    if (op === 'rnew') {
+      if (open.length >= RAL_MAX) throw new Error('r_max');
+      if (open.some(([, r]) => r.o.x === tg.x && r.o.y === tg.y)) throw new Error('r_same');
+      id = nid; const w = [5, 10, 30, 60].includes(b.w) ? b.w : 5;
+      out = { u: uid, nm, tn: String(b.tn || '').slice(0, 40), o: tg, bp: ralBp(tg), hx: num(b.hx, XMIN, MS), hy: num(b.hy, 0, MS), mul: num(b.mul, 1, 1.5), t: now, until: now + w * 60e3, j: { [uid]: { nm, pw, t: now } } };
+      for (const [q, r] of Object.entries(R)) if (!r || !(r.until > now - RAL_KEEP)) mask.push('ral.' + q);
+    } else {
+      const r = R[id]; if (!r || r.until <= now) throw new Error('r_off');
+      if (op === 'rjoin') { if (Object.keys(r.j || {}).length >= RAL_MEM) throw new Error('r_full'); r.j = { ...r.j, [uid]: { nm, pw, t: now } }; out = r; }
+      else if (r.u === uid) out = null;
+      else { if (!r.j || !r.j[uid]) return { id, ral: r }; delete r.j[uid]; out = r; }
+    }
+    mask.push('ral.' + id); if (out) set[id] = out;
+    if (await commit(env, [wSet('alliances/' + aid, { ral: set }, mask, { updateTime: a._t })])) return { id, ral: out };
+    await new Promise(f => setTimeout(f, 60 + Math.random() * 180));
+  }
+  throw new Error('busy');
+}
 /* قصر الملوك بنص الخريطة: يفتح كل خميس ٧ المغرب (بتوقيت السعودية) لين الجمعة ١ الفجر.
    التحالف اللي يكسر الحامية يحتله، وأعضاؤه يعزّزونه، واللي ماسكه وقت القفل هو ملك الأسبوع */
 const PAL = { x: 500, y: 500, r: 16 }, PAL_AT = 16 * 3600e3, PAL_DUR = 6 * 3600e3, WK = 7 * 864e5, PAL_G0 = 10e6;
@@ -485,6 +526,7 @@ async function apiAly(env, uid, op, b) {
   }
   /* أرض التحالف (الحصن والرايات والمزرعة) محفوظة بالسيرفر عشان كل الأعضاء يشوفونها */
   if (op === 'bhit') return bearHit(env, uid, aid, b, now);
+  if (op === 'rnew' || op === 'rjoin' || op === 'rleave') return rally(env, uid, aid, op, b, now);
   if (op === 'pal') return palHit(env, uid, aid, a, b, now);
   if (op === 'thr') return thrHit(env, uid, aid, a, b, now);
   if (op === 'twr') return twrHit(env, uid, aid, a, b, now);
@@ -643,7 +685,7 @@ export default {
       await fixBad(env);
       if (url.pathname === '/home') return json({ ok: true, ...(await apiHome(env, uid, b)) }, 200, o);
       if (url.pathname === '/move') return json({ ok: true, ...(await apiMove(env, uid, b)) }, 200, o);
-      if (url.pathname.startsWith('/aly/')) return json({ ok: true, ...(await apiAly(env, uid, url.pathname.slice(5), b)) }, 200, o);
+      if (url.pathname.startsWith('/aly/')) return json({ ok: true, now: Date.now(), ...(await apiAly(env, uid, url.pathname.slice(5), b)) }, 200, o);
     } catch (e) { return json({ ok: false, err: String(e.message || e) }, 500, o); }
     return json({ ok: false, err: 'not_found' }, 404, o);
   }
