@@ -260,7 +260,7 @@ function draw(){
  marches(L);scoutDraw(L);cartsDraw(L);
  L.sort((a,b)=>a.y-b.y);for(const d of L)d.f();
  if(TL()){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(22,36,92,.16)';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}
- if(s>=MID||TL())for(const f of labels)f();labels.length=0;
+ if(s>=MID||TL())for(const f of labels)f();labels.length=0;for(const v of VBL)vbDraw(v);
 
  homeArrow();
  tpFxStep();tpFxDraw();
@@ -983,7 +983,7 @@ function armyPow(T){const F=u=>window.City&&City.tierF?City.tierF(u):1;return Ma
 function attackWin(o){if(BZ(o)&&!(typeof RL!=='undefined'&&RL)){G.toast(BZN[BZ(o)]+' ما ينقتل إلا بحشد من التحالف 🚩');return}if(barLock(o)){G.toast(`لازم تهزم البرابرة مستوى ${barMx()+1} أول`);return}if(o.real){G.toast('الهجوم على اللاعبين الحقيقيين ينفتح قريب ⚔️');return}if(o.k==='city'&&o.sh){G.toast('🛡️ هذي المدينة محمية بدرع السلام، ما تقدر تهاجمها');return}armyPick(o,'att')}
 /* نقطة وقوف الجيش: قبل الهدف بمسافة حجمه، من نفس الجهة اللي جاي منها (ما يدخل جوا القلعة) */
 function tgR(o){if(o.thr)return 10;if(o.twr!=null)return 10;if(o.pal)return 15*PHW/18;if(o.k==='city'){const l=o.lv||1;return CSZ()*.5*(3.4+Math.min(30,l)*.14)*1.4+1.4}if(o.k==='bar'&&o.f)return .5*(3.6+fortSt(o)*.9)+1.3;if(o.k==='bar')return 2.4;return 1.6}
-function stopPt(o,a,GO){const tx=o.x+(GO?GO[0]:0),ty=o.y+(GO?GO[1]:0),dx=tx-a[0],dy=ty-a[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.8,tgR(o)+1.7);return [tx-dx/L*R,ty-dy/L*R]}
+function stopPt(o,a,GO){const tx=o.x+(GO?GO[0]:0),ty=o.y+(GO?GO[1]:0),dx=tx-a[0],dy=ty-a[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.85,tgR(o)+HLD+(o.k==='bar'&&!o.f&&!o.pal?2:.6));return [tx-dx/L*R,ty-dy/L*R]}
 function send(o,T,h,grp,quiet,noOut,h2){if(o.k==='city'&&City.breakShield)City.breakShield();const GO=[[0,0],[-2.2,1.3],[2.2,1.3],[0,2.6]][grp?grp.n++:0],a=grp&&grp.from?[...grp.from]:[WD.me.x,WD.me.y],b=stopPt(o,a,GO),d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(City.sendOut&&!noOut)City.sendOut(T);
  if(o.k==='bar'&&!o.f&&!o.m&&!grp)apUse(AP_COST);const NM_={stay:o.k==='bar'&&!o.m&&P&&P.stay?1:0,h:h||'',h2:h2||[],grp:grp||null,tg:o,T,a:[a[0]+(MARCHES.length%2?.8:-.8)*Math.min(1,MARCHES.length),a[1]+MARCHES.length*.5],b,ph:'go',t0:performance.now(),dur:1};{const p0=wPath(NM_.a,b);NM_.a1=exitPt(NM_.a,p0.pts[1]);NM_.pg=wPath(NM_.a1,b);NM_.dur=Math.max(3,NM_.pg.L/VMh(h))*1000;if(grp&&grp.srv){NM_.dur=Math.max(3,NM_.pg.L/VMAR)*1000;NM_.a=[WD.me.x,WD.me.y]}}MARCHES.push(NM_);if(grp)grp.list.push(NM_);need=true;if(!quiet)G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع للهجوم')}
 
@@ -1510,11 +1510,9 @@ function skillFx(f,tg,me,s,top){const now=performance.now(),q=(now-f.t)/1600;if(
  if(f.k==='bolt'&&top){/* صواعق من تصميمه تنزل على الهدف */for(let i=0;i<5;i++){const st=i*.09,lq=(q-st)/.45;if(lq<0||lq>=1)continue;const x0=TX+(i-2)*R*.28+Math.sin(i*7)*R*.1,yb=TY-s*tk*.6+Math.cos(i*3)*R*.12;fxD('bolt',lq*6,x0,yb,TW*.6,.86)}}
  if(f.k==='heal'&&top&&me){/* نفَس الحياة من تصميمه حول جيشك */const [MX,MY,mk]=PJ(me.x,me.y);fxD('heal',q*5,MX,MY+s*mk*.3,s*mk*5.2*FXK,.91)}
  ctx.restore()}
-/* شاشة النصر/الهزيمة + إشعار جنب البريد */
-function endBanner(M){const r=M.res,o=M.tg;if(!r||r.kind==='gat'||!on)return;const root=$('map');if(!root)return;
- const sub=r.win?(o.k==='city'?`تم غزو ${o.nm}!`:o.m?`تم القضاء على ${DMN[o.m]} مستوى ${o.lv}!${r.first?' 🎉 أول مرة: الغنائم ×٢ وانفتح المستوى '+(o.lv+1):''}`:o.f?'تم تدمير حصن البرابرة!':BZ(o)?`تم القضاء على ${BZN[BZ(o)]}!`:'تم القضاء على البرابرة!'):(o.k==='city'?`فشل الهجوم على ${o.nm}`:BZ(o)?`انهزم جيشكم أمام ${BZN[BZ(o)]}`:'انهزم جيشك أمام البرابرة');
- let el=$('vban');if(el)el.remove();el=document.createElement('div');el.id='vban';el.className='vban '+(r.win?'w':'l');
- el.innerHTML=`<div class="vbg"></div><div class="vim"><img src="${r.win?'fx_win':'fx_lose'}.webp" alt="${r.win?'VICTORY':'DEFEAT'}"><i>${sub}</i></div>`;root.appendChild(el);el.onclick=()=>el.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),500)},3000);
+/* ٢٣ ديسمبر (من صورته): النتيجة تطلع فوق الهدف نفسه بدل الشاشة الكبيرة + إشعار جنب البريد */
+function endBanner(M){const r=M.res,o=M.tg;if(!r||r.kind==='gat'||!on)return;if(r.first)G.toast(`🎉 أول مرة: الغنائم ×٢ وانفتح المستوى ${o.lv+1}`);
+ VBL.push({x:o.x,y:o.y,win:!!r.win,t0:performance.now()+150,up:o.k==='city'||o.pal||o.f?1.6:.9});need=true;
  const mm=$('mmail');if(mm){let n=$('mnote');if(n)n.remove();n=document.createElement('span');n.id='mnote';n.className='mnote '+(r.win?'w':'l');n.textContent=r.win?'⚔ انتصار':'💀 هزيمة';mm.appendChild(n);setTimeout(()=>n.remove(),4500)}}
 
 /* ===== الكشّاف: تضغط على السحاب، يطلع فارس يكشف المنطقة ويرجع ===== */
@@ -1630,22 +1628,42 @@ function finishGather(){const M=MARCH,o=M.tg,g=Math.min(M.g||capOf(M.T),o.amt);o
 /* الرجوع: الجيش يوقف عند طرف مدينتك (القائد قدّام عند السور) ويدخل — ما يمشي داخل القلعة */
 /* نصف قطر قلعتك بالخريطة: الجيش يطلع من طرفها ويرجع لطرفها، وأي جندي داخلها ما ينرسم (كأنه داخل المدينة) */
 const myR=()=>CSZ()*.5*(3.4+Math.min(30,lv||1)*.14)*1.2*1.4;
-function exitPt(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.5,myR()+1.7);return [a[0]+dx/L*R,a[1]+dy/L*R]}
+function exitPt(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.5,myR()+HLD);return [a[0]+dx/L*R,a[1]+dy/L*R]}
 const inHome=(x,y)=>WD&&WD.me&&Math.hypot(x-WD.me.x,y-WD.me.y)<myR()*.92;
-function backStart(M){const n=lineup(M.T).length,COLS=Math.max(3,Math.min(12,Math.round(Math.sqrt(n*.9)))),DEP=Math.ceil(n/COLS)*.95,
-  mR=myR(),p0=wPath(M.b,M.a),pv=p0.pts[p0.pts.length-2],dx=M.a[0]-pv[0],dy=M.a[1]-pv[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.85,mR+DEP+(M.h?1.7:0));
+function backStart(M){const DEP=form(M).DEP,
+  mR=myR(),p0=wPath(M.b,M.a),pv=p0.pts[p0.pts.length-2],dx=M.a[0]-pv[0],dy=M.a[1]-pv[1],L=Math.hypot(dx,dy)||1,R=Math.min(L*.85,mR+DEP+(M.h?HLD:0));
  M.a2=[M.a[0]-dx/L*R,M.a[1]-dy/L*R];M.pb=wPath(M.b,M.a2);M.ph='back';M.t0=performance.now();M.dur=Math.max(3,M.pb.L/VMh(M.h))*1000}
-function lineup(T){const L=[],tot=armyPow(T)||1,cnt=(T.inf||0)+(T.arc||0)+(T.cav||0)+(T.sie||0),n=Math.min(MAXS,Math.max(5,Math.round(cnt/1000)));
- const share=u=>Math.round(n*((T[u]||0)*(u==='cav'?2:u==='sie'?3:1))/tot);const c={cav:share('cav'),inf:share('inf'),arc:share('arc'),sie:share('sie')};
- let k=n-(c.cav+c.inf+c.arc+c.sie);c.inf+=k;if(c.inf<0)c.inf=0;
- for(const u of ['cav','inf','arc','sie'])for(let i=0;i<c[u];i++)L.push(u);return L}
+/* ٢٣ ديسمبر (من صورته): القادة الثلاثة قدّام، ووراهم كتائب مرتبة: المشاة ثم الفرسان ثم الرماة ثم المجانيق. الصفوف تزيد مع حجم الجيش */
+const AS=1.75,FS=(NMAP?WK*1.5:1)*AS,HLD=2.2*FS;/* AS تكبير رسم الجيش، FS مقياس المسافات بين الصفوف */
+function form(M){if(M.fm)return M.fm;const T=M.T,cnt=tsum(T)||1,W=cnt<4000?3:cnt<20000?4:5,RT=cnt<4000?2:cnt<20000?4:cnt<70000?6:8,U=[];let d=0;
+ for(const [u,w,mx,sl,sd] of [['inf',W,4,.98,1.08],['cav',Math.min(4,W),3,1.42,1.5],['arc',W,3,.98,1.08],['sie',Math.min(3,W-1),2,1.95,1.75]]){const n=T[u]||0;if(!n)continue;
+  const r=Math.max(1,Math.min(mx,Math.round(RT*n/cnt)));if(d)d+=(sd-1.08)*.6+.25;for(let a=0;a<r;a++){for(let c=0;c<w;c++)U.push({u,d:d*FS,l:(c-(w-1)/2)*sl*FS});d+=sd}}
+ return M.fm={U,DEP:d*FS}}
 const BARS=new Set();
-function marches(L){BARS.clear();for(const M of [...MARCHES]){MARCH=M;marches1(L)}MARCH=null}
+/* حلقة ذهبية تحت القائد بأربع رؤوس (الأساسي أوضح) */
+function heroRing(X,Y,r,main){ctx.save();ctx.translate(X,Y-r*.04);ctx.scale(1,.55);const c=main?'#ffc933':'#ffe08a',g=ctx.createRadialGradient(0,0,r*.2,0,0,r);g.addColorStop(0,'rgba(255,205,70,.12)');g.addColorStop(1,'rgba(255,190,50,.42)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(90,50,0,.55)';ctx.lineWidth=r*.2;ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=r*.11;ctx.stroke();ctx.beginPath();ctx.arc(0,0,r*.78,0,7);ctx.lineWidth=r*.04;ctx.stroke();
+ ctx.fillStyle=c;for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(r*1.34,0);ctx.lineTo(r*1.05,-r*.2);ctx.lineTo(r*1.05,r*.2);ctx.fill()}ctx.restore()}
+/* طريق الجيش: سهام خضرا تمشي باتجاهه */
+function chev(SP){const G=15,off=performance.now()/38%G,z=5.2;let ac=-off;ctx.beginPath();for(let q=1;q<SP.length;q++){const [x0,y0]=SP[q-1],[x1,y1]=SP[q],l=Math.hypot(x1-x0,y1-y0);if(!l)continue;const ux=(x1-x0)/l,uy=(y1-y0)/l;
+  let d=G-((ac%G)+G)%G;ac+=l;if(l>4000){/* أول نقطة داخل الشاشة */let a=0,b=l;for(const [p,v,m] of [[x0,ux,W],[y0,uy,H]])if(Math.abs(v)>1e-6){const t0=(-20-p)/v,t1=(m+20-p)/v;a=Math.max(a,Math.min(t0,t1));b=Math.min(b,Math.max(t0,t1))}if(a>d)d+=Math.ceil((a-d)/G)*G;for(;d<b;d+=G)one(d);continue}
+  for(;d<l;d+=G)one(d);
+  function one(d){const x=x0+ux*d,y=y0+uy*d;if(x<-20||y<-20||x>W+20||y>H+20)return;ctx.moveTo(x-ux*z-uy*z,y-uy*z+ux*z);ctx.lineTo(x+ux*z*.7,y+uy*z*.7);ctx.lineTo(x-ux*z+uy*z,y-uy*z-ux*z)}}
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(8,45,14,.6)';ctx.lineWidth=6.2;ctx.stroke();ctx.strokeStyle='#4dff5e';ctx.lineWidth=3.2;ctx.stroke()}
+/* «انتصار!» و«هزيمة!» فوق مكان المعركة نفسها */
+let VBL=[];const VBD=2900;
+function vbDraw(v){const q=(performance.now()-v.t0)/VBD;if(q<0||q>=1)return;const [X,Y0,k]=PJ(v.x,v.y);if(!(k>0))return;const a=q<.08?q/.08:q>.8?(1-q)/.2:1,p=Math.min(1,q/.13),z=(p<1?.4+.6*(1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2)):1)*1.15,Y=Y0-v.up*cam.s*WK*k-Math.max(0,q-.8)*60,w=v.win;
+ ctx.save();ctx.globalAlpha=Math.max(0,a);ctx.translate(X,Y);ctx.scale(z,z);
+ let g=ctx.createRadialGradient(0,0,4,0,0,62);g.addColorStop(0,w?'rgba(255,214,90,.75)':'rgba(120,20,20,.6)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,62,0,7);ctx.fill();
+ /* نجمة أشعة */ctx.save();ctx.rotate(q*(w?.9:.25));ctx.fillStyle=w?'#ffc52e':'#7d8494';ctx.strokeStyle=w?'#b86f08':'#3b404d';ctx.lineWidth=1.6;ctx.lineJoin='round';ctx.beginPath();for(let i=0;i<32;i++){const r=i%2?21:i%4?35:47,t=i*Math.PI/16;ctx.lineTo(Math.cos(t)*r,Math.sin(t)*r)}ctx.closePath();ctx.stroke();ctx.fill();ctx.fillStyle=w?'#ffe68a':'#a9b0be';ctx.beginPath();ctx.arc(0,0,17,0,7);ctx.fill();ctx.restore();
+ g=ctx.createLinearGradient(-104,0,104,0);const c=w?'245,140,20':'150,24,24';g.addColorStop(0,`rgba(${c},0)`);g.addColorStop(.28,`rgba(${c},.95)`);g.addColorStop(.72,`rgba(${c},.95)`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(-104,-15,208,31);
+ g=ctx.createLinearGradient(-90,0,90,0);const e=w?'255,236,150':'255,150,140';g.addColorStop(0,`rgba(${e},0)`);g.addColorStop(.5,`rgba(${e},1)`);g.addColorStop(1,`rgba(${e},0)`);ctx.fillStyle=g;ctx.fillRect(-90,-16,180,1.6);ctx.fillRect(-90,15,180,1.6);
+ ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font="800 25px 'Baloo Bhaijaan 2',Cairo,sans-serif";ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle=w?'#8a4200':'#3d0606';const tx=w?'انتصار!':'هزيمة!';ctx.strokeText(tx,0,2);ctx.fillStyle='#fff';ctx.fillText(tx,0,2);ctx.restore()}
+function marches(L){if(VBL.length){const n=performance.now();VBL=VBL.filter(v=>n-v.t0<VBD);need=true}BARS.clear();for(const M of [...MARCHES]){MARCH=M;marches1(L)}MARCH=null}
 function marches1(L){if(!MARCH)return;const P=marchPos();if(!P||!MARCH)return;const M=MARCH,s=cam.s*WK*(NMAP?1.5:1)/* ٢١ ديسمبر: الجيش أكبر */;
  /* خط المسار: من مكان الجيش للهدف (رايح) أو للمدينة (راجع)، متقطع ويمشي */
- if(P.walk&&!P.fight)L.push({y:-1e9,f(){const bk=M.ph==='back',pp=bk?M.pb:M.pg,WP=[[P.x,P.y]];if(pp&&P.k)for(let q=P.k;q<pp.pts.length-1;q++)WP.push(pp.pts[q]);WP.push(bk?M.a:M.b);const SP=WP.map(p=>PJ(p[0],p[1])),[X1,Y1]=SP[SP.length-1],off=-performance.now()/35,ln=()=>{ctx.beginPath();ctx.moveTo(SP[0][0],SP[0][1]);for(let q=1;q<SP.length;q++)ctx.lineTo(SP[q][0],SP[q][1]);ctx.stroke()};ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.setLineDash([10,8]);ctx.lineDashOffset=off;ctx.strokeStyle='rgba(10,25,40,.45)';ctx.lineWidth=6;ln();
-  ctx.strokeStyle=bk?'#5cc8ff':'#6dff7a';ctx.lineWidth=3.2;ln();ctx.setLineDash([]);
+ if(P.walk&&!P.fight)L.push({y:-1e9,f(){const bk=M.ph==='back',pp=bk?M.pb:M.pg,WP=[[P.x,P.y]];if(pp&&P.k)for(let q=P.k;q<pp.pts.length-1;q++)WP.push(pp.pts[q]);WP.push(bk?M.a:M.b);const SP=WP.map(p=>PJ(p[0],p[1])).filter(p=>p[2]>0&&isFinite(p[0])),[X1,Y1]=SP[SP.length-1]||[-1e3,-1e3];ctx.save();
+  chev(SP);
   if(!bk){const t=performance.now()/600%1;ctx.strokeStyle=`rgba(109,255,122,${1-t})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(X1,Y1,14+t*14,(14+t*14)*CT,0,0,7);ctx.stroke()}ctx.restore()}});
  if(P.fight){btTick(M);const B=M.tg._bt,b=M.bt;
   if(B&&!BARS.has(M.tg)){BARS.add(M.tg);const o=M.tg;
@@ -1654,24 +1672,23 @@ function marches1(L){if(!MARCH)return;const P=marchPos();if(!P||!MARCH)return;co
    labels.push(()=>{const [X,Y,k]=PJ(o.x,o.y),sz=o.k==='city'?CSZ()*(3.4+Math.min(30,o.lv||1)*.14):o.f?3.6+fortSt(o)*.9:2.4,r=Math.max(17,Math.min(26,s*k*.9)),yy=Y-s*k*sz*(o.k==='city'?.8:.75)-r-14;defHex(X,yy,r,o,B);flyNums(B.nums,X,yy-r-14)})}
   else if(B&&b)L.push({y:1e9-2,f(){for(const f of b.fx)skillFx(f,M.tg,P,s,true)}})}
  const len=Math.hypot(P.dx,P.dy)||1,ux=P.dx/len,uy=P.dy/len,sdx=P.dx,sdy=P.dy*CT,flipDir=sdx<0,row=sdy<0?1:0,t=performance.now()/1000;
- const units=lineup(M.T);
+ const {U:units,DEP}=form(M);
  if(s<DETV()){L.push({y:P.y,f(){const [X,Y]=PJ(P.x,P.y);ctx.save();ctx.fillStyle='#1f5fbf';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd54a';ctx.font='900 11px Cairo';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(M.kind==='gat'?RIC[M.tg.t]:'⚔',X,Y-8);ctx.restore();if(P.gather!=null)gBar(X,Y-26,P.gather)}});return}
  const sieP=[],arcP=[];
- const COLS=Math.max(3,Math.min(12,Math.round(Math.sqrt(units.length*.9))));
  /* راجع: الجيش يلف بمكانه، فالصفوف تطلع قدّام نقطة الوقوف باتجاه المدينة بدل ما تنسحب داخل الهدف */
- const BK=M.ph==='back',DEP=Math.ceil(units.length/COLS)*.95;
- units.forEach((u,i)=>{const r=Math.floor(i/COLS),c=i%COLS-(COLS-1)/2,bx=BK?r*.95:-r*.95,by=c*.85,wx=P.x+ux*bx-uy*by,wy=P.y+uy*bx+ux*by;if(!P.fight&&inHome(wx,wy))return;if(u==='sie')sieP.push([wx,wy]);if(u==='arc')arcP.push([wx,wy]);
-  L.push({y:wy,f(){const [X,Y,k]=PJ(wx,wy),sk=s*k,h=sk*(u==='cav'?1.9:u==='sie'?1.7:1.35),fr=Math.floor(t*(u==='cav'?11:9)+i*2)%8;
+ const BK=M.ph==='back';
+ units.forEach(({u,d,l},i)=>{const bx=BK?DEP-d:-d,by=l,wx=P.x+ux*bx-uy*by,wy=P.y+uy*bx+ux*by;if(!P.fight&&inHome(wx,wy))return;if(u==='sie')sieP.push([wx,wy]);if(u==='arc')arcP.push([wx,wy]);
+  L.push({y:wy,f(){const [X,Y,k]=PJ(wx,wy);if(!(k>0)||X<-90||X>W+90||Y<-60||Y>H+110)return;const sk=s*k*AS,h=sk*(u==='cav'?1.9:u==='sie'?1.7:1.35),fr=Math.floor(t*(u==='cav'?11:9)+i*2)%8;
    let dx=0,dy=0;if(P.fight){dx=Math.sin(t*9+i)*sk*.12}else{dx=Math.sin(i*2.1)*sk*.12;dy=Math.cos(i*1.7)*sk*.06}
    if(P.fight){const AR={inf:12,arc:9,cav:10,sie:6}[u];frameN(u,2,Math.floor(t*AR+i*3),X,Y,h,flipDir);return}
    /* المشي: كل جندي بخطوة مختلفة شوي عشان ما يمشون كأنهم نسخة وحدة */
    /* الخطوة مربوطة بالمسافة: دورة مشي كاملة = طول خطوتين، فالرجل اللي على الأرض ما تتزحلق */
    const ST={inf:1.9,arc:1.9,cav:2.7,sie:2.4}[u],N=NA[u].r[row];frameN(u,row,P.gather!=null||P.trav==null?0:Math.floor((P.trav/ST+i*.37)*N),X+dx,Y+dy,h,flipDir)}})});
  /* القائد يمشي قدّام جيشه (لو عنده تصميم مشي) */
- const LK='L_'+M.h;if(M.h&&NA[LK]){const LD=BK?DEP+1.7:1.7,wx=P.x+ux*LD,wy=P.y+uy*LD;if(!(!P.fight&&inHome(wx,wy)))
-  L.push({y:wy,f(){const [X,Y,k]=PJ(wx,wy),sk=s*k,h=sk*1.8;
-   if(P.fight){frameN(LK,2,Math.floor(t*.75),X,Y,h,flipDir);return}
-   const N=NA[LK].r[row];frameN(LK,row,P.gather!=null||P.trav==null?0:Math.floor((P.trav/2.5)*N),X,Y,h,flipDir)}})}
+ [M.h,...(M.h2||[])].slice(0,3).forEach((hk,hi)=>{const LK='L_'+hk;if(!hk||!NA[LK])return;const LD=(BK?DEP:0)+(hi?HLD-.55*FS:HLD),la=hi===1?-1.75*FS:hi===2?1.75*FS:0,wx=P.x+ux*LD-uy*la,wy=P.y+uy*LD+ux*la;if(!P.fight&&inHome(wx,wy))return;
+  L.push({y:wy,f(){const [X,Y,k]=PJ(wx,wy),sk=s*k*AS,h=sk*2;if(!(k>0)||X<-90||X>W+90||Y<-90||Y>H+120)return;heroRing(X,Y,sk*.72,hi===0);
+   if(P.fight){frameN(LK,2,Math.floor(t*.75+hi*2.6),X,Y,h,flipDir);return}
+   const N=NA[LK].r[row];frameN(LK,row,P.gather!=null||P.trav==null?0:Math.floor((P.trav/2.5+hi*.31)*N),X,Y,h,flipDir)}})});
  if(P.gather!=null)L.push({y:1e9,f(){const [X,Y,k]=PJ(M.tg.x,M.tg.y);gBar(X,Y-s*k*1.9,P.gather)}});
  /* المنجنيق يرمي صخور تطير بقوس وتنفجر على البرابرة */
  if(P.fight&&sieP.length){const now=performance.now();M.fx=M.fx||[];M.nx=M.nx||now+400;
@@ -1689,7 +1706,9 @@ function marches1(L){if(!MARCH)return;const P=marchPos();if(!P||!MARCH)return;co
     if(ready(im)){const w=sk*.9,h=w*53/200;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(y2-y,x2-x));ctx.drawImage(im,(Math.floor(q*16)%4)*200,0,200,53,-w/2,-h/2,w,h);ctx.restore()}}
    else{const im=img('fx_ahit.webp');if(ready(im)){const fi=Math.min(4,Math.floor((q-1)*f.fl/110)),w=sk*.55,h=w*1.7;ctx.save();ctx.globalAlpha=Math.max(0,1-Math.max(0,(q-1)*f.fl-650)/250);ctx.drawImage(im,fi*200,0,200,340,X1-w*.55,Y1-h*.68,w,h);ctx.restore()}}}})}
  const n=Object.values(M.T).reduce((a,b)=>a+(b||0),0);
- labels.push(()=>{const [X,Y,k]=PJ(P.x+(BK?ux*DEP*.5:0),P.y+(BK?uy*DEP*.5:0)),LD=M.h&&NA['L_'+M.h],ty=Y-s*k*(LD?3.4:2.6),b=P.fight?M.bt:null,cnt=b?b.A:n,face='lf_'+(M.h||(civ&&civ.id)||'fr')+'.webp';
+ /* ٢٣ ديسمبر: وهو يمشي بدون لوحة فوقه (مثل صورته) عشان يبان الجيش — العدد والوجه يطلعون بالمعركة ورا آخر صف */
+ if(P.walk&&!P.fight&&M.kind!=='gat')return;
+ labels.push(()=>{const RR=P.fight?DEP+1.6*FS:0,[X,Y,k]=PJ(P.x-ux*RR,P.y-uy*RR),LD=M.h&&NA['L_'+M.h],ty=P.fight?Y-6:Y-s*k*AS*(LD?3.1:2.5),b=P.fight?M.bt:null,cnt=b?b.A:n,face='lf_'+(M.h||(civ&&civ.id)||'fr')+'.webp';
   if(M.kind==='gat'){plate(X,ty,n.toLocaleString('en'),'#fff',null,.8);if(M.h)hexF(X,ty-32,18,face,'#e8b93a');return}
   /* فوق الجيش: عدد جنودك، وجنبه وجه القائد بإطار سداسي وشريط الغضب */
   const rq=b&&b.sk?((performance.now()-M.t0)%(b.rg||RGT))/(b.rg||RGT):0,fx=b&&b.fx.length&&performance.now()-b.fx[b.fx.length-1].t<900;
@@ -1699,7 +1718,7 @@ function marches1(L){if(!MARCH)return;const P=marchPos();if(!P||!MARCH)return;co
   if(fx){const f=b.fx[b.fx.length-1],q=(performance.now()-f.t)/900;numTxt(hx,ty+30+q*4,SKN[f.k],'#ffe27a',16,1-Math.max(0,q-.6)/.4)}
   if(b)flyNums(b.nums,X+30,ty-20);
   /* تحت الجيش: اسمك بالأخضر */
-  plate(X,Y+s*k*.9+12,P_name(),'#6dff7a',null,.72)});
+  if(!P.fight)plate(X,Y+s*k*.9+12,P_name(),'#6dff7a',null,.72)});
 }
 const P_name=()=>(window.City&&City.name?City.name():P&&P.name)||'';
 const labels=[];
@@ -2160,5 +2179,5 @@ async function tele(mode,tx,ty){if(!P)P=loadMap();if(!P)return false;const near=
   if(on&&!MARCHES.length&&WD){tpFx(j.x,j.y)}else{setHome(j.x,j.y);WD=null}
   G.toast(near?'🤝 انتقلت مدينتك جنب صديقك':mode==='adv'?'📍 انتقلت مدينتك للمكان اللي اخترته':'🎲 انتقلت مدينتك لمكان عشوائي');return true}
  catch(e){if(pay&&window.City&&City.refund)City.refund(cost);const m={taken:'المكان محجوز للاعب ثاني، اختر مكان ثاني',no_item:'ما عندك أداة نقل',same:'هذا مكانك الحين',bad_target:'ما ينفع تنتقل هنا',full:'السيرفر ممتلي (٥٠٠ لاعب)',no_near:'ما فيه مكان فاضي قريب منه، جرّب بعدين'}[e.message];G.toast(m||('ما قدرت أنقل المدينة: '+e.message));return false}}
-window.WMap={ralWin:id=>ralWin(id),mq:()=>MARCHES.map(M=>({h:M.h,ph:M.ph,kind:M.kind})),fly:(x,y)=>flyTo(x,y,Math.max(cam.s,34),900),tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{wp:(a,b)=>wPath(a,b),zr:L=>{REAL=L;updReals();return WD.cities.filter(c=>c.real).map(c=>c.uid)},zf:()=>WD.cities.filter(c=>inPZ(c.x,c.y)).length,tq:(x,y)=>tpOk(x,y),lc:()=>landClr(),bz:(k,n)=>{const r={};for(let i=0;i<n;i++)bzGive(k,r);return [r.it,{...P.bzd}]},lh:(x,y,k)=>{const a=landHit(x,y,k);return a&&a.tg},lp:(x,y)=>landPop(x,y,200,500),it:(x,y)=>inTerr(x,y),ob:(x,y,k)=>obs(x,y,k),fx:(x,y,k)=>fixXY(x,y,k),wd:()=>({c:WD.cities,b:WD.bars,r:WD.res,me:WD.me}),tf:T=>{const f=terrFix(T);return [f.fort.x,f.fort.y,(f.flags||[]).map(q=>[q.x,q.y])]},dm:(a,b)=>{DSC=a;DYO=b;need=true},gb:v=>{GBW_C=v;GK='';need=true},cz:(s,x,y)=>{cam.s=s;if(x!=null){cam.x=x;cam.y=y}clampCam();need=true;return [cam.s,cam.x,cam.y,minS()]},fogOff:()=>{maskD.fill(255);const m=mask.getContext("2d");m.fillStyle="#000";m.fillRect(0,0,300,300);GK=null;need=true},wf:()=>wfList(),mt:()=>mtList(),pc:()=>pcList(),pc:()=>pcList(),tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,rk:(o,k)=>rkWin(o,k),pop:(o)=>{const [X,Y]=PJ(o.x,o.y);pop(o,X,Y-20)},send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
+window.WMap={ralWin:id=>ralWin(id),mq:()=>MARCHES.map(M=>({h:M.h,ph:M.ph,kind:M.kind})),fly:(x,y)=>flyTo(x,y,Math.max(cam.s,34),900),tele,inv:()=>INV,invOk:()=>homeOk,sync:()=>realSync(true),open,__t:{see:(t,z,ox=0,oy=0)=>{const m=MARCHES[0];if(!m)return;MARCH=m;const p=marchPos();MARCH=null;if(p){if(t){cam.x=m.tg.x;cam.y=m.tg.y}else{cam.x=p.x;cam.y=p.y}cam.x+=ox;cam.y+=oy;if(z)cam.s=z;need=true}},wp:(a,b)=>wPath(a,b),zr:L=>{REAL=L;updReals();return WD.cities.filter(c=>c.real).map(c=>c.uid)},zf:()=>WD.cities.filter(c=>inPZ(c.x,c.y)).length,tq:(x,y)=>tpOk(x,y),lc:()=>landClr(),bz:(k,n)=>{const r={};for(let i=0;i<n;i++)bzGive(k,r);return [r.it,{...P.bzd}]},lh:(x,y,k)=>{const a=landHit(x,y,k);return a&&a.tg},lp:(x,y)=>landPop(x,y,200,500),it:(x,y)=>inTerr(x,y),ob:(x,y,k)=>obs(x,y,k),fx:(x,y,k)=>fixXY(x,y,k),wd:()=>({c:WD.cities,b:WD.bars,r:WD.res,me:WD.me}),tf:T=>{const f=terrFix(T);return [f.fort.x,f.fort.y,(f.flags||[]).map(q=>[q.x,q.y])]},dm:(a,b)=>{DSC=a;DYO=b;need=true},gb:v=>{GBW_C=v;GK='';need=true},cz:(s,x,y)=>{cam.s=s;if(x!=null){cam.x=x;cam.y=y}clampCam();need=true;return [cam.s,cam.x,cam.y,minS()]},fogOff:()=>{maskD.fill(255);const m=mask.getContext("2d");m.fillStyle="#000";m.fillRect(0,0,300,300);GK=null;need=true},wf:()=>wfList(),mt:()=>mtList(),pc:()=>pcList(),pc:()=>pcList(),tp:(x,y)=>tpFx(x,y),gh:()=>TPG?[...PJ(TPG.x,TPG.y),TPG.ok]:null,WD:()=>WD,rk:(o,k)=>rkWin(o,k),pop:(o)=>{const [X,Y]=PJ(o.x,o.y);pop(o,X,Y-20)},send:(o,T,h)=>send(o,T,h),M:()=>MARCHES,cam:()=>cam,fly:(x,y,s)=>flyTo(x,y,s,10)}};
 }
