@@ -90,7 +90,7 @@ async function realSync(force){if(!P)P=loadMap();if(realBusy||!P)return false;if
  catch(e){}finally{realBusy=false}return changed}
 
 /* ٢٠ ديسمبر: صور اللي على الخريطة (القلاع والبرابرة والموارد والأيقونات) تتحمل وتنفك مسبقاً، عشان تطلع مع الأرض بنفس اللحظة */
-let OBJP=0;function objPre(){if(OBJP||!NMAP)return;OBJP=1;const L=['al_fort.webp?v=2','al_fort_b.webp?v=1','al_fort_f.webp?v=1','al_flag_b.webp?v=1','gm_rock.webp?v=1','zone_tex.webp?v=1'];for(const c of ['fr','es','mn','ar','vk'])for(let i=1;i<=3;i++)L.push(`mc_${c}${i}.webp?v=1`);
+let OBJP=0;function objPre(){if(OBJP||!NMAP)return;OBJP=1;const L=['ui6_sr_bar.webp?v=1','bzp_bear.webp?v=1','bzp_mammoth.webp?v=1','al_fort.webp?v=2','al_fort_b.webp?v=1','al_fort_f.webp?v=1','al_flag_b.webp?v=1','gm_rock.webp?v=1','zone_tex.webp?v=1'];for(const c of ['fr','es','mn','ar','vk'])for(let i=1;i<=3;i++)L.push(`mc_${c}${i}.webp?v=1`);
  L.push(ITR,'n2_barb.webp?v=5','n2_ban.webp?v=5','bfn1.webp','bfn2.webp','bfn3.webp','bz_bear.webp?v=1','bz_mammoth.webp?v=1','fx_shield_sheet.webp?v=1','pin_g.webp?v=1','pin_b.webp?v=1','pin_o.webp?v=1','mr_n.webp?v=1','mr_r.webp?v=1');
  for(const t of ['food','wood','stone','gold'])L.push('rsm_'+t+'.webp?v=2');for(const k of ['bar','elite','dark','food','wood','stone','gold','city','fort','pal'])L.push('mi_'+k+'.webp?v=1');
  for(const u of L){const im=img(u);try{im.decode&&im.decode().catch(()=>{})}catch(e){}}}
@@ -1901,9 +1901,9 @@ function ui(){
  if(TL()){filt.mark=true;$('mstar').onclick=marksWin;$('mworldb').onclick=worldWin;const s0=$('mstar'),mt=document.querySelector('#map .mtop');if(mt&&s0)mt.appendChild(s0)}
  $('mcity').onclick=leave;if($('mback'))$('mback').onclick=()=>flyTo(WD.me.x,WD.me.y,Math.max(cam.s,2.4));$('mral').onclick=rallyInfo;$('mmail').onclick=()=>{closePop();if(window.City&&City.mailMap)City.mailMap();else mailWin()};mailBadge();$('mhome').onclick=()=>bsOpen();
  /* البحث بالخريطة: نوع (برابرة/حصن/موارد) + مستوى، ويودّيك لأقرب واحد، وكل ضغطة بحث تجيب اللي بعده */
- const BS={t:'bar',lv:1,seen:new Set()},bsMax=t=>t==='dm'?30:t==='bar'?(NMAP?30:25):t==='elite'?25:RMX;
+ const BS={t:'bar',lv:1,seen:new Set()},bsMax=t=>t==='dm'||t==='mammoth'?30:t==='bar'?(NMAP?20:25):t==='elite'||t==='bear'?25:RMX,bsMin=t=>t==='bear'?21:t==='mammoth'?26:1,bsBar=t=>t==='bar'||t==='bear'||t==='mammoth',barTab=lv=>!NMAP?'bar':lv>=26?'mammoth':lv>=21?'bear':'bar';
  const bsUI=()=>{for(const b of $('mbst').children)b.classList.toggle('on',b.dataset.t===BS.t);const m=bsMax(BS.t);BS.lv=Math.max(1,Math.min(m,BS.lv));$('mbsr').max=m;$('mbsr').value=BS.lv;$('mbsv').textContent=BS.lv;$('mbsn').textContent=BS.t==='dm'?(BS.lv>dmMax()+1?`🔒 مقفل — أعلى مستوى هزمته ${dmMax()}`:`${DMN[dmT(BS.lv)]} · قوته ${dmPow(BS.lv).toLocaleString('en')}${BS.lv>20?' · حشد':''}`):''};
- const bsList=()=>BS.t==='dm'?WD.bars.filter(o=>o.m&&!(o.dead&&Date.now()<o.dead)&&o.lv===BS.lv):BS.t==='bar'?WD.bars.filter(o=>!(o.dead&&Date.now()<o.dead)&&!o.m&&!o.f&&o.lv===BS.lv):BS.t==='elite'?WD.bars.filter(o=>!o.dead&&o.f&&o.lv===BS.lv):WD.res.filter(o=>o.t===BS.t&&o.lv===BS.lv&&!(o.amt<=0));
+ const bsList=()=>BS.t==='dm'?WD.bars.filter(o=>o.m&&!(o.dead&&Date.now()<o.dead)&&o.lv===BS.lv):bsBar(BS.t)?WD.bars.filter(o=>!(o.dead&&Date.now()<o.dead)&&!o.m&&!o.f&&o.lv===BS.lv):BS.t==='elite'?WD.bars.filter(o=>!o.dead&&o.f&&o.lv===BS.lv):WD.res.filter(o=>o.t===BS.t&&o.lv===BS.lv&&!(o.amt<=0));
  window.bsOpen=()=>{if(TL()&&window.rkSearch)return rkSearch();BS.seen.clear();bsUI();$('mbs').classList.add('on')};
  $('mbst').onclick=e=>{const b=e.target.closest('button');if(!b)return;BS.t=b.dataset.t;BS.seen.clear();bsUI()};
  $('mbsm').onclick=()=>{BS.lv--;BS.seen.clear();bsUI()};$('mbsp').onclick=()=>{BS.lv++;BS.seen.clear();bsUI()};$('mbsr').oninput=e=>{BS.lv=+e.target.value;BS.seen.clear();bsUI()};
@@ -1914,23 +1914,29 @@ function ui(){
   $('mbs').classList.remove('on');flyTo(best.x,best.y,Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};
 
  /* بحث مثل رايز (وضع المطوّر): شريط تحت فيه ٥ أنواع + لوحة المستوى وزر بحث */
- const RKS=[['bar','برابرة','ui5_sr_bar.webp','اهزم البرابرة واحصل على مكافآت'],['food','مزرعة','ui5_sr_food.webp','ابحث عن مزرعة واجمع منها الطعام'],['wood','مستودع أخشاب','ui5_sr_wood.webp','ابحث عن مستودع أخشاب واجمع منه'],['stone','منجم أحجار','ui5_sr_stone.webp','ابحث عن منجم أحجار واجمع منه'],['gold','منجم ذهب','ui5_sr_gold.webp','ابحث عن منجم ذهب واجمع منه']];
+ const RKS=[['bar','برابرة','ui6_sr_bar.webp?v=1'],['bear','الدب القطبي','bzp_bear.webp?v=1'],['mammoth','الماموث','bzp_mammoth.webp?v=1'],['food','مزرعة','rsm_food.webp?v=2'],['wood','خشب','rsm_wood.webp?v=2'],['stone','حجر','rsm_stone.webp?v=2'],['gold','ذهب','rsm_gold.webp?v=2']];
  const rksGo=()=>{const L=bsList();if(!L.length){G.toast('ما لقيت شي بهالمستوى، جرّب مستوى ثاني');const m=document.querySelector('#rks .rks-mx');if(m)m.textContent='ما لقيت شي بهالمستوى قريب منك، جرّب مستوى ثاني';return}
   const cx=WD.me.x,cy=WD.me.y;let best=null,bd=1e9;for(const o of L){const k=Math.round(o.x)+','+Math.round(o.y);if(BS.seen.has(k))continue;const d=Math.hypot(o.x-cx,o.y-cy);if(d<bd){bd=d;best=o}}
   if(!best){BS.seen.clear();return rksGo()}BS.seen.add(Math.round(best.x)+','+Math.round(best.y));
-  rksClose();flyTo(best.x,best.y,TL()?Math.min(maxS(),Math.max(cam.s,6)):Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};window.rksGo=rksGo;window.rksLv=(t,lv)=>{BS.t=t;BS.lv=Math.max(1,Math.min(bsMax(t),lv));BS.seen.clear();rksGo()};
+  rksClose();flyTo(best.x,best.y,TL()?Math.min(maxS(),Math.max(cam.s,6)):Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};window.rksGo=rksGo;window.rksLv=(t,lv)=>{if(t==='bar')t=barTab(lv);BS.t=t;BS.lv=Math.max(bsMin(t),Math.min(bsMax(t),lv));BS.seen.clear();rksGo()};
  const rksClose=()=>{const w=$('rks');if(w)w.remove()};
- const rksUI=()=>{const w=$('rks');if(!w)return;const m=bsMax(BS.t);BS.lv=Math.max(1,Math.min(m,BS.lv));const T=RKS.find(r=>r[0]===BS.t)||RKS[0];
-  w.querySelector('.rks-t').textContent=T[3];w.querySelector('.rks-v').textContent=BS.lv;w.querySelector('.rks-mx').textContent=BS.t==='bar'?`الحد الأقصى للمستوى ${Math.min(m,barMx()+1)} برابرة يُمكن مهاجمته.`:`المستويات من ١ لين ${m}`;
-  const r=w.querySelector('input');r.max=m;r.value=BS.lv;r.style.setProperty('--p',(m>1?(BS.lv-1)/(m-1)*100:100)+'%');
-  for(const b of w.querySelectorAll('.rks-i'))b.classList.toggle('on',b.dataset.t===BS.t);requestAnimationFrame(()=>{const t=w.querySelector('.u3tri'),p=w.querySelector('.u3s'),b=w.querySelector('.rks-i.on');if(t&&p&&b){const R=p.getBoundingClientRect(),B=b.getBoundingClientRect();t.style.left=Math.max(10,Math.min(R.width-10,B.left+B.width/2-R.left))+'px'}})};
- window.rkSearch=()=>{rksClose();if(!['bar','food','wood','stone','gold'].includes(BS.t))BS.t='bar';BS.seen.clear();/* ٢٠ ديسمبر: البرابرة يفتح على أول مستوى ما خلصته */if(BS.t==='bar')BS.lv=Math.min(bsMax('bar'),barMx()+1);
+ /* ٢٣ ديسمبر (تصميمه): قائمة البحث لوحة تحت بعرض الشاشة — صف أنواع ينسحب، شريط المستوى، وزر بحث. الصور بدون إطارات */
+ const rksUI=()=>{const w=$('rks');if(!w)return;const m=bsMax(BS.t),n=bsMin(BS.t);BS.lv=Math.max(n,Math.min(m,BS.lv||n));
+  const g=w.querySelector('.k6r'),q=m>n?(BS.lv-n)/(m-n):0,nb=w.querySelector('.k6n');g.min=n;g.max=m;g.value=BS.lv;if(document.activeElement!==nb)nb.value=BS.lv;nb.min=n;nb.max=m;const l=w.querySelector('.k6l');l.textContent='المستوى '+BS.lv;l.style.right=`calc(2.6cqw + ${q}*(100% - 5.2cqw))`;w.querySelector('.k6t').style.setProperty('--q',q);
+  w.querySelector('.rks-mx').textContent=BS.t==='bar'?`تقدر تهاجم البرابرة لين المستوى ${Math.min(m,barMx()+1)}`:bsBar(BS.t)?`${BZN[BS.t]} ما ينقتل إلا بحشد من التحالف`:`المستويات من ${n} لين ${m}`;
+  for(const b of w.querySelectorAll('.k6i'))b.classList.toggle('on',b.dataset.t===BS.t)};
+ const rksSee=s=>{const b=document.querySelector('#rks .k6i.on');if(!b)return;const p=b.parentNode,B=b.getBoundingClientRect(),R=p.getBoundingClientRect();p.scrollBy({left:B.left+B.width/2-R.left-R.width/2,behavior:s?'smooth':'auto'})};
+ window.rkSearch=()=>{rksClose();if(!RKS.some(r=>r[0]===BS.t))BS.t='bar';BS.seen.clear();/* ٢٠ ديسمبر: البرابرة يفتح على أول مستوى ما خلصته */if(bsBar(BS.t)){BS.lv=Math.min(NMAP?30:25,barMx()+1);BS.t=barTab(BS.lv)}
   const w=document.createElement('div');w.id='rks';
-  w.innerHTML=`<div class="rks-bg" data-r="x"></div><button class="u3back" data-r="x" aria-label="رجوع"></button><div class="u3w u3s">${(P_=>`<b class="u3 rks-t" style="${P_(92,118,1740,408)}"></b><div class="u3 rks-lv" style="${P_(300,418,1540,524)}">المستوى: <span class="rks-v">1</span></div><button class="u3 u3pm" data-r="m" style="${P_(104,568,261,693)}" aria-label="أقل"></button><div class="u3 u3sl" style="${P_(323,566,1501,686)}"><input type="range" min="1" max="25" value="1"></div><button class="u3 u3pm" data-r="p" style="${P_(1577,561,1736,693)}" aria-label="أكثر"></button><small class="u3 rks-mx" style="${P_(150,722,1690,845)}"></small><button class="u3 u3btn" data-r="go" style="${P_(568,849,1280,1123)}">بحث</button><i class="u3tri"></i>`)(U3(1838,1257))}</div><div class="rks-bar">${RKS.map(([k,n,i])=>`<button class="rks-i" data-t="${k}"><span><img src="${i}" alt=""></span><em>${n}</em></button>`).join('')}</div>`;
-  $('map').appendChild(w);rksUI();
-  w.querySelector('input').oninput=e=>{BS.lv=+e.target.value;BS.seen.clear();rksUI()};
-  w.onclick=e=>{const b=e.target.closest('[data-r],[data-t]');if(!b)return;if(b.dataset.t){BS.t=b.dataset.t;BS.seen.clear();if(BS.t==='bar')BS.lv=Math.min(bsMax('bar'),barMx()+1);rksUI();return}
-   const r=b.dataset.r;if(r==='x')rksClose();else if(r==='m'){BS.lv--;BS.seen.clear();rksUI()}else if(r==='p'){BS.lv++;BS.seen.clear();rksUI()}else if(r==='go')rksGo()}};
+  w.innerHTML=`<div class="rks-bg" data-r="x"></div><div class="k6"><div class="k6w"><div class="k6s">${RKS.map(([k,n,i])=>`<button class="k6i" data-t="${k}"><span><svg viewBox="0 0 160 100" aria-hidden="true"><path d="M2 46 80 88 158 46V54L80 98 2 54Z" fill="#a9793a"/><path d="M80 3 158 46 80 89 2 46Z" fill="#f3e2bb"/><path d="M80 10 146 46 80 82 14 46Z" fill="#e6cd97"/></svg><img src="${i}" alt=""></span><em>${n}</em></button>`).join('')}</div><div class="k6b"><input class="k6n" type="number" inputmode="numeric" aria-label="المستوى"><button class="k6p" data-r="p" aria-label="أكثر"></button><div class="k6t"><b class="k6l"></b><input class="k6r" type="range" step="1" aria-label="المستوى"></div><button class="k6p" data-r="m" aria-label="أقل"></button></div><small class="rks-mx"></small><button class="k6g" data-r="go">بحث</button></div></div>`;
+  $('map').appendChild(w);rksUI();rksSee();
+  w.querySelector('.k6r').oninput=e=>{BS.lv=+e.target.value;BS.seen.clear();rksUI()};const tr=w.querySelector('.k6t');let dg=0;
+  /* السحب باليد: المستوى يتبع الإصبع (يمين = الأقل) */
+  const mv=e=>{const R=tr.getBoundingClientRect(),h=R.width*.056,q=Math.max(0,Math.min(1,(R.right-h-e.clientX)/(R.width-2*h))),n=bsMin(BS.t),lv=Math.round(n+q*(bsMax(BS.t)-n));if(lv!==BS.lv){BS.lv=lv;BS.seen.clear();rksUI()}};
+  tr.onpointerdown=e=>{e.preventDefault();dg=1;try{tr.setPointerCapture(e.pointerId)}catch(_){}if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();mv(e)};tr.onpointermove=e=>{if(dg)mv(e)};tr.onpointerup=tr.onpointercancel=()=>{dg=0};
+  const nb=w.querySelector('.k6n');nb.onfocus=()=>nb.select();nb.onchange=()=>{BS.lv=Math.round(+nb.value)||bsMin(BS.t);BS.seen.clear();nb.blur();rksUI()};
+  w.onclick=e=>{const b=e.target.closest('[data-r],[data-t]');if(!b)return;if(b.dataset.t){const wb=bsBar(BS.t);BS.t=b.dataset.t;BS.seen.clear();if(bsBar(BS.t))BS.lv=barMx()+1;else if(wb)BS.lv=1;rksUI();rksSee(1);return}
+   const r=b.dataset.r;if(r==='x')rksClose();else if(r==='m'){BS.lv--;BS.seen.clear();rksUI()}else if(r==='p'){BS.lv++;BS.seen.clear();rksUI()}else if(r==='go'){const nb=w.querySelector('.k6n');if(document.activeElement===nb){BS.lv=Math.round(+nb.value)||BS.lv;nb.blur();rksUI()}rksGo()}}};
  $('mfh').onclick=()=>{fpOpen=!fpOpen;$('mfb').style.display=fpOpen?'':'none';$('mfa').textContent=fpOpen?'▲':'▼'};
  $('mfb').onchange=e=>{const f=e.target.dataset.f;if(f){filt[f]=e.target.checked;need=true}};
  $('mco').onclick=()=>{$('mgx').value=DX(cam.x);$('mgy').value=Math.round(cam.y);$('mgo').classList.add('on')};
