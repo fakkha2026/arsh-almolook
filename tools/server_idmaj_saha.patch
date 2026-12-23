@@ -90,6 +90,15 @@
        const d = Math.round(600 * sp); t.farm = { x, y, t: ['food', 'wood', 'stone', 'gold'].includes(b.t) ? b.t : 'food', end: now + d * 1000, dur: d }; return save(t);
      }
      throw new Error('bad');
+@@ -575,7 +594,7 @@
+   }
+   /* هدايا التحالف: لما عضو يفتح صندوق ذهبي أو يهزم حصن برابرة، توصل هدية لكل الأعضاء (حد ٢٠ بالساعة لكل لاعب) */
+   if (op === 'gift') {
+-    const WHY = ['فتح صندوق ذهبي', 'هزم حصن برابرة', 'اشترى حزمة'];
++    const WHY = ['فتح صندوق ذهبي', 'هزم حصن برابرة', 'اشترى حزمة', 'هزم الدب القطبي', 'هزم الماموث'];
+     const why = WHY.includes(b.why) ? b.why : WHY[1], r = b.r ? 1 : 0;
+     const sv = await inv(env, uid), q = (sv.gq || []).filter(t => t > now - 3600e3);
+     if (q.length >= 20) return { skip: 1 };
 @@ -616,6 +635,8 @@
      if (r < 4) throw new Error('rank');
      const p = {}; if (typeof b.open === 'boolean') p.open = b.open; if (typeof b.ds === 'string') p.ds = b.ds.slice(0, 200);
