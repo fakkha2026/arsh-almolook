@@ -48,11 +48,16 @@
  }
  async function apiHome(env, uid, b) {
    const d = await inv(env, uid);
-@@ -517,30 +528,33 @@
+@@ -517,30 +528,38 @@
        if ((tr.cd || 0) > now) throw new Error('b_cd');
        tr.ev = { s: now, e: now + BEAR_T, d: {}, n: {} }; tr.cd = now + BEAR_CD; return save(t);
      }
 +    if (obs(x, y, k === 'fort' ? 'fort' : k === 'flag' ? 'flag' : 'node')) throw new Error('bad_target');
++    /* الأرض الجديدة ما تدخل على أرض تحالف ثاني (التلاصق مسموح) */
++    if ((k === 'fort' && !t.fort) || (k === 'flag' && t.fort && t.fort.end <= now && t.ar >= 10000)) {
++      const lr = k === 'fort' ? 20 : 9, hit = (o, R) => !!o && Math.max(Math.abs(x - o.x), Math.abs(y - o.y)) < lr + R;
++      for (const a of await listIds(env, 'alliances')) if (a.id !== aid && a.terr && a.terr.fort && (hit(a.terr.fort, 20) || (a.terr.flags || []).some(f => hit(f, 9)))) throw new Error('t_land');
++    }
      if (k === 'fort') {
        if (t.fort) throw new Error('t_has');
        const d = Math.round(1800 * sp); t.fort = { x, y, end: now + d * 1000, dur: d }; t.ar = 20000; t.at = now; return save(t);
@@ -85,7 +90,7 @@
        const d = Math.round(600 * sp); t.farm = { x, y, t: ['food', 'wood', 'stone', 'gold'].includes(b.t) ? b.t : 'food', end: now + d * 1000, dur: d }; return save(t);
      }
      throw new Error('bad');
-@@ -616,6 +630,8 @@
+@@ -616,6 +635,8 @@
      if (r < 4) throw new Error('rank');
      const p = {}; if (typeof b.open === 'boolean') p.open = b.open; if (typeof b.ds === 'string') p.ds = b.ds.slice(0, 200);
      if (['open', 'cond', 'req'].includes(b.mode)) { p.mode = b.mode; p.open = b.mode !== 'req'; }
