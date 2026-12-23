@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>عرش الملوك</title>
 <script src="dev/rot.js?v=1796118700"></script>
-<script>window.__ERR=[];addEventListener('error',e=>{__ERR.push((e.message||'')+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)},true);addEventListener('unhandledrejection',e=>{__ERR.push('P:'+(e.reason&&e.reason.message||e.reason))})</script>
+<script>/* ٢٣ ديسمبر: القادة الكرتونيين مكان القدامى (نفس الحساب والمستوى، الصورة والاسم بس) */window.HNEW={"ar": "saif", "fr": "lucien", "es": "carmen", "mn": "timur", "vk": "olaf"};window.HX=k=>HNEW[k]||k;</script><script>window.__ERR=[];addEventListener('error',e=>{__ERR.push((e.message||'')+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)},true);addEventListener('unhandledrejection',e=>{__ERR.push('P:'+(e.reason&&e.reason.message||e.reason))})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -233,7 +233,7 @@ document.addEventListener('pointercancel',()=>{d=null},true);
 document.addEventListener('pointerup',e=>{if(!d||e.pointerId!==d.id)return;const t=d.t,m=Math.hypot(e.clientX-d.x,e.clientY-d.y);d=null;if(m>10||!t.isConnected)return;const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||!t.contains(el))return;skipT=performance.now();t.click()},true);
 document.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-skipT<700){e.stopImmediatePropagation();e.preventDefault()}},true);
 /* تحميل صور النوافذ مسبقاً عشان تفتح فوراً */
-addEventListener('load',()=>setTimeout(()=>{const H=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun','isabella'],L=[];for(const k of H)L.push('lf_'+k+'.webp','lead_'+k+'.webp');for(const k of ['bag','book','food','wood','stone','gold','spg','spb','spt','spr','sph'])L.push('it_'+k+'.webp');for(const k of ['fr','es','mn','ar','vk'])L.push('ban_'+k+'.webp');let i=0;const nx=()=>{if(i>=L.length)return;const im=new Image();im.onload=im.onerror=nx;im.src=L[i++]};nx();nx();nx()},3000));
+addEventListener('load',()=>setTimeout(()=>{const H=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun','isabella'],L=[];for(const k of H)L.push('lf_'+HX(k)+'.webp','lead_'+HX(k)+'.webp');for(const k of ['bag','book','food','wood','stone','gold','spg','spb','spt','spr','sph'])L.push('it_'+k+'.webp');for(const k of ['fr','es','mn','ar','vk'])L.push('ban_'+k+'.webp');let i=0;const nx=()=>{if(i>=L.length)return;const im=new Image();im.onload=im.onerror=nx;im.src=L[i++]};nx();nx();nx()},3000));
 })();
 </script>
 <script src="dev/fb.js?v=10125"></script>
@@ -242,7 +242,7 @@ addEventListener('load',()=>setTimeout(()=>{const H=['fr','es','mn','ar','vk','j
 <script>
 {
 /* صورك: حط هنا رابط data: لأي صورة تصممها وتنركّب مكان الرسم المؤقت */
-const ART={guide:'guide.webp',leaders:{fr:'lead_fr.webp',es:'lead_es.webp',mn:'lead_mn.webp',ar:'lead_ar.webp',vk:'lead_vk.webp'}};
+const ART={guide:'guide.webp',leaders:{fr:'lead_lucien.webp',es:'lead_carmen.webp',mn:'lead_timur.webp',ar:'lead_saif.webp',vk:'lead_olaf.webp'}};
 
 const EMB={
  fr:'<path d="M50 8C38 26 38 44 50 60 62 44 62 26 50 8z"/><path d="M45 54C28 54 14 42 20 26c4 12 12 18 24 20zM55 54c17 0 31-12 25-28-4 12-12 18-24 20z"/><rect x="28" y="58" width="44" height="9" rx="3"/><path d="M42 67l8 25 8-25z"/>',
@@ -256,15 +256,15 @@ const UI={sw:'<path d="M4 22L20 6l2 2L6 24zM18 4l4 4M3 21l4 4" stroke="#ffd54a" 
  hs:'<path d="M5 25l3-9c1-4 5-6 9-6h4l4-5 2 4-3 4 2 4h-4l-2 8h-3l-1-6h-6l-2 6z" fill="#ffd54a"/>'};
 
 const CIVS=[
- {id:'fr',nm:'الفرنسية',short:'فرنسا',fd:'شارلمان',c:'#1f5fbf',l:'#4f8fe6',d:'#0f2f66',u:'الفارس الملكي',ui:'hs',
+ {id:'fr',nm:'الفرنسية',short:'فرنسا',fd:'لوسيان',c:'#1f5fbf',l:'#4f8fe6',d:'#0f2f66',u:'الفارس الملكي',ui:'hs',
   an:'مجد الفرنجة',ax:'يزيد دفاع الفرسان بنسبة {5%} وسرعة البناء بنسبة {5%} وإنتاج الطعام بنسبة {10%}.',roof:'#2d5fa8'},
- {id:'es',nm:'الإسبانية',short:'إسبانيا',fd:'السيد الكمبيادور',c:'#b3262e',l:'#e0545b',d:'#5e1015',u:'حامل الترس',ui:'sw',
+ {id:'es',nm:'الإسبانية',short:'إسبانيا',fd:'كارمن',c:'#b3262e',l:'#e0545b',d:'#5e1015',u:'حامل الترس',ui:'sw',
   an:'أسوار قشتالة',ax:'يزيد دفاع المشاة بنسبة {5%} وصمود السور بنسبة {10%} وسرعة جمع الحجر بنسبة {10%}.',roof:'#c0561f'},
- {id:'mn',nm:'المغول',short:'المغول',fd:'جنكيز خان',c:'#b8651a',l:'#e39540',d:'#5c2f08',u:'الرامي الخيّال',ui:'bw',
+ {id:'mn',nm:'المغول',short:'المغول',fd:'تيمور',c:'#b8651a',l:'#e39540',d:'#5c2f08',u:'الرامي الخيّال',ui:'bw',
   an:'رياح السهوب',ax:'يزيد هجوم الرماة بنسبة {5%} وسرعة مسير القوات بنسبة {10%} والغنائم من الأعداء بنسبة {10%}.',roof:'#e9e1cf'},
- {id:'ar',nm:'العربية',short:'العرب',fd:'صلاح الدين',c:'#1e7a46',l:'#3fb06e',d:'#0b3d21',u:'الهجّان',ui:'hs',
+ {id:'ar',nm:'العربية',short:'العرب',fd:'سيف',c:'#1e7a46',l:'#3fb06e',d:'#0b3d21',u:'الهجّان',ui:'hs',
   an:'عزم الصحراء',ax:'يزيد هجوم الفرسان بنسبة {5%} وسرعة جمع الذهب بنسبة {10%} وسرعة علاج الجنود بنسبة {10%}.',roof:'#e8b93a'},
- {id:'vk',nm:'الفايكنج',short:'الفايكنج',fd:'راغنار',c:'#2f8fc0',l:'#62c0ea',d:'#123f5c',u:'محارب الفأس',ui:'sw',
+ {id:'vk',nm:'الفايكنج',short:'الفايكنج',fd:'أولاف',c:'#2f8fc0',l:'#62c0ea',d:'#123f5c',u:'محارب الفأس',ui:'sw',
   an:'غضب الشمال',ax:'يزيد هجوم المشاة بنسبة {5%} وحمولة القوات بنسبة {10%} وسرعة التدريب بنسبة {5%}.',roof:'#3b6f9a'}
 ];
 const TIPS=['كل حضارة لها ميزة ووحدة خاصة','طوّر قاعة المدينة عشان تفتح مباني جديدة','القائد القوي يقلب نتيجة المعركة','الخندق والفخاخ تحمي مدينتك من المهاجمين','أرسل جيشك يجمع الموارد من الخريطة'];
@@ -390,8 +390,8 @@ window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of documen
 }
 </script>
 <script src="dev/kbd.js?v=1795954000"></script>
-<script src="dev/city.js?v=1798131000"></script>
-<script src="dev/map.js?v=1798141000"></script>
+<script src="dev/city.js?v=1798150000"></script>
+<script src="dev/map.js?v=1798150000"></script>
 <script>
 /* توحيد أحجام صور النوافذ بالكود نفسه (مو بس CSS) — عشان تطلع مضبوطة بكل الأجهزة حتى القديمة */
 (function(){
@@ -407,7 +407,7 @@ window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of documen
 })();
 /* لو فيه نسخة أحدث من اللعبة على السيرفر، الجهاز يحمّلها لحاله (بعض الأجوال تحتفظ بالنسخة القديمة) */
 (function(){
- const cur=(document.querySelector('script[src^="dev/city.js?v=1798131000"]')||{}).getAttribute?.('src')||'';
+ const cur=(document.querySelector('script[src^="dev/city.js?v=1798150000"]')||{}).getAttribute?.('src')||'';
  function chk(){fetch('dev/index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/city\.js\?v=(\d+)/);if(!m||cur.includes(m[1]))return;
   let k='';try{k=sessionStorage.getItem('upv')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('upv',m[1])}catch(e){}
   location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})}
