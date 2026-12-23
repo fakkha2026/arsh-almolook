@@ -48,7 +48,7 @@
  }
  async function apiHome(env, uid, b) {
    const d = await inv(env, uid);
-@@ -517,6 +528,7 @@
+@@ -517,30 +528,33 @@
        if ((tr.cd || 0) > now) throw new Error('b_cd');
        tr.ev = { s: now, e: now + BEAR_T, d: {}, n: {} }; tr.cd = now + BEAR_CD; return save(t);
      }
@@ -56,3 +56,41 @@
      if (k === 'fort') {
        if (t.fort) throw new Error('t_has');
        const d = Math.round(1800 * sp); t.fort = { x, y, end: now + d * 1000, dur: d }; t.ar = 20000; t.at = now; return save(t);
+     }
+     if (!t.fort || t.fort.end > now) throw new Error('t_fort');
+     const near = (cx, cy, rr) => Math.hypot(x - cx, y - cy) <= rr;
++    /* أرض التحالف مربعات (نفس الرسم في map.js) */
++    const box = (cx, cy, rr) => Math.max(Math.abs(x - cx), Math.abs(y - cy)) <= rr;
+     if (k === 'flag') {
+       const cap = Math.max(5, Math.min(25, b.cap | 0));
+       if (t.flags.length >= cap) throw new Error('t_cap'); if (t.ar < 10000) throw new Error('t_ar');
+       if (near(t.fort.x, t.fort.y, 9) || t.flags.some(f => near(f.x, f.y, 4))) throw new Error('t_near');
+-      if (!(near(t.fort.x, t.fort.y, 24) || t.flags.some(f => near(f.x, f.y, 13)))) throw new Error('t_far');
++      if (!(box(t.fort.x, t.fort.y, 24) || t.flags.some(f => box(f.x, f.y, 13)))) throw new Error('t_far');
+       const d = Math.round(600 * sp); t.ar -= 10000; t.flags.push({ x, y, end: now + d * 1000, dur: d }); return save(t);
+     }
+     if (k === 'trap') {
+       if (t.traps.length >= 2) throw new Error('t_trap');
+       if (near(t.fort.x, t.fort.y, 9) || t.flags.some(f => near(f.x, f.y, 4)) || (t.farm && near(t.farm.x, t.farm.y, 5)) || t.traps.some(f => near(f.x, f.y, 5))) throw new Error('t_near');
+-      if (!(near(t.fort.x, t.fort.y, 20) || t.flags.some(f => f.end <= now && near(f.x, f.y, 9)))) throw new Error('t_out');
++      if (!(box(t.fort.x, t.fort.y, 20) || t.flags.some(f => f.end <= now && box(f.x, f.y, 9)))) throw new Error('t_out');
+       const d = Math.round(600 * sp); t.traps.push({ x, y, end: now + d * 1000, dur: d, cd: 0 }); return save(t);
+     }
+     if (k === 'farm') {
+       if (t.farm) throw new Error('t_farm');
+       if (t.traps.some(f => near(f.x, f.y, 5))) throw new Error('t_near');
+       if (near(t.fort.x, t.fort.y, 9) || t.flags.some(f => near(f.x, f.y, 4))) throw new Error('t_near');
+-      if (!(near(t.fort.x, t.fort.y, 20) || t.flags.some(f => f.end <= now && near(f.x, f.y, 9)))) throw new Error('t_out');
++      if (!(box(t.fort.x, t.fort.y, 20) || t.flags.some(f => f.end <= now && box(f.x, f.y, 9)))) throw new Error('t_out');
+       const d = Math.round(600 * sp); t.farm = { x, y, t: ['food', 'wood', 'stone', 'gold'].includes(b.t) ? b.t : 'food', end: now + d * 1000, dur: d }; return save(t);
+     }
+     throw new Error('bad');
+@@ -616,6 +630,8 @@
+     if (r < 4) throw new Error('rank');
+     const p = {}; if (typeof b.open === 'boolean') p.open = b.open; if (typeof b.ds === 'string') p.ds = b.ds.slice(0, 200);
+     if (['open', 'cond', 'req'].includes(b.mode)) { p.mode = b.mode; p.open = b.mode !== 'req'; }
++    /* لون أرض التحالف: القائد بس (٠–٧، و-١ تلقائي) */
++    if (Number.isInteger(b.col) && b.col >= -1 && b.col < 8) { if (r !== 5) throw new Error('rank'); p.col = b.col; }
+     if (Number.isFinite(b.mlv)) p.mlv = Math.max(0, Math.min(30, b.mlv | 0));
+     if (Number.isFinite(b.mpw)) p.mpw = Math.max(0, Math.min(2e9, Math.round(b.mpw)));
+     if (!Object.keys(p).length) return {};
