@@ -990,7 +990,7 @@ function stopPt(o,a,GO){const tx=o.x+(GO?GO[0]:0),ty=o.y+(GO?GO[1]:0),dx=tx-a[0]
 function send(o,T,h,grp,quiet,noOut,h2){if(o.k==='city'&&City.breakShield)City.breakShield();const GO=[[0,0],[-2.2,1.3],[2.2,1.3],[0,2.6]][grp?grp.n++:0],a=grp&&grp.from?[...grp.from]:[WD.me.x,WD.me.y],b=stopPt(o,a,GO),d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(City.sendOut&&!noOut)City.sendOut(T);
  if(o.k==='bar'&&!o.f&&!o.m&&!grp)apUse(AP_COST);const NM_={stay:o.k==='bar'&&!o.m&&P&&P.stay?1:0,h:h||'',h2:h2||[],grp:grp||null,tg:o,T,a:[a[0]+(MARCHES.length%2?.8:-.8)*Math.min(1,MARCHES.length),a[1]+MARCHES.length*.5],b,ph:'go',t0:performance.now(),dur:1};{const p0=wPath(NM_.a,b);NM_.a1=exitPt(NM_.a,p0.pts[1]);NM_.pg=wPath(NM_.a1,b);NM_.dur=Math.max(3,NM_.pg.L/VMh(h))*1000;if(grp&&grp.srv){NM_.dur=Math.max(3,NM_.pg.L/VMAR)*1000;NM_.a=[WD.me.x,WD.me.y]}}MARCHES.push(NM_);if(grp)grp.list.push(NM_);need=true;if(!quiet)G.toast((HSK[h]?HSK[h].nm:'جيشك')+' طلع للهجوم');if(!grp&&!quiet)camArmy(NM_)}
 /* ٢٤ ديسمبر: أول ما يطلع الجيش الكاميرا تقرب عليه */
-function camArmy(M){if(!NMAP||!TL()||!on||!M.a1)return;const p=M.pg&&M.pg.pts[1]||M.b,dx=p[0]-M.a1[0],dy=p[1]-M.a1[1],L=Math.hypot(dx,dy)||1,f=Math.min(6,L*.5);flyTo(M.a1[0]+dx/L*f,M.a1[1]+dy/L*f,Math.max(15,Math.min(cam.s,18)),900)}
+function camArmy(M){if(!NMAP||!TL()||!on||!M.a1)return;const p=M.pg&&M.pg.pts[1]||M.b,dx=p[0]-M.a1[0],dy=p[1]-M.a1[1],L=Math.hypot(dx,dy)||1,f=Math.min(6,L*.5);flyTo(M.a1[0]+dx/L*f,M.a1[1]+dy/L*f,Math.max(16.5,Math.min(cam.s,19))/* والخريطة والقلاع أقرب شوي */,900)}
 
 
 /* ===== أراضي التحالف: الحصن والرايات ===== */
@@ -1648,8 +1648,8 @@ function form(M){if(M.fm)return M.fm;const T=M.T,cnt=tsum(T)||1,W=cnt<4000?4:cnt
  for(const [u,w,mx,sl,sd] of [['inf',W,2,1.02,1.3],['cav',W-1,2,1.5,1.7],['arc',W-1,2,1.02,1.3],['sie',Math.min(3,W-2),1,2,1.9]]){const n=T[u]||0;if(!n)continue;
   const r=Math.max(1,Math.min(mx,Math.round(RT*n/cnt)));if(d)d+=(sd-1.3)*.6+.3;for(let a=0;a<r;a++){for(let c=0;c<w;c++)U.push({u,d:d*FS,d2:d2*FS,l:(c-(w-1)/2)*sl*FS,fr:!a});d+=sd}d2+=sd}
  return M.fm={U,DEP:d*FS,DP2:d2*FS}}
-/* تكبير الجيش حسب الزوم عشان الجنود يبقون واضحين (الجندي ~٣٤ بكسل من قريب، وما يقل عن ~٢٤ على الزوم العادي) */
-const ABZ=()=>{if(!NMAP||!TL())return 1;const z=cam.s,nat=z*WK*1.5*AS*1.35*.62,t=z<5.5?z*4.4:z<12?24.2+(z-5.5)*1.8:36;return Math.max(1,t/nat)};
+/* تكبير الجيش حسب الزوم عشان الجنود يبقون واضحين (الجندي ~٢٩ بكسل من قريب، وما يقل عن ~١٩ على الزوم العادي) */
+const ABZ=()=>{if(!NMAP||!TL())return 1;const z=cam.s,nat=z*WK*1.5*AS*1.35*.62,t=z<5.5?z*3.5:z<13?19.2+(z-5.5)*1.25:28.6;/* ٢٤ ديسمبر ٥:١٢ م: أصغر ٢٠٪ بطلبه */return Math.max(1,t/nat)};
 const BARS=new Set();
 /* حلقة ذهبية تحت القائد بأربع رؤوس (الأساسي أوضح) */
 function heroRing(X,Y,r,main){ctx.save();ctx.translate(X,Y-r*.04);ctx.scale(1,.55);const c=main?'#ffc933':'#ffe08a',g=ctx.createRadialGradient(0,0,r*.2,0,0,r);g.addColorStop(0,'rgba(255,205,70,.12)');g.addColorStop(1,'rgba(255,190,50,.42)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
@@ -1684,7 +1684,7 @@ function marches1(L){if(!MARCH)return;const P=marchPos();if(!P||!MARCH)return;co
   else if(B&&b)L.push({y:1e9-2,f(){for(const f of b.fx)skillFx(f,M.tg,P,s,true)}})}
  const len=Math.hypot(P.dx,P.dy)||1,ux=P.dx/len,uy=P.dy/len,sdx=P.dx,sdy=P.dy*CT,flipDir=sdx<0,row=sdy<0?1:0,t=performance.now()/1000;
  const LOD=BZ>1.7,{U:UA,DEP:DP0,DP2}=form(M),DEP=(LOD?DP2:DP0)*BZ,HL=HLD*BZ,SH=(HLD-HL)-(M.ph==='back'?DEP-DP0:0),units=LOD?UA.filter(q=>q.fr):UA,LM=NMAP?1+.4*Math.abs(ux):1;/* يمشي بالعرض: الصف يتباعد أكثر عشان ما يتراكبون *//* SH يخلي القادة بنفس مكانهم والجيش يمتد لورا */
- if(NMAP&&TL()?cam.s<3.2:s<DETV()){L.push({y:P.y,f(){const [X,Y]=PJ(P.x,P.y);ctx.save();ctx.fillStyle='#1f5fbf';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd54a';ctx.font='900 11px Cairo';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(M.kind==='gat'?RIC[M.tg.t]:'⚔',X,Y-8);ctx.restore();if(P.gather!=null)gBar(X,Y-26,P.gather)}});return}
+ if(NMAP&&TL()?cam.s<3.2:s<DETV()){L.push({y:P.y,f(){const [X,Y]=PJ(P.x,P.y);if(NMAP&&TL()&&M.h){/* ٢٤ ديسمبر (وافق): من بعيد وجه القائد بدل النقطة */const im=img('lf_'+HX(M.h)+'.webp');if(ready(im)){const r=21,y=Y-r*.5,q=im.naturalWidth,v=Math.min(q,im.naturalHeight);ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=5;ctx.shadowOffsetY=2;ctx.fillStyle='#ffc933';ctx.beginPath();ctx.arc(X,y,r+2.5,0,7);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle='#2f7de0';ctx.beginPath();ctx.arc(X,y,r,0,7);ctx.fill();ctx.clip();ctx.drawImage(im,(q-v)/2,0,v,v,X-r,y-r,r*2,r*2);ctx.restore();if(P.gather!=null)gBar(X,y-r-14,P.gather);return}}ctx.save();ctx.fillStyle='#1f5fbf';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd54a';ctx.font='900 11px Cairo';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(M.kind==='gat'?RIC[M.tg.t]:'⚔',X,Y-8);ctx.restore();if(P.gather!=null)gBar(X,Y-26,P.gather)}});return}
  const sieP=[],arcP=[];
  /* راجع: الجيش يلف بمكانه، فالصفوف تطلع قدّام نقطة الوقوف باتجاه المدينة بدل ما تنسحب داخل الهدف */
  const BK=M.ph==='back';
@@ -1912,9 +1912,9 @@ function hBadge(x,y,h){const im=img(`lead_${HX(h)}.webp`),r=22;ctx.save();ctx.be
  if(ready(im)){const [cx,cy,f]=HFACE[h]||[.5,.25,.3],sw=im.width*f*2,sx=im.width*cx-sw/2,sy=Math.max(0,im.height*cy-sw/2);ctx.drawImage(im,sx,sy,sw,sw,x-r,y-r,r*2,r*2)}ctx.restore()}
 function plate(x,y,t,col,l,k){ctx.save();ctx.font=`700 ${Math.round(15*k+2)}px Cairo,sans-serif`;ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
  const w=ctx.measureText(t).width+28*k,h=24*k;ctx.fillStyle='rgba(20,28,24,.78)';ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+h/2,y-h/2);ctx.lineTo(x+w/2-h/2,y-h/2);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w/2-h/2,y+h/2);ctx.lineTo(x-w/2+h/2,y+h/2);ctx.closePath();ctx.fill();
- ctx.fillStyle=col;ctx.fillText(t,x,y+1);ctx.restore();if(l!=null)badge(x,y+h*.5+9*k,l,k)}
-function badge(x,y,n,k=.85,red){ctx.save();const w=26*k,h=17*k;ctx.fillStyle=red?'#e33b3b':'#e9ecef';ctx.strokeStyle=red?'#fff':'#59606b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+5,y-h/2);ctx.lineTo(x+w/2-5,y-h/2);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w/2-5,y+h/2);ctx.lineTo(x-w/2+5,y+h/2);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle=red?'#fff':'#1d232b';ctx.font=`800 ${Math.round(13*k+1)}px Cairo,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+1);ctx.restore()}
+ ctx.fillStyle=col;ctx.fillText(t,x,y+k);ctx.restore();if(l!=null)badge(x,y+h*.5+9*k,l,k)}
+function badge(x,y,n,k=.85,red){ctx.save();const w=26*k,h=17*k,c=Math.min(5,w*.2);ctx.fillStyle=red?'#e33b3b':'#e9ecef';ctx.strokeStyle=red?'#fff':'#59606b';ctx.lineWidth=Math.min(1.5,1.9*k);ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+c,y-h/2);ctx.lineTo(x+w/2-c,y-h/2);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w/2-c,y+h/2);ctx.lineTo(x-w/2+c,y+h/2);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle=red?'#fff':'#1d232b';ctx.font=`800 ${Math.max(4,Math.round(13*k+(k<.5?0:1)))}px Cairo,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+k);ctx.restore()}
 /* فقاعة الحماية */
 function shTag(X,Y){const ms=City.shield(),t=Math.floor(ms/1000),d=Math.floor(t/86400),hh=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),tx='🛡️ '+`${d*24+hh}:${String(m).padStart(2,'0')}`;ctx.save();ctx.font='800 12px Cairo';const w=ctx.measureText(tx).width+16;ctx.fillStyle='rgba(20,70,140,.85)';ctx.beginPath();ctx.roundRect(X-w/2,Y-10,w,20,10);ctx.fill();ctx.fillStyle='#bfe6ff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tx,X,Y+1);ctx.restore()}
 let SHT=0;setInterval(()=>{if(SHT&&performance.now()-SHT>1500){SHT=0;evOff('fx_shield.mp4?v=1')}},1000);
