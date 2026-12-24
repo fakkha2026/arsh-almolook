@@ -1437,3 +1437,5 @@ html.tall #cwin>.abox.hbox,html.tall #cwin .hbox .ahead{background:#262b62!impor
 #cwin .hpg .hac .abt.gr{background:linear-gradient(#5fd06b,#35a746);box-shadow:inset 0 3px 0 #a5f0ac,inset 0 -4px 0 #237a31,0 2px 0 #1b1f4c}
 #cwin .hpg .hpane{border:0;background:#2b3069;color:#fff}#cwin .hpg .hpane p{color:#d5d8f7}#cwin .hpg .hpane b{color:#ffd96b}
 #cwin .hpg .hxb em{direction:ltr}
+.hks h4{margin:0 2px 8px;display:flex;justify-content:space-between;align-items:baseline;font:800 16px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#fff}.hks h4 small{font-size:12px;font-weight:600;color:#c9cdf5}
+.hkd span{font-size:14.5px;color:#fff}
