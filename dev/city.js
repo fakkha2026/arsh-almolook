@@ -2287,7 +2287,7 @@ const SKINS=[
  {id:'conq',nm:'قلعة الساحر العجوز',ty:'شامل',ef:DEFS.map(k=>[k,.03]).concat([['hxp',.05]]),tx:'دفاع كل القوات +٣٪ · خبرة القادة +٥٪',ach:'th25'},
  {id:'falcon',nm:'قلعة القمر',ty:'شامل',ef:[['all',.02]],tx:'هجوم كل القوات +٢٪',ach:'vip10'}];
 const SKF={'malfoof': 'malfoof', 'wave': 'okhtoboot', 'dome': 'ghaima', 'flame': 'thalj', 'oasis': 'ananas', 'storm': 'sakhr', 'lion': 'qarasna', 'phoenix': 'tenneen', 'sahir': 'sahir', 'montad': 'montad', 'serk': 'serk', 'donat': 'donat', 'qaraa': 'qaraa', 'shajara': 'shajara', 'halazon': 'halazon', 'asal': 'asal', 'fitr': 'fitr', 'fazaa': 'fazaa', 'conq': 'ajooz', 'falcon': 'qamar'};
-const SKBASE='mc_fr3.webp?v=1',SKAR={};const skImg=id=>`qs_${SKF[id]||'malfoof'}.webp?v=1`;
+const SKBASE='qs_asas1.webp?v=1',SKAR={};const skImg=id=>`qs_${SKF[id]||'malfoof'}.webp?v=1`;
 /* وين كل قلعة: sale للبيع، ev نازلة بحدث، '' بالخزنة (ما يشوفها اللاعب) */
 const skCfg=id=>((GCFG&&GCFG.cas)||{})[id]||{};
 const skMode=k=>{const q=skCfg(k.id).m;return q!=null?q:(k.m0||'')};
