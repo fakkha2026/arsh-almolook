@@ -207,9 +207,10 @@ function buildMini(){
 
 /* ---------- الرسم ---------- */
 /* ---------- الرسم (منظور مائل) ---------- */
-let TILT=(NMAP?40:34)*Math.PI/180/* ١٩ ديسمبر: ميلان الكاميرا مثل رايز (طلبه) بالخريطة الجديدة */,ST=Math.sin(TILT),CT=Math.cos(TILT);
+let TILT=(NMAP?45:34)*Math.PI/180/* ١٩ ديسمبر: ميلان الكاميرا مثل رايز (طلبه) بالخريطة الجديدة */,ST=Math.sin(TILT),CT=Math.cos(TILT);
 /* ١٩ ديسمبر ٢:٣٠ م: مثل فيديو رايز — كل ما تبعّد الكاميرا يقل الميلان لين تصير شبه من فوق، وكل ما تقرّب ترجع تميل */
-function tiltFor(s){if(!NMAP||!TL())return TILT;const a=Math.log(NMAP?.42:minS()),b=Math.log(3),t=Math.max(0,Math.min(1,(Math.log(s)-a)/(b-a))),e=t*t*(3-2*t);return (24+(40-24)*e)*Math.PI/180}
+/* ٢٤ ديسمبر (طلبه، مقاسة من صورته): ٤٥ درجة ثابتة بكل الزومات، وبدون منظور تقريباً (البعيد ما يصغر) */
+function tiltFor(s){return TILT}
 function tiltUpd(){const t=tiltFor(cam.s);if(Math.abs(t-TILT)>1e-4){TILT=t;ST=Math.sin(t);CT=Math.cos(t);/* بدون إعادة بناء الكانفس: نغير الزاوية بس عشان التبعيد يكون ناعم */const tf=`perspective(${PP}px) rotateX(${TILT}rad)`;if(gcv)gcv.style.transform=tf;if(typeof wcv!=='undefined'&&wcv)wcv.style.transform=tf;need=true}}
 
 let gcv,gctx,GW=0,GH=0,gd=1,PP=1000;
@@ -995,7 +996,7 @@ const terr=()=>terrFix(window.City&&City.terr?City.terr():null);
 const TFX=new WeakMap();function terrFix(T){if(!NMAP||!T||!T.fort)return T;const c=TFX.get(T),key=[T.fort,...(T.flags||[]),T.farm,...(T.traps||[])].map(o=>o?o.x+'_'+o.y:'').join('|');if(c&&c.key===key&&c.fort===T.fort)return c.v;
  const used=[],m=(o,k)=>{if(!o)return o;const [x,y]=fixXY(o.x,o.y,k,used,k==='fort'?9:3);used.push([x,y]);if(x===o.x&&y===o.y)return o;const q=Object.create(o);q.x=x;q.y=y;q.raw=o;return q},v=Object.create(T);v.fort=m(T.fort,'fort');v.flags=(T.flags||[]).map(f=>m(f,'flag'));if(T.farm)v.farm=m(T.farm,'node');if(T.traps)v.traps=T.traps.map(f=>m(f,'node'));TFX.set(T,{key,fort:T.fort,v});return v}
 function terrCircles(all){const t=terr();if(!t||!t.fort)return [];const C=[];if(all||t.fort.st==='done')C.push([t.fort.x,t.fort.y,TR_F]);for(const f of t.flags||[])if(all||f.st==='done')C.push([f.x,f.y,TR_G]);return C}
-function inTerr(x,y){return terrCircles().some(([cx,cy,r])=>Math.max(Math.abs(x-cx),Math.abs(y-cy))<=r)}
+function inTerr(x,y){return terrCircles().some(([cx,cy,r])=>(Math.abs(x-cx)+Math.abs(y-cy))/Math.SQRT2<=r)}
 /* ٢٣ ديسمبر (قراره): أرض الحصن والرايات مربعات بملمس مربع الحدث (zone_tex) وبلون التحالف اللي يختاره القائد */
 const TTX={};
 function terrTex(col){if(TTX[col])return TTX[col];const tx=img('zone_tex.webp?v=1');if(!ready(tx))return null;try{const N=256,a=document.createElement('canvas');a.width=a.height=N;const x=a.getContext('2d');x.drawImage(tx,0,0,N,N);const D=x.getImageData(0,0,N,N),d=D.data,n=parseInt(col.slice(1),16),C=[n>>16,n>>8&255,n&255];let m=0;for(let i=0;i<d.length;i+=4)m+=d[i]+d[i+1]+d[i+2];m/=d.length/4;
@@ -1009,14 +1010,14 @@ function landClr(){if(!WD)return;const T=xLands().map(q=>q.t),me=terr();if(me&&m
  if(!kill.size)return;for(const k of ['bars','res','cities'])WD[k]=WD[k].filter(o=>!kill.has(o));for(const [k,L] of WD.B)if(L.some(o=>kill.has(o)))WD.B.set(k,L.filter(o=>!kill.has(o)));need=true}
 /* أرض أي تحالف ثاني عند هالمكان */
 /* ٢٣ ديسمبر (قراره): أرض الحصن أو الراية الجديدة ما تدخل على أرض تحالف ثاني (حتى لو مبناهم للحين ينبني). التلاصق مسموح */
-function landHit(x,y,k){const r=k==='fort'?TR_F:TR_G;for(const {a,t} of xLands())if([[t.fort,TR_F],...t.flags.map(f=>[f,TR_G])].some(([o,R])=>Math.max(Math.abs(x-o.x),Math.abs(y-o.y))<r+R))return a;return null}
-function landAt(x,y){for(const {a,t} of xLands())if(circOf(t).some(([cx,cy,r])=>Math.max(Math.abs(x-cx),Math.abs(y-cy))<=r))return a;return null}
+function landHit(x,y,k){const r=k==='fort'?TR_F:TR_G;for(const {a,t} of xLands())if([[t.fort,TR_F],...t.flags.map(f=>[f,TR_G])].some(([o,R])=>(Math.abs(x-o.x)+Math.abs(y-o.y))/Math.SQRT2<r+R))return a;return null}
+function landAt(x,y){for(const {a,t} of xLands())if(circOf(t).some(([cx,cy,r])=>(Math.abs(x-cx)+Math.abs(y-cy))/Math.SQRT2<=r))return a;return null}
 /* حدود أرض التحالف = مربعاته ناقص صخور الجبال (gm_rock.webp، ٢ بكسل للوحدة) — نفس طريقة ساحة قلعة الظلام. تنحسب مرة وتنحفظ */
 const LPY=new Map();let LPC=null;
 function landPoly(C){const key=C.map(c=>c.join()).join('|'),had=LPY.get(key);if(had)return had;
- const sq=()=>C.map(([x,y,r])=>[[x-r,y-r],[x+r,y-r],[x+r,y+r],[x-r,y+r]]),rk=NMAP?img('gm_rock.webp?v=1'):null;if(!NMAP||!ready(rk))return {L:sq(),sq:1};
- let out;try{const K=2,x0=Math.floor(Math.min(...C.map(c=>c[0]-c[2])))-2,y0=Math.floor(Math.min(...C.map(c=>c[1]-c[2])))-2,w=(Math.ceil(Math.max(...C.map(c=>c[0]+c[2])))+2-x0)*K,h=(Math.ceil(Math.max(...C.map(c=>c[1]+c[2])))+2-y0)*K;
-  if(!LPC)LPC=document.createElement('canvas');LPC.width=w;LPC.height=h;const x=LPC.getContext('2d',{willReadFrequently:true});for(const [a,b,q] of C)x.fillRect((a-q-x0)*K,(b-q-y0)*K,q*2*K,q*2*K);x.globalCompositeOperation='destination-out';x.drawImage(rk,-x0*K,-y0*K);
+ const Q2=Math.SQRT2,sq=()=>C.map(([x,y,r])=>[[x,y-r*Q2],[x+r*Q2,y],[x,y+r*Q2],[x-r*Q2,y]]),rk=NMAP?img('gm_rock.webp?v=1'):null;if(!NMAP||!ready(rk))return {L:sq(),sq:1};
+ let out;try{const K=2,x0=Math.floor(Math.min(...C.map(c=>c[0]-c[2]*Q2)))-2,y0=Math.floor(Math.min(...C.map(c=>c[1]-c[2]*Q2)))-2,w=(Math.ceil(Math.max(...C.map(c=>c[0]+c[2]*Q2)))+2-x0)*K,h=(Math.ceil(Math.max(...C.map(c=>c[1]+c[2]*Q2)))+2-y0)*K;
+  if(!LPC)LPC=document.createElement('canvas');LPC.width=w;LPC.height=h;const x=LPC.getContext('2d',{willReadFrequently:true});for(const [a,b,r] of C){const q=r*Q2;x.beginPath();x.moveTo((a-x0)*K,(b-q-y0)*K);x.lineTo((a+q-x0)*K,(b-y0)*K);x.lineTo((a-x0)*K,(b+q-y0)*K);x.lineTo((a-q-x0)*K,(b-y0)*K);x.fill()}x.globalCompositeOperation='destination-out';x.drawImage(rk,-x0*K,-y0*K);
   const d=x.getImageData(0,0,w,h).data,f=(a,b)=>d[(b*w+a)*4+3],T=128,seg=new Map(),pt={};
   /* مربعات زاحفة: كل حافة لها رقم، والنقطة بين البكسلين حسب الشفافية */
   const H=(a,b)=>{const k=b*w+a,u=f(a,b),v=f(a+1,b);pt[k]=[a+(T-u)/(v-u),b];return k},V=(a,b)=>{const k=w*h+b*w+a,u=f(a,b),v=f(a,b+1);pt[k]=[a,b+(T-u)/(v-u)];return k};
@@ -1034,11 +1035,13 @@ function terrBase(){const [xa,xb,ya,yb]=view(16),s=cam.s,me=terr(),T=xLands().ma
   if(fort)ctx.drawImage(im,X-w/2-w*190/900,Y-h*.85+h*440/931,w*1280/900,h*701/931);else{const bw=w*2.3,bh=bw*200/360;ctx.drawImage(im,X+w*.03-bw/2,Y+h*.09-bh/2,bw,bh)}};
  if(TL()&&FAR>=1)return;ctx.save();for(const q of T){dr(q.fort,1);(q.flags||[]).forEach(f=>dr(f,0))}ctx.restore()}
 function terrDraw(){const yl=ST>0?cam.y+PP*.75/(ST*cam.s):1e9,[xa,xb,ya,yb]=view(4);
- for(const [C,col] of [...xLands().map(({a,t})=>[circOf(t),a.col]),[terrCircles(),window.City&&City.aCol?City.aCol():'#2f86e8']]){if(!C.length||!C.some(([cx,cy,r])=>cy-r<yl&&cx+r>xa&&cx-r<xb&&cy+r>ya&&cy-r<yb))continue;
+ for(const [C,col] of [...xLands().map(({a,t})=>[circOf(t),a.col]),[terrCircles(),window.City&&City.aCol?City.aCol():'#2f86e8']]){if(!C.length||!C.some(([cx,cy,q])=>{const r=q*1.4143;return cy-r<yl&&cx+r>xa&&cx-r<xb&&cy+r>ya&&cy-r<yb}))continue;
   const G=landPoly(C);ctx.save();ctx.beginPath();
   for(const p of G.L){let n=0;for(let i=0;i<p.length;i++){/* اللي ورا الكاميرا ينقص على الخط */const a=p[i],b=p[(i+1)%p.length],ia=a[1]<=yl,ib=b[1]<=yl,go=(x,y)=>{const q=PJ(x,y);n++?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])};if(ia)go(a[0],a[1]);if(ia!==ib){const u=(yl-a[1])/(b[1]-a[1]);go(a[0]+(b[0]-a[0])*u,yl)}}if(n)ctx.closePath()}
-  const pt=terrTex(col),o=PJ(C[0][0],C[0][1]),z=cam.s*o[2]*80/512,rl=G.sq?'nonzero':'evenodd';ctx.globalAlpha=.42;if(pt&&z>.02&&z<1e3){pt.setTransform(new DOMMatrix([z,0,0,z*CT,o[0],o[1]]));ctx.fillStyle=pt}else ctx.fillStyle=col;ctx.fill(rl);
-  ctx.globalAlpha=1;ctx.lineJoin='round';ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.5,Math.min(4,cam.s*.25));if(!G.sq)ctx.stroke();ctx.restore()}
+  /* ٢٤ ديسمبر (من صورته): خط واضح بلون التحالف، وتوهج يتلاشى لداخل الأرض، والوسط شبه صافي */
+  const rl=G.sq?'nonzero':'evenodd',gw=Math.max(5,Math.min(30,cam.s*1.7)),N=8,hx=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)),lt='rgb('+hx.map(v=>Math.round(v+(255-v)*.3)).join(',')+')';ctx.lineJoin='round';ctx.globalAlpha=.06;ctx.fillStyle=col;ctx.fill(rl);
+  ctx.save();ctx.clip(rl);ctx.strokeStyle=col;ctx.globalAlpha=.15;for(let q=1;q<=N;q++){ctx.lineWidth=2*gw*Math.pow(q/N,1.25);ctx.stroke()}ctx.restore();
+  ctx.globalAlpha=1;ctx.strokeStyle=lt;ctx.lineWidth=Math.max(2,Math.min(4,cam.s*.34));ctx.stroke();ctx.restore()}
  terrBase()}
 function terrObjs(L){const t=terr(),s=cam.s,now=Date.now();
  const one=(o,kind,xa)=>L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y);const im=img(kind==='fort'?'al_fort.webp?v=2':'al_flagb.webp'),h=(kind==='fort'?13.5:3)*s*k,bld=o.st!=='done';
@@ -1046,6 +1049,7 @@ function terrObjs(L){const t=terr(),s=cam.s,now=Date.now();
   if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.globalAlpha=(bld?.55:1)*(TL()&&kind==='fort'?1-FAR:1);if(!(window.flagCanvas&&flagCanvas(ctx,kind==='fort'?'al_fort.webp?v=2':'al_flagb.webp',X-w/2,Y-h*.85,w,h,performance.now()/1000)))ctx.drawImage(im,X-w/2,Y-h*.85,w,h);else FXON=1;if(kind==='fort'){const gf=img('al_fort_f.webp?v=1');/* عشب قدام الجدار */if(ready(gf))ctx.drawImage(gf,X-w/2-w*190/900,Y-h*.85+h*440/931,w*1280/900,h*701/931)}ctx.restore()}
   /* الصورة لسا تتحمّل: ما نرسم مربع بدالها */
   if(bld){const wt=o.w&&!Object.keys(o.bu||{}).length,q=wt?Math.max(0,1-(+o.rem||o.dur)/o.dur):Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-h-10,q,wt?'ينتظر جيش':'بناء');need=true}
+  if(kind!=='fort'&&s>=4.5&&!bld){const tg=xa?xa.tg:(window.City&&City.aTag?City.aTag():''),kk=Math.min(.8,Math.max(.36,s*k/26));labels.push(()=>plate(X,Y+h*.2+11*kk,`[${tg}] راية التحالف`,'#fff',null,kk))}
   if(xa&&kind==='fort'&&s>=2.6){const kk=Math.min(1,Math.max(.62,s*k/9));labels.push(()=>plate(X,Y+h*.17+11*kk,`[${xa.tg}] ${xa.nm}`,'#fff',null,kk))}
   hits.push({o:{k:xa?'xland':kind==='fort'?'afort':'aflag',aid:xa&&xa.aid,ref:o,x:o.x,y:o.y},x:X,y:Y-h*.4,r:Math.max(18,h*.5)})}});
  {const [xa,xb,ya,yb]=view(16);for(const {a,t:q} of xLands()){const go=(o,k)=>{if(o.x>xa&&o.x<xb&&o.y>ya&&o.y<yb)one(o,k,a)};go(q.fort,'fort');q.flags.forEach(f=>go(f,'flag'))}}
@@ -1969,7 +1973,7 @@ function mini(){
  m.fillStyle='#3dff7a';m.strokeStyle='#123';m.lineWidth=1;m.beginPath();m.arc((WD.me.x-o)*k,WD.me.y*k,3.2,0,7);m.fill();m.stroke();
 }
 function resize(){const r=$('map').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
- PP=Math.max(W,H)*(NMAP&&TL()?1.6:TL()?4:1.15);/* ١٩ ديسمبر ٩م: عدسة رايز (منظور قوي: البعيد أصغر ٣٠٪ من بعيد و٧٠٪ من قريب) */const _T=TILT,_S=ST,_C=CT;if(NMAP&&TL()){TILT=44*Math.PI/180;ST=Math.sin(TILT);CT=Math.cos(TILT)}/* بالطول: منظور أخف (شبه مستوي مثل رايز) عشان القلاع تثبت على الأرض وقت التحريك */const vT=(H/2)*PP/(PP*CT-(H/2)*ST),kT=PP/(PP+vT*ST);GH=Math.ceil(2*vT+60);GW=Math.ceil(W/kT+60);gd=Math.min(1.5,dpr);TILT=_T;ST=_S;CT=_C;
+ PP=Math.max(W,H)*(NMAP&&TL()?12:TL()?4:1.15);/* ١٩ ديسمبر ٩م: عدسة رايز (منظور قوي: البعيد أصغر ٣٠٪ من بعيد و٧٠٪ من قريب) */const _T=TILT,_S=ST,_C=CT;if(NMAP&&TL()){TILT=45*Math.PI/180;ST=Math.sin(TILT);CT=Math.cos(TILT)}/* بالطول: منظور أخف (شبه مستوي مثل رايز) عشان القلاع تثبت على الأرض وقت التحريك */const vT=(H/2)*PP/(PP*CT-(H/2)*ST),kT=PP/(PP+vT*ST);GH=Math.ceil(2*vT+60);GW=Math.ceil(W/kT+60);gd=Math.min(1.5,dpr);TILT=_T;ST=_S;CT=_C;
  /* ٢٠ ديسمبر: ما نعيد إنشاء الكانفس الكبير لو مقاسه ما تغيّر (كان يتعب الجوال بكل فتحة) */const gw2=Math.round(GW*gd),gh2=Math.round(GH*gd);if(gcv.width!==gw2||gcv.height!==gh2){gcv.width=gw2;gcv.height=gh2;GK=''}Object.assign(gcv.style,{width:GW+'px',height:GH+'px',left:(W-GW)/2+'px',top:(H-GH)/2+'px',transform:`perspective(${PP}px) rotateX(${TILT}rad)`});if(wcv){if(NMAP){if(wcv.width!==1){wcv.width=1;wcv.height=1}wcv.style.display='none'}else{wcv.width=gcv.width;wcv.height=gcv.height;wcv.style.cssText=gcv.style.cssText}}need=true}
 const minS=()=>TL()?NMAP?1.5/* ٢٠ ديسمبر ٣ م: أقصى تبعيد مثل لقطته */:Math.max(1.6,Math.max(W/(MS-XMIN),H/MS)*1.15)/* ١٨ ديسمبر ١١:٥٠: مثل لعبة الثلج — أقصى تبعيد يبين جزء من الخريطة بس، وتمشي عشان تشوف الباقي */:.55,maxS=()=>TL()?(NMAP?11/WK:8):44/* ٢٠ ديسمبر: يقدر يقرب أكثر من قلعته (كان ٨) */;
 function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));if(NMAP&&typeof gcv!=='undefined'&&gcv)tiltUpd();if(TL()&&NMAP){/* ٢٣ ديسمبر: الكاميرا تعدي حدود السيرفر حوالي ربع الشاشة عشان تبان جبال الأطراف كاملة، وورا الحدود تكمل الأرض (landEdge) */const l=unPJ(W*.24,H*.55)[0],rr=unPJ(W*.76,H*.55)[0],a=unPJ(W/2,H*.27)[1],b=unPJ(W/2,H*.72)[1];if(rr-l>=MS)cam.x+=MS/2-(l+rr)/2;else if(l<0)cam.x-=l;else if(rr>MS)cam.x+=MS-rr;if(b-a>=MS)cam.y+=MS/2-(a+b)/2;else if(a<0)cam.y-=a;else if(b>MS)cam.y+=MS-b;return}if(TL()){const fl=NMAP?0:smz((ZN-cam.s)/.8),ex=(MS-XMIN+NG)*fl,ey=(MS+NG)*fl,hx=Math.min((MS-XMIN)/2,W/2/cam.s),hy=Math.min(MS/2,H/2/cam.s*.8);cam.x=Math.max(XMIN-ex+hx,Math.min(MS+ex-hx,cam.x));cam.y=Math.max(-ey+hy,Math.min(MS+ey-hy,cam.y));return}cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
@@ -2043,7 +2047,7 @@ async function allyPop(aid,x,y){if(!aid||!City.raInfo)return;const el=$('mpop');
  el.classList.add('on');const w=el.offsetWidth;el.style.left=Math.max(8,Math.min(W-w-8,(x||W/2)-w/2))+'px';
  el.onclick=async e=>{const b=e.target.closest('[data-y="join"]');if(!b)return;b.disabled=true;const j=await City.raJoin(aid);if(j)closePop();else b.disabled=false}}
 /* ===== الرسائل: تقارير المعارك ===== */
-function mailBadge(){const b=$('mmb');if(!b||!City.reports)return;const n=City.reports().filter(r=>!r.read).length;b.textContent=n||'';b.style.display=n?'':'none'}
+function mailBadge(){const b=$('mmb');if(!b||!City.reports)return;const n=City.reports().filter(r=>!r.read).length;b.textContent=n||'';b.style.display=n?'grid':'none'}
 function mailWin(){const R=City.reports?City.reports():[],NM={inf:'المشاة',arc:'الرماة',cav:'الفرسان',sie:'المجانيق'},el=$('mpop'),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),f=n=>(n||0).toLocaleString('en');
  const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'الحين':m<60?`قبل ${m} دقيقة`:`قبل ${Math.round(m/60)} ساعة`};
  el.style.width='min(360px,calc(92*var(--vw)))';el.innerHTML=`<div class="mpt"><div><b>✉️ الرسائل</b><small>تقارير المعارك والجمع</small></div></div><div class="mlist">`+(R.length?R.map(r=>r.kind==='gat'?`<div class="mrep w"><div class="mrh"><b>${RIC[r.t]} تقرير جمع من ${RN[r.t]} مستوى ${r.lv}</b><small>${ago(r.at)} · X:${DX(r.x)} Y:${r.y}</small></div><div class="mrg"><span>جيشك</span><b>${f(sum(r.sent))}</b><span>جمعت</span><b>${RIC[r.t]} ${f(r.loot[r.t])} ${RNM[r.t]}</b></div></div>`:`<div class="mrep ${r.win?'w':'l'}"><div class="mrh"><b>${r.def?(r.win?'🛡️ صدّيتوا الهجوم عن ':'💀 سقط الدفاع عن ')+r.nm+' · ضد '+r.en:(r.ral?'🚩 حشد · ':'')+(r.win?'⚔️ انتصار':'💀 هزيمة')+' على '+(r.bz&&BZN[r.bz]?BZN[r.bz]:(r.kind==='city'?'مدينة '+r.nm:r.ral?'حصن برابرة':'برابرة')+' مستوى '+r.lv)}</b><small>${ago(r.at)} · X:${DX(r.x)} Y:${r.y}</small></div>
@@ -2056,15 +2060,15 @@ function closePop(){const el=$('mpop');if(el)el.classList.remove('on','rk')}
 function ui(){
  const root=$('map');
  root.innerHTML=`<svg width="0" height="0" style="position:absolute"><filter id="wvn" color-interpolation-filters="sRGB"><feColorMatrix id="wvnm" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg><canvas id="mgcv"></canvas><canvas id="mwcv"></canvas><div class="msky"></div><div id="mnight"></div><canvas id="mcv"></canvas>
- <div class="mtop"><button class="mco" id="mco"><span id="mcoord"></span><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 15l6 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button><button class="mco mfr" id="mfr" aria-label="بحث عن صديق">👤🔍</button></div>
- ${TL()?'<div class="mres" id="mres"></div><button class="mco mstar" id="mstar" aria-label="المفضلة">⭐</button><button class="mbtn world" id="mworldb" aria-label="خريطة العالم">🌍</button>':''}
+ <div class="mtop"><button class="mco" id="mco"><span id="mcoord"></span><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 15l6 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+ ${TL()?'<div class="mres" id="mres"></div><button class="mco mstar" id="mstar" aria-label="المفضلة">⭐</button><button class="n9r w" id="mworldb" aria-label="خريطة العالم">'+N9I.globe+'</button>':''}
  <div class="mmini" id="mmini"><canvas id="mmcv" width="150" height="150"></canvas></div>
  <div class="mfilter on" id="mfilter"><button class="mfh" id="mfh"><span>تصفية</span><b id="mfa">▲</b></button><div class="mfb" id="mfb">
   ${[['ally','تحالف'],['exp','اكتشاف'],['res','موارد'],['mark','علامات'],['bar','معقل بربري'],...(TL()?[['elite','النخبة']]:[])].map(([k,n])=>`<label class="mfc"><input type="checkbox" data-f="${k}" ${filt[k]?'checked':''}><i></i>${n}</label>`).join('')}
   <div class="mleg"><span><em style="--c:#c34bd6"></em>القائد</span><span><em style="--c:#2f86e8"></em>حليف</span><span><em style="--c:#28c25a"></em>قلعتي</span></div></div></div>
- <button class="mbtn home" id="mhome" aria-label="قلعتي"><img class="bti" src="bt_search.webp" alt=""></button>
- <button class="mbtn city" id="mcity" aria-label="المدينة"><img class="bti" src="bt_city.webp" alt=""></button>
- <button class="mbtn mail" id="mmail" aria-label="الرسائل"><img class="bti" src="bt_mail.webp" alt=""><i id="mmb"></i></button>
+ <button class="n9r f" id="mhome" aria-label="بحث">${N9I.find}</button>
+ <nav class="cnav" id="mnav">${[["build","البناء","nbb"],["hero","الأبطال","nhb"],["bag","العناصر","ngb"],["shop","المتجر",""],["ally","التحالف","nab"]].map(([k,n,b])=>`<button class="fab" data-n="${k}" aria-label="${n}">${N9I[k]}<small>${n}</small>${b?`<i class="bdg" id="${b}"></i>`:""}</button>`).join("")}<button class="fab mapb" id="mcity" aria-label="المدينة"><img class="bti" src="bt_city.webp" alt=""><small>المدينة</small></button></nav><button class="n9c" id="mchat" aria-label="دردشة التحالف">${City.n9ch||""}</button><button class="n9q" id="mqst" aria-label="المهام"><img src="bt_quest.webp" alt=""><i class="bdg" id="nqb"></i></button>
+ <div class="n9l"><button class="n9s" id="mfr" aria-label="بحث عن صديق">${N9I.pal}</button><button class="n9s mail" id="mmail" aria-label="الرسائل">${N9I.mail}<i class="bdg" id="mmb"></i></button></div>
  <button class="mral" id="mral"></button>${TL()?'<div class="mkban" id="mkban"></div><button class="mback" id="mback"><span>↩</span> مدينتي</button>':''}
  <div class="mpop" id="mpop"></div><div id="mside"></div>
  <div class="mgo" id="mfs"><div class="mgb mfsb"><b>🔍 بحث عن صديق</b><div class="mfsr"><input id="mfn" maxlength="24" placeholder="اسم الحاكم" autocomplete="off"><button class="bt blue" id="mfk">بحث</button></div>
@@ -2078,7 +2082,7 @@ function ui(){
  /* ١٦ ديسمبر: الليل على الخريطة مع وقت الجوال (وضع المطوّر) — طبقة كحلية فوق الأرض والماء، والقلاع تغمق شوي */
  {const nt=()=>{const el=$('mnight');if(!el||!cv)return;const k=TL()&&window.NIGHTK?NIGHTK():0;el.style.opacity='0';const wm=document.getElementById('wvnm');if(wm)wm.setAttribute('values',`${(1-.74*k).toFixed(3)} 0 0 0 0 0 ${(1-.53*k).toFixed(3)} 0 0 0 0 0 ${(1-.22*k).toFixed(3)} 0 0 0 0 0 1 0`);{const g=$('mgcv');if(g)g.style.filter=''}{const g=$('mwcv');if(g)g.style.filter=''}if(k>0&&window.__gk!==k){window.__gk=k;if(typeof gmDirty!=='undefined')gmDirty=1}cv.style.filter=k>0?`brightness(${(1-.2*k).toFixed(3)}) saturate(${(1-.2*k).toFixed(3)})`:''};nt();clearInterval(window.__nt);window.__nt=setInterval(nt,60000)}gcv=$('mgcv');gctx=gcv.getContext('2d');$('mside').addEventListener('click',sideClick);wcv=$('mwcv');wctx=wcv.getContext('2d');mmCv=$('mmcv');
  if(TL()){filt.mark=true;$('mstar').onclick=marksWin;$('mworldb').onclick=worldWin;const s0=$('mstar'),mt=document.querySelector('#map .mtop');if(mt&&s0)mt.appendChild(s0)}
- $('mcity').onclick=leave;if($('mback'))$('mback').onclick=()=>flyTo(WD.me.x,WD.me.y,Math.max(cam.s,2.4));$('mral').onclick=rallyInfo;$('mmail').onclick=()=>{closePop();if(window.City&&City.mailMap)City.mailMap();else mailWin()};mailBadge();$('mhome').onclick=()=>bsOpen();
+ $('mcity').onclick=leave;$('mnav').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;closePop();if(b.dataset.n==='build'){leave();setTimeout(()=>City.buildOpen(),350)}else City.navMap(b.dataset.n)});$('mchat').onclick=()=>{closePop();City.navMap('chat')};$('mqst').onclick=()=>{closePop();City.navMap('quest')};City.n9sync&&setTimeout(City.n9sync,60);if($('mback'))$('mback').onclick=()=>flyTo(WD.me.x,WD.me.y,Math.max(cam.s,2.4));$('mral').onclick=rallyInfo;$('mmail').onclick=()=>{closePop();if(window.City&&City.mailMap)City.mailMap();else mailWin()};mailBadge();$('mhome').onclick=()=>bsOpen();
  /* البحث بالخريطة: نوع (برابرة/حصن/موارد) + مستوى، ويودّيك لأقرب واحد، وكل ضغطة بحث تجيب اللي بعده */
  const BS={t:'bar',lv:1,seen:new Set()},bsMax=t=>t==='dm'||t==='mammoth'?30:t==='bar'?(NMAP?20:25):t==='elite'||t==='bear'?25:RMX,bsMin=t=>t==='bear'?25:t==='mammoth'?30:1,bsBar=t=>t==='bar'||t==='bear'||t==='mammoth',barTab=lv=>!NMAP?'bar':lv>=26?'mammoth':lv>=21?'bear':'bar';
  const bsUI=()=>{for(const b of $('mbst').children)b.classList.toggle('on',b.dataset.t===BS.t);const m=bsMax(BS.t);BS.lv=Math.max(1,Math.min(m,BS.lv));$('mbsr').max=m;$('mbsr').value=BS.lv;$('mbsv').textContent=BS.lv;$('mbsn').textContent=BS.t==='dm'?(BS.lv>dmMax()+1?`🔒 مقفل — أعلى مستوى هزمته ${dmMax()}`:`${DMN[dmT(BS.lv)]} · قوته ${dmPow(BS.lv).toLocaleString('en')}${BS.lv>20?' · حشد':''}`):''};

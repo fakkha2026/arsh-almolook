@@ -55,7 +55,7 @@
 +    if (obs(x, y, k === 'fort' ? 'fort' : k === 'flag' ? 'flag' : 'node')) throw new Error('bad_target');
 +    /* الأرض الجديدة ما تدخل على أرض تحالف ثاني (التلاصق مسموح) */
 +    if ((k === 'fort' && !t.fort) || (k === 'flag' && t.fort && t.fort.end <= now && t.ar >= 10000)) {
-+      const lr = k === 'fort' ? 20 : 9, hit = (o, R) => !!o && Math.max(Math.abs(x - o.x), Math.abs(y - o.y)) < lr + R;
++      const lr = k === 'fort' ? 20 : 9, hit = (o, R) => !!o && (Math.abs(x - o.x) + Math.abs(y - o.y)) / Math.SQRT2 < lr + R;
 +      for (const a of await listIds(env, 'alliances')) if (a.id !== aid && a.terr && a.terr.fort && (hit(a.terr.fort, 20) || (a.terr.flags || []).some(f => hit(f, 9)))) throw new Error('t_land');
 +    }
      if (k === 'fort') {
@@ -64,8 +64,8 @@
      }
      if (!t.fort || t.fort.end > now) throw new Error('t_fort');
      const near = (cx, cy, rr) => Math.hypot(x - cx, y - cy) <= rr;
-+    /* أرض التحالف مربعات (نفس الرسم في map.js) */
-+    const box = (cx, cy, rr) => Math.max(Math.abs(x - cx), Math.abs(y - cy)) <= rr;
++    /* أرض التحالف معيّنات (نفس الرسم في map.js) */
++    const box = (cx, cy, rr) => (Math.abs(x - cx) + Math.abs(y - cy)) / Math.SQRT2 <= rr;
      if (k === 'flag') {
        const cap = Math.max(5, Math.min(25, b.cap | 0));
        if (t.flags.length >= cap) throw new Error('t_cap'); if (t.ar < 10000) throw new Error('t_ar');

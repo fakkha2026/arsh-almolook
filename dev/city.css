@@ -1330,3 +1330,78 @@ html.tall #cwin .qsec{color:#ffe1a0}
 #cwin .acol button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 2px 5px;border-radius:10px;border:2px solid #3d6699;background:#183459;color:#fff;font:800 13px Cairo,sans-serif;box-shadow:none;height:auto;min-height:0}
 #cwin .acol button i{display:block;width:34px;height:34px;border-radius:8px;border:2px solid #0009;box-shadow:inset 0 2px 0 #ffffff55}
 #cwin .acol button.on{border-color:#f6d77a;background:#2f5f9c;box-shadow:0 0 0 2px #f6d77a}
+
+/* ===== ٢٤ ديسمبر (n9): الشريط السفلي والدردشة والمهمة والأزرار — ترتيب ومقاسات صورته (٩٢٢ عرض = ٤٣٠)، بألوان قوائمنا (كحلي بنفسجي وذهبي) ===== */
+html.tall{--n9:62px;--n9c:42px}
+.n9i{width:100%;height:100%;display:block}
+html.tall .cnav#cnav,html.tall .cnav#mnav{position:absolute;z-index:20;left:0;right:0;bottom:0;height:calc(var(--n9) + var(--sb));padding:0 0 var(--sb) calc(76px + var(--sl));display:flex;flex-direction:row;direction:rtl;align-items:stretch;justify-content:stretch;background:linear-gradient(#52599f,#3a4180 45%,#2c3268);border-top:2px solid #8f93d6;box-shadow:0 -3px 8px #0005}
+html.tall .cnav[id] .fab{position:relative!important;inset:auto!important;flex:1;width:auto!important;height:auto!important;border-radius:0;border:0!important;background:none!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;color:#eef0ff}
+html.tall .cnav[id] .fab:not(.mapb)::after{content:'';position:absolute;left:0;top:12px;bottom:12px;width:1.5px;background:#23285a80;box-shadow:-1px 0 0 #7d83c866}
+html.tall .cnav[id] .fab:nth-last-child(2)::after{display:none}
+html.tall .cnav[id] .fab .n9i{width:31px;height:31px;filter:drop-shadow(0 1.5px 0 #1d2150)}
+html.tall .cnav[id] .fab small{position:static;margin:0;font:700 12.5px/15px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#fff;text-shadow:0 1px 2px #14173c}
+html.tall .cnav[id] .fab .bdg{top:3px;right:calc(50% - 25px)}
+html.tall .cnav[id] .fab.mapb{position:absolute!important;left:calc(3px + var(--sl))!important;top:-12px!important;bottom:auto!important;width:72px!important;height:72px!important;flex:none;gap:0;justify-content:flex-start}
+html.tall .cnav[id] .fab.mapb .bti{width:62px;height:56px;object-fit:contain;filter:drop-shadow(0 3px 3px #0007)}
+html.tall .cnav[id] .fab.mapb small{font-size:13.5px;margin-top:-1px}
+html.tall .n9c{position:absolute;z-index:19;left:0;right:0;bottom:calc(var(--n9) + var(--sb));height:var(--n9c);padding:0 7px 0 12px;border:0;display:flex;align-items:center;gap:8px;direction:rtl;background:linear-gradient(90deg,#1a1d44c9,#1a1d449e);color:#fff;cursor:pointer}
+.n9c .n9g{position:relative;flex:none;width:28px;height:28px;color:#fff}.n9c .n9t{flex:1;min-width:0;display:flex;flex-direction:column;text-align:right}
+.n9c .n9t b{font:600 12px/16.5px 'Baloo Bhaijaan 2',Cairo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n9c .n9t b+b{color:#c9cdf5}
+.n9c .bdg,.n9s .bdg,.n9q .bdg{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#e3263b;color:#fff;font:800 11px Cairo,sans-serif;font-style:normal;display:none;place-items:center;box-shadow:0 0 0 1.5px #fff}
+.n9l{position:absolute;z-index:19;left:calc(13px + var(--sl));bottom:calc(var(--n9,62px) + var(--n9c,42px) + 13px + var(--sb));display:flex;flex-direction:column;gap:15px}
+.n9s{position:relative;width:42px;height:42px;padding:7px;border:0;border-radius:11px;color:#fff;background:linear-gradient(#666dbb,#434a91);box-shadow:inset 0 1.5px 0 #a9aeea,inset 0 -3px 0 #2c3170,0 0 0 1.5px #2a2f68,0 3px 6px #0005;cursor:pointer}
+.n9s .mnote{left:46px}
+.n9r{position:absolute;z-index:5;right:calc(7px + var(--sr));width:42px;height:42px;padding:9px;border:0;border-radius:50%;color:#fff;background:#262b62e8;box-shadow:0 0 0 2px #7d83c8aa,0 3px 7px #0006;cursor:pointer}
+.n9r.f{bottom:calc(var(--n9) + var(--n9c) + 119px + var(--sb))}.n9r.w{bottom:calc(var(--n9) + var(--n9c) + 66px + var(--sb))}
+.n9q{position:absolute;z-index:5;right:calc(7px + var(--sr));bottom:calc(var(--n9) + var(--n9c) + 13px + var(--sb));width:42px;height:42px;padding:0;border:0;background:none;cursor:pointer}.n9q img{width:100%;height:100%;object-fit:contain;display:block}
+.n9s:active,.n9r:active,.n9q:active,html.tall .cnav[id] .fab:active .n9i{transform:scale(.93)}
+/* سطر المهمة: الأيقونة يمين والكلام يتلاشى لليسار */
+html.tall #city .qpan{left:auto;right:calc(5px + var(--sr));top:auto;bottom:calc(var(--n9) + var(--n9c) + 13px + var(--sb));width:min(270px,calc(60*var(--vw)));z-index:19}
+html.tall #city .qpan .qpl,html.tall #city .qpan.off .qpl{border:0;border-radius:0;background:none;overflow:visible}
+html.tall #city .qpan .qpi:first-child{height:42px;padding:0 48px 0 14px;font:600 13px 'Baloo Bhaijaan 2',Cairo,sans-serif;direction:rtl;justify-content:flex-start;gap:6px;background:none;border:0}
+html.tall #city .qpan .qpi:first-child::after{content:'';position:absolute;z-index:-1;right:20px;left:0;top:7px;bottom:7px;background:linear-gradient(270deg,#1a1d44e6 45%,#1a1d4400)}
+html.tall #city .qpan .qpi:first-child::before{left:auto;right:1px;width:42px;height:42px}
+html.tall #city .qpan .qpi:first-child b{flex:0 1 auto;font-weight:600;color:#fff}html.tall #city .qpan .qpi:first-child small{font:700 12.5px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#ffd96b}
+html.tall #city .qpan .qpi.ok:first-child small{color:#8dff9e}
+#city.placing .n9l,#city.cine .n9l,#city.placing .n9c,#city.cine .n9c{display:none}
+/* الخريطة: الإحداثيات والنجمة بالنص */
+html.tall #map .mtop{bottom:calc(var(--n9) + var(--n9c) + 15px + var(--sb));gap:0;transform:translateX(-47%)}
+html.tall #map .mtop .mco{min-height:28px;height:28px;padding:0 11px 0 12px;border:0;border-radius:7px 0 0 7px;background:#1a1d44c4;font:700 14px 'Baloo Bhaijaan 2',Cairo,sans-serif;flex-direction:row-reverse}
+html.tall #map .mtop .mco svg{width:17px;height:17px}
+html.tall #map .mtop .mstar{width:32px;height:32px;min-height:32px;margin:-2px 0;padding:0;border-radius:7px;font-size:19px;display:grid;place-items:center;background:linear-gradient(#ffd96b,#eda92a);box-shadow:inset 0 1.5px 0 #fff3b8,inset 0 -2px 0 #b8740f;color:#fff}
+html.tall #map .mtop{direction:ltr}
+html.tall #map .mback{bottom:calc(var(--n9) + var(--n9c) + 62px + var(--sb))}
+html.tall #map .mral{margin-bottom:0}
+html.tall #tpbar{bottom:calc(var(--n9) + 14px + var(--sb))}
+#devTag{bottom:auto!important;top:46%!important;left:0!important;opacity:.55!important}
+
+/* ===== ٢٤ ديسمبر: صفحة الأبطال نفس صورته (مقاسات ١١٨٨ عرض = ١٠٠٪)، بألوان قوائمنا ===== */
+#cwin>.abox.hbox.hgbox{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border:0!important;border-radius:0!important;background:#262b62!important}
+#cwin .hgbox .ahead{flex:none;height:calc(58px + var(--st))!important;padding:var(--st) 8px 0!important;background:#262b62!important;border:0!important;display:flex;align-items:center;gap:12px;direction:rtl;flex-direction:row!important}
+#cwin .hgbox .ahead b{flex:1;text-align:right;color:#fff;font:800 23px 'Baloo Bhaijaan 2',Cairo,sans-serif;text-shadow:0 2px 0 #14173c}
+#cwin .hgbox .hgsort{appearance:none;-webkit-appearance:none;width:38%;height:34px;margin:0 4px 0 2px;padding:0 12px 0 34px;border:2px solid #5a61ad;border-radius:9px;color:#fff;font:700 15px 'Baloo Bhaijaan 2',Cairo,sans-serif;direction:rtl;background:#1b1f4c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M3 3l9 9 9-9' fill='none' stroke='%23b9bff8' stroke-width='5'/%3E%3C/svg%3E") 9px center/18px 12px no-repeat}
+#cwin .hgbox .hgrid{margin:4px 5px 0;padding:14px 12px 16px;border-radius:14px;background:#3a4180;gap:8px 7px;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (min-width:760px){html:not(.tall) #cwin .hgbox .hgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+#cwin .hgc,#cwin .hgc.lk{overflow:visible;border:0;border-radius:11px;background:none;box-shadow:none}
+#cwin .hgc::before{padding-top:174%}
+.hgf{position:absolute;inset:0;border-radius:11px;overflow:hidden;background:linear-gradient(#ffc07c,#ff8a3a 60%);box-shadow:inset 0 -3px 0 #c95a17;--f:#f58434}
+.hgc.rr .hgf{background:linear-gradient(#ff9a8e,#dd3b45 60%);box-shadow:inset 0 -3px 0 #9c1c2b;--f:#cf303c}
+.hgc.cm .hgf{background:linear-gradient(#cdf3a4,#7fcf58 60%);box-shadow:inset 0 -3px 0 #4a9130;--f:#64b542}
+#cwin .hgi{inset:0!important;height:91%!important}
+#cwin .hgc.lk .hgi{filter:brightness(.5) saturate(.55)}
+.hgc svg.hgt{top:5px;right:6px;width:21px;height:23px;filter:none}
+#cwin .hgb{height:45%;padding:0 4px 6px;justify-content:flex-end;gap:3px;background:linear-gradient(transparent,var(--f) 68%);border-radius:0 0 11px 11px;box-shadow:inset 0 -3px 0 #0002}
+#cwin .hgb b{display:flex;align-items:center;gap:4px;font:700 12.5px/18px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#fff;text-shadow:0 1px 0 #0009,0 0 2px #0009}
+#cwin .hgb b span{font-size:14px;color:#fff}#cwin .hgb b .tic{width:14px;height:14px}
+.hgu{position:absolute;left:5px;bottom:20px;width:24px;height:24px}.hgu img{width:100%;height:100%;object-fit:contain}
+.hgu::before{content:'';position:absolute;z-index:1;left:0;top:-8px;width:12px;height:14px;background:#2ee85c;clip-path:polygon(50% 0,100% 48%,70% 48%,70% 100%,30% 100%,30% 48%,0 48%)}
+#cwin .hgs{display:flex;direction:rtl;gap:1px;letter-spacing:0;justify-content:center}
+#cwin .hgs i{width:14px;height:14px;text-shadow:none}#cwin .hgs svg{width:100%;height:100%;display:block;fill:#0000003d}
+#cwin .hgs i.on svg{fill:#ffdf4a;stroke:#8a4a00;stroke-width:1.6}
+.hgc>.hgd{top:-3px;left:-3px;width:10px;height:10px;box-shadow:none;background:#ff1f2d}
+#cwin .hgfoot{border:0;background:#262b62;padding:15px 16px calc(16px + var(--sb));gap:18px}
+#cwin .hgfoot button{position:relative;flex:1;height:50px;border:0;border-radius:13px;color:#fff;font:800 18px 'Baloo Bhaijaan 2',Cairo,sans-serif;text-shadow:0 2px 0 #14173c99;background:linear-gradient(#8990ee,#7178dc);box-shadow:inset 0 3px 0 #b4b9ff,inset 0 -5px 0 #4a51b0,0 2px 0 #1b1f4c;cursor:pointer}
+#cwin .hgfoot button:active{transform:translateY(2px)}#cwin .hgfoot .hgd{top:-3px;left:-3px;width:11px;height:11px;box-shadow:none;background:#ff1f2d}
+html.tall .cnav[id] .fab .bdg{top:2px;right:calc(50% - 31px);min-width:18px;height:18px;padding:0 4px;font-size:11px;line-height:18px;box-shadow:0 0 0 1.5px #fff}
+#cwin .hgb b:has(.hgu){padding-left:17px}
+html.tall #cwin>.abox.hbox,html.tall #cwin .hbox .ahead{background:#262b62!important}html.tall #cwin .hbox .hinfo{background:#3a4180}
