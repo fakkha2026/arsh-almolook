@@ -1439,3 +1439,25 @@ html.tall #cwin>.abox.hbox,html.tall #cwin .hbox .ahead{background:#262b62!impor
 #cwin .hpg .hxb em{direction:ltr}
 .hks h4{margin:0 2px 8px;display:flex;justify-content:space-between;align-items:baseline;font:800 16px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#fff}.hks h4 small{font-size:12px;font-weight:600;color:#c9cdf5}
 .hkd span{font-size:14.5px;color:#fff}
+
+/* ===== ٢٤ ديسمبر: لوحة المطوّر بمربعات + أحداث القلاع ===== */
+#cwin .dvbox,#cwin .dvbox .ain{background:#262b62!important}#cwin .dvbox{border-color:#5a61ad;font-family:'Baloo Bhaijaan 2',Cairo,sans-serif}
+#cwin .dvbox .ahead{background:#343a80!important}.dvbk{width:38px;height:38px;border:0;border-radius:11px;background:linear-gradient(#8990ee,#7178dc);color:#fff;font:900 26px/30px Arial;box-shadow:inset 0 -3px 0 #4a51b0}
+#cwin .dvbox label input,#cwin .dvbox label select{flex:none;width:100%}#cwin .dvpl{background:#2b3069;border:1.5px solid #5a61ad;color:#fff}#cwin .dvpl b{color:#fff;font-size:15px}#cwin .dvatt span{background:#1b1f4c;border-color:#5a61ad;color:#fff}#cwin .dvst span{background:#2b3069;color:#c9cdf5;border-color:#5a61ad}#cwin .dvst b{color:#fff}
+.dvhs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dvhs span{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:12px;background:#343a80;color:#c9cdf5;font:600 12px/1.4 'Baloo Bhaijaan 2',Cairo,sans-serif}.dvhs b{font-size:21px;line-height:26px;color:#ffd96b}
+.dvgt{margin:4px 4px -6px;text-align:right;font:800 16px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#fff}
+.dvgr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dvgr button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 4px 9px;min-width:0;border:0;border-radius:15px;background:linear-gradient(#4a52a4,#3a4186);box-shadow:inset 0 2px 0 #7d85dc,inset 0 -3px 0 #2a2f68;color:#fff;font-family:'Baloo Bhaijaan 2',Cairo,sans-serif}
+.dvgr button:active{transform:translateY(2px)}.dvgr img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 2px 2px #0006)}.dvgr b{font-size:14.5px;line-height:20px}.dvgr small{font-size:11.5px;line-height:15px;color:#c9cdf5}
+.dvgr i{position:absolute;top:6px;left:6px;padding:0 8px;border-radius:9px;background:#e8433f;color:#fff;font:800 12px/19px Cairo,sans-serif}
+#cwin .dvbox .gsec{background:#343a80;border:0;box-shadow:inset 0 0 0 1.5px #5a61ad;border-radius:14px}#cwin .dvbox .gsec h5{border:0;padding:0;text-align:right;color:#fff;font:800 16px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+#cwin .dvbox .anote{color:#c9cdf5}#cwin .dvbox label{color:#c9cdf5;font-size:12.5px}
+#cwin .dvbox input,#cwin .dvbox select,#cwin .dvbox textarea{border:1.5px solid #5a61ad;border-radius:10px;background:#1b1f4c;color:#fff;font:700 16px 'Baloo Bhaijaan 2',Cairo,sans-serif;padding:8px 10px;min-height:42px;box-sizing:border-box}
+#cwin .dvbox input::placeholder,#cwin .dvbox textarea::placeholder{color:#8d93cf}
+#cwin .dvbox .abt{border:0;border-radius:11px;min-height:42px;color:#fff;font:800 15px 'Baloo Bhaijaan 2',Cairo,sans-serif;text-shadow:0 1px 0 #14173c99;background:linear-gradient(#8990ee,#7178dc);box-shadow:inset 0 2px 0 #b4b9ff,inset 0 -3px 0 #4a51b0}
+#cwin .dvbox .abt.gr{background:linear-gradient(#5fd06b,#35a746);box-shadow:inset 0 2px 0 #a5f0ac,inset 0 -3px 0 #237a31}#cwin .dvbox .abt.rd{background:linear-gradient(#f0625c,#cf3a36);box-shadow:inset 0 2px 0 #ffb0ab,inset 0 -3px 0 #8f211e}
+#cwin .dvbox .abt.big{margin-top:6px}
+.dvcs{display:flex;gap:12px;align-items:center}.dvcs img{width:44%;max-height:210px;object-fit:contain}.dvcs div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:#fff}.dvcs b{font-size:19px}.dvcs small{font-size:13px;color:#c9cdf5}
+.dvm{padding:0 12px;border-radius:9px;font:800 13px/24px Cairo,sans-serif;background:#5a61ad}.dvm.sale{background:#35a746}.dvm.ev{background:#e88a1f}
+.dvev img{width:52px;height:52px;object-fit:contain;flex:none}.dvev span{flex:1;display:flex;flex-direction:column;text-align:right}.dvev small{font-size:12px;color:#c9cdf5}#cwin .dvev b{direction:rtl;font-size:15px;color:#fff}
+.cse{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px;border-radius:14px;background:radial-gradient(circle at 50% 45%,#7d85dc,#343a80 72%);color:#fff;text-align:center;font-family:'Baloo Bhaijaan 2',Cairo,sans-serif}.cse h4{margin:0;font-size:21px;color:#ffd96b}.cse img{height:230px;max-width:90%;object-fit:contain;filter:drop-shadow(0 8px 8px #0007)}.cse b{font-size:18px}.cse small{font-size:14px}
