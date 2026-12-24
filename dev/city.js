@@ -2287,7 +2287,7 @@ const SKINS=[
  {id:'conq',nm:'قلعة الساحر العجوز',ty:'شامل',ef:DEFS.map(k=>[k,.03]).concat([['hxp',.05]]),tx:'دفاع كل القوات +٣٪ · خبرة القادة +٥٪',ach:'th25'},
  {id:'falcon',nm:'قلعة القمر',ty:'شامل',ef:[['all',.02]],tx:'هجوم كل القوات +٢٪',ach:'vip10'}];
 const SKF={'malfoof': 'malfoof', 'wave': 'okhtoboot', 'dome': 'ghaima', 'flame': 'thalj', 'oasis': 'ananas', 'storm': 'sakhr', 'lion': 'qarasna', 'phoenix': 'tenneen', 'sahir': 'sahir', 'montad': 'montad', 'serk': 'serk', 'donat': 'donat', 'qaraa': 'qaraa', 'shajara': 'shajara', 'halazon': 'halazon', 'asal': 'asal', 'fitr': 'fitr', 'fazaa': 'fazaa', 'conq': 'ajooz', 'falcon': 'qamar'};
-const SKBASE='qs_asas1.webp?v=1',SKAR={};const skImg=id=>`qs_${SKF[id]||'malfoof'}.webp?v=1`;
+const SKBASE=l=>`qs_asas${l>=20?3:l>=10?2:1}.webp?v=1`,SKAR={};const skImg=id=>`qs_${SKF[id]||'malfoof'}.webp?v=1`;
 /* وين كل قلعة: sale للبيع، ev نازلة بحدث، '' بالخزنة (ما يشوفها اللاعب) */
 const skCfg=id=>((GCFG&&GCFG.cas)||{})[id]||{};
 const skMode=k=>{const q=skCfg(k.id).m;return q!=null?q:(k.m0||'')};
@@ -2304,7 +2304,7 @@ function skOwn(k){const O=skinS().own,v=O[k.id];if(k.ach&&achOK(k.ach))return 'p
 function skinOn(){if(!S||!S.skin||!S.skin.use)return null;const k=SKINS.find(x=>x.id===S.skin.use);if(!k||!skOwn(k)){S.skin.use='';return null}const ar=SKAR[k.id];return ar>0?{src:skImg(k.id),ar}:null}
 function skinB(ef){if(!S||!S.skin||!S.skin.use)return 0;const k=SKINS.find(x=>x.id===S.skin.use);if(!k||!skOwn(k))return 0;let v=0;for(const [e,n] of k.ef)if(e===ef)v+=n;return v}
 let skSel=null;
-function skinWin(sel){skLoad();if(sel!==undefined)skSel=sel==='-'?'':sel;const K=skinS(),thL=(S.blds.find(b=>b.t==='th')||{lv:1}).lv,dst=thL>=20?3:thL>=10?2:1,defSrc=SKBASE;
+function skinWin(sel){skLoad();if(sel!==undefined)skSel=sel==='-'?'':sel;const K=skinS(),thL=(S.blds.find(b=>b.t==='th')||{lv:1}).lv,dst=thL>=20?3:thL>=10?2:1,defSrc=SKBASE(thL);
  const L=[{id:'',nm:'القلعة الأساسية',ty:'أساسي',ef:[],tx:'بدون خصائص'}].concat(SKINS.filter(skShow));if(skSel==null||!L.find(x=>x.id===skSel))skSel=K.use||'';
  const k=L.find(x=>x.id===skSel),own=k.id?skOwn(k):'p',use=(K.use||'')===k.id,has=k.id?SKAR[k.id]>0:true,src=k.id?(has?skImg(k.id):defSrc):defSrc;
  const W=$('cwin'),lsc=W.querySelector('.sklist')?W.querySelector('.sklist').scrollTop:0;
