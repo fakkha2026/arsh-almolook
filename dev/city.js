@@ -781,51 +781,50 @@ function heroGrid(){const W=$('cwin'),G0=W.querySelector('.hgrid'),gsc=G0?G0.scr
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;W.querySelector('.hgrid').scrollTop=gsc;
  $('hgSort').onchange=e=>{hSort=e.target.value;heroGrid()};$('hgTav').onclick=()=>{closeWin();chestWin()};
  /* المعسكر = لوحة رفع المستوى بالكتب (موجودة من أول) على أقوى بطل يقدر يترقى */
- $('hgTrn').onclick=()=>{if(!xk)return;hTab='xp';heroesWin(0,xk);const i=$('cwin').querySelector('.hinfo');if(i)i.scrollTop=9999};
+ $('hgTrn').onclick=()=>{if(!xk)return;hTab='xp';heroesWin(0,xk)};
  W.querySelectorAll('[data-hg]').forEach(b=>b.onclick=()=>{hTab='info';heroesWin(0,b.dataset.hg)});}
+/* صورة كل طاقة (من صور اللعبة) */
+const SKIC={cav:'at_atk_cav.webp',inf:'at_atk_inf.webp',arc:'at_atk_arc.webp',sie:'at_atk_sie.webp',all:'at_army.webp',wd:'at_heal.webp',lt:'at_load.webp',bar:'ic_axe.webp',spd:'ic_speed.webp',cap:'at_great.webp'};let hSk=0;
 function heroesWin(keep,sel){S.hlv=S.hlv||{};S.hsh=S.hsh||{};S.hxp=S.hxp||{};
  if(sel)hGrid=0;else if(!keep)hGrid=1;if(hGrid)return heroGrid();
- const W=$('cwin'),L0=W.querySelector('.hlist'),lsc=keep&&L0?L0.scrollTop:0;
+ const W=$('cwin');
  const TM=team(),own=k=>S.heroes.includes(k);
- const LIST=[civ.id,...S.heroes.filter(k=>HEROES[k]&&k!==civ.id),...NEWH.filter(k=>HEROES[k]&&!S.heroes.includes(k)&&k!==civ.id),...Object.keys(HEROES).filter(k=>k!==civ.id&&!S.heroes.includes(k)&&!NEWH.includes(k))];
- if(sel)hSel=sel;if(!hSel||!HEROES[hSel])hSel=LIST[0];
+ if(sel)hSel=sel;if(!hSel||!HEROES[hSel])hSel=civ.id;
  const k=hSel,H=HEROES[k],o=own(k),st=heroStat(k),sl=hLv(k),LV=hLvl(k),up=HUP[sl-1],sh=S.hsh[k]||0,books=S.items.book|0,inT=TM.includes(k);
- const stars=n=>`<span class="hstars">${'<b>★</b>'.repeat(n)}${'<i>★</i>'.repeat(5-n)}</span>`;
- const card=x=>{const ow=own(x),l=ow?hLvl(x).l:0;return `<button class="hhx ${x===k?'on':''} ${ow?'':'lk'}" data-hs="${x}" aria-label="${HEROES[x].nm}"><div class="hhf"><div class="hhi"><img src="lf_${HX(x)}.webp" alt=""></div></div>${ow?`<em>${l}</em>`:'<em><img class="tic lk" src="ic_lock.webp" alt=""></em>'}<span class="hsm">${ow?'★'.repeat(hLv(x))+`<i>${'★'.repeat(5-hLv(x))}</i>`:''}</span>${TM.includes(x)?'<i class="hwar">⚔</i>':''}</button>`};
  let act='';
- if(!o)act=`<p class="hlk2"><img class="tic lk" src="ic_lock.webp" alt=""> هذا القائد يطلع من الصندوق الذهبي في الحانة</p><button class="abt big" data-ha="tav">روح للحانة</button>`;
- else act=`<div class="hbtns"><button class="abt ${inT?'gr':''}" data-ha="team">${inT?'✓ بالحرب':'＋ للحرب'}</button><button class="abt" data-ha="xp">خبرة 📘</button><button class="abt" data-ha="star">النجوم ★</button></div>`;
+ if(!o)act=`<p class="hlk2"><img class="tic lk" src="ic_lock.webp" alt=""> هذا البطل يطلع من الصندوق الذهبي في الحانة</p><button class="abt big" data-ha="tav">روح للحانة</button>`;
+ else act=`<div class="hbtns"><button class="abt ${inT?'gr':''}" data-ha="team">${inT?'✓ بالحرب':'حطه بالحرب'}</button><button class="abt" data-ha="xp">${hTab==='xp'?'رجوع للطاقات':'ترقية المستوى'}</button><button class="abt" data-ha="star">${hTab==='star'?'رجوع للطاقات':'ترقية النجوم'}</button></div>`;
  let pane='';
  if(o&&hTab==='xp'){const need=LV.l>=LV.mx?0:Math.ceil((hXpTo(k,LV.mx)-(S.hxp[k]|0))/BOOK_XP);
   pane=`<div class="hpane"><b>رفع مستوى ${H.nm}</b><p>كل كتاب خبرة يعطي ${fmt(BOOK_XP)} خبرة. أقصى مستوى الحين ${LV.mx} (يزيد مع النجوم).</p>
   <div class="hbk"><img src="it_book.webp" alt=""><span>عندك: <b>${fmt(books)}</b></span></div>
   ${LV.l>=LV.mx?`<p class="hmx2">وصل أقصى مستوى لنجومه — طوّر النجوم عشان يكمل</p>`:`<div class="hbtns"><button class="abt" data-ha="b1" ${books?'':'disabled'}>استخدم ١</button><button class="abt" data-ha="b10" ${books>=2?'':'disabled'}>استخدم ${Math.min(10,books,need)}</button><button class="abt" data-ha="bmax" ${books?'':'disabled'}>للأقصى (${fmt(Math.min(books,need))})</button></div>`}</div>`}
  if(o&&hTab==='star')pane=`<div class="hpane"><b>نجوم ${H.nm}</b>${sl>=5?'<p class="hmx2">⭐ وصل أعلى نجوم</p>':`<p>النجمة الجاية تفتح أقصى مستوى ${HMAXL(sl+1)} وتقوّي مهارته وسعة جيشه.</p><div class="hbk"><span>الشارات: <b>${sh}/${up[0]}</b></span><span>${IC.gold}<b>${fmt(up[1])}</b></span></div><button class="abt big" data-ha="sup">تطوير النجوم</button>`}</div>`;
- W.innerHTML=`<div class="abox hbox" role="dialog" aria-label="الأبطال"><div class="ahead"><button class="hback" id="hBack" aria-label="رجوع لكل الأبطال">➜</button><b>الأبطال</b><button class="ax" aria-label="إغلاق">✕</button></div>
- <div class="hstage" style="--hb:url(ban_${H.civ}.webp)">
-  <div class="hlist">${LIST.map(card).join('')}</div>
-  <div class="hfig ${o?'':'lk'}"><img src="lead_${HX(k)}.webp" alt="${H.nm}"></div>
-  <div class="htop"><h3>${H.nm}</h3><small>${H.tag}</small><div class="hbad"><span class="lg" style="background:${({lg:"#f07c2c",rr:"#d8343f",cm:"#5fb53c"})[HRAR[H.rar]]};color:#fff">${H.rar}</span><span><img src="ban_${H.civ}.webp" alt="">${({fr:'فرنسا',es:'إسبانيا',mn:'المغول',ar:'العرب',vk:'الفايكنج'})[H.civ]||''}</span></div>${stars(o?sl:H.st)}</div>
-  <div class="hpw"><img class="tic" src="ic_power.webp" alt=""> قوة القائد <b>${o?fmt(hPow(k)):'—'}</b></div>
- </div>
- <div class="ain hinfo">
-  ${o?`<div class="hlv"><span>المستوى <b>${LV.l}</b>/${LV.mx}</span><div class="hxb"><i style="width:${LV.need?Math.round(100*LV.xp/LV.need):100}%"></i><em>${LV.need?fmt(LV.xp)+' / '+fmt(LV.need):'أقصى مستوى'}</em></div></div>`:''}
-  <div class="hrow"><span>سعة الجيش</span><b>${fmt(st.cap)}</b></div>
-  <div class="hrow sk"><span>المهارة</span><b>${st.txt}</b></div>${(st.sk2||[]).map(q=>`<div class="hrow sk"${q.on?'':' style="opacity:.5"'}><span>${q.on?'✨':'🔒'} ${q.nm}</span><b>${q.t}${q.on?'':` (★${q.st})`}</b></div>`).join('')}
-  <p class="hbio">${H.bio}</p>
-  ${act}${pane}
- </div></div>`;
- W.classList.add('on');W.querySelector('.ax').onclick=closeWin;$('hBack').onclick=()=>{hGrid=1;heroGrid()};
- const L1=W.querySelector('.hlist');if(L1)L1.scrollTop=lsc;
- W.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{hTab='info';heroesWin(1,b.dataset.hs)});
+ /* ٢٤ ديسمبر (طلبه): بدون شريط الوجوه، والطاقات مربعات بصور — تضغط وحدة يطلع شرحها */
+ const SK=[{nm:'الطاقة الأساسية',e:HD[k].sk[0][0],t:st.txt,on:o,st:1},...(st.sk2||[]).map(q=>({...q,on:o&&q.on}))];if(sel||hSk>=SK.length)hSk=0;
+ const skd=()=>{const q=SK[hSk];return `<div class="hkd ${q.on?'':'off'}"><b>${q.nm}</b><strong>${q.t}</strong><small>${q.on?(hSk?'✓ مفتوحة وشغالة':sl<5?'✓ شغالة، وتقوى مع كل نجمة':'✓ شغالة على أعلى قوة'):!o?'تشتغل بعد ما تحصل على البطل':`🔒 تنفتح لما يوصل البطل ${q.st} نجوم`}</small></div>`};
+ W.innerHTML=`<div class="abox hbox hpg ${HRAR[H.rar]||'lg'}" role="dialog" aria-label="${H.nm}"><div class="ahead"><button class="ax" aria-label="رجوع لكل الأبطال">✕</button><b>${H.nm}</b></div>
+<div class="hstage" style="--hb:url(ban_${H.civ}.webp)">
+ <div class="hfig ${o?'':'lk'}"><img src="lead_${HX(k)}.webp" alt="${H.nm}"></div>
+ <div class="htop"><span class="hrr">${H.rar}</span><small>${H.tag}</small><div class="hbad"><span><img src="ban_${H.civ}.webp" alt="">${({fr:'فرنسا',es:'إسبانيا',mn:'المغول',ar:'العرب',vk:'الفايكنج'})[H.civ]||''}</span></div></div>
+ <div class="hst5">${[1,2,3,4,5].map(q=>`<i class="${o&&q<=sl?'on':''}">${HST}</i>`).join('')}</div>
+</div>
+<div class="ain hinfo">
+ ${o?`<div class="hlv"><span>المستوى <b>${LV.l}</b>/${LV.mx}</span><div class="hxb"><i style="width:${LV.need?Math.round(100*LV.xp/LV.need):100}%"></i><em>${LV.need?fmt(LV.xp)+' / '+fmt(LV.need):'أقصى مستوى'}</em></div></div>`:''}
+ <div class="h2t"><div><img src="ic_power.webp" alt=""><span>القوة<b>${o?fmt(hPow(k)):'—'}</b></span></div><div><img src="at_great.webp" alt=""><span>سعة الجيش<b>${fmt(st.cap)}</b></span></div></div>
+ ${pane||`<div class="hks"><div class="hkr">${SK.map((q,n)=>`<button class="${n===hSk?'sel':''} ${q.on?'':'off'}" data-sk="${n}" aria-label="${q.nm}"><img src="${SKIC[q.e]||'at_army.webp'}" alt="">${q.on?'':`<i>🔒${o?`<u>${q.st}★</u>`:''}</i>`}</button>`).join('')}</div><div id="hkd">${skd()}</div></div><p class="hbio">${H.bio}</p>`}
+ <div class="hac">${act}</div>
+</div></div>`;
+ const toGrid=()=>{hGrid=1;heroGrid()};W.classList.add('on');W.querySelector('.ax').onclick=toGrid;
+ W.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{hSk=+b.dataset.sk;W.querySelectorAll('[data-sk]').forEach(x=>x.classList.toggle('sel',x===b));$('hkd').innerHTML=skd()});
  W.querySelectorAll('[data-ha]').forEach(b=>b.onclick=()=>{const a=b.dataset.ha;
   if(a==='tav'){closeWin();return chestWin()}
-  if(a==='team'){const T=team();if(T.includes(k)){if(T.length<=1)return G.toast('لازم يكون عندك قائد واحد على الأقل');S.team=T.filter(x=>x!==k)}else{if(T.length>=4)return G.toast('القائمة فيها ٤ قادة، شيل واحد أول');S.team=[...T,k]}save();return heroesWin(1)}
-  if(a==='xp'||a==='star'){hTab=hTab===a?'info':a;heroesWin(1);const i=$('cwin').querySelector('.hinfo');if(i)i.scrollTop=9999;return}
+  if(a==='team'){const T=team();if(T.includes(k)){if(T.length<=1)return G.toast('لازم يكون عندك بطل واحد على الأقل');S.team=T.filter(x=>x!==k)}else{if(T.length>=4)return G.toast('القائمة فيها ٤ قادة، شيل واحد أول');S.team=[...T,k]}save();return heroesWin(1)}
+  if(a==='xp'||a==='star'){hTab=hTab===a?'info':a;heroesWin(1);return}
   if(a==='sup'){if((S.hsh[k]||0)<up[0])return G.toast(`تحتاج ${up[0]} شارة لـ${H.nm}، تطلع من الصندوق الذهبي`);if(S.res.gold<up[1])return G.toast('ذهبك ما يكفي');
    S.hsh[k]-=up[0];S.res.gold-=up[1];S.hlv[k]=sl+1;save();hud();G.toast(`تطوّر ${H.nm} لـ${sl+1} نجوم ⭐`);return heroesWin(1)}
   if(a[0]==='b'){const need=Math.ceil((hXpTo(k,LV.mx)-(S.hxp[k]|0))/BOOK_XP);let n=a==='b1'?1:a==='b10'?Math.min(10,need):need;n=Math.min(n,S.items.book|0);if(n<1)return;
-   const l0=LV.l;S.items.book-=n;S.hxp[k]=Math.min(hXpTo(k,LV.mx),(S.hxp[k]|0)+n*Math.round(BOOK_XP*(1+bon('hxp'))));save();const l1=hLvl(k).l;G.toast(l1>l0?`${H.nm} وصل مستوى ${l1} 🎉`:`+${fmt(n*BOOK_XP)} خبرة`);heroesWin(1);const i=$('cwin').querySelector('.hinfo');if(i)i.scrollTop=9999}})}
+   const l0=LV.l;S.items.book-=n;S.hxp[k]=Math.min(hXpTo(k,LV.mx),(S.hxp[k]|0)+n*Math.round(BOOK_XP*(1+bon('hxp'))));save();const l1=hLvl(k).l;G.toast(l1>l0?`${H.nm} وصل مستوى ${l1} 🎉`:`+${fmt(n*BOOK_XP)} خبرة`);heroesWin(1);}})}
 
 const today=()=>new Date().toISOString().slice(0,10);
 function silverLeft(){if(S.tav.day!==today()){S.tav.day=today();S.tav.free=3}return S.tav.free}
