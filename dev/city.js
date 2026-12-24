@@ -2266,6 +2266,9 @@ let confirmLeave=0;
 const DEFS=['def_inf','def_arc','def_cav','def_sie'];
 /* ٢٤ ديسمبر (طلبه): ٢٠ قلعة كرتونية من تصميمه بدل القديمة. القلعة الأساسية وحدة للكل، والعشرين مظاهر: للبيع بالجواهر أو تنزل بحدث (خزنة القلاع بلوحة المطوّر). المفاتيح القديمة باقية عشان اللي شرى ما يضيع حقه */
 const SKINS=[
+ {id:'qmalik',nm:'قلعة القط الملك',ty:'فرسان',ef:[['atk_cav',.03]],tx:'هجوم الفرسان +٣٪',p30:3000,pp:30000},
+ {id:'qshitwi',nm:'قلعة قطة الشتاء',ty:'رماة',ef:[['hp_arc',.03]],tx:'صحة الرماة +٣٪',p30:3000,pp:30000},
+ {id:'qdub',nm:'قلعة الدب القطبي',ty:'مشاة',ef:[['def_inf',.03]],tx:'دفاع المشاة +٣٪',p30:3000,pp:30000},
  {id:'malfoof',nm:'القصر الملفوف',ty:'شامل',ef:[['all',.02]],tx:'هجوم كل القوات +٢٪',p30:4000,pp:40000},
  {id:'wave',m0:'sale',nm:'مملكة الأخطبوط',ty:'رماة',ef:[['atk_arc',.03]],tx:'هجوم الرماة +٣٪',p30:3000,pp:30000},
  {id:'dome',m0:'sale',nm:'قلعة الغيوم',ty:'مشاة',ef:[['def_inf',.03]],tx:'دفاع المشاة +٣٪',p30:3000,pp:30000},
@@ -2286,7 +2289,7 @@ const SKINS=[
  {id:'fazaa',nm:'قلعة الفزّاعة',ty:'رماة',ef:[['atk_arc',.03]],tx:'هجوم الرماة +٣٪',p30:3000,pp:30000},
  {id:'conq',nm:'قلعة الساحر العجوز',ty:'شامل',ef:DEFS.map(k=>[k,.03]).concat([['hxp',.05]]),tx:'دفاع كل القوات +٣٪ · خبرة القادة +٥٪',ach:'th25'},
  {id:'falcon',nm:'قلعة القمر',ty:'شامل',ef:[['all',.02]],tx:'هجوم كل القوات +٢٪',ach:'vip10'}];
-const SKF={'malfoof': 'malfoof', 'wave': 'okhtoboot', 'dome': 'ghaima', 'flame': 'thalj', 'oasis': 'ananas', 'storm': 'sakhr', 'lion': 'qarasna', 'phoenix': 'tenneen', 'sahir': 'sahir', 'montad': 'montad', 'serk': 'serk', 'donat': 'donat', 'qaraa': 'qaraa', 'shajara': 'shajara', 'halazon': 'halazon', 'asal': 'asal', 'fitr': 'fitr', 'fazaa': 'fazaa', 'conq': 'ajooz', 'falcon': 'qamar'};
+const SKF={'qmalik':'qmalik','qshitwi':'qshitwi','qdub':'qdub','malfoof': 'malfoof', 'wave': 'okhtoboot', 'dome': 'ghaima', 'flame': 'thalj', 'oasis': 'ananas', 'storm': 'sakhr', 'lion': 'qarasna', 'phoenix': 'tenneen', 'sahir': 'sahir', 'montad': 'montad', 'serk': 'serk', 'donat': 'donat', 'qaraa': 'qaraa', 'shajara': 'shajara', 'halazon': 'halazon', 'asal': 'asal', 'fitr': 'fitr', 'fazaa': 'fazaa', 'conq': 'ajooz', 'falcon': 'qamar'};
 const SKBASE=l=>`qs_asas${l>=20?3:l>=10?2:1}.webp?v=1`,SKAR={};const skImg=id=>`qs_${SKF[id]||'malfoof'}.webp?v=1`;
 /* وين كل قلعة: sale للبيع، ev نازلة بحدث، '' بالخزنة (ما يشوفها اللاعب) */
 const skCfg=id=>((GCFG&&GCFG.cas)||{})[id]||{};

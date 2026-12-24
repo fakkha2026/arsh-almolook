@@ -18,7 +18,10 @@ ys,xs=np.where(a>.3);sl=np.s_[ys.min():ys.max()+1,xs.min():xs.max()+1];a=a[sl];c
 o=np.dstack([c*a[...,None],a*255]);h,w=a.shape;t=820/max(h,w);o=cv2.resize(o,None,fx=t,fy=t,interpolation=cv2.INTER_AREA)
 o[...,:3]=np.where(o[...,3:]>0,o[...,:3]*255/np.maximum(o[...,3:],1),0);o=o.clip(0,255).astype(np.uint8)
 x=o.astype(int);w3=(x[...,2]-x[...,1]>35)&(x[...,0]-x[...,1]>12)&(x[...,2]>x[...,0]+10);w3=nd.binary_dilation(w3)&(x[...,2]>x[...,1])&(x[...,0]>x[...,1]-6)&(x[...,2]>x[...,0]+4)
+if not n.startswith('asas'):w3&=nd.binary_dilation(x[...,3]<40,iterations=14 if n=='qmalik' else 5)  # الوردي اللي من التصميم نفسه يبقى
 for i,q in((0,.95),(2,1.12)):o[...,i]=np.where(w3,np.minimum(x[...,i],x[...,1]*q+4),o[...,i])
+if n=='qmalik':  # فتحة ورا الشنب كانت وردي
+  v=np.zeros(w3.shape,bool);v[150:232,444:482]=True;v&=(x[...,2]-x[...,1]>45)&(x[...,0]-x[...,1]>10);o[...,3][nd.binary_dilation(v)]=0
 os.makedirs('/tmp/q',exist_ok=True);cv2.imwrite(f'/tmp/q/{n}.png',o)
 r=cv2.resize(cv2.merge([cv2.multiply(o[...,i],o[...,3],scale=1/255) for i in range(3)]+[o[...,3]]),None,fx=640/820,fy=640/820,interpolation=cv2.INTER_AREA).astype(np.float32)
 r[...,:3]=np.where(r[...,3:]>0,r[...,:3]*255/np.maximum(r[...,3:],1),0);cv2.imwrite(f'qs_{n}.webp',r.clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88])
