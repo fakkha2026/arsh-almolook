@@ -14,7 +14,8 @@ def read(p): return cv2.resize(cv2.imread(p),(2048,2048),interpolation=cv2.INTER
 ref=read('jadid/p12_t.jpg'); tgt=np.median(cv2.cvtColor(ref,cv2.COLOR_BGR2LAB)[light(ref)>0],axis=0).astype(np.float32)
 def load(n):
     x=read(path(n)); m=light(x); lab=cv2.cvtColor(x,cv2.COLOR_BGR2LAB).astype(np.float32)
-    low=cv2.GaussianBlur(lab*m[...,None],(0,0),120)/(cv2.GaussianBlur(m,(0,0),120)[...,None]+1e-6)
+    sm=cv2.resize(lab*m[...,None],(256,256),interpolation=cv2.INTER_AREA); wm=cv2.resize(m,(256,256),interpolation=cv2.INTER_AREA)
+    low=cv2.resize(cv2.GaussianBlur(sm,(0,0),15)/(cv2.GaussianBlur(wm,(0,0),15)[...,None]+1e-6),(2048,2048),interpolation=cv2.INTER_LINEAR)
     h=cv2.cvtColor(x,cv2.COLOR_BGR2HSV)
     g=((h[...,0]>27)&(h[...,0]<90)&(h[...,2]>55)).astype(np.float32)
     lab+=(tgt-low)*cv2.GaussianBlur(g,(0,0),2)[...,None]*0.85
@@ -32,5 +33,6 @@ for r in range(6):
     full=row if full is None else join_v(full,row)
     print('row',r+1,flush=True)
 full=np.clip(full,0,255).astype(np.uint8)
+exec(open('islah36.py').read())
 cv2.imwrite('/tmp/map36_full.png',full,[cv2.IMWRITE_PNG_COMPRESSION,1])
 cv2.imwrite('/mnt/user-data/outputs/الخريطة الكاملة مبدئيا.jpg',cv2.resize(full,(3600,3600),interpolation=cv2.INTER_AREA),[1,90])
