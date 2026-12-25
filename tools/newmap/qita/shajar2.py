@@ -1,5 +1,5 @@
 # استعمال: python3 shajar2.py N  — يبدل شجر jadid/pNN.jpg بشجر «مرجع الأسلوب» حسب قائمة jadid/pNN_trees.txt
-# كل سطر: x y_القاعدة الارتفاع نوع(p صنوبر / o بلوط / y بلوط مصفر / w صنوبر مصفر)  بإحداثيات 1932
+# كل سطر: x y_القاعدة الارتفاع نوع(p صنوبر / o بلوط / y بلوط مصفر / w صنوبر مصفر / a b بلوط خريفي)  بإحداثيات 1932
 import cv2, numpy as np, random, sys
 n=int(sys.argv[1]); random.seed(n); K=2048/1932
 im=cv2.resize(cv2.imread(f'jadid/p{n:02d}.jpg'),(2048,2048),interpolation=cv2.INTER_LANCZOS4)
@@ -54,6 +54,11 @@ for i,(x,y,h,t) in enumerate(sorted([q for q in T if q[3]!='x'],key=lambda q:q[1
     if t in 'yw':
         q=cv2.cvtColor(c,cv2.COLOR_BGR2HSV).astype(int); q[:,:,0]-=13; q[:,:,2]=np.clip(q[:,:,2]*1.12,0,255)
         c=cv2.cvtColor(np.clip(q,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR)
+    if t in 'ab':   # خريفي: a بني زيتوني، b برتقالي (تلوين الأوراق فقط)
+        lb=cv2.cvtColor(c,cv2.COLOR_BGR2LAB).astype(np.float32); lv=(lb[...,1]<122)&(a>128); yy,xx=np.mgrid[:a.shape[0],:a.shape[1]]; lv&=(yy<a.shape[0]*.68)|((yy<a.shape[0]*.84)&(np.abs(xx-a.shape[1]/2)>a.shape[1]*.13))
+        tg=cv2.cvtColor(np.uint8([[(42,110,128) if t=="a" else (36,102,152)]]),cv2.COLOR_BGR2LAB)[0,0]
+        for j in range(3): lb[...,j][lv]+=tg[j]-np.median(lb[...,j][lv])
+        c=cv2.cvtColor(np.clip(lb,0,255).astype(np.uint8),cv2.COLOR_LAB2BGR)
     k=h*random.uniform(1.0,1.08)/a.shape[0]
     wk=k*(1.12 if t in 'pw' else 1.0)
     size=(int(c.shape[1]*wk),int(c.shape[0]*k)); c=cv2.resize(c,size,interpolation=cv2.INTER_CUBIC); a=cv2.resize(a,size)
