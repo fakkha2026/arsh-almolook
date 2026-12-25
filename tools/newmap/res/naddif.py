@@ -27,6 +27,13 @@ fade=np.clip((dist+nz*14-6)/90,0,1);fade=fade*fade*(3-2*fade)
 w=cv2.GaussianBlur(ground.astype(np.float32),(0,0),2)
 rim=np.clip((70-dist)/25,0,1)                          # أقصى الطرف: أي بقايا أرض أو ظل
 w=np.maximum(w,rim*((h>=12)&(h<=60)&(v<185)&(sa>40)&(v>75)&(cv2.GaussianBlur(ground.astype(np.float32),(0,0),8)>.55)))
+# الخشب (السياج والألواح) ما يذوب مع الأرض
+obj=(((h<22)&(sa>95)&(v<150))|((v<85)&((h<28)|(sa<60)))).astype(np.uint8)
+obj=cv2.morphologyEx(obj,cv2.MORPH_OPEN,E_(9))   # خط طرف الأرض الرفيع ما ينحسب خشب
+obj=cv2.morphologyEx(obj,cv2.MORPH_CLOSE,E_(13))
+k,l,st,_=cv2.connectedComponentsWithStats(obj);obj=cv2.dilate(np.isin(l,np.where(st[:,4]>2500)[0][1:]).astype(np.uint8),E_(9))>0
+obj&=al>.5
+w[obj]=0
 al=al*(1-w*(1-fade))
 target=np.array([68,166,138],np.float32)               # عشب الخريطة BGR
 gm=(grass>0)&(al>.02);mean=np.array([b[gm].mean(),g[gm].mean(),r[gm].mean()])
@@ -34,8 +41,10 @@ k_=cv2.GaussianBlur(grass.astype(np.float32),(0,0),2)*.85
 b,g,r=[c+k_*(target[n]-mean[n]) for n,c in enumerate((b,g,r))]
 al[al<.04]=0
 # خط طرف الأرض الرفيع
-rm=(dist<16)&(cv2.dilate(ground,E_(21))>0)
+rm=(dist<16)&(cv2.dilate(ground,E_(21))>0)&~obj
 al=np.where(rm,cv2.morphologyEx(al.astype(np.float32),cv2.MORPH_OPEN,E_(11)),al)
+al[((h>135)|(h<4))&(dist<45)&(sa>40)&~obj]=0   # بقايا وردية
+al[(h<22)&(v<150)&(sa>50)&(dist<34)&~obj&(np.arange(al.shape[0])[:,None]>al.shape[0]*.55)]=0   # بقايا ظل على طرف الأرض
 k,l,st,_=cv2.connectedComponentsWithStats((al>.12).astype(np.uint8))
 al=al*cv2.dilate(np.isin(l,np.where(st[:,4]>600)[0][1:]).astype(np.uint8),E_(3))
 rgba=np.dstack([np.clip(r,0,255),np.clip(g,0,255),np.clip(b,0,255),al*255]).astype(np.uint8)
