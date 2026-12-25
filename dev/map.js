@@ -95,7 +95,7 @@ async function realSync(force){if(!P)P=loadMap();if(realBusy||!P)return false;if
 /* ٢٠ ديسمبر: صور اللي على الخريطة (القلاع والبرابرة والموارد والأيقونات) تتحمل وتنفك مسبقاً، عشان تطلع مع الأرض بنفس اللحظة */
 let OBJP=0;function objPre(){if(OBJP||!NMAP)return;OBJP=1;const L=['ui6_sr_bar.webp?v=1','bzp_bear.webp?v=1','bzp_mammoth.webp?v=1','al_fort.webp?v=2','al_fort_b.webp?v=1','al_fort_f.webp?v=1','al_flag_b.webp?v=1','gm_rock.webp?v=2','zone_tex.webp?v=1'];for(const c of ['fr','es','mn','ar','vk'])for(let i=1;i<=3;i++)L.push(`mc_${c}${i}.webp?v=1`);
  L.push('n2_barb.webp?v=5','n2_ban.webp?v=5','bfn1.webp','bfn2.webp','bfn3.webp','bz_bear.webp?v=1','bz_mammoth.webp?v=1','fx_shield_sheet.webp?v=1','pin_g.webp?v=1','pin_b.webp?v=1','pin_o.webp?v=1','mr_n.webp?v=1','mr_r.webp?v=1');
- for(const t of ['food','wood','stone','gold'])L.push('rsm_'+t+'.webp?v=2');for(const k of ['bar','elite','dark','food','wood','stone','gold','city','fort','pal'])L.push('mi_'+k+'.webp?v=1');
+ for(const t of ['food','wood','stone','gold'])L.push('rsmg_'+t+'.webp?v=3');for(const k of ['bar','elite','dark','food','wood','stone','gold','city','fort','pal'])L.push('mi_'+k+'.webp?v=1');
  for(const u of L){const im=img(u);try{im.decode&&im.decode().catch(()=>{})}catch(e){}}}
 /* ٢٠ ديسمبر: تحديث قلاع اللاعبين الحقيقيين بدون إعادة بناء العالم */
 function updReals(){if(!WD)return;const B=WD.B,key=(x,y)=>((x/20)|0)+','+((y/20)|0),H=[WD.me.x,WD.me.y];
@@ -792,7 +792,7 @@ function rkRes(o,x,y){const el=$('mpop');el.oninput=null;el.classList.add('rk');
  el.innerHTML=`<div class="u3w u3r">
  <div class="u3 u3tag" style="${P_(26,45,356,115)}">نقطة موارد</div><div class="u3 u3xy" style="${P_(380,45,1380,115)}">X:${DX(o.x)} Y:${o.y}</div><button class="u3 u3shr" data-x="shr" aria-label="مشاركة" style="${P_(1401,5,1556,158)}"></button>
  <b class="u3 u3tt" style="${P_(120,135,1380,225)}">مستوى ${o.lv} ${RKN[o.t]}</b>
- <div class="u3 u3pic" style="${P_(161,270,521,630)}"><img src="rsm_${o.t}.webp?v=2" alt=""></div>
+ <div class="u3 u3pic" style="${P_(161,270,521,630)}"><img src="rsmg_${o.t}.webp?v=3" alt=""></div>
  ${row(351,'الاحتياطيات',o.amt.toLocaleString('en'))}${row(459,'المحصل',gm?esc(me):'لا يوجد')}${row(567,'المالك',own)}
  <button class="u3 u3btn" data-x="gat" style="${P_(450,908,1146,1163)}">جمع</button><i class="u3arw"></i></div>`;
  el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight,lx=Math.max(8,Math.min(W-w-8,x-w/2)),ty=Math.max(60,Math.min(H-hh-8,y-hh-14));el.style.left=lx+'px';el.style.top=ty+'px';
@@ -1897,7 +1897,7 @@ function objects(L){
     else{if(NMAP)return;/* ٢٠ ديسمبر: من بعيد ما تطلع أيقونات البرابرة (تطلع لما تقرّب بس) */if(o.dead&&Date.now()<o.dead)return;const zz=TL()?Math.min(1.1,.42+s/20):Math.min(1.1,.55+s/24);if(TL()){const ia=1-FAR,ih=mIcon(X,Y,o.m?'dark':o.f?'elite':'bar',ia);labels.push(()=>{ctx.save();ctx.globalAlpha=ia;badge(X,Y+6,o.lv,.72,o.f);ctx.restore()});if(ia>.5)hits.push({o,x:X,y:Y-ih*.5,r:Math.max(16,ih*.55)})}else{axe(X,Y,zz);labels.push(()=>badge(X,Y+12*zz,o.lv,.85));hits.push({o,x:X,y:Y-6,r:18})}}
    }else{if(o.dead&&Date.now()<o.dead)return;if(o.dead){o.dead=0;o.amt=rAmt(o.t,o.lv)}
     const RI={food:['rs_food.webp',233/360,3.2],wood:['rs_wood.webp',261/360,3],stone:['rs_stone.webp',258/360,2.8],gold:['rs_gold.webp',282/360,2.6]}[o.t];
-    if(det&&NMAP){/* ٢٠ ديسمبر: موارد تصميمه بأسلوب أرض الخريطة */const im=img((o.t==='food'||o.t==='wood'?'rsmg_'+o.t+'.webp?v=3':'rsm_'+o.t+'.webp?v=2')),w=sk*RSZ()*3.4,h=ready(im)?w*im.naturalHeight/im.naturalWidth:w*.67;if(ready(im)){ctx.drawImage(im,X-w/2,Y-h*.62,w,h)}labels.push(()=>{if(!(o._bt&&MARCHES.some(M=>M.tg===o&&M.ph==='fight')))badge(X,Y+h*.32,o.lv)});hits.push({o,x:X,y:Y-h*.2,r:w*.45})}
+    if(det&&NMAP){/* ٢٠ ديسمبر: موارد تصميمه بأسلوب أرض الخريطة */const im=img('rsmg_'+o.t+'.webp?v=3'),w=sk*RSZ()*3.4,h=ready(im)?w*im.naturalHeight/im.naturalWidth:w*.67;if(ready(im)){ctx.drawImage(im,X-w/2,Y-h*.62,w,h)}labels.push(()=>{if(!(o._bt&&MARCHES.some(M=>M.tg===o&&M.ph==='fight')))badge(X,Y+h*.32,o.lv)});hits.push({o,x:X,y:Y-h*.2,r:w*.45})}
      else if(det){const im=img(TL()?RI[0].replace('rs_','rsn_'):RI[0]),w=sk*RSZ()*RI[2],h=w*RI[1];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.75,w,h);labels.push(()=>{if(!(o._bt&&MARCHES.some(M=>M.tg===o&&M.ph==='fight')))badge(X,Y+h*.3,o.lv)});hits.push({o,x:X,y:Y-h*.3,r:w*.45})}
     else if(NMAP){/* ٢٠ ديسمبر: من بعيد ما تطلع أيقونات الموارد */}else if(TL()){const ia=1-FAR,ih=mIcon(X,Y,o.t,ia);labels.push(()=>{ctx.save();ctx.globalAlpha=ia;badge(X,Y+6,o.lv,.72);ctx.restore()});if(ia>.5)hits.push({o,x:X,y:Y-ih*.5,r:Math.max(16,ih*.55)})}
     else{const zz=Math.min(1.1,.55+s/24);resIcon(X,Y,o.t,zz);labels.push(()=>badge(X,Y+12*zz,o.lv,.85));hits.push({o,x:X,y:Y-8,r:18})}
@@ -2104,7 +2104,7 @@ function ui(){
   $('mbs').classList.remove('on');flyTo(best.x,best.y,Math.max(cam.s,30));setTimeout(()=>{const [X,Y]=PJ(best.x,best.y);pop(best,X,Y-20)},950)};
 
  /* بحث مثل رايز (وضع المطوّر): شريط تحت فيه ٥ أنواع + لوحة المستوى وزر بحث */
- const RKS=[['bar','برابرة','ui6_sr_bar.webp?v=1'],['bear','الدب القطبي','bzp_bear.webp?v=1'],['mammoth','الماموث','bzp_mammoth.webp?v=1'],['food','مزرعة','rsmg_food.webp?v=3'],['wood','خشب','rsmg_wood.webp?v=3'],['stone','حجر','rsm_stone.webp?v=2'],['gold','ذهب','rsm_gold.webp?v=2']];
+ const RKS=[['bar','برابرة','ui6_sr_bar.webp?v=1'],['bear','الدب القطبي','bzp_bear.webp?v=1'],['mammoth','الماموث','bzp_mammoth.webp?v=1'],['food','مزرعة','rsmg_food.webp?v=3'],['wood','خشب','rsmg_wood.webp?v=3'],['stone','حجر','rsmg_stone.webp?v=3'],['gold','ذهب','rsmg_gold.webp?v=3']];
  const rksGo=()=>{const L=bsList();if(!L.length){G.toast('ما لقيت شي بهالمستوى، جرّب مستوى ثاني');const m=document.querySelector('#rks .rks-mx');if(m)m.textContent='ما لقيت شي بهالمستوى قريب منك، جرّب مستوى ثاني';return}
   const cx=WD.me.x,cy=WD.me.y;let best=null,bd=1e9;for(const o of L){const k=Math.round(o.x)+','+Math.round(o.y);if(BS.seen.has(k))continue;const d=Math.hypot(o.x-cx,o.y-cy);if(d<bd){bd=d;best=o}}
   if(!best){BS.seen.clear();return rksGo()}BS.seen.add(Math.round(best.x)+','+Math.round(best.y));
