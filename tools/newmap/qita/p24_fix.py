@@ -31,3 +31,16 @@ for dx in (0,1):
 a=(cv2.GaussianBlur(am,(0,0),1.5)*(wa>0))[...,None]
 im=im*(1-a)+acc/np.maximum(wa,1)[...,None]*a
 cv2.imwrite('jadid/p24_raw.jpg',np.clip(im,0,255).astype(np.uint8),[1,97])
+# حذف الشكل في النهر تحت (المربع ٣٠ المجاور ما فيه)
+def sp(p): return (np.array(p)*K).astype(np.int32)
+im=cv2.imread('jadid/p24_raw.jpg').astype(np.float32)
+w=np.zeros((2048,2048),np.uint8); cv2.fillPoly(w,[sp([(255,1800),(325,1819),(375,1831),(428,1853),(470,1882),(496,1918),(502,1932),(388,1932),(360,1917),(315,1896),(270,1886),(245,1860)])],255)
+col=np.median(im[int(1828*K):int(1842*K),int(215*K):int(232*K)].reshape(-1,3),0)
+flat=col+cv2.GaussianBlur(np.random.default_rng(30).standard_normal((2048,2048)).astype(np.float32),(0,0),9)[...,None]*60
+for pts,v,t in (([(235,1808),(320,1830),(380,1842),(430,1868),(465,1900),(482,1932)],34,6),([(245,1850),(305,1875),(350,1885),(400,1915),(420,1932)],26,6),([(280,1838),(350,1860),(405,1885),(445,1925)],14,4),([(250,1868),(300,1888),(340,1898),(380,1925)],-22,7)):
+    ln=np.zeros((2048,2048),np.float32); cv2.polylines(ln,[sp(pts)],False,1,int(t*K),cv2.LINE_AA)
+    flat+=cv2.GaussianBlur(ln,(0,0),2.5)[...,None]*v
+x=np.arange(2048)[None,:]
+al=cv2.GaussianBlur(w,(0,0),3).astype(np.float32)/255*np.clip((x-250*K)/(45*K),0,1)
+al=al[...,None]
+cv2.imwrite('jadid/p24_raw.jpg',np.clip(im*(1-al)+np.clip(flat,0,255)*al,0,255).astype(np.uint8),[1,97])
