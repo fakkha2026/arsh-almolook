@@ -22,6 +22,13 @@ a=src.find('# قلعة النص');
 if a>0: src=src[:a]
 g={'__file__':f'{D}/rakkib.py','__name__':'x'}; exec(src,g); M=g['M'][:N,:N]
 ST=[cv2.imread(f'{D}/jabal{i}.png',-1) for i in (1,2,3)]; T=cv2.imread(f'{D}/shajara.png',-1)
+# الساحة الدائرية (تصميمه) في النص
+A=1700; a0=3072-A//2
+ar=cv2.resize(cv2.imread(f'{D}/saha.jpg'),(A,A),interpolation=cv2.INTER_AREA).astype(np.float32)
+ar=np.clip(ar+(g['target']-g['grass'](ar.astype(np.uint8))),0,255)
+al=np.zeros((A,A),np.float32); al[70:-70,70:-70]=1; al=cv2.GaussianBlur(al,(0,0),32)[...,None]
+reg=M[a0:a0+A,a0:a0+A]; reg[:]=reg*(1-al)+ar*al
+for k in (rock,tree): k[2340:3800,2340:3800]=0
 items=[]
 dist=cv2.distanceTransform(rock,cv2.DIST_L2,5)
 ys,xs=np.nonzero(dist>25); order=np.argsort(-dist[ys,xs]+rng.uniform(0,25,len(ys)))
