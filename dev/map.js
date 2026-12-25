@@ -170,7 +170,7 @@ function build(){
  if(NMAP){/* ٢١ ديسمبر: توزيع الموارد مثل رايز — الطعام والخشب أكثر شي، الحجر أقل، والذهب أندر شي. والمستوى حسب المنطقة: الأطراف ١–٣، الوسط ٣–٦، حول القصر ٦–٨ (نص قطر ٢٠٠ و٣٤٠) */
   const hh=(o,k)=>((Math.round(o.x)*k^Math.round(o.y)*83492791)>>>0)%1000/1000;
   for(const o of res){const q=hh(o,19349663),u=hh(o,73856093),d=Math.hypot(o.x-PALX,o.y-PALY);o.t=q<.33?'food':q<.66?'wood':q<.87?'stone':'gold';
-   o.lv=d>340?(u<.5?1:u<.85?2:3):d>200?(u<.3?3:u<.6?4:u<.85?5:6):(u<.45?6:u<.8?7:8);o.amt=rAmt(o.t,o.lv)}}WD={me,cities,bars,res,B,lines,chunks,rp};try{gRestore()}catch(e){}
+   o.lv=d>340?(u<.5?1:u<.85?2:3):d>200?(u<.3?3:u<.6?4:u<.85?5:6):(u<.45?6:u<.8?7:8);o.amt=rAmt(o.t,o.lv)}}/* ٢٥ ديسمبر: بطلبه — ما فيه قلاع وهمية على الخريطة (قلعة الظلام وقلعتي واللاعبين الحقيقيين باقية) */{for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!(o.k==='city'&&!o.real)));cities.splice(0,cities.length,...cities.filter(c=>c.real))}WD={me,cities,bars,res,B,lines,chunks,rp};try{gRestore()}catch(e){}
  buildMask();buildMini();
 }
 const near=(x,y,d)=>{const out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=WD.B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.abs(o.x-x)<d&&Math.abs(o.y-y)<d)out.push(o)}return out};
