@@ -5,7 +5,7 @@ K=2048/1932
 im=cv2.resize(cv2.imread(f'jadid/p{n:02d}_raw.jpg'),(2048,2048),interpolation=cv2.INTER_LANCZOS4)
 def green(x):
     h=cv2.cvtColor(x,cv2.COLOR_BGR2HSV)
-    return ((h[:,:,0]>27)&(h[:,:,0]<88)&(h[:,:,1]>40)&(h[:,:,2]>70)).astype(np.float32)
+    return ((h[:,:,0]>27)&(h[:,:,0]<98)&~((h[:,:,0]>85)&(h[:,:,2]>140))&(h[:,:,1]>40)&(h[:,:,2]>55)).astype(np.float32)
 def light(x):
     h=cv2.cvtColor(x,cv2.COLOR_BGR2HSV); return (green(x)>0)&(h[:,:,2]>135)
 ref=cv2.resize(cv2.imread('jadid/p12_t.jpg'),(2048,2048))
