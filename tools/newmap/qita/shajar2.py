@@ -22,6 +22,10 @@ rock=cv2.morphologyEx(rock,cv2.MORPH_OPEN,np.ones((7,7),np.uint8))
 k_,l,st,_=cv2.connectedComponentsWithStats(rock); rock=np.where(np.isin(l,[i for i in range(1,k_) if st[i,4]>8000]),255,0).astype(np.uint8)
 keep=cv2.dilate(sand,np.ones((5,5),np.uint8))|cv2.dilate(rock,np.ones((9,9),np.uint8))
 keep[core>0]=0; keep|=cv2.dilate(water,np.ones((9,9),np.uint8))
+import os
+if os.path.exists(f'jadid/p{n:02d}_keep.txt'):
+    for l in open(f'jadid/p{n:02d}_keep.txt'):
+        cv2.fillPoly(keep,[(np.array([q.split(',') for q in l.split()],float)*K).astype(np.int32)],255)
 mask=body.copy(); mask[keep>0]=0
 # عشب مكان الشجر من العشب المحيط
 g=((hue>28)&(hue<95)&(hsv[:,:,2]>135)&(body==0)).astype(np.float32)
