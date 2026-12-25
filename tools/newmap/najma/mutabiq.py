@@ -43,7 +43,7 @@ ys,xs=np.nonzero(tree); order=rng.permutation(len(ys)); taken[:]=0
 for i in order:
     y,x=ys[i],xs[i]
     if taken[y,x] or rock[y,x]: continue
-    cv2.circle(taken,(int(x),int(y)),58,1,-1); items.append((y+30,x,'t',rng.uniform(62,84),0))
+    cv2.circle(taken,(int(x),int(y)),135,1,-1); items.append((y+30,x,'t',rng.uniform(58,76),0))
 for base,x,kind,w,v in sorted(items):
     s=ST[v] if kind=='j' else T
     if kind=='t':
