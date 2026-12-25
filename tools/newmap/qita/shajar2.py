@@ -40,10 +40,11 @@ soft=cv2.GaussianBlur(mask,(0,0),9).astype(np.float32)[...,None]/255; soft[keep>
 out=im*(1-soft)+np.clip(base+det,0,255)*soft
 # ظل ثم شجر
 sh=np.zeros((2048,2048),np.float32)
-for x,y,h,t in T: cv2.ellipse(sh,(int(x+h*.27),int(y-h*.03)),(int(h*.36),int(h*.15)),12,0,360,1,-1)
+for x,y,h,t in T:
+    if t!='x': cv2.ellipse(sh,(int(x+h*.27),int(y-h*.03)),(int(h*.36),int(h*.15)),12,0,360,1,-1)
 sh=cv2.GaussianBlur(sh,(0,0),3); sh[water>0]=0; sh=sh[...,None]*.52
 out=out*(1-sh)+np.array([82,70,32])*sh
-for i,(x,y,h,t) in enumerate(sorted(T,key=lambda q:q[1])):
+for i,(x,y,h,t) in enumerate(sorted([q for q in T if q[3]!='x'],key=lambda q:q[1])):
     c,a=(pines if t in 'pw' else oaks)[i%(3 if t in 'pw' else 2)]
     c=c.copy()
     if t in 'yw':
