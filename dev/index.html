@@ -15,9 +15,9 @@
    PICTURE: مشهد صحراء وجيش وقلعة، ورايات الحضارات تحت
    COLOUR AND TYPE: ذهبي #f4c542، كحلي خريطة، ولون كل حضارة؛ خط Cairo ثقيل
    LAYOUT: شاشة لعبة كاملة بالعرض، وتترتب فوق بعض إذا الجوال بالطول */
-:root{color-scheme:dark;--gold:#f4c542;--gold2:#c9901c;--navy:#0e2b47;--ink:#fff;--c:#1f5fbf;--cd:#123a78}
+:root{color-scheme:dark;--gold:#f4c542;--gold2:#c9901c;--navy:#22275c;--ink:#fff;--c:#4049ac;--cd:#2e347b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0a1c2e;color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif;overflow:hidden;user-select:none}
+html,body{margin:0;height:100%;background:#1c204c;color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif;overflow:hidden;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .screen{position:fixed;inset:0;display:none;padding:var(--st) var(--sr) var(--sb) var(--sl)}
@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .loadbox{position:absolute;bottom:calc(5% + var(--sb));left:50%;transform:translateX(-50%);width:min(680px,calc(86*var(--vw)));text-align:center}
 .tip{font-size:clamp(13px,calc(1.7*var(--vw)),16px);font-weight:700;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);margin-bottom:10px;min-height:1.6em}
 .bar{position:relative;height:30px;border-radius:15px;background:rgba(20,20,30,.72);border:2px solid rgba(255,255,255,.25);overflow:hidden}
-.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#5fc4ff,#1a7fd6);border-radius:15px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#7781ea,#4851b3);border-radius:15px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
 .bar span{position:relative;font-weight:800;font-size:14px;line-height:26px;text-shadow:0 1px 2px #000}
 .flag{transform-box:fill-box;transform-origin:left center;animation:wave 1.6s ease-in-out infinite}
 @keyframes wave{50%{transform:skewY(6deg) scaleX(.9)}}
@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
  radial-gradient(ellipse at 30% 40%,rgba(255,255,255,.07),transparent 55%),
  repeating-linear-gradient(0deg,transparent 0 58px,rgba(255,255,255,.05) 58px 60px),
  repeating-linear-gradient(90deg,transparent 0 58px,rgba(255,255,255,.05) 58px 60px),
- linear-gradient(160deg,#1b4d74,#0e2b47 60%,#0a2036)}
+ linear-gradient(160deg,#2f357e,#22275c 60%,#1e2250)}
 .acct{position:absolute;top:calc(8px + var(--st));left:12px;z-index:5;display:flex;align-items:center;gap:6px;padding:4px 14px;min-height:36px;border-radius:10px;background:rgba(0,0,0,.35);font-size:13px;font-weight:700}
 .stage{position:absolute;inset:0 0 clamp(150px,calc(26*var(--vh)),210px);display:flex;align-items:center;gap:calc(2*var(--vw));padding:clamp(44px,calc(8*var(--vh)),70px) calc(3*var(--vw)) 8px}
 .ribbon{position:relative;margin:0 auto 14px;width:fit-content;max-width:92%;padding:6px clamp(22px,calc(4*var(--vw)),54px);font-weight:900;font-size:clamp(18px,calc(3.2*var(--vw)),34px);line-height:1.3;color:#fff;text-align:center;
@@ -56,13 +56,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .ribbon::before{right:-18px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
 .ribbon::after{left:-18px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
 .panel{flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
-.story{background:rgba(6,30,52,.78);border:2px solid rgba(120,180,230,.25);border-radius:16px;padding:clamp(14px,calc(2.4*var(--vw)),30px) clamp(16px,calc(3*var(--vw)),40px);font-size:clamp(14px,calc(1.75*var(--vw)),19px);font-weight:600;max-height:calc(52*var(--vh));overflow:auto}
+.story{background:rgba(28,32,77,.78);border:2px solid rgba(122,131,230,.25);border-radius:16px;padding:clamp(14px,calc(2.4*var(--vw)),30px) clamp(16px,calc(3*var(--vw)),40px);font-size:clamp(14px,calc(1.75*var(--vw)),19px);font-weight:600;max-height:calc(52*var(--vh));overflow:auto}
 .story p{margin:0 0 .7em}
 .agree{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:clamp(12px,calc(1.4*var(--vw)),15px);color:#cfe3f5;min-height:44px}
-.agree .box{flex:none;width:28px;height:28px;border-radius:6px;border:2px solid #9cc6e8;background:#0b2238;display:grid;place-items:center}
+.agree .box{flex:none;width:28px;height:28px;border-radius:6px;border:2px solid #9da3e8;background:#1e2352;display:grid;place-items:center}
 .agree.on .box{background:linear-gradient(#5be36a,#1f9d34);border-color:#c9ffd0}
 .agree .box svg{width:18px;opacity:0}.agree.on .box svg{opacity:1}
-.agree u{color:#7fd0ff}
+.agree u{color:#8c94f4}
 .guide{flex:0 0 clamp(150px,calc(24*var(--vw)),300px);align-self:flex-end;height:100%;position:relative}
 .slot{position:relative;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center}
 .slot svg{height:100%;width:auto;max-width:100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
@@ -114,7 +114,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ===== التأكيد ===== */
-#done{background:radial-gradient(circle at 50% 40%,var(--l),var(--d) 70%,#06111c)}
+#done{background:radial-gradient(circle at 50% 40%,var(--l),var(--d) 70%,#171a3f)}
 .done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
 .done .ban{width:clamp(110px,calc(18*var(--vw)),170px);pointer-events:none}
 .done h2{margin:0;font-size:clamp(24px,calc(4*var(--vw)),42px);font-weight:900;color:#ffd54a;text-shadow:0 3px 0 #6b3d05}
@@ -137,8 +137,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="dev/city.css?v=1798990000">
-<link rel="stylesheet" href="dev/map.css?v=1798290000">
+<link rel="stylesheet" href="dev/city.css?v=1799000000">
+<link rel="stylesheet" href="dev/map.css?v=1799000000">
 <script>(function(){/* تثبيت الشاشة: ما تقرّب لما تكتب، وترجع مكانها بعد الكيبورد */
 var fix=function(){setTimeout(function(){window.scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0},60)};
 document.addEventListener('focusout',function(e){if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))fix()});
@@ -152,7 +152,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
 .ralert.on{display:flex}
 .ralert.en{background:linear-gradient(#c3261c,#6e0f0a)}
 .ralert.al{background:linear-gradient(#d0761a,#7a3c06)}
-.ralert.me{background:linear-gradient(#2e6fc4,#163a73)}
+.ralert.me{background:linear-gradient(#4750b5,#2d347b)}
 .ralert .ri{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#0005;border:1.5px solid #f6d77a;font-size:15px}
 .ralert.en .ri{animation:raP 1s ease-in-out infinite}
 @keyframes raP{50%{box-shadow:0 0 0 4px #ff4a3a66}}
@@ -389,9 +389,9 @@ $('wRs').onclick=()=>{const e=$('wE').value;if(!e.trim())return toast('اكتب 
 window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of document.querySelectorAll('.ban'))b.classList.remove('sel');show('welcome')}};
 }
 </script>
-<script src="dev/kbd.js?v=1795954000"></script>
-<script src="dev/city.js?v=1798990000"></script>
-<script src="dev/map.js?v=1798990000"></script>
+<script src="dev/kbd.js?v=1799000000"></script>
+<script src="dev/city.js?v=1799000000"></script>
+<script src="dev/map.js?v=1799000000"></script>
 <script>
 /* توحيد أحجام صور النوافذ بالكود نفسه (مو بس CSS) — عشان تطلع مضبوطة بكل الأجهزة حتى القديمة */
 (function(){
@@ -407,7 +407,7 @@ window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of documen
 })();
 /* لو فيه نسخة أحدث من اللعبة على السيرفر، الجهاز يحمّلها لحاله (بعض الأجوال تحتفظ بالنسخة القديمة) */
 (function(){
- const cur=(document.querySelector('script[src^="dev/city.js?v=1798990000"]')||{}).getAttribute?.('src')||'';
+ const cur=(document.querySelector('script[src^="dev/city.js?v=1799000000"]')||{}).getAttribute?.('src')||'';
  function chk(){fetch('dev/index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/city\.js\?v=(\d+)/);if(!m||cur.includes(m[1]))return;
   let k='';try{k=sessionStorage.getItem('upv')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('upv',m[1])}catch(e){}
   location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})}

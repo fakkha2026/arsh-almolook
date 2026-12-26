@@ -1926,7 +1926,7 @@ function acadWin(view){view=view||'tree';const W=$('cwin'),now=Date.now(),R=acRu
   const L=ACT.filter(x=>x.tr===acTab),tiers=[...new Set(L.map(x=>x.t))];
   const edges=(a,b)=>{const E=[];if(a===b)for(let i=0;i<a;i++)E.push([i,i]);else if(a===1)for(let j=0;j<b;j++)E.push([0,j]);else if(b===1)for(let i=0;i<a;i++)E.push([i,0]);
     else if(a>b)for(let i=0;i<a;i++)E.push([i,Math.min(b-1,Math.floor(i*b/a))]);else for(let j=0;j<b;j++)E.push([Math.min(a-1,Math.floor(j*a/b)),j]);return E};
-  const link=(P,Q)=>{const a=P.length,b=Q.length,X=(i,n)=>(n-i-.5)/n*100;const d=edges(a,b).map(([i,j])=>{const done=acLv(P[i].id)>=P[i].mx;return [done,`<path d="M${X(i,a)} 0 V15 H${X(j,b)} V30" fill="none" stroke="${done?'#9fe0ff':'#0b3554'}" stroke-width="${done?4:3}" ${done?'':'stroke-dasharray="6 5"'} vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`]});
+  const link=(P,Q)=>{const a=P.length,b=Q.length,X=(i,n)=>(n-i-.5)/n*100;const d=edges(a,b).map(([i,j])=>{const done=acLv(P[i].id)>=P[i].mx;return [done,`<path d="M${X(i,a)} 0 V15 H${X(j,b)} V30" fill="none" stroke="${done?'#c3c7ff':'#262b62'}" stroke-width="${done?4:3}" ${done?'':'stroke-dasharray="6 5"'} vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`]});
    return `<svg class="tlink" viewBox="0 0 100 30" preserveAspectRatio="none">${d.filter(x=>!x[0]).map(x=>x[1]).join('')}${d.filter(x=>x[0]).map(x=>x[1]).join('')}</svg>`};
   h+=`<div class="ttree">`+tiers.map((ti,ix)=>{const Q=L.filter(x=>x.t===ti),P=ix?L.filter(x=>x.t===tiers[ix-1]):null,op=ti===1||acDone(acTab,ti-1);
    return `${P?link(P,Q):''}<div class="tlvl ${op?'':'lk'}"><small>المستوى ${AR_(ti)}${op?'':' <img class="tic lk" src="ic_lock.webp" alt="">'}</small><div class="trow" style="grid-template-columns:repeat(${Q.length},1fr)">${Q.map(x=>{const l=acLv(x.id),run=R&&R.rid===x.id;
@@ -1966,7 +1966,7 @@ function techHtml(view,ttl){const A=S.ally,t=tAt(),now=Date.now(),dn=tDn(),nx=A.
   const edges=(a,b)=>{const E=[];if(a===b)for(let i=0;i<a;i++)E.push([i,i]);else if(a===1)for(let j=0;j<b;j++)E.push([0,j]);else if(b===1)for(let i=0;i<a;i++)E.push([i,0]);
     else if(a>b)for(let i=0;i<a;i++)E.push([i,Math.min(b-1,Math.floor(i*b/a))]);else for(let j=0;j<b;j++)E.push([Math.min(a-1,Math.floor(j*a/b)),j]);return E};
   const link=(P,R)=>{const a=P.length,b=R.length,X=(i,n)=>(n-i-.5)/n*100,E=edges(a,b);
-   const d=E.map(([i,j])=>{const done=tLv(P[i].id)>=P[i].mx,x1=X(i,a),x2=X(j,b);return `<path d="M${x1} 0 V15 H${x2} V30" fill="none" stroke="${done?'#9fe0ff':'#0b3554'}" stroke-width="${done?4:3}" ${done?'':'stroke-dasharray="6 5"'} vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`});
+   const d=E.map(([i,j])=>{const done=tLv(P[i].id)>=P[i].mx,x1=X(i,a),x2=X(j,b);return `<path d="M${x1} 0 V15 H${x2} V30" fill="none" stroke="${done?'#c3c7ff':'#262b62'}" stroke-width="${done?4:3}" ${done?'':'stroke-dasharray="6 5"'} vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`});
    /* المسارات المكتملة فوق المنقطة */
    return `<svg class="tlink" viewBox="0 0 100 30" preserveAspectRatio="none">${d.filter(x=>x.includes('dasharray')).join('')}${d.filter(x=>!x.includes('dasharray')).join('')}</svg>`};
   h+=`<div class="ttree">`+tiers.map((ti,ix)=>{const R=L.filter(x=>x.t===ti),P=ix?L.filter(x=>x.t===tiers[ix-1]):null,op=ti===1||tLvlDone(techTab,ti-1);
