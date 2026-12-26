@@ -2290,7 +2290,7 @@ const SKINS=[
  {id:'conq',nm:'قلعة الساحر العجوز',ty:'شامل',ef:DEFS.map(k=>[k,.03]).concat([['hxp',.05]]),tx:'دفاع كل القوات +٣٪ · خبرة القادة +٥٪',ach:'th25'},
  {id:'falcon',nm:'قلعة القمر',ty:'شامل',ef:[['all',.02]],tx:'هجوم كل القوات +٢٪',ach:'vip10'}];
 const SKF={'qmalik':'qmalik','qshitwi':'qshitwi','qdub':'qdub','malfoof': 'malfoof', 'wave': 'okhtoboot', 'dome': 'ghaima', 'flame': 'thalj', 'oasis': 'ananas', 'storm': 'sakhr', 'lion': 'qarasna', 'phoenix': 'tenneen', 'sahir': 'sahir', 'montad': 'montad', 'serk': 'serk', 'donat': 'donat', 'qaraa': 'qaraa', 'shajara': 'shajara', 'halazon': 'halazon', 'asal': 'asal', 'fitr': 'fitr', 'fazaa': 'fazaa', 'conq': 'ajooz', 'falcon': 'qamar'};
-const SKBASE=l=>`qs_asas${l>=20?3:l>=10?2:1}.webp?v=1`,SKAR={};const skImg=id=>`qs_${SKF[id]||'malfoof'}.webp?v=1`;
+const SKBASE=l=>`qs_asas${l>=20?3:l>=10?2:1}g.webp?v=1`,SKAR={};const skImg=id=>`qs_${SKF[id]||'malfoof'}.webp?v=1`;
 /* وين كل قلعة: sale للبيع، ev نازلة بحدث، '' بالخزنة (ما يشوفها اللاعب) */
 const skCfg=id=>((GCFG&&GCFG.cas)||{})[id]||{};
 const skMode=k=>{const q=skCfg(k.id).m;return q!=null?q:(k.m0||'')};
@@ -2309,7 +2309,7 @@ function skinB(ef){if(!S||!S.skin||!S.skin.use)return 0;const k=SKINS.find(x=>x.
 let skSel=null;
 function skinWin(sel){skLoad();if(sel!==undefined)skSel=sel==='-'?'':sel;const K=skinS(),thL=(S.blds.find(b=>b.t==='th')||{lv:1}).lv,dst=thL>=20?3:thL>=10?2:1,defSrc=SKBASE(thL);
  const L=[{id:'',nm:'القلعة الأساسية',ty:'أساسي',ef:[],tx:'بدون خصائص'}].concat(SKINS.filter(skShow));if(skSel==null||!L.find(x=>x.id===skSel))skSel=K.use||'';
- const k=L.find(x=>x.id===skSel),own=k.id?skOwn(k):'p',use=(K.use||'')===k.id,has=k.id?SKAR[k.id]>0:true,src=k.id?(has?skImg(k.id):defSrc):defSrc;
+ const k=L.find(x=>x.id===skSel),own=k.id?skOwn(k):'p',use=(K.use||'')===k.id,has=k.id?SKAR[k.id]!==-1:true,src=k.id?(has?skImg(k.id):defSrc):defSrc;
  const W=$('cwin'),lsc=W.querySelector('.sklist')?W.querySelector('.sklist').scrollTop:0;
  const tag=x=>{const o=x.id?skOwn(x):'p',u=(K.use||'')===x.id;return u?'<i class="sku">قيد الاستخدام</i>':o==='p'?'<i class="sko">دائم</i>':o?`<i class="sko">${Math.ceil((o-Date.now())/864e5)} يوم</i>`:x.ach?'<i class="skl"><img class="tic lk" src="ic_lock.webp" alt=""> إنجاز</i>':casEv().find(e=>e.sk===x.id)?'<i class="skl">🏆 حدث</i>':''};
  let opt='';
@@ -2318,7 +2318,7 @@ function skinWin(sel){skLoad();if(sel!==undefined)skSel=sel==='-'?'':sel;const K
  else if(skMode(k)!=='sale'&&casEv().find(e=>e.sk===k.id))opt='<button class="abt big gr" data-ska="ev">🏆 اكسبها من الحدث</button>';
  else opt=`<button class="abt big gem" data-ska="shop">🛒 اشترِ من المتجر</button>`;
  W.innerHTML=`<div class="abox skbox" role="dialog" aria-label="مظاهر القلعة"><div class="ahead"><span class="gsp"></span><b>مظاهر القلعة</b><button class="ax" aria-label="إغلاق">✕</button></div>
- <div class="skstage"><div class="sklist">${L.map(x=>{const hx=x.id?SKAR[x.id]>0:true;return `<button class="skc ${x.id===skSel?'on':''} ${(x.id?skOwn(x):1)?'':'lk'}" data-skc="${x.id}"><div class="skci"><img src="${x.id&&hx?skImg(x.id):defSrc}" alt="" ${x.id&&!hx?'class="ph"':''}></div><b>${x.nm}</b>${tag(x)}</button>`}).join('')}</div>
+ <div class="skstage"><div class="sklist">${L.map(x=>{const hx=x.id?SKAR[x.id]!==-1:true;return `<button class="skc ${x.id===skSel?'on':''} ${(x.id?skOwn(x):1)?'':'lk'}" data-skc="${x.id}"><div class="skci"><img src="${x.id&&hx?skImg(x.id):defSrc}" alt="" ${x.id&&!hx?'class="ph"':''}></div><b>${x.nm}</b>${tag(x)}</button>`}).join('')}</div>
   <div class="skview"><img class="${k.id&&!has?'ph':''}" src="${src}" alt="${k.nm}">${k.id&&!has?'<span class="skwait">التصميم قريبًا</span>':''}</div>
   <div class="skinfo"><h3>⭐ ${k.nm}</h3><div class="hbad">${k.id?`<span>${k.ty}</span><span class="lg">أسطوري</span>`:'<span>أساسي</span>'}</div><h5>خصائص خاصة</h5><p>${k.tx}</p></div></div>
  <div class="skopt">${opt}</div></div>`;
