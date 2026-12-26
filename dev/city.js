@@ -737,7 +737,9 @@ const HD={fr:{cap:350000,sk:[['cav',.10,.30]],t:l=>`قوة الفرسان +${l.c
  isabella:{cap:350000,sk:[['cav',.10,.30]],t:l=>`قوة الفرسان +${l.cav}٪`}};
 /* القادة اللي يطلعون من الصندوق الذهبي (قائد حضارتك هو الأساسي) */
 const NEWH=['joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun','isabella'];
-function team(){S.team=(S.team||[]).filter(k=>S.heroes.includes(k)&&HEROES[k]);if(!S.team.length&&S.heroes.includes(civ.id))S.team=[civ.id];return S.team}
+/* قائد البداية: اللي اختاره اللاعب من الصندوق (S.hero0)، والحسابات القديمة قائد حضارتها */
+const lead0=()=>(S&&S.hero0&&HEROES[S.hero0])?S.hero0:civ.id;
+function team(){S.team=(S.team||[]).filter(k=>S.heroes.includes(k)&&HEROES[k]);if(!S.team.length&&S.heroes.includes(lead0()))S.team=[lead0()];return S.team}
 /* ١٧ ديسمبر: مهارات القادة ٢–٥ (وافق عليها) — المهارة ن تنفتح لما نجوم القائد ≥ ن */
 /* ٢٤ ديسمبر (طلبه): ما فيه بطل عنده طاقتين نفس النوع */const HSK2={fr:[['تاج الإمبراطور','all'],['جواد الحرب','spd'],['درع الفرنجة','wd'],['مجد الإمبراطورية','cap']],ar:[['سيف العدل','all'],['خيل العرب','spd'],['صبر الصحراء','wd'],['هيبة السلطان','cap']],es:[['السور الصامد','cap'],['سيف تيزونا','all'],['حصن قشتالة','lt'],['لا يُهزم','bar']],mn:[['قوس الخان','all'],['خيول السهوب','spd'],['جعبة لا تنتهي','wd'],['إمبراطورية الريح','cap']],vk:[['فأس الشمال','inf'],['سفينة التنين','spd'],['ترس الخشب','wd'],['كنوز البحار','lt']],joan:[['راية الأمل','cap'],['درع النور','bar'],['صرخة الشجاعة','all'],['العزيمة','spd']],roland:[['سيف دوراندال','all'],['البوق العاجي','spd'],['الهجوم الكاسح','bar'],['وفاء الفارس','wd']],diego:[['الجبل الحديدي','cap'],['رمح الحارس','all'],['رجعة سالمة','spd'],['الصف الأول','bar']],ramon:[['خطة المعركة','bar'],['الأوامر الحكيمة','spd'],['الحديد المطروق','wd'],['ولاء الجنود','cap']],batu:[['سهم النار','all'],['حفيد الخانات','cap'],['الغارة السريعة','spd'],['الرماة الخيالة','wd']],subutai:[['ذئب السهوب','all'],['لا يتعب','spd'],['مطاردة البرابرة','bar'],['الكمين','wd']],othman:[['صقر الصحراء','bar'],['سهم لا يخطئ','all'],['قافلة الصحراء','cap'],['رمال سريعة','spd']],bjorn:[['ورشة الحدّاد','cap'],['خطوات العملاق','spd'],['الجلد الحديدي','wd'],['صرخة الحرب','all']],khawla:[['اللثام الأسود','wd'],['سيف الفارسة','all'],['اقتحام الصفوف','bar'],['تبعها المشاة','cap']],lagertha:[['ترس الشمال','cap'],['الفأس السريع','spd'],['عاصفة الثلج','all'],['درع العائلة','bar']],khutulun:[['لا تُغلب','wd'],['سهم الأميرة','all'],['سرعة الخيل','spd'],['عين الصقر','bar']],isabella:[['تاج قشتالة','cap'],['فرسان الملكة','all'],['توحيد الممالك','wd'],['ذهب العالم الجديد','lt']]};
 const SK2V={cav:.05,inf:.05,arc:.05,sie:.05,all:.05,wd:.06,lt:.10,bar:.10,spd:.10,cap:.05},SK2T={cav:'قوة الفرسان',inf:'قوة المشاة',arc:'قوة الرماة',sie:'قوة المجانيق',all:'قوة كل الجيش',wd:'الجرحى أقل',lt:'الغنائم',bar:'ضد البرابرة',spd:'سرعة المسير',cap:'سعة الجيش'};
@@ -791,7 +793,7 @@ function heroesWin(keep,sel){S.hlv=S.hlv||{};S.hsh=S.hsh||{};S.hxp=S.hxp||{};
  if(sel)hGrid=0;else if(!keep)hGrid=1;if(hGrid)return heroGrid();
  const W=$('cwin');
  const TM=team(),own=k=>S.heroes.includes(k);
- if(sel)hSel=sel;if(!hSel||!HEROES[hSel])hSel=civ.id;
+ if(sel)hSel=sel;if(!hSel||!HEROES[hSel])hSel=lead0();
  const k=hSel,H=HEROES[k],o=own(k),st=heroStat(k),sl=hLv(k),LV=hLvl(k),up=HUP[sl-1],sh=S.hsh[k]||0,books=S.items.book|0,inT=TM.includes(k);
  let act='';
  if(!o)act=`<p class="hlk2"><img class="tic lk" src="ic_lock.webp" alt=""> هذا البطل يطلع من الصندوق الذهبي في الحانة</p><button class="abt big" data-ha="tav">روح للحانة</button>`;
@@ -844,7 +846,7 @@ function chestWin(){
  $('cSil').onclick=()=>{if(!silverLeft())return;S.tav.free--;const r=['food','wood'][Math.random()<.5?0:1],v=(2+Math.floor(Math.random()*4))*1000;S.res[r]+=v;const sk=SPKD[Math.floor(Math.random()*SPKD.length)][0];itAdd('sp_'+sk+'5',1);save();hud();
   chestFx('s',()=>reward('الصندوق الفضي','chest_s.webp',[[IC[r],fmt(v)],['⏩',itNm('sp_'+sk+'5')+' ×١']]))};
  const openGold=()=>chestFx('g',openGold0),openGold0=()=>{
-  let h=!S.heroes.includes(civ.id)?civ.id:null;if(!h){const pool=NEWH.filter(k=>!S.heroes.includes(k));if(pool.length&&Math.random()<GHERO)h=pool[Math.floor(Math.random()*pool.length)]}
+  let h=!S.heroes.includes(lead0())?lead0():null;if(!h){const pool=NEWH.filter(k=>!S.heroes.includes(k));if(pool.length&&Math.random()<GHERO)h=pool[Math.floor(Math.random()*pool.length)]}
   if(!h&&S.heroes.length){const own=S.heroes.filter(k=>HEROES[k]),k=own[Math.floor(Math.random()*own.length)],n=Math.random()<.85?2+Math.floor(Math.random()*3):5+Math.floor(Math.random()*4);S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+n;S.items.book=(S.items.book||0)+5;save();hud();return reward('الصندوق الذهبي','chest_g.webp',[['⭐',`شارات ${HEROES[k].nm} ×${n}`],['📘','كتاب خبرة ×5']])}
   const extra=[['📘','كتاب خبرة ×'+(h?5:10)],['⏩','تسريع ١٥ دقيقة ×'+(h?2:3)]];
   S.items.book=(S.items.book||0)+(h?5:10);itAdd('sp_g15',h?2:3);
@@ -1311,7 +1313,7 @@ function refresh(){drawBlds();hud();save()}
 
 function open(c){
  civ=G.CIVS.find(x=>x.id===c.id);
- S=load();if(!S||S.civ!==civ.id)S=fresh();S.blds=S.blds.filter(b=>T[b.t]);S.jobs=(S.jobs||[]).filter(j=>!String(j.bid).match(/^\d+$/)||S.blds.some(b=>b.id==j.bid)||j.bid==="wall");
+ S=load();if(!S||S.civ!==civ.id){S=fresh();let h0=null;try{h0=localStorage.getItem('sahra_h0')}catch(e){}if(h0&&HEROES[h0]){S.hero0=h0;S.heroes=[h0];S.team=[h0]}}try{localStorage.removeItem('sahra_h0')}catch(e){}S.blds=S.blds.filter(b=>T[b.t]);S.jobs=(S.jobs||[]).filter(j=>!String(j.bid).match(/^\d+$/)||S.blds.some(b=>b.id==j.bid)||j.bid==="wall");
  S.wounded=S.wounded||{inf:0,arc:0,cav:0,sie:0};S.reports=S.reports||[];/* ترجيع جيش الحاكم اللي ضاع بخطأ تعدد الجيوش (٢٥ نوفمبر) — مرة وحدة لحسابه بس */
  if(!S.fix1&&S.name==='الحاكم238489929'){S.troops={inf:96693,arc:149899,cav:66149,sie:28195};S.away=null;S.fix1=1}
  if(!S.fix3&&S.name==='الحاكم238489929'){S.tiers={};for(const u in S.troops)S.tiers[u]=[0,0,0,0,S.troops[u]];S.fix3=1;S.fix2=1}
@@ -1428,7 +1430,7 @@ const STEPS=[
  {point:ptW,wait:'sel:wall'},
  {point:ptE('.hex[data-a="up"]'),wait:'upwin'},
  {point:ptE('#uGo'),wait:'upgraded'},
- {say:['v','الجيش يحتاج قائد يقوده. في الحانة قادة شجعان يبحثون عن حاكم يخدمونه. خلنا نبنيها.'],pre:()=>{tabNow='mil';focus(13,13)}},
+ {say:['v','الحانة يجتمع فيها القادة الشجعان اللي يبحثون عن حاكم يخدمونه. خلنا نبنيها.'],pre:()=>{tabNow='mil';focus(13,13)}},
  {point:ptE('#cbuild'),wait:'menu'},
  {point:ptE('.cardb[data-k="tav"]'),wait:'pick'},
  {point:ptE('#pyes'),wait:'placed'},
@@ -1437,7 +1439,7 @@ const STEPS=[
  {point:ptB('tav'),wait:'sel:tav'},
  {point:ptE('.hex[data-a="chest"]'),wait:'chestwin'},
  {point:ptE('#cGold'),wait:'herook'},
- {say:['h','يا حاكم! سيفي تحت أمرك من اليوم. سمعت عن البرابرة اللي برا السور… خلنا نلاحقهم ونهاجمهم!']},
+ {say:['h','يا حاكم! سلاحي تحت أمرك من اليوم. سمعت عن البرابرة اللي برا السور… خلنا نلاحقهم ونهاجمهم!']},
  {say:['v','أحسنت يا حاكم! صار عندك جيش وقائد. قريباً نطلع للخريطة ونرد لهم الصاع، وأنا معك دايم.']},
 ];
 function tutStart(){
@@ -1461,7 +1463,7 @@ function next(){
  if(!st){S.tut='done';delete S.tutI;save();tst=null;return}
  if(st.pre)st.pre();
  if(st.say){
-  const [k,tx]=st.say,P=k==='h'?{nm:civ.fd,img:`lead_${HX(civ.id)}.webp`}:SPK[k];tst='say';
+  const [k,tx]=st.say,P=k==='h'?{nm:S.hero0?HEROES[lead0()].nm:civ.fd,img:`lead_${HX(lead0())}.webp`}:SPK[k];tst='say';
   $('tport').src=P.img;$('tport').className='tport'+(P.enemy?' en':'')+(k==='h'?' hero':'');$('tnm').textContent=P.nm;$('tnm').className='tnm'+(P.enemy?' en':'');$('ttx').textContent=tx;
   $('tdlg').classList.add('on');$('tblock').classList.add('on');
  }else if(st.cine){cine()}
@@ -1650,7 +1652,7 @@ function chatSend(txt){txt=String(txt||'').trim().slice(0,200);if(!txt||!S.ally)
  const A=S.ally;if(!A.mem.length)return;let rep=null;for(const [re,arr] of CH_REP)if(re.test(txt)){rep=arr[Math.floor(Math.random()*arr.length)];break}
  if(!rep&&Math.random()<.45)rep=CH_GEN[Math.floor(Math.random()*CH_GEN.length)];if(rep)setTimeout(()=>{try{chatMem(rep)}catch(e){}},2500+Math.random()*4000)}
 const CHAV=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn'];
-const myAv=()=>(S&&S.av)||`lf_${HX(civ.id)}.webp`;
+const myAv=()=>(S&&S.av)||`lf_${HX(lead0())}.webp`;
 function avOfName(nm){try{for(const u in RA.mem){const d=(RA.pubC[u]||{}).d;if(d&&d.nm===nm&&d.av&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.av))return d.av}}catch(e){}return ''}
 function avApply(){const e=$('cmeav');if(e&&e.getAttribute('src')!==myAv())e.src=myAv();document.querySelectorAll('#cwin .pfa img').forEach(i=>i.src=myAv())}
 /* ١٧ ديسمبر ١١:٤٦ م: الصورة ما كانت تطلع بالآيفون — حقل اختيار الملف كان برا الصفحة فسفاري أحياناً يرميه قبل ما يرجع بالصورة. الحين داخل الصفحة، ولو الصورة ما فتحت (HEIC) نجرب createImageBitmap */
@@ -2494,7 +2496,7 @@ function itUse(id,x,q){
   const W=$('cwin');W.innerHTML=`<div class="abox bagbox" role="dialog" aria-label="تأكيد"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>عندك تعزيز شغّال</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain"><p class="anote">عندك ${BSTK[x.bk]} ${Math.round(cur.v*100)}٪ شغّال، باقي ${bttl(cur.e-now)}. لو استخدمت هذا بيحل محله.</p><button class="abt big" id="bstOk">استخدم وبدّل</button></div></div>`;
   W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>bagWin();$('bstOk').onclick=go;return}
  if(id==='gkey'){closeWin();return chestWin()}
- if(id==='book'){hTab='xp';return heroesWin(0,hSel||civ.id)}
+ if(id==='book'){hTab='xp';return heroesWin(0,hSel||lead0())}
  if(x.cat==='sp'){const J=S.jobs.filter(j=>spFits(x.k,j));
   if(!J.length)return G.toast(x.k==='g'?'ما فيه شي شغّال يحتاج تسريع':`ما فيه ${SPKD.find(k=>k[0]===x.k)[1]} شغّال الحين`);
   if(J.length===1)return speedWin(J[0],()=>bagWin());
@@ -2567,7 +2569,7 @@ function govWin(){S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=power(),I=
  const row=(k,v)=>`<div class="gsr"><span>${k}</span><b>${v}</b></div>`,slot=(c,n)=>`<button class="pfs ${c}" data-pfs="1" aria-label="خانة عتاد ${n}"><span>+</span><em><i></i><i></i><i></i></em></button>`;
  W.innerHTML=`<div class="abox pfbox ${S.ghe?'nog':''}" data-v="gov" role="dialog" aria-label="الملف الشخصي للحاكم"><div class="pfsc">
  <div class="pfst"><div class="ahead"><button class="ax" aria-label="إغلاق">✕</button><b>الملف الشخصي للحاكم</b></div>
-  <img class="pfh" src="lead_${HX(civ.id)}.webp" alt="${escA(civ.nm||'')}">${slot('r a',1)+slot('r b',2)+slot('r c',3)+slot('l a',4)+slot('l b',5)+slot('l c',6)}
+  <img class="pfh" src="lead_${HX(lead0())}.webp" alt="${escA(civ.nm||'')}">${slot('r a',1)+slot('r b',2)+slot('r c',3)+slot('l a',4)+slot('l b',5)+slot('l c',6)}
   <button class="pfeye" aria-label="إظهار أو إخفاء خانات العتاد">${pfi('eye')}${S.ghe?`<u>${pfi('off')}</u>`:''}</button></div>
  <div class="pfc"><div class="pfr"><button class="pfa" data-av="1" aria-label="غيّر صورتك"><img src="${myAv()}" alt=""><u>${pfi('swap')}</u></button>${S.av?'<button class="pfm" data-av="0">صورة الحاكم</button>':''}<button class="pfv" data-pfv="1">VIP ${vipLv()}</button></div>
   <div class="pfl"><button class="pfn" data-pfn="1" aria-label="تغيير الاسم"><b>${dnm(S.name)}</b>${pfi('edit')}</button>${tl?`<p class="pft">${TTL[tl.k].good?'👑':'⚠️'} ${TTL[tl.k].nm} · ${TTL[tl.k].ds}</p>`:''}
