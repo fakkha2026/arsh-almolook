@@ -1475,3 +1475,6 @@ html.tall .cnav[id] .fab.mapb .bti{display:none}
 html.tall .cnav[id] .fab.mapb .n9i{display:block}
 html.tall .cnav[id] .fab.mapb small{font-size:12.5px;margin:0}
 html.tall .cnav[id] .fab:nth-last-child(2)::after{display:block}
+/* قاعدة #city القديمة كانت أقوى وتطلّع زر الخريطة فوق زر التحالف */
+html.tall #city #cnav #cmap{position:relative!important;inset:auto!important;width:auto!important;height:54px!important;flex:1!important;padding:3px 0 0}
+html.tall #city #cnav #cmap small{font-size:11px;margin:0}
