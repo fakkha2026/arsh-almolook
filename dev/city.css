@@ -1555,3 +1555,4 @@ html.tall #cwin .gbox .shin,html.tall #cwin .gbox .gnew input{background:#1b1f4c
 .frtr .trbar{display:block;width:100%}.pfaw.fr .pfa u{transform:scale(.62);transform-origin:0 100%;left:1px;bottom:1px}
 /* ٢٧ ديسمبر: الحانة بصندوق واحد */
 .chests.one{display:block!important}.chests.one .cbox>img{width:min(230px,56vw)}
+.cbox .bt img{animation:none!important;filter:none}
