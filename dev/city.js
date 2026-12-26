@@ -42,7 +42,7 @@ const T={
  sie:{nm:'ورشة المجانيق',ds:'تصنيع المجانيق اللي تهدم الأسوار.',n:7,cat:'mil',req:4,max:()=>1,unit:'sie',w:'#bfa47a',h:26,r:26,pw:3,base:{food:1000,wood:1400},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
  tav:{nm:'الحانة',ds:'فيها قادة يبحثون عن حاكم يخدمونه. افتح الصناديق تحصل على قادة وجوائز.',n:7,cat:'mil',max:()=>1,w:'#d8b98a',h:28,r:26,pw:2,base:{food:300,wood:400},
-  stats:l=>[['صناديق فضية مجانية باليوم',3],['فرصة قائد نادر','+'+(l-1)+'%']]},
+  stats:l=>[['فرصة قائد نادر','+'+(l-1)+'%']]},
  hos:{nm:'المستشفى',ds:'يعالج الجنود الجرحى بعد المعارك.',n:7,cat:'mil',max:()=>1,w:'#f3ead6',h:30,r:26,pw:3,base:{food:500,wood:700},
   stats:l=>[['سعة الجرحى',4000*l]]},
  farm:{nm:'المزرعة',ds:'توفّر الطعام للمدينة.',n:7,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'food',pw:2,base:{food:200,wood:250},
@@ -833,30 +833,27 @@ function heroesWin(keep,sel){S.hlv=S.hlv||{};S.hsh=S.hsh||{};S.hxp=S.hxp||{};
    const l0=LV.l;S.items.book-=n;S.hxp[k]=Math.min(hXpTo(k,LV.mx),(S.hxp[k]|0)+n*Math.round(BOOK_XP*(1+bon('hxp'))));save();const l1=hLvl(k).l;G.toast(l1>l0?`${H.nm} وصل مستوى ${l1} 🎉`:`+${fmt(n*BOOK_XP)} خبرة`);heroesWin(1);}})}
 
 const today=()=>new Date().toISOString().slice(0,10);
-function silverLeft(){if(S.tav.day!==today()){S.tav.day=today();S.tav.free=3}return S.tav.free}
 /* الصندوق الذهبي: يفتح بمفتاح أو بالجواهر، وفرصة القائد قليلة والشارات قليلة عشان التطوير ياخذ وقت */
 const GCH=400,GHERO=.20;/* ٢٧ ديسمبر (وافق): فرصة طلوع قائد ٨٪←٢٠٪ */
 function chestWin(){
- const left=silverLeft(),keys=S.items.gkey||0;
- win('الحانة',`<div class="chests">
-  <div class="cbox s"><img src="chest_s.webp" alt="الصندوق الفضي"><h4>الصندوق الفضي</h4><p>موارد وتسريعات</p>
-   <button class="bt blue" id="cSil" ${left?'':'disabled'}>${left?'فتح مجاناً':'انتهى اليوم'}<small>${left}/3 مجاني اليوم</small></button></div>
-  <div class="cbox g"><img src="chest_k.webp" alt="الصندوق الذهبي"><h4>الصندوق الذهبي</h4><p>فرصة قائد أسطوري</p>
+ const keys=S.items.gkey||0;
+ win('الحانة',`<div class="chests one">
+  <div class="cbox g"><img src="chest_k.webp" alt="الصندوق الذهبي"><h4>الصندوق الذهبي</h4><p>فرصة قائد أسطوري + موارد وتسريعات</p>
    <div class="gbtns"><button class="bt blue" id="cGoldK" ${keys?'':'disabled'}>بالمفتاح<small>${IC.gkey} ${keys}</small></button><button class="bt gold" id="cGold">بالجواهر<small>${IC.gem}${fmt(GCH)}</small></button></div></div>
  </div><button class="bt blue" id="cHero" style="width:100%;margin-top:12px">⭐ القادة وتطويرهم</button>`);
  $('cHero').onclick=()=>heroesWin();
- $('cSil').onclick=()=>{if(!silverLeft())return;S.tav.free--;const r=['food','wood'][Math.random()<.5?0:1],v=(2+Math.floor(Math.random()*4))*1000;S.res[r]+=v;const sk=SPKD[Math.floor(Math.random()*SPKD.length)][0];itAdd('sp_'+sk+'5',1);save();hud();
-  chestFx('s',()=>reward('الصندوق الفضي','chest_s.webp',[[IC[r],fmt(v)],['⏩',itNm('sp_'+sk+'5')+' ×١']]))};
+ /* ٢٧ ديسمبر: انحذف الصندوق الفضي (طلبه)، وموارده وتسريعاته صارت زيادة مع كل فتحة للذهبي */
+ const gBonus=()=>{const L=['food','wood'].map(r=>{const v=(20+Math.floor(Math.random()*7)*5)*1000;S.res[r]=(S.res[r]||0)+v;return [IC[r],fmt(v)]}),id='sp_'+SPKD[Math.floor(Math.random()*SPKD.length)][0]+'15';itAdd(id,2);return [...L,['⏩',itNm(id)+' ×2']]};
  /* القائد ينحفظ قبل المشهد عشان ما يضيع لو قفل اللعبة */
- const openGold=()=>{let h=!S.heroes.includes(lead0())?lead0():null;if(!h&&Math.random()<GHERO)h=rollHero();
-  if(h){S.items.book=(S.items.book||0)+5;itAdd('sp_g15',2);S.heroes.push(h);if(team().length<4&&!S.team.includes(h))S.team.push(h);save();
-   const show=()=>{closeWin();heroCard(h,[['📘','كتاب خبرة ×5'],['⏩','تسريع ١٥ دقيقة ×2']])};return window.Sandooq&&Sandooq.has(HX(h))?Sandooq.hero(HX(h),show):chestFx('g',show)}
-  chestFx('g',openGold0)},openGold0=()=>{
-  if(S.heroes.length){const own=S.heroes.filter(k=>HEROES[k]),k=own[Math.floor(Math.random()*own.length)],n=Math.random()<.85?2+Math.floor(Math.random()*3):5+Math.floor(Math.random()*4);S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+n;S.items.book=(S.items.book||0)+5;save();hud();return reward('الصندوق الذهبي','chest_k.webp',[['⭐',`شارات ${HEROES[k].nm} ×${n}`],['📘','كتاب خبرة ×5']])}
-  S.items.book=(S.items.book||0)+10;itAdd('sp_g15',3);save();reward('الصندوق الذهبي','chest_k.webp',[['📘','كتاب خبرة ×10'],['⏩','تسريع ١٥ دقيقة ×3']])};
+ const openGold=()=>{const B=gBonus();let h=!S.heroes.includes(lead0())?lead0():null;if(!h&&Math.random()<GHERO)h=rollHero();
+  if(h){S.items.book=(S.items.book||0)+5;itAdd('sp_g15',2);S.heroes.push(h);if(team().length<4&&!S.team.includes(h))S.team.push(h);save();hud();
+   const show=()=>{closeWin();heroCard(h,[['📘','كتاب خبرة ×5'],['⏩','تسريع ١٥ دقيقة ×2'],...B])};return window.Sandooq&&Sandooq.has(HX(h))?Sandooq.hero(HX(h),show):chestFx('g',show)}
+  chestFx('g',()=>openGold0(B))},openGold0=B=>{
+  if(S.heroes.length){const own=S.heroes.filter(k=>HEROES[k]),k=own[Math.floor(Math.random()*own.length)],n=Math.random()<.85?2+Math.floor(Math.random()*3):5+Math.floor(Math.random()*4);S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+n;S.items.book=(S.items.book||0)+5;save();hud();return reward('الصندوق الذهبي','chest_k.webp',[['⭐',`شارات ${HEROES[k].nm} ×${n}`],['📘','كتاب خبرة ×5'],...B])}
+  S.items.book=(S.items.book||0)+10;itAdd('sp_g15',3);save();reward('الصندوق الذهبي','chest_k.webp',[['📘','كتاب خبرة ×10'],['⏩','تسريع ١٥ دقيقة ×3'],...B])};
  $('cGoldK').onclick=()=>{if(!(S.items.gkey>0))return G.toast('ما عندك مفاتيح ذهبية، تحصلها من المهام');S.items.gkey--;openGold();raGift(1,'فتح صندوق ذهبي')};
  $('cGold').onclick=()=>{if(S.gems<GCH)return G.toast('ما عندك جواهر كافية');S.gems-=GCH;openGold();raGift(1,'فتح صندوق ذهبي')};
- tev('chestwin');setTimeout(()=>{cfxImg('s');cfxImg('g');cfxImg('gs');cfxImg('gg')},300)
+ tev('chestwin');setTimeout(()=>{cfxImg('g');cfxImg('gg')},300)
 }
 /* ٢١ ديسمبر: فتح الصناديق بفيديو من تصميمه (شيت إطارات بخلفية شفافة) + لمعة خلف الجوائز */
 /* ٢٧ ديسمبر (وافق): الصندوق الذهبي صار صندوق الكريستال (fx_start: ٦٤ إطار ٣٦٠×٣٢٠) */
@@ -2442,7 +2439,7 @@ function itInfo(id){
  if((m=/^sp_([gbtrh])(\d+)$/.exec(id))){const k=SPKD.find(x=>x[0]===m[1]),n=+m[2];return {cat:'sp',k:m[1],min:n,nm:`تسريع ${k[1]==='عام'?'':k[1]+' '}${durT(n)}`.replace('  ',' '),ds:k[0]==='g'?`يقلّص ${durT(n)} من أي شي شغّال: بناء، تدريب، بحث، علاج.`:`يقلّص ${durT(n)} من ${k[1]} بس.`,rar:n<=5?0:n<=15?1:n<=60?2:n<=480?3:4,img:`it_sp${m[1]}.webp`,tag:durS(n),ord:SPKD.indexOf(k)*100+SPM.indexOf(n)}}
  if((m=/^rp_(food|wood|stone|gold)(\d)$/.exec(id))){const r=m[1],i=+m[2],v=RPA[r][i];return {cat:'res',r,v,nm:`${fmt(v)} ${RNM[r]}`,ds:`يعطيك ${fmt(v)} ${RNM[r]} فورًا.`,rar:i+1,img:`it_${r}.webp`,tag:fmt(v),ord:['food','wood','stone','gold'].indexOf(r)*10+i}}
  if(BST[id]){const b=BST[id];return {cat:'bst',bk:b.k,v:b.v,h:b.h,nm:b.nm,ds:b.ds,rar:b.rar,img:b.img,tag:b.tag,ord:b.o}}
- if(id==='gkey')return {cat:'oth',nm:'مفتاح ذهبي',ds:'يفتح الصندوق الذهبي في الحانة ويعطيك قائد أو شظايا قادة.',rar:4,img:'key_g.webp',ord:1};
+ if(id==='gkey')return {cat:'oth',nm:'مفتاح ذهبي',ds:'يفتح الصندوق الذهبي في الحانة ويعطيك قائد أو شظايا قادة، ومعها موارد وتسريعات.',rar:4,img:'key_g.webp',ord:1};
  if(id==='book')return {cat:'oth',nm:'كتاب خبرة',ds:'يعطي القائد '+BOOK_XP+' خبرة ويرفع مستواه وسعة جيشه. استخدمه من صفحة القادة.',rar:2,img:'it_book.webp',ord:2};
  return null}
 /* ===== التعزيزات (مثل رايز): عناصر تعطي زيادة لوقت محدد، ونفس النوع الجديد يحل محل القديم ===== */

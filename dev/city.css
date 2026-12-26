@@ -1553,3 +1553,5 @@ html.tall #cwin .gbox .shin,html.tall #cwin .gbox .gnew input{background:#1b1f4c
 .frc u{position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#2f9d44;font:800 13px/22px Cairo,sans-serif;text-decoration:none}.frc u.l{background:#14173cb0;font-size:11px}
 .trfr{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;margin-top:5px;padding:2px;border:1px solid #6f76c8;border-radius:8px;background:#262b62;color:#c3c8f8;font:700 9.500px Cairo,sans-serif;white-space:nowrap}.trfr img{width:26px;height:26px;object-fit:contain}.trfr.ok{border-color:#ffd54a;color:#ffd96b}
 .frtr .trbar{display:block;width:100%}.pfaw.fr .pfa u{transform:scale(.62);transform-origin:0 100%;left:1px;bottom:1px}
+/* ٢٧ ديسمبر: الحانة بصندوق واحد */
+.chests.one{display:block!important}.chests.one .cbox>img{width:min(230px,56vw)}
