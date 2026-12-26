@@ -1659,7 +1659,7 @@ function chatSend(txt){txt=String(txt||'').trim().slice(0,200);if(!txt||!S.ally)
 const CHAV=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn'];
 const myAv=()=>(S&&S.av)||`lf_${HX(lead0())}.webp`;
 function avOfName(nm){try{for(const u in RA.mem){const d=(RA.pubC[u]||{}).d;if(d&&d.nm===nm&&d.av&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.av))return d.av}}catch(e){}return ''}
-function avApply(){const e=$('cmeav');if(e&&e.getAttribute('src')!==myAv())e.src=myAv();document.querySelectorAll('#cwin .pfa img').forEach(i=>i.src=myAv())}
+function avApply(){frApply();const e=$('cmeav');if(e&&e.getAttribute('src')!==myAv())e.src=myAv();document.querySelectorAll('#cwin .pfa img').forEach(i=>i.src=myAv())}
 /* ١٧ ديسمبر ١١:٤٦ م: الصورة ما كانت تطلع بالآيفون — حقل اختيار الملف كان برا الصفحة فسفاري أحياناً يرميه قبل ما يرجع بالصورة. الحين داخل الصفحة، ولو الصورة ما فتحت (HEIC) نجرب createImageBitmap */
 function avPick(){let inp=document.getElementById('avInp');if(inp)inp.remove();inp=document.createElement('input');inp.id='avInp';inp.type='file';inp.accept='image/*';inp.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';document.body.appendChild(inp);let done=0;const go=()=>{if(done)return;const f=inp.files&&inp.files[0];if(!f)return;done=1;setTimeout(()=>inp.remove(),1500);const draw=(im,w,h)=>{const N=112,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),s=Math.min(w,h);x.imageSmoothingQuality='high';x.drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,N,N);let q=.8,d=cv.toDataURL('image/jpeg',q);while(d.length>14000&&q>.3){q-=.1;d=cv.toDataURL('image/jpeg',q)}S.av=d;save();avApply();try{if($('cwin').querySelector('.pfa'))govWin()}catch(e){}try{CloudSave.pubPush(true)}catch(e){}G.toast('تغيّرت صورتك 📷')};
  const bmp=()=>{if(window.createImageBitmap)createImageBitmap(f).then(b=>draw(b,b.width,b.height)).catch(()=>G.toast('ما قدرت أفتح الصورة — جرّب صورة ثانية'));else G.toast('ما قدرت أفتح الصورة')};
@@ -1679,9 +1679,9 @@ function chatProfile(n){const A=S.ally,W=$('cwin'),bx=W.querySelector('.abox');i
  const cv=me?civ.id:(m?m.civ:'fr'),C=(G.CIVS||[]).find(c=>c.id===cv)||{nm:''};
  const nm=me?S.name+(isDev()&&S.dvB!==0?' 👑':''):n,pw=me?power():(m?m.pw:0),lv=me?((S.blds.find(b=>b.t==='th')||{}).lv||1):(m?m.lv:'—'),kp=me?((S.st&&S.st.kp)|0):(m?(m.kp||Math.round(m.pw*.12)):0);
  const o=document.createElement('div');o.className='chpf';o.innerHTML=`<div class="chpfb" role="dialog" aria-label="ملف ${escA(nm)}"><button class="ax chpx" aria-label="إغلاق">✕</button>
-  <div class="chpft"><div class="chpfa"><img src="${me?myAv():(avOfName(n)||chAv(nm,cv))}" alt=""></div><div class="chpfi"><b>${A.tg?'['+escA(A.tg)+'] ':''}${escA(nm)}</b><span><img src="ban_${cv}.webp" alt="">${escA(C.nm||'')}</span><span class="chpfr">${me?(S.ally.aid?raRk(RA.myR):'R5 · قائد التحالف'):m?(m.r?raRk(m.r):'R1 · عضو'):'لاعب سابق بالتحالف'}</span></div></div>
+  <div class="chpft"><div class="chpfa ${me&&myFr()?'fr':''}"><img src="${me?myAv():(avOfName(n)||chAv(nm,cv))}" alt="">${me?frImg(myFr()):''}</div><div class="chpfi"><b>${A.tg?'['+escA(A.tg)+'] ':''}${escA(nm)}</b><span><img src="ban_${cv}.webp" alt="">${escA(C.nm||'')}</span><span class="chpfr">${me?(S.ally.aid?raRk(RA.myR):'R5 · قائد التحالف'):m?(m.r?raRk(m.r):'R1 · عضو'):'لاعب سابق بالتحالف'}</span></div></div>
   <div class="chpfs"><div><small><img class="tic" src="ic_power.webp" alt=""> القوة</small><b>${fmt(pw)}</b></div><div><small><img class="tic" src="ic_th.webp" alt=""> مستوى القاعة</small><b>${lv}</b></div><div><small><img class="tic" src="ic_kp.webp" alt=""> نقاط القتل</small><b>${fmt(kp)}</b></div></div><div class="gtro chtro"><div class="gtroh"><b>🏆 الإنجازات</b></div><div class="chtrb">${me?trRow(null,0):'<p class="trnote">…</p>'}</div></div></div>`;
- if(!me&&m&&m.id&&typeof raPub==='function')raPub(m.id).then(p=>{const el=o.querySelector('.chtrb');if(el)el.innerHTML=p&&p.tro?trRow(p.tro,0):'<p class="trnote">ما فيه إنجازات للحين</p>'}).catch(()=>{});
+ if(!me&&m&&m.id&&typeof raPub==='function')raPub(m.id).then(p=>{const pa=o.querySelector('.chpfa');if(pa&&p&&frGet(p.frm)){pa.classList.add('fr');pa.insertAdjacentHTML('beforeend',frImg(p.frm))}const el=o.querySelector('.chtrb');if(el)el.innerHTML=p&&p.tro?trRow(p.tro,0):'<p class="trnote">ما فيه إنجازات للحين</p>'}).catch(()=>{});
  o.onclick=e=>{if(e.target===o||e.target.closest('.chpx'))o.remove()};bx.appendChild(o)}
 /* أرض التحالف الحقيقي من السيرفر (RA.terrRaw)، ونحسب الحالة وموارد التحالف من الوقت */
 function tView(R,now){const st=o=>o?Object.assign({},o,{st:o.end<=now?'done':'build'}):null;if(!R||!R.fort)return {flags:[],farm:null,traps:[],ar:0,srv:1};
@@ -2539,6 +2539,28 @@ const TRO=[
  ['pal','فاتح الممالك','يمسك تحالفك قلعة الظلام',[1,2,3],[300,600,1000]],
  ['res','باحث المعرفة','خلّص أبحاث',[10,20,30],[100,150,200]],
  ['all','نجم الإنجازات','وصّل كل التروفيات للمستوى',[1,2,3],[500,1000,2000]]];
+/* ===== ٢٧ ديسمبر: إطارات الصورة الشخصية (فيديوهاته) — كل إطار مربوط بإنجاز: لما اللاعب يكمّل الإنجاز لين الذهبي ويستلمه ينفتح له الإطار.
+   إضافة إطار جديد: ملفات fr_<id>.webp (كبير) و_s (صغير) و_t (ثابت) من tools/itarat، وسطر هنا ===== */
+const FRM=[
+ {id:'dragon',nm:'إطار التنين',tro:'win'},
+ {id:'wolf',nm:'إطار الذئب الجليدي',tro:'kp'},
+ {id:'sea',nm:'إطار ملك البحر',tro:'scout',wide:1}];
+const frGet=id=>FRM.find(f=>f.id===id),frTro=k=>FRM.find(f=>f.tro===k),frWon=f=>trGot(f.tro)>=3,frOwn=f=>frWon(f)||isDev();
+const myFr=()=>S&&frGet(S.frm)?S.frm:'';
+const frImg=id=>frGet(id)?`<img class="avfr" src="fr_${id}_s.webp" alt="">`:'';
+function frApply(){const m=document.querySelector('#cme .mav');if(!m)return;const f=myFr(),o=m.querySelector('.avfr');if((m.dataset.fr||'')===f&&!!o===!!f)return;m.dataset.fr=f;m.classList.toggle('fr',!!f);if(o)o.remove();if(f)m.querySelector('.mavi').insertAdjacentHTML('afterend',frImg(f))}
+let frSel='';
+function frWin(id){const W=$('cwin');frSel=frGet(id)?id:frGet(frSel)?frSel:(myFr()||FRM[0].id);const f=frGet(frSel),d=TRO.find(x=>x[0]===f.tro),t=trTier(f.tro),won=frWon(f),own=frOwn(f),on=myFr()===f.id;
+ const v=trVal(f.tro),goal=d[3][2],pc=won?100:Math.min(100,v/goal*100);
+ W.innerHTML=`<div class="abox gbox pfset" data-v="frm" role="dialog" aria-label="الإطارات"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>الإطارات</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
+ <div class="frpv"><div class="frpa"><img src="${myAv()}" alt=""><img class="avfr ${f.wide?'wd':''}" src="fr_${f.id}.webp" alt="${f.nm}"></div></div>
+ <div class="frif"><b>${f.nm}</b><small>ينفتح لما تكمّل إنجاز «${d[1]}» لين الذهبي</small>
+  <button class="frtr" data-frt="1"><img src="${trImg(TRO.indexOf(d),3)}" alt=""><span><em>${d[2]}: ${fmt(goal)}</em><i class="trbar"><i style="width:${pc}%"></i><span>${won?'مكتمل ✓':fmt(Math.min(v,goal))+' / '+fmt(goal)}</span></i></span></button>
+  ${own?`<button class="abt big ${on?'':'gr'}" data-frp="${on?'':f.id}">${on?'شيل الإطار':'البس الإطار'}</button>${won?'':'<p class="frdv">👑 مفتوح لك كمطوّر للتجربة، واللاعب يشوفه مقفول</p>'}`:t>=3?'<button class="abt big gr" data-frt="1">استلم الإنجاز وافتح الإطار</button>':'<button class="abt big" disabled>مقفول</button>'}</div>
+ <div class="frgr">${FRM.map(x=>`<button class="frc ${x.id===f.id?'on':''} ${frOwn(x)?'':'lk'}" data-frs="${x.id}"><img src="fr_${x.id}_t.webp" alt="" ${x.wide?'class="wd"':''}><small>${x.nm}</small>${myFr()===x.id?'<u>✓</u>':frWon(x)?'':'<u class="l">🔒</u>'}</button>`).join('')}</div></div></div>`;
+ W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
+ W.querySelectorAll('[data-frs]').forEach(b=>b.onclick=()=>frWin(b.dataset.frs));W.querySelectorAll('[data-frt]').forEach(b=>b.onclick=()=>trophyWin());
+ W.querySelectorAll('[data-frp]').forEach(b=>b.onclick=()=>{const k=b.dataset.frp;if(k&&!frOwn(frGet(k)))return;if(k)S.frm=k;else delete S.frm;save();avApply();try{CloudSave.pubPush(true)}catch(e){}G.toast(k?'لبست '+frGet(k).nm+' ✨':'انشال الإطار');frWin()})}
 const TROK=['','برونزي','فضي','ذهبي'],TROC=['b','s','g'];
 function trSync(){if(!S)return;S.st=S.st||{};const st=S.st;const g=Math.round(S.gems||0);if(st._gl==null)st._gl=g;if(g>st._gl)st.gg=(st.gg|0)+(g-st._gl);st._gl=g;
  const p=power();if(p>(st.hp|0))st.hp=p;
@@ -2558,12 +2580,13 @@ function trophyWin(){trSync();const W=$('cwin'),fm=n=>fmt(n);
   const pc=k==='rk'?(v?Math.min(100,goal/v*100):0):k==='all'?(t>=3?100:0):Math.min(100,v/goal*100);
   return `<div class="trc ${t?'':'lk'} ${can?'can':''}"><div class="trci"><img src="${trImg(i,t)}" alt=""></div><b>${d[1]}</b><div class="trpp">${[1,2,3].map(n=>`<em class="${n<=t?'on '+TROC[n-1]:''}"></em>`).join('')}</div>
    <small>${d[2]}</small><div class="trbar"><i style="width:${t>=3?100:pc}%"></i><span>${t>=3?'مكتمل ✓':pr}</span></div>
-   ${can?`<button class="trbt" data-trg="${k}">استلم <img src="i_gem.webp" alt="">${d[4][g]}</button>`:`<div class="trrw"><img src="i_gem.webp" alt="">${t>=3&&g>=3?'✓':d[4][Math.min(2,g)]}</div>`}</div>`};
+   ${can?`<button class="trbt" data-trg="${k}">استلم <img src="i_gem.webp" alt="">${d[4][g]}</button>`:`<div class="trrw"><img src="i_gem.webp" alt="">${t>=3&&g>=3?'✓':d[4][Math.min(2,g)]}</div>`}${frTro(k)?`<button class="trfr ${g>=3?'ok':''}" data-trf="${frTro(k).id}"><img src="fr_${frTro(k).id}_t.webp" alt="" ${frTro(k).wide?'class="wd"':''}>${g>=3?'الإطار لك ✓':'إطار مع الذهبي'}</button>`:''}</div>`};
  W.innerHTML=`<div class="abox gbox" data-v="tro" role="dialog" aria-label="الإنجازات"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>🏆 الإنجازات والجوائز</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
  <p class="trnote">كل إنجاز له ٣ مستويات: <em class="b"></em> برونزي ← <em class="s"></em> فضي ← <em class="g"></em> ذهبي، وكل مستوى تاخذ عليه جواهر</p>
  <div class="trgrid">${TRO.map(card).join('')}</div></div></div>`;
  W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
- W.querySelectorAll('[data-trg]').forEach(b=>b.onclick=()=>{const k=b.dataset.trg,d=TRO.find(x=>x[0]===k),g=trGot(k);if(trTier(k)<=g)return;S.trc=S.trc||{};S.trc[k]=g+1;S.gems+=d[4][g];save();hud();G.toast(`🏆 ${d[1]} ${TROK[g+1]} · +${d[4][g]} 💎`);const sc=W.querySelector('.ain').scrollTop;trophyWin();W.querySelector('.ain').scrollTop=sc})}
+ W.querySelectorAll('[data-trg]').forEach(b=>b.onclick=()=>{const k=b.dataset.trg,d=TRO.find(x=>x[0]===k),g=trGot(k);if(trTier(k)<=g)return;S.trc=S.trc||{};S.trc[k]=g+1;S.gems+=d[4][g];save();hud();G.toast(`🏆 ${d[1]} ${TROK[g+1]} · +${d[4][g]} 💎`);const sc=W.querySelector('.ain').scrollTop;const nf=g+1===3&&frTro(k);if(nf){G.toast('🎉 انفتح لك '+nf.nm);return frWin(nf.id)}trophyWin();W.querySelector('.ain').scrollTop=sc});
+ W.querySelectorAll('[data-trf]').forEach(b=>b.onclick=()=>frWin(b.dataset.trf))}
 /* ٢٦ ديسمبر: الملف الشخصي للحاكم — ترتيب صورته بالضبط بألواننا (القائد و٦ خانات، بطاقة البيانات، المعارض، ٤ أزرار تحت) */
 const PFI={edit:'<path d="M4 20h16v2H4zM15.500 3.500l5 5L10 19H5v-5z"/>',copy:'<path d="M8 2h11a2 2 0 012 2v13h-2V4H8zM5 6h10a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V8c0-1.100.9-2 2-2zm1 5v2h8v-2zm0 4v2h8v-2z"/>',find:'<path fill-rule="evenodd" d="M10 2a8 8 0 016.300 12.900l5.400 5.400-2 2-5.400-5.400A8 8 0 1110 2zm0 3a5 5 0 100 10 5 5 0 000-10z"/>',
  castle:'<path d="M4 3h3v2h3V3h4v2h3V3h3v6l-2 2v5h2v5H4v-5h2v-5L4 9z"/>',list:'<path d="M2 3h4v4H2zm6 0h14v4H8zM2 10h4v4H2zm6 0h14v4H8zM2 17h4v4H2zm6 0h14v4H8z"/>',cup:'<path fill-rule="evenodd" d="M6 2h12v2h4c0 5-2 7-5.300 7.500A6 6 0 0113.500 14v3H17v4H7v-4h3.500v-3a6 6 0 01-3.200-2.500C4 11 2 9 2 4h4zm-2 4c.3 1.700 1 2.700 2.300 3.200L6 6zm16 0h-2l-.3 3.200C19 8.700 19.700 7.700 20 6z"/>',
@@ -2576,7 +2599,7 @@ function govWin(){S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=power(),I=
  <div class="pfst"><div class="ahead"><button class="ax" aria-label="إغلاق">✕</button><b>الملف الشخصي للحاكم</b></div>
   <img class="pfh" src="lead_${HX(lead0())}.webp" alt="${escA(civ.nm||'')}">${slot('r a',1)+slot('r b',2)+slot('r c',3)+slot('l a',4)+slot('l b',5)+slot('l c',6)}
   <button class="pfeye" aria-label="إظهار أو إخفاء خانات العتاد">${pfi('eye')}${S.ghe?`<u>${pfi('off')}</u>`:''}</button></div>
- <div class="pfc"><div class="pfr"><button class="pfa" data-av="1" aria-label="غيّر صورتك"><img src="${myAv()}" alt=""><u>${pfi('swap')}</u></button>${S.av?'<button class="pfm" data-av="0">صورة الحاكم</button>':''}<button class="pfv" data-pfv="1">VIP ${vipLv()}</button></div>
+ <div class="pfc"><div class="pfr"><div class="pfaw ${myFr()?'fr':''}"><button class="pfa" data-av="1" aria-label="غيّر صورتك"><img src="${myAv()}" alt=""><u>${pfi('swap')}</u></button>${frImg(myFr())}</div><button class="pfm" data-pfr="1">الإطارات</button>${S.av?'<button class="pfm" data-av="0">صورة الحاكم</button>':''}<button class="pfv" data-pfv="1">VIP ${vipLv()}</button></div>
   <div class="pfl"><button class="pfn" data-pfn="1" aria-label="تغيير الاسم"><b>${dnm(S.name)}</b>${pfi('edit')}</button>${tl?`<p class="pft">${TTL[tl.k].good?'👑':'⚠️'} ${TTL[tl.k].nm} · ${TTL[tl.k].ds}</p>`:''}
    <button class="pfw" data-pfu="1"><span>المعرّف:</span><b dir="ltr">${escA(id.slice(0,8)||'—')}</b>${pfi('copy')}</button>
    <div class="pf2"><button class="pfw" data-tr="1"><img src="ic_power.webp" alt="القوة"><b>${fmt(pw)}</b>${pfi('find')}</button><span class="pfw">${pfi('castle')}<span>المستوى</span><b>${th()}</b></span></div>
@@ -2589,7 +2612,7 @@ function govWin(){S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=power(),I=
  </div><div class="pfb">${[['sk','castle','المظاهر'],['tr','list','القوات'],['rkw','cup','لوحة المتصدرين'],['set','gear','إعدادات']].map(([d,i,n])=>`<button data-${d}="1">${pfi(i)}<span>${n}</span></button>`).join('')}</div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;const on=(q,f)=>W.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
  on('[data-tr]',()=>troopWin('all'));on('[data-trw]',()=>trophyWin());on('[data-sk]',b=>skinWin(b.dataset.sk==='1'?undefined:b.dataset.sk));on('[data-rkw]',()=>rankWin());on('[data-set]',()=>setWin());
- on('[data-pfs]',()=>G.toast('العتاد قريب ⚔️'));on('[data-pfv]',()=>vipWin());on('[data-pfn]',()=>shopWin('spc'));on('[data-pfy]',()=>allyWin());on('[data-pfk]',()=>$('pfst').scrollIntoView({behavior:'smooth',block:'center'}));
+ on('[data-pfs]',()=>G.toast('العتاد قريب ⚔️'));on('[data-pfv]',()=>vipWin());on('[data-pfr]',()=>frWin(myFr()));on('[data-pfn]',()=>shopWin('spc'));on('[data-pfy]',()=>allyWin());on('[data-pfk]',()=>$('pfst').scrollIntoView({behavior:'smooth',block:'center'}));
  on('.pfeye',()=>{S.ghe=S.ghe?0:1;save();const y=W.querySelector('.pfsc').scrollTop;govWin();W.querySelector('.pfsc').scrollTop=y});
  on('[data-pfu]',()=>{if(!id)return G.toast('ما فيه اتصال');(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>G.toast('انتسخ معرّفك ✓')).catch(()=>{prompt('انسخ معرّفك:',id)})})}
 /* الإعدادات: كل اللي كان بصفحة الحاكم القديمة (الحساب، الكود، الشخصيات، الخروج) */
@@ -2704,7 +2727,7 @@ function tickUI(){let e=$('dvtick');const t=GCFG.tick;const on=t&&t.msg&&(!t.unt
 setInterval(()=>{try{tickUI()}catch(e){}},60e3);
 /* الملف العام اللي يشوفه المطوّر */
 function dvPub(){if(!S)return null;const away=S.away||{};let tr=0;for(const u in S.troops)tr+=(S.troops[u]|0)+(away[u]|0);
- return {nm:S.name,civ:civ.id,pw:power(),th:th(),gm:Math.round(S.gems),tr,rs:Math.round(['food','wood','stone','gold'].reduce((a,r)=>a+(S.res[r]||0),0)),al:S.ally?(S.ally.tg||''):'',an:S.ally?(S.ally.nm||''):'',vip:vipLv(),kp:(S.st&&S.st.kp)|0,ttl:ttlAct()?S.ttl.k:'',sh:S.shield>Date.now()?Math.round(S.shield):0,sk:skinOn()?S.skin.use:'',av:S.av||'',tro:trCode()}}
+ return {nm:S.name,civ:civ.id,pw:power(),th:th(),gm:Math.round(S.gems),tr,rs:Math.round(['food','wood','stone','gold'].reduce((a,r)=>a+(S.res[r]||0),0)),al:S.ally?(S.ally.tg||''):'',an:S.ally?(S.ally.nm||''):'',vip:vipLv(),kp:(S.st&&S.st.kp)|0,ttl:ttlAct()?S.ttl.k:'',sh:S.shield>Date.now()?Math.round(S.shield):0,sk:skinOn()?S.skin.use:'',av:S.av||'',frm:myFr(),tro:trCode()}}
 /* فحص الأسماء قبل الحفظ (الاسم ما يتكرر) */
 async function nameOk(coll,v,old){if(!window.CloudSave||!CloudSave.claim)return true;G.toast('جاري التأكد من الاسم…');const ok=await CloudSave.claim(coll,v,old);if(!ok)G.toast('❌ «'+v+'» مستخدم، اختر غيره');return ok}
 function nameLive(inp,coll){if(!inp||!window.CloudSave)return;let tm=0,lab=document.createElement('small');lab.className='nmchk';inp.after(lab);
