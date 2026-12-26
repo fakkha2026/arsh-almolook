@@ -1466,3 +1466,12 @@ html.tall #cwin>.abox.hbox,html.tall #cwin .hbox .ahead{background:#262b62!impor
 .ain .whwrap>img.whptr{left:0!important;right:0!important;margin:0 auto!important;filter:none!important;transform:translateZ(0)!important;animation:none!important}
 .ain .evhd h5{display:flex;align-items:center;justify-content:center;gap:6px}
 .ain .evhd h5>img.tic{flex:none;margin:0;filter:none;transform:translateZ(0);animation:none}
+
+/* ٢٦ ديسمبر: زر الخريطة/المدينة نفس تصميم أزرار الشريط وعلى نفس السطر */
+.cnav .fab.mapb .n9i{display:none}
+html.tall .cnav#cnav,html.tall .cnav#mnav{padding-left:var(--sl)}
+html.tall .cnav[id] .fab.mapb{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;flex:1;gap:2px;justify-content:center}
+html.tall .cnav[id] .fab.mapb .bti{display:none}
+html.tall .cnav[id] .fab.mapb .n9i{display:block}
+html.tall .cnav[id] .fab.mapb small{font-size:12.5px;margin:0}
+html.tall .cnav[id] .fab:nth-last-child(2)::after{display:block}
