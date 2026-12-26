@@ -391,7 +391,7 @@ function returnHome(r){
  if(r.kind==='gat')qAdd('gat');else if(r.win)qAdd('atk');
  try{if(r.kind==='gat')evAdd('gat',Object.values(r.loot||{}).reduce((a,b)=>a+(b||0),0)/1000);else if(r.win&&!r.kind&&!r.def&&!r.ral)evAdd('barb',Math.max(1,r.lv|0))}catch(e){}
  if(r.kind==='bld'){if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save();return dead}
- if(r.kind!=='gat'){stA(r.win?'win':'lose');stA('kp',Math.round((r.kills||0)*(r.kind==='city'||r.def||r.ral?20:10)));stA('dead',Object.values(dead).reduce((a,b)=>a+b,0))}
+ if(r.kind!=='gat'){stA(r.win?'win':'lose');if(r.kind==='city'||r.def)stA('kp',Math.round((r.kills||0)*20));/* ٢٦ ديسمبر: بطلبه — نقاط القتل من قلاع اللاعبين والقلاع الآلية بس، مو البرابرة */stA('dead',Object.values(dead).reduce((a,b)=>a+b,0))}
  if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;S.reports.unshift({...r,dead,at:Date.now(),read:false});S.reports=S.reports.slice(0,30);hud();save();
  return dead;
 }

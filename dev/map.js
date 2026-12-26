@@ -98,11 +98,13 @@ let OBJP=0;function objPre(){if(OBJP||!NMAP)return;OBJP=1;const L=['ui6_sr_bar.w
  for(const t of ['food','wood','stone','gold'])L.push('rsmg_'+t+'.webp?v=3');for(const k of ['bar','elite','dark','food','wood','stone','gold','city','fort','pal'])L.push('mi_'+k+'.webp?v=1');
  for(const u of L){const im=img(u);try{im.decode&&im.decode().catch(()=>{})}catch(e){}}}
 /* ٢٠ ديسمبر: تحديث قلاع اللاعبين الحقيقيين بدون إعادة بناء العالم */
+let BOTU=new Set();/* اللاعبين اللي انشالت قلعة آلية بدالهم */
 function updReals(){if(!WD)return;const B=WD.B,key=(x,y)=>((x/20)|0)+','+((y/20)|0),H=[WD.me.x,WD.me.y];
  const old=new Set(WD.cities.filter(c=>c.real));if(old.size){WD.cities=WD.cities.filter(c=>!c.real);for(const [k,L] of B)B.set(k,L.filter(o=>!old.has(o)))}
  const kill=new Set();
  for(const p of REAL){if(Math.hypot(p.x-H[0],p.y-H[1])<4)continue;if(inPZ(p.x,p.y)&&!palWar())continue;/* الساحة فاضية من القلاع لين يبدأ الحدث */const o={k:'city',real:1,uid:p.uid,x:p.x,y:p.y,lv:p.lv,civ:p.civ,nm:p.nm,sh:p.sh,pw:p.pw,al:p.al,an:p.an,aid:p.aid,ar:p.ar,sk:p.sk};
-  for(const c of WD.cities)if(!c.real&&!kill.has(c)&&Math.hypot(c.x-o.x,c.y-o.y)<(TL()?SPC():6.5))kill.add(c);
+  const n0=kill.size;for(const c of WD.cities)if(!c.real&&!kill.has(c)&&Math.hypot(c.x-o.x,c.y-o.y)<(TL()?SPC():6.5))kill.add(c);
+  if(!BOTU.has(o.uid)){BOTU.add(o.uid);if(kill.size===n0){let best=null,bd=1e9;for(const c of WD.cities){if(c.real||kill.has(c)||MARCHES.some(M=>M.tg===c))continue;const d=Math.hypot(c.x-o.x,c.y-o.y);if(d<bd){bd=d;best=c}}if(best)kill.add(best)}}
   for(const L of [WD.bars,WD.res])for(const c of L)if(Math.hypot(c.x-o.x,c.y-o.y)<SPC()*.5)kill.add(c);
   WD.cities.push(o);const k=key(o.x,o.y);if(!B.has(k))B.set(k,[]);B.get(k).push(o)}
  if(kill.size){WD.cities=WD.cities.filter(c=>!kill.has(c));WD.bars=WD.bars.filter(c=>!kill.has(c));WD.res=WD.res.filter(c=>!kill.has(c));for(const [k,L] of B)B.set(k,L.filter(o=>!kill.has(o)))}
@@ -171,7 +173,7 @@ function build(){
  if(NMAP){/* ٢١ ديسمبر: توزيع الموارد مثل رايز — الطعام والخشب أكثر شي، الحجر أقل، والذهب أندر شي. والمستوى حسب المنطقة: الأطراف ١–٣، الوسط ٣–٦، حول القصر ٦–٨ (نص قطر ٢٠٠ و٣٤٠) */
   const hh=(o,k)=>((Math.round(o.x)*k^Math.round(o.y)*83492791)>>>0)%1000/1000;
   for(const o of res){const q=hh(o,19349663),u=hh(o,73856093),d=Math.hypot(o.x-PALX,o.y-PALY);o.t=q<.33?'food':q<.66?'wood':q<.87?'stone':'gold';
-   o.lv=d>340?(u<.5?1:u<.85?2:3):d>200?(u<.3?3:u<.6?4:u<.85?5:6):(u<.45?6:u<.8?7:8);o.amt=rAmt(o.t,o.lv)}}/* ٢٥ ديسمبر: بطلبه — ما فيه قلاع وهمية على الخريطة (قلعة الظلام وقلعتي واللاعبين الحقيقيين باقية) */{for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!(o.k==='city'&&!o.real)));cities.splice(0,cities.length,...cities.filter(c=>c.real))}WD={me,cities,bars,res,B,lines,chunks,rp};try{gRestore()}catch(e){}
+   o.lv=d>340?(u<.5?1:u<.85?2:3):d>200?(u<.3?3:u<.6?4:u<.85?5:6):(u<.45?6:u<.8?7:8);o.amt=rAmt(o.t,o.lv)}}/* ٢٦ ديسمبر: بطلبه — القلاع الآلية رجعت، وكل لاعب حقيقي يدخل تنشال وحدة بداله (build وupdReals) */BOTU=new Set(reals.map(p=>p.uid));WD={me,cities,bars,res,B,lines,chunks,rp};try{gRestore()}catch(e){}
  buildMask();buildMini();
 }
 const near=(x,y,d)=>{const out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=WD.B.get((((x/20)|0)+a)+','+(((y/20)|0)+b));if(L)for(const o of L)if(Math.abs(o.x-x)<d&&Math.abs(o.y-y)<d)out.push(o)}return out};
