@@ -705,10 +705,10 @@ const HEROES={
  ar:{nm:'سيف',civ:'ar',rar:'أسطوري',st:5,tag:'فارس الصحراء',bio:'ما يتراجع قدام أحد، سيفه يلمع قبل الشمس وخيله أول من يوصل.'},
  vk:{nm:'أولاف',civ:'vk',rar:'أسطوري',st:5,tag:'عملاق الشمال',bio:'قلبه طيب وفأسه ثقيل، والبرابرة يهربون لما يشوفون لحيته.'},
  joan:{nm:'إيلودي',civ:'fr',rar:'نادر',st:4,tag:'بنت الراية',bio:'أقصر وحدة في الجيش وصوتها أعلاهم، ووين ما راحت رايتها يلحقها المشاة.'},
- roland:{nm:'باستيان',civ:'fr',rar:'نادر',st:4,tag:'صاحب البوق',bio:'نفخة وحدة من بوقه تطيّر الأعداء، والفرسان يعرفون إنها إشارة الهجوم.'},
+ roland:{nm:'باستيان',civ:'fr',rar:'أسطوري',st:5,tag:'صاحب البوق',bio:'نفخة وحدة من بوقه تطيّر الأعداء، والفرسان يعرفون إنها إشارة الهجوم.'},
  diego:{nm:'غونزالو',civ:'es',rar:'نادر',st:4,tag:'الجدار',bio:'شال باب القلعة وصار ترسه، والأسهم مغروزة فيه وما همّه.'},
  ramon:{nm:'دون بيدرو',civ:'es',rar:'عادي',st:3,tag:'الثعلب العجوز',bio:'يشوف المعركة رقعة شطرنج، وكل جندي عنده في مكانه الصح.'},
- batu:{nm:'غانزو',civ:'mn',rar:'نادر',st:4,tag:'ثلاث أسهم',bio:'ليش سهم واحد إذا تقدر ترمي ثلاثة؟ وكلها مولعة نار.'},
+ batu:{nm:'غانزو',civ:'mn',rar:'أسطوري',st:5,tag:'ثلاث أسهم',bio:'ليش سهم واحد إذا تقدر ترمي ثلاثة؟ وكلها مولعة نار.'},
  subutai:{nm:'بولات',civ:'mn',rar:'عادي',st:3,tag:'ذئب السهوب',bio:'ما يتكلم كثير، بس إذا هجم رجع محمّل بالغنائم.'},
  othman:{nm:'فارس',civ:'ar',rar:'عادي',st:3,tag:'الصقّار',bio:'صقره يشوف الهدف وسهمه يوصله، ويرجع دايم بالغنائم.'},
  bjorn:{nm:'ثورغان',civ:'vk',rar:'عادي',st:3,tag:'الحدّاد المجنون',bio:'شايل منجنيقه على ظهره، ويضحك كل ما طاح سور.'},
@@ -718,25 +718,27 @@ const HEROES={
  isabella:{nm:'فالنتينا',civ:'es',rar:'أسطوري',st:5,tag:'الملكة الأسد',bio:'ملكة تقود فرسانها بنفسها، وزئير أسودها يسبقها للمعركة.'}
 };
 /* ===== تطوير القادة: ٥ مستويات، السعة تبدأ ١٠ آلاف وتوصل لحد كل قائد، والمهارة تقوى ===== */
-const HD={fr:{cap:350000,sk:[['cav',.10,.30]],t:l=>`قوة الفرسان +${l.cav}٪`},
- es:{cap:400000,sk:[['inf',.08,.25],['wd',.10,.30]],t:l=>`قوة المشاة +${l.inf}٪ · الجرحى أقل ${l.wd}٪`},
- mn:{cap:300000,sk:[['arc',.10,.30]],t:l=>`قوة الرماة +${l.arc}٪`},
- ar:{cap:380000,sk:[['cav',.08,.25],['lt',.10,.30]],t:l=>`قوة الفرسان +${l.cav}٪ · الغنائم +${l.lt}٪`},
- vk:{cap:250000,sk:[['bar',.10,.40]],t:l=>`قوة الجيش ضد البرابرة +${l.bar}٪`},
+/* ٢٧ ديسمبر (وافق): المهارة الأساسية عند ٥ نجوم — أسطوري ٤٠٪، نادر ٣٠٪، عادي ٢٠٪ */
+const HD={fr:{cap:350000,sk:[['cav',.12,.40]],t:l=>`قوة الفرسان +${l.cav}٪`},
+ es:{cap:400000,sk:[['inf',.12,.40],['wd',.10,.30]],t:l=>`قوة المشاة +${l.inf}٪ · الجرحى أقل ${l.wd}٪`},
+ mn:{cap:300000,sk:[['arc',.12,.40]],t:l=>`قوة الرماة +${l.arc}٪`},
+ ar:{cap:380000,sk:[['cav',.12,.40],['lt',.10,.30]],t:l=>`قوة الفرسان +${l.cav}٪ · الغنائم +${l.lt}٪`},
+ vk:{cap:250000,sk:[['bar',.12,.40]],t:l=>`قوة الجيش ضد البرابرة +${l.bar}٪`},
  joan:{cap:220000,sk:[['inf',.10,.30],['wd',.05,.15]],t:l=>`قوة المشاة +${l.inf}٪ · الجرحى أقل ${l.wd}٪`},
- roland:{cap:260000,sk:[['cav',.12,.35]],t:l=>`قوة الفرسان +${l.cav}٪`},
- diego:{cap:400000,sk:[['inf',.10,.25],['wd',.10,.30]],t:l=>`قوة المشاة +${l.inf}٪ · الجرحى أقل ${l.wd}٪`},
+ roland:{cap:260000,sk:[['cav',.12,.40]],t:l=>`قوة الفرسان +${l.cav}٪`},
+ diego:{cap:400000,sk:[['inf',.10,.30],['wd',.10,.30]],t:l=>`قوة المشاة +${l.inf}٪ · الجرحى أقل ${l.wd}٪`},
  ramon:{cap:330000,sk:[['all',.05,.15]],t:l=>`قوة كل الجيش +${l.all}٪`},
- batu:{cap:320000,sk:[['arc',.12,.35]],t:l=>`قوة الرماة +${l.arc}٪`},
- subutai:{cap:300000,sk:[['cav',.08,.25],['lt',.10,.25]],t:l=>`قوة الفرسان +${l.cav}٪ · الغنائم +${l.lt}٪`},
- othman:{cap:280000,sk:[['arc',.08,.25],['lt',.10,.25]],t:l=>`قوة الرماة +${l.arc}٪ · الغنائم +${l.lt}٪`},
- bjorn:{cap:240000,sk:[['sie',.10,.30],['bar',.10,.30]],t:l=>`قوة المجانيق +${l.sie}٪ · ضد البرابرة +${l.bar}٪`},
+ batu:{cap:320000,sk:[['arc',.12,.40]],t:l=>`قوة الرماة +${l.arc}٪`},
+ subutai:{cap:300000,sk:[['cav',.08,.20],['lt',.08,.20]],t:l=>`قوة الفرسان +${l.cav}٪ · الغنائم +${l.lt}٪`},
+ othman:{cap:280000,sk:[['arc',.08,.20],['lt',.08,.20]],t:l=>`قوة الرماة +${l.arc}٪ · الغنائم +${l.lt}٪`},
+ bjorn:{cap:240000,sk:[['sie',.08,.20],['bar',.08,.20]],t:l=>`قوة المجانيق +${l.sie}٪ · ضد البرابرة +${l.bar}٪`},
  khawla:{cap:300000,sk:[['inf',.10,.30]],t:l=>`قوة المشاة +${l.inf}٪`},
- lagertha:{cap:280000,sk:[['inf',.08,.25],['wd',.08,.20]],t:l=>`قوة المشاة +${l.inf}٪ · الجرحى أقل ${l.wd}٪`},
- khutulun:{cap:300000,sk:[['cav',.08,.25],['arc',.08,.25]],t:l=>`قوة الفرسان +${l.cav}٪ · قوة الرماة +${l.arc}٪`},
- isabella:{cap:350000,sk:[['cav',.10,.30]],t:l=>`قوة الفرسان +${l.cav}٪`}};
-/* القادة اللي يطلعون من الصندوق الذهبي (قائد حضارتك هو الأساسي) */
-const NEWH=['joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun','isabella'];
+ lagertha:{cap:280000,sk:[['inf',.12,.40],['wd',.08,.20]],t:l=>`قوة المشاة +${l.inf}٪ · الجرحى أقل ${l.wd}٪`},
+ khutulun:{cap:300000,sk:[['cav',.10,.30],['arc',.08,.25]],t:l=>`قوة الفرسان +${l.cav}٪ · قوة الرماة +${l.arc}٪`},
+ isabella:{cap:350000,sk:[['cav',.12,.40]],t:l=>`قوة الفرسان +${l.cav}٪`}};
+/* ٢٧ ديسمبر (وافق): إذا طلع قائد من الصندوق الذهبي — عادي ٦٠٪، نادر ٣٠٪، أسطوري ١٠٪، من كل القادة اللي ما عنده (لو خلصت فئة تتوزع نسبتها على الباقي) */
+const HRW={'عادي':60,'نادر':30,'أسطوري':10};
+function rollHero(){const by={};for(const k in HEROES)if(!S.heroes.includes(k))(by[HEROES[k].rar]=by[HEROES[k].rar]||[]).push(k);const R=Object.keys(by);if(!R.length)return null;let x=Math.random()*R.reduce((a,r)=>a+HRW[r],0),r=R[R.length-1];for(const q of R){x-=HRW[q];if(x<0){r=q;break}}return by[r][Math.floor(Math.random()*by[r].length)]}
 /* قائد البداية: اللي اختاره اللاعب من الصندوق (S.hero0)، والحسابات القديمة قائد حضارتها */
 const lead0=()=>(S&&S.hero0&&HEROES[S.hero0])?S.hero0:civ.id;
 function team(){S.team=(S.team||[]).filter(k=>S.heroes.includes(k)&&HEROES[k]);if(!S.team.length&&S.heroes.includes(lead0()))S.team=[lead0()];return S.team}
@@ -846,7 +848,7 @@ function chestWin(){
  $('cSil').onclick=()=>{if(!silverLeft())return;S.tav.free--;const r=['food','wood'][Math.random()<.5?0:1],v=(2+Math.floor(Math.random()*4))*1000;S.res[r]+=v;const sk=SPKD[Math.floor(Math.random()*SPKD.length)][0];itAdd('sp_'+sk+'5',1);save();hud();
   chestFx('s',()=>reward('الصندوق الفضي','chest_s.webp',[[IC[r],fmt(v)],['⏩',itNm('sp_'+sk+'5')+' ×١']]))};
  const openGold=()=>chestFx('g',openGold0),openGold0=()=>{
-  let h=!S.heroes.includes(lead0())?lead0():null;if(!h){const pool=NEWH.filter(k=>!S.heroes.includes(k));if(pool.length&&Math.random()<GHERO)h=pool[Math.floor(Math.random()*pool.length)]}
+  let h=!S.heroes.includes(lead0())?lead0():null;if(!h&&Math.random()<GHERO)h=rollHero();
   if(!h&&S.heroes.length){const own=S.heroes.filter(k=>HEROES[k]),k=own[Math.floor(Math.random()*own.length)],n=Math.random()<.85?2+Math.floor(Math.random()*3):5+Math.floor(Math.random()*4);S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+n;S.items.book=(S.items.book||0)+5;save();hud();return reward('الصندوق الذهبي','chest_g.webp',[['⭐',`شارات ${HEROES[k].nm} ×${n}`],['📘','كتاب خبرة ×5']])}
   const extra=[['📘','كتاب خبرة ×'+(h?5:10)],['⏩','تسريع ١٥ دقيقة ×'+(h?2:3)]];
   S.items.book=(S.items.book||0)+(h?5:10);itAdd('sp_g15',h?2:3);
