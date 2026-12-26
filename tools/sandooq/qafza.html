@@ -1,0 +1,35 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>القفز من الصندوق</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&display=swap">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#262b62;color:#fff;font-family:'Baloo Bhaijaan 2',system-ui,sans-serif}canvas{position:fixed;inset:0;width:100%;height:100%}
+h1{position:absolute;top:calc(48px + env(safe-area-inset-top));left:0;right:0;margin:0;text-align:center;font-size:27px;text-shadow:0 2px 0 #14173c;pointer-events:none}
+button{position:absolute;border:0;color:#fff;font:800 20px 'Baloo Bhaijaan 2',sans-serif}#ok{left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:210px;height:54px;border-radius:14px;background:linear-gradient(#5fd06b,#35a746);box-shadow:inset 0 3px 0 #a5f0ac,0 4px 0 #237a31;display:none}#re{left:12px;top:calc(12px + env(safe-area-inset-top));height:40px;padding:0 14px;border-radius:11px;background:#343a80;border:1.5px solid #8f95e6;font-size:15px}</style></head><body><canvas id="c"></canvas><h1 id="t"></h1><button id="re">إعادة</button><button id="ok">اختره</button>
+<script>
+const $=i=>document.getElementById(i),I=s=>{const i=new Image();i.src=s;return i},c=$('c'),g=c.getContext('2d'),CH=I('../../chest_start.webp'),FX=I('../../fx_start.webp');
+// w,h إطار · f عدد · cx منتصف الجسم · foot القدم · a بداية القفزة · b الهبوط · L بداية التنفس
+const H=[{k:'saif',nm:'سيف',win:'سيف صار قائدك!',w:296,h:340,f:101,cx:187,foot:337,a:8,b:27,L:78},{k:'carmen',nm:'كارمن',win:'كارمن صارت قائدتك!',w:302,h:340,f:83,cx:197,foot:336,a:5,b:19,L:62}];H.forEach(h=>h.im=I(`../../fx_hero_${h.k}.webp`));
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=x=>(x=cl(x),x*x*(3-2*x)),mix=(a,b,q)=>a+(b-a)*q,rn=n=>{const x=Math.sin(n*127.1)*43758.5;return x-Math.floor(x)};
+let base=0,frz=null,t0=-1,sel=-1,ts=0,tf=-1;const now=()=>frz??(performance.now()-base)/1000;
+const T1=2.15,GAP=2.3;let R=[];
+function sparks(x,y,t,n,rad,s){if(t<0||t>1)return;for(let i=0;i<n;i++){const a=rn(i+s)*6.28,d=rad*(.35+.65*rn(i*3+s))*(1-(1-t)**3),r=(1-t)*(4+5*rn(i*7+s));g.save();g.translate(x+Math.cos(a)*d,y+Math.sin(a)*d*.7+t*t*30);g.rotate(t*4+i);g.fillStyle=i%3?'#ffe48a':'#fff';g.beginPath();for(let k=0;k<8;k++){const q=k%2?r*.35:r;g.lineTo(Math.cos(k*.785)*q,Math.sin(k*.785)*q)}g.fill();g.restore()}}
+function draw(){const dp=Math.min(2,devicePixelRatio||1),W=innerWidth,Y=innerHeight;if(c.width!==Math.round(W*dp)||c.height!==Math.round(Y*dp)){c.width=Math.round(W*dp);c.height=Math.round(Y*dp)}g.setTransform(dp,0,0,dp,0,0);
+ const t=now(),u=t0<0?-1:t-t0,A=Math.min(W,560),B=g.createRadialGradient(W/2,Y*.5,0,W/2,Y*.5,Y*.62);B.addColorStop(0,'#a99bea');B.addColorStop(.42,'#6d69c4');B.addColorStop(.75,'#3d4490');B.addColorStop(1,'#262b62');g.fillStyle=B;g.fillRect(0,0,W,Y);
+ const mv=ss((u-1.5)/.6),cw=mix(Math.min(W*.66,320),Math.min(W*.54,270),mv),chH=cw*632/760,cb=mix(Y*.72,Y*.56,mv),mx=W/2,my=cb-chH*.62,gy=Y*.79;
+ const ra=ss((u-1.5)/.7);if(ra>0){g.save();g.translate(mx,my);g.rotate(t*.13);for(let i=0;i<16;i++){g.rotate(Math.PI/8);const q=g.createLinearGradient(0,0,0,Y*.62);q.addColorStop(0,`rgba(255,233,160,${.34*ra})`);q.addColorStop(1,'rgba(255,233,160,0)');g.fillStyle=q;g.beginPath();g.moveTo(0,0);g.lineTo(-Y*.06,Y*.62);g.lineTo(Y*.06,Y*.62);g.fill()}g.restore()}
+ const fo=tf<0?0:ss((t-tf-.45)/.5);g.save();g.globalAlpha=1-fo;
+ g.fillStyle='rgba(20,23,60,.35)';g.beginPath();g.ellipse(mx,cb-chH*.05,cw*.42,cw*.075,0,0,7);g.fill();
+ if(u<.6){const s=u<0?(t%2.2>1.4?Math.sin((t%2.2-1.4)*31)*.06:0):Math.sin(u*42)*.12,z=u<0?1:1+.1*Math.sin(cl(u/.6)*3.14);g.save();g.translate(mx,cb);g.rotate(s);g.scale(z,z);if(CH.complete)g.drawImage(CH,-cw/2,-chH,cw,chH);g.restore()}
+ else{let i=Math.floor((u-.6)*14.5);if(i>63){const q=(i-63)%28;i=q<14?63-q:49+q-14}const fw=cw*1.458,fh=fw*320/360;if(FX.complete)g.drawImage(FX,i%8*360,(i>>3)*320,360,320,mx-cw*.743,cb-chH-cw*.381+cw*0,fw,fh)}
+ g.restore();const fl=cl(1-Math.abs(u-1.55)/.35);if(fl>0){const q=g.createRadialGradient(mx,my,0,mx,my,Y*.5);q.addColorStop(0,`rgba(255,250,215,${.85*fl})`);q.addColorStop(1,'rgba(255,228,138,0)');g.fillStyle=q;g.fillRect(0,0,W,Y)}
+ R=[];const K=Math.min(A*.98/340,Y*.36/340),ord=H.map((_,i)=>i).sort((a,b)=>(a===sel)-(b===sel));
+ for(const i of ord){const h=H[i],v=u-T1-i*GAP;if(v<0)continue;let n=h.a+Math.floor(v*12.5);const len=h.f-1-h.L;if(n>h.L){const q=Math.floor((v-(h.L-h.a)/12.5)*10)%(2*len);n=h.L+(q<len?q:2*len-q)}
+  const D=(h.b-h.a)/12.5,q=cl(v/D),sx=W/2+(i?-.19:.25)*A;let x=mix(mx,sx,ss(q)),y=mix(my+chH*.14,gy,q*q),s=K*mix(.12,1,ss(q/.62)),al=cl(v/.12),dim=0;
+  if(sel>=0){const p=ss((t-ts)/.3);if(i===sel)s*=mix(1,1.1,p);else{s*=mix(1,.9,p);dim=p}}
+  if(tf>=0){const p=ss((t-tf)/.5);if(i===sel){x=mix(x,W/2,p);s=mix(s,K*1.55,p);y=mix(y,Y*.76,p)}else{x=mix(x,mx,p);y=mix(y,my,p);s*=1-.95*p;al=1-p}}
+  g.save();g.globalAlpha=al;const sh=q<1?ss((q-.35)/.65):1;g.fillStyle=`rgba(20,23,60,${.42*sh})`;g.beginPath();g.ellipse(x,q<1?gy:y-3,s*78*sh+.1,s*15*sh+.1,0,0,7);g.fill();if(dim)g.filter=`brightness(${1-.5*dim})`;if(h.im.complete)g.drawImage(h.im,n%10*h.w,Math.floor(n/10)*h.h,h.w,h.h,x-h.cx*s,y-h.foot*s,h.w*s,h.h*s);g.restore();
+  sparks(mx,my,v/.8,16,120,i*50+3);const l=v-D;if(l>0&&l<.5){g.strokeStyle=`rgba(255,228,138,${(1-l*2)*.9})`;g.lineWidth=5*(1-l*2)+1;g.beginPath();g.ellipse(x,y-2,30+l*170,(30+l*170)*.24,0,0,7);g.stroke()}sparks(x,y-6,l/.8,16,95,i*90+11);
+  if(l>0&&tf<0){g.save();g.globalAlpha=cl(l/.3)*(dim?.6:1);g.font="800 23px 'Baloo Bhaijaan 2',sans-serif";g.textAlign='center';g.fillStyle='#14173c';g.fillText(h.nm,x,gy+33);g.fillStyle=sel===i?'#ffd96b':'#fff';g.fillText(h.nm,x,gy+31);g.restore();R.push([i,x])}}
+ if(tf>=0)sparks(W/2,Y*.5,(t-tf-.4)/1.1,44,260,500);
+ const rd=u>T1+(H.length-1)*GAP+2;$('t').textContent=u<0?'اضغط على الصندوق':tf>=0?H[sel].win:rd?'اختر قائدك':'';$('ok').style.display=sel>=0&&tf<0?'block':'none';if(sel>=0)$('ok').textContent=H[sel].k==='carmen'?'اخترها':'اختره';return rd}
+const tap=x=>{if(t0<0){t0=now();return}if(tf>=0||!draw())return;let b=-1,d=1e9;R.forEach(([i,z])=>{if(Math.abs(z-x)<d){d=Math.abs(z-x);b=i}});sel=b;ts=now()};c.onclick=e=>tap(e.clientX);$('ok').onclick=()=>{tf=now()};$('re').onclick=()=>{base=performance.now();t0=sel=tf=-1};base=performance.now();
+(function f(){if(frz===null)draw();requestAnimationFrame(f)})();window.__z={at(t){frz=t;draw()},tap,ok(){tf=now()}};
+</script></body></html>
