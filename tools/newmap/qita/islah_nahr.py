@@ -72,3 +72,37 @@ def _nahr(full):
     out=out*(1-ra)+rc*ra
     full[0:H,5300:5300+W]=np.clip(out,0,255).astype(np.uint8)
 _nahr(full)
+
+# ٢٦ ديسمبر: بقايا شق/جرف مكسور يسار الخريطة (مو بالمخطط) — ينشال ويتعبى عشب
+def _shaq(full):
+    O=np.array((0,900)); H,W=1600,1800
+    f=full[900:900+H,0:W].astype(np.float32)
+    P=lambda q:(np.array(q)*2).astype(np.int32)
+    areas=[[(205,362),(250,335),(300,310),(330,290),(345,262),(420,270),(435,240),(460,240),(455,285),(440,330),(470,355),(540,365),(520,385),(550,400),(545,412),(470,400),(420,405),(385,420),(300,420),(265,405),(250,385),(215,378)],
+           [(262,262),(300,245),(370,232),(372,252),(300,272),(268,276)]]
+    m=np.zeros((H,W),np.uint8)
+    for a in areas: cv2.fillPoly(m,[P(a)],255)
+    hsv=cv2.cvtColor(f.astype(np.uint8),cv2.COLOR_BGR2HSV); h,s,v=[c.astype(int) for c in cv2.split(hsv)]
+    tr=((h>=40)&(h<=90)&(v<135)&(s>90)).astype(np.uint8)*255
+    tr=cv2.morphologyEx(cv2.morphologyEx(tr,cv2.MORPH_OPEN,np.ones((7,7),np.uint8)),cv2.MORPH_CLOSE,np.ones((15,15),np.uint8))
+    n,l,st,_=cv2.connectedComponentsWithStats(tr); k=st[:,4]>2500; k[0]=False; tr=k[l]
+    keep=cv2.dilate(tr.astype(np.uint8),np.ones((5,5),np.uint8))>0
+    sh=np.zeros((H,W),np.uint8); cv2.ellipse(sh,(760,694),(46,20),8,0,360,1,-1); keep=keep|(sh>0)  # جذع وظل الشجرة الصغيرة
+    m[keep]=0
+    bad=cv2.dilate(m,np.ones((31,31),np.uint8))
+    grass=((h>=32)&(h<=50)&(v>125)&(s>95)&(bad==0)).astype(np.float32)
+    low=cv2.GaussianBlur(f*grass[...,None],(0,0),55)/(cv2.GaussianBlur(grass,(0,0),55)[...,None]+1e-6)
+    T=160; gi=cv2.integral(grass.astype(np.uint8))
+    cands=[(y,x) for y in range(0,H-T,20) for x in range(0,W-T,20) if gi[y+T,x+T]-gi[y,x+T]-gi[y+T,x]+gi[y,x]>T*T*.98]
+    rng=np.random.default_rng(7)
+    acc=np.zeros_like(f); ws=np.zeros((H,W,1),np.float32); w=np.outer(np.hanning(T),np.hanning(T)).astype(np.float32)[...,None]+1e-4
+    for y in range(-T//2,H,T//2):
+        for x in range(-T//2,W,T//2):
+            cy,cx=cands[rng.integers(len(cands))]; pt=f[cy:cy+T,cx:cx+T]; pt=pt-cv2.GaussianBlur(pt,(0,0),25)
+            y0,x0=max(y,0),max(x,0); y1,x1=min(y+T,H),min(x+T,W)
+            acc[y0:y1,x0:x1]+=(pt*w)[y0-y:y1-y,x0-x:x1-x]; ws[y0:y1,x0:x1]+=w[y0-y:y1-y,x0-x:x1-x]
+    fill=low+acc/(ws+1e-6)*1.25
+    al=cv2.GaussianBlur(m,(0,0),7).astype(np.float32)/255
+    al=np.maximum(al,(m>0)*.999); al[keep]=0; al=al[...,None]
+    full[900:900+H,0:W]=np.clip(f*(1-al)+fill*al,0,255).astype(np.uint8)
+_shaq(full)
