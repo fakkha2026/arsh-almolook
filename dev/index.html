@@ -136,9 +136,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
  .okw .ok{width:min(320px,calc(80*var(--vw)));min-height:56px;font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-<link rel="stylesheet" href="dev/city.css?v=1799000000">
-<link rel="stylesheet" href="dev/map.css?v=1799000000">
+.wgo{display:block;margin:16px auto 0;min-width:210px}</style>
+<link rel="stylesheet" href="dev/city.css?v=1799010000">
+<link rel="stylesheet" href="dev/map.css?v=1799010000">
 <script>(function(){/* تثبيت الشاشة: ما تقرّب لما تكتب، وترجع مكانها بعد الكيبورد */
 var fix=function(){setTimeout(function(){window.scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0},60)};
 document.addEventListener('focusout',function(e){if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))fix()});
@@ -171,7 +171,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
  <div class="ver">الإصدار ٠.١</div>
  <div class="logo"><b>عرش الملوك</b><small>ابنِ مجدك</small></div>
  <div class="loadbox">
-  <div class="tip" id="tip">كل حضارة لها ميزة ووحدة خاصة</div>
+  <div class="tip" id="tip">طوّر قاعة المدينة عشان تفتح مباني جديدة</div>
   <div class="bar"><i id="fill"></i><span id="pct">تحميل ٠٪</span></div>
  </div>
 </section>
@@ -186,12 +186,13 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
     <p>من هنا تبدأ حكايتك، من خيمة صغيرة في قلب الرمال إلى إمبراطورية يتكلم عنها العالم.</p>
     <p>تبني جيشاً ما ينهزم وتفرض اسمك على الخريطة؟ أو تصير حاكماً حكيماً يحمي أهله ويعقد التحالفات؟</p>
     <p>القرار لك… والرمال تشهد.</p>
-    <p style="margin:0">اختر حضارتك، وخذ أول خطوة.</p>
+    <p style="margin:0">اضغط «ابدأ»، وخذ أول خطوة.</p>
    </div>
    <button class="agree on" id="agree" aria-pressed="true">
     <span class="box"><svg viewBox="0 0 20 20"><path d="M3 10l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <span>قرأت ووافقت على <u>شروط الاستخدام</u> و<u>سياسة الخصوصية</u></span>
    </button>
+   <button class="ok wgo" id="wGoIn">ابدأ</button>
   </div>
   <div class="guide"><div class="slot" id="guideSlot"></div></div>
  </div>
@@ -267,7 +268,7 @@ const CIVS=[
  {id:'vk',nm:'الفايكنج',short:'الفايكنج',fd:'أولاف',c:'#2f8fc0',l:'#62c0ea',d:'#123f5c',u:'محارب الفأس',ui:'sw',
   an:'غضب الشمال',ax:'يزيد هجوم المشاة بنسبة {5%} وحمولة القوات بنسبة {10%} وسرعة التدريب بنسبة {5%}.',roof:'#3b6f9a'}
 ];
-const TIPS=['كل حضارة لها ميزة ووحدة خاصة','طوّر قاعة المدينة عشان تفتح مباني جديدة','القائد القوي يقلب نتيجة المعركة','الخندق والفخاخ تحمي مدينتك من المهاجمين','أرسل جيشك يجمع الموارد من الخريطة'];
+const TIPS=['طوّر قاعة المدينة عشان تفتح مباني جديدة','القائد القوي يقلب نتيجة المعركة','الخندق والفخاخ تحمي مدينتك من المهاجمين','أرسل جيشك يجمع الموارد من الخريطة'];
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const $=id=>document.getElementById(id);
 const store={get(){try{return localStorage.getItem('sahra_civ')}catch(e){return null}},set(v){try{localStorage.setItem('sahra_civ',v)}catch(e){}}};
@@ -319,7 +320,7 @@ $('rail').innerHTML=CIVS.map((c,i)=>`<button class="ban" role="option" data-i="$
 
 function show(id){
  for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);
- $('pick').classList.toggle('on',id==='welcome'||id==='civ');
+ /* ٢٦ ديسمبر: بطلبه انلغت صفحة اختيار الحضارة — كل لاعب جديد يبدأ بحضارة CIV0 */
 }
 function theme(el,c){el.style.setProperty('--c',c.c);el.style.setProperty('--l',c.l);el.style.setProperty('--d',c.d)}
 function select(i){
@@ -354,6 +355,8 @@ function done(c){
 
 $('rail').addEventListener('click',e=>{const b=e.target.closest('.ban');if(b)select(+b.dataset.i)});
 $('rail').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const n=(cur<0?0:cur)+(e.key==='ArrowLeft'?1:-1);if(n>=0&&n<CIVS.length)select(n)}});
+const CIV0='ar';/* حضارة اللاعب الجديد */
+$('wGoIn').onclick=()=>{if(!agreed)return toast('وافق على الشروط أول');const c=CIVS.find(x=>x.id===CIV0);store.set(c.id);if(window.City){show('city');City.open(c)}else done(c)};
 $('agree').onclick=()=>{agreed=!agreed;$('agree').classList.toggle('on',agreed);$('agree').setAttribute('aria-pressed',agreed)};
 $('back').onclick=()=>{cur=-1;for(const b of document.querySelectorAll('.ban'))b.classList.remove('sel');show('welcome')};
 setSlot($('guideSlot'),ART.guide,figure('#f3efe6','#c9b48a','صورة المرشدة من تصميمك','guide'));
@@ -389,9 +392,9 @@ $('wRs').onclick=()=>{const e=$('wE').value;if(!e.trim())return toast('اكتب 
 window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of document.querySelectorAll('.ban'))b.classList.remove('sel');show('welcome')}};
 }
 </script>
-<script src="dev/kbd.js?v=1799000000"></script>
-<script src="dev/city.js?v=1799000000"></script>
-<script src="dev/map.js?v=1799000000"></script>
+<script src="dev/kbd.js?v=1799010000"></script>
+<script src="dev/city.js?v=1799010000"></script>
+<script src="dev/map.js?v=1799010000"></script>
 <script>
 /* توحيد أحجام صور النوافذ بالكود نفسه (مو بس CSS) — عشان تطلع مضبوطة بكل الأجهزة حتى القديمة */
 (function(){
@@ -407,7 +410,7 @@ window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of documen
 })();
 /* لو فيه نسخة أحدث من اللعبة على السيرفر، الجهاز يحمّلها لحاله (بعض الأجوال تحتفظ بالنسخة القديمة) */
 (function(){
- const cur=(document.querySelector('script[src^="dev/city.js?v=1799000000"]')||{}).getAttribute?.('src')||'';
+ const cur=(document.querySelector('script[src^="dev/city.js?v=1799010000"]')||{}).getAttribute?.('src')||'';
  function chk(){fetch('dev/index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/city\.js\?v=(\d+)/);if(!m||cur.includes(m[1]))return;
   let k='';try{k=sessionStorage.getItem('upv')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('upv',m[1])}catch(e){}
   location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})}
