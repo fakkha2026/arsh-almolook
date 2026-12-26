@@ -34,5 +34,6 @@ for r in range(6):
     print('row',r+1,flush=True)
 full=np.clip(full,0,255).astype(np.uint8)
 exec(open('islah36.py').read())
+exec(open('islah_nahr.py').read())
 cv2.imwrite('/tmp/map36_full.png',full,[cv2.IMWRITE_PNG_COMPRESSION,1])
 cv2.imwrite('/mnt/user-data/outputs/الخريطة الكاملة مبدئيا.jpg',cv2.resize(full,(3600,3600),interpolation=cv2.INTER_AREA),[1,90])
