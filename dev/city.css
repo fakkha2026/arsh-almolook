@@ -1513,3 +1513,23 @@ html.tall #cwin .pfbox .ahead b,#cwin .pfbox .ahead b{text-align:right;color:#ff
 #cwin .pfset .ain{background:#343a80}html.tall #cwin .pfset .ahead,#cwin .pfset .ahead{background:#262b62!important}
 html.tall #cwin>.abox.pfset,html.tall #cwin .pfset .ain{background:linear-gradient(#3d4490,#2f3576)!important;border-color:transparent!important}
 html.tall #cwin .pfset .gdet,html.tall #cwin .pfset .gsec,html.tall #cwin .pfset .gch1{background:#262b62!important;border-color:#5a61ad!important;color:#fff;box-shadow:none}html.tall #cwin .pfset .gsec h5{color:#fff;border-color:#5a61ad}html.tall #cwin .pfset .gch1{background:#444b92!important}
+/* ===== ٢٦ ديسمبر: الصفحات الزرقاء صارت بألوان لعبتنا (كحلي بنفسجي وذهبي) — القوات، الترتيب، المظاهر، الإنجازات، الحساب ===== */
+html.tall #cwin>.abox.gbox,html.tall #cwin>.abox.rkbox,html.tall #cwin>.abox.skbox,html.tall #cwin .gbox .ain,html.tall #cwin .rkbox .ain{background:linear-gradient(#3d4490,#2f3576)!important;border-color:transparent!important}
+html.tall #cwin .gbox .ahead,html.tall #cwin .rkbox .ahead,html.tall #cwin .skbox .ahead{background:#262b62!important}
+html.tall #cwin .gbox .ahead .ax.bk{background:linear-gradient(#8990ee,#7178dc);box-shadow:inset 0 -3px 0 #4a51b0}
+html.tall #cwin .gbox .gsec,html.tall #cwin .gbox .gdet,html.tall #cwin .gbox .accr{background:#262b62;border-color:#5a61ad;box-shadow:none}
+html.tall #cwin .gbox .gsec h5{color:#fff;border-color:#5a61ad}html.tall #cwin .gbox .gdet{color:#fff}
+html.tall #cwin .gbox .gtabs2 button{background:linear-gradient(#5f66b8,#4a519c);color:#d5d8f7;box-shadow:inset 0 2px 0 #8f95e6}html.tall #cwin .gbox .gtabs2 button.on{background:linear-gradient(#ffe08a,#e0a52e);color:#4a2f05;box-shadow:inset 0 2px 0 #fff3c4}
+html.tall #cwin .gbox .gu small{color:#c3c8f8}
+html.tall #cwin .grib{clip-path:none;border:0;border-radius:14px;background:linear-gradient(#5f66b8,#4a519c);box-shadow:inset 0 0 0 1.500px #8f95e6;padding:10px 16px}html.tall #cwin .grib div{color:#d5d8f7}html.tall #cwin .grib b{color:#ffd96b}
+html.tall #cwin .gbox .trc{background:linear-gradient(#444b92,#2f3576);border-color:#6f76c8}html.tall #cwin .gbox .trc.can{border-color:#ffd54a}html.tall #cwin .gbox .trc>small{color:#c3c8f8}
+html.tall #cwin .gbox .gadd{background:#343a80;border-color:#8f95e6;color:#fff}html.tall #cwin .gbox .gch1{background:#444b92;border-color:#5a61ad}
+html.tall #cwin .rkbox .btabs{background:#343a80!important;border-color:transparent!important}
+html.tall #cwin .rkbox .btabs button{background:#262b62!important;border-color:#5a61ad!important;color:#c3c8f8!important}html.tall #cwin .rkbox .btabs button.on{background:linear-gradient(#8990ee,#6a71d4)!important;border-color:#c3c7ff!important;color:#fff!important}
+html.tall #cwin .rkbox .rkh{color:#c3c8f8;background:none}html.tall #cwin .rkbox .ain.rkl{flex:1;max-height:none}
+html.tall #cwin .rkr{background:#262b62;border-color:#4a519c}html.tall #cwin .rkn small{color:#aeb4ee}
+html.tall #cwin .rkr.me{background:linear-gradient(#6a71d4,#4a51a8);border-color:#ffd96b}html.tall #cwin .rkr.me small{color:#e4e7ff}html.tall #cwin .rkme{border-color:#5a61ad;padding-bottom:calc(10px + var(--sb))}
+html.tall #cwin .skstage{background:radial-gradient(ellipse 60% 46% at 64% 58%,#d9ccff,#a99bea 45%,#6d69c4 80%,#5558b0)}
+html.tall #cwin .sklist{background:#262b62}html.tall #cwin .skc{background:#3a4180;border-color:#5a61ad}html.tall #cwin .skc.on{border-color:#ffd96b}
+html.tall #cwin .sko,html.tall #cwin .skwait{background:#1b1f4ccc}html.tall #cwin .skopt{background:#343a80;border-top-color:#8f95e6}html.tall #cwin .skinfo p{color:#b6ffbe}
+html.tall #cwin .gbox .shin,html.tall #cwin .gbox .gnew input{background:#1b1f4c;border-color:#5a61ad;color:#fff}html.tall #cwin .gbox .gnew{background:#343a80;border-color:#8f95e6}
