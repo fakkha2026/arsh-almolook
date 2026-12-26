@@ -847,12 +847,13 @@ function chestWin(){
  $('cHero').onclick=()=>heroesWin();
  $('cSil').onclick=()=>{if(!silverLeft())return;S.tav.free--;const r=['food','wood'][Math.random()<.5?0:1],v=(2+Math.floor(Math.random()*4))*1000;S.res[r]+=v;const sk=SPKD[Math.floor(Math.random()*SPKD.length)][0];itAdd('sp_'+sk+'5',1);save();hud();
   chestFx('s',()=>reward('الصندوق الفضي','chest_s.webp',[[IC[r],fmt(v)],['⏩',itNm('sp_'+sk+'5')+' ×١']]))};
- const openGold=()=>chestFx('g',openGold0),openGold0=()=>{
-  let h=!S.heroes.includes(lead0())?lead0():null;if(!h&&Math.random()<GHERO)h=rollHero();
-  if(!h&&S.heroes.length){const own=S.heroes.filter(k=>HEROES[k]),k=own[Math.floor(Math.random()*own.length)],n=Math.random()<.85?2+Math.floor(Math.random()*3):5+Math.floor(Math.random()*4);S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+n;S.items.book=(S.items.book||0)+5;save();hud();return reward('الصندوق الذهبي','chest_k.webp',[['⭐',`شارات ${HEROES[k].nm} ×${n}`],['📘','كتاب خبرة ×5']])}
-  const extra=[['📘','كتاب خبرة ×'+(h?5:10)],['⏩','تسريع ١٥ دقيقة ×'+(h?2:3)]];
-  S.items.book=(S.items.book||0)+(h?5:10);itAdd('sp_g15',h?2:3);
-  if(h){S.heroes.push(h);if(team().length<4&&!S.team.includes(h))S.team.push(h);save();closeWin();heroCard(h,extra)}else{save();reward('الصندوق الذهبي','chest_k.webp',extra)}};
+ /* القائد ينحفظ قبل المشهد عشان ما يضيع لو قفل اللعبة */
+ const openGold=()=>{let h=!S.heroes.includes(lead0())?lead0():null;if(!h&&Math.random()<GHERO)h=rollHero();
+  if(h){S.items.book=(S.items.book||0)+5;itAdd('sp_g15',2);S.heroes.push(h);if(team().length<4&&!S.team.includes(h))S.team.push(h);save();
+   const show=()=>{closeWin();heroCard(h,[['📘','كتاب خبرة ×5'],['⏩','تسريع ١٥ دقيقة ×2']])};return window.Sandooq&&Sandooq.has(HX(h))?Sandooq.hero(HX(h),show):chestFx('g',show)}
+  chestFx('g',openGold0)},openGold0=()=>{
+  if(S.heroes.length){const own=S.heroes.filter(k=>HEROES[k]),k=own[Math.floor(Math.random()*own.length)],n=Math.random()<.85?2+Math.floor(Math.random()*3):5+Math.floor(Math.random()*4);S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+n;S.items.book=(S.items.book||0)+5;save();hud();return reward('الصندوق الذهبي','chest_k.webp',[['⭐',`شارات ${HEROES[k].nm} ×${n}`],['📘','كتاب خبرة ×5']])}
+  S.items.book=(S.items.book||0)+10;itAdd('sp_g15',3);save();reward('الصندوق الذهبي','chest_k.webp',[['📘','كتاب خبرة ×10'],['⏩','تسريع ١٥ دقيقة ×3']])};
  $('cGoldK').onclick=()=>{if(!(S.items.gkey>0))return G.toast('ما عندك مفاتيح ذهبية، تحصلها من المهام');S.items.gkey--;openGold();raGift(1,'فتح صندوق ذهبي')};
  $('cGold').onclick=()=>{if(S.gems<GCH)return G.toast('ما عندك جواهر كافية');S.gems-=GCH;openGold();raGift(1,'فتح صندوق ذهبي')};
  tev('chestwin');setTimeout(()=>{cfxImg('s');cfxImg('g');cfxImg('gs');cfxImg('gg')},300)

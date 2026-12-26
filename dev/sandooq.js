@@ -9,9 +9,11 @@ const CSS=`#sdq{position:fixed;inset:0;z-index:9000;overflow:hidden;direction:rt
 #sdq .ok{position:absolute;left:50%;bottom:calc(11% + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:220px;height:56px;padding:0 24px;border-radius:14px;background:linear-gradient(#5fd06b,#35a746);box-shadow:inset 0 3px 0 #a5f0ac,0 4px 0 #237a31;z-index:8;visibility:hidden}
 #sdq .h{position:absolute;padding:0;background:none;transform:translate(-50%,-100%);opacity:0;transition:left .45s cubic-bezier(.3,.9,.3,1.1),top .45s,width .45s cubic-bezier(.3,.9,.3,1.1),filter .3s,opacity .35s}#sdq .h img{display:block;width:100%;transform-origin:50% 100%;animation:sdqb 2.6s ease-in-out infinite alternate}@keyframes sdqb{to{transform:scale(1.012,1.022)}}
 #sdq .h::before{content:'';position:absolute;left:14%;right:14%;bottom:-4%;height:12%;border-radius:50%;background:radial-gradient(closest-side,#10142fb0,#10142f00)}#sdq .h b{position:absolute;left:0;right:0;top:101%;font-size:22px;text-shadow:0 2px 0 #14173c}#sdq .h.on b{color:#ffd96b}#sdq .h.off{filter:brightness(.5)}
-#sdq .gl{position:absolute;width:120%;aspect-ratio:1;left:50%;top:52%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#8f95e6aa,#5a61ad55 55%,transparent);opacity:0;transition:opacity .6s}`;
+#sdq .gl{position:absolute;width:120%;aspect-ratio:1;left:50%;top:52%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#8f95e6aa,#5a61ad55 55%,transparent);opacity:0;transition:opacity .6s}
+#sdq.hv .vb{-webkit-mask:none;mask:none}#sdq.hv.wd .vb{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}`;
+const css=()=>{if(!document.getElementById('sdqS')){const s=document.createElement('style');s.id='sdqS';s.textContent=CSS;document.head.append(s)}};
 function open(done){
- if(document.getElementById('sdq'))return;if(!document.getElementById('sdqS')){const s=document.createElement('style');s.id='sdqS';s.textContent=CSS;document.head.append(s)}
+ if(document.getElementById('sdq'))return;css();
  const R=document.createElement('div');R.id='sdq';R.innerHTML=`<div class="gl"></div><div class="vb"><video playsinline webkit-playsinline preload="auto" src="fx_mashhad.mp4?v=1"></video><img src="fx_mashhad.jpg?v=1" alt="صندوق البداية"></div><h2 class="t tap">اضغط على الصندوق</h2><button class="sk">تخطي</button><button class="ok"></button>`;document.body.append(R);
  const q=s=>R.querySelector(s),vb=q('.vb'),v=q('video'),im=q('.vb img'),t=q('.t'),ok=q('.ok'),sk=q('.sk');let st=0,sel=-1,E=[],wd=0,lt=0;
  function lay(){const W=R.clientWidth,Y=R.clientHeight,w=Math.min(W,Y*.8),h=w*700/720,y=Y*.5-h*.5;R.classList.toggle('wd',w<W-2);vb.style.cssText+=`;width:${w}px;height:${h}px;top:${y}px`;R.style.background=`linear-gradient(#2a354c 0,#2a354c ${y+h*.06}px,#364763 ${y+h*.55}px,#4d617c ${y+h*.94}px,#4d617c 100%)`;pos()}
@@ -23,5 +25,15 @@ function open(done){
  v.addEventListener('ended',choose);v.addEventListener('error',()=>{if(st===1)choose()});vb.onclick=play;t.style.pointerEvents='auto';t.onclick=play;sk.onclick=choose;
  ok.onclick=()=>{if(st!==2||sel<0)return;st=3;ok.style.visibility='hidden';t.textContent=H[sel][3];pos();setTimeout(()=>{removeEventListener('resize',lay);try{done&&done(H[sel][0])}finally{R.style.opacity=0;setTimeout(()=>R.remove(),420)}},1900)};
  addEventListener('resize',lay);lay();H.forEach(h=>{new Image().src=`lead_${h[1]}.webp`});R._t={v,choose}}
-window.Sandooq={open};
+/* ٢٧ ديسمبر: مشهد كل قائد لما يطلع من الصندوق الذهبي (fx_h_<اسم>.mp4 من فيديوهاته، السكربت tools/sandooq/mashhad_qaed.py). اللون فوق وتحت لكل فيديو */
+const HV={"saif":["#29354d","#475c77"],"lucien":["#2a394d","#506784"],"carmen":["#2a354c","#556987"],"thorgan":["#484d82","#484d7f"],"faris":["#424a83","#424b80"],"bulat":["#404878","#444d7b"],"pedro":["#484f8a","#454c86"],"sarna":["#383f6e","#39416f"],"reem":["#444563","#72769e"],"ganzo":["#465473","#697ca8"],"gonzalo":["#4c5388","#4c5387"],"elodie":["#485089","#4c548d"],"frida":["#495283","#4f5689"],"valentina":["#40466d","#6573a5"],"olaf":["#495c7b","#5d7698"],"timur":["#424b83","#464e89"]};
+function hero(k,done){const C=HV[k];if(!C)return done();css();document.getElementById('sdq')?.remove();
+ const R=document.createElement('div');R.id='sdq';R.className='hv';R.innerHTML=`<div class="vb"><video playsinline webkit-playsinline preload="auto" src="fx_h_${k}.mp4?v=1"></video><img src="fx_h_${k}.jpg?v=1" alt=""></div><button class="sk">تخطي</button>`;document.body.append(R);
+ const v=R.querySelector('video'),im=R.querySelector('img'),vb=R.querySelector('.vb');let end=false,c=-1,lt=Date.now();
+ const lay=()=>{const W=R.clientWidth,Y=R.clientHeight,w=Math.min(W,Y*.8),h=w*1600/720,y=Y*.48-h*.5;R.classList.toggle('wd',w<W-2);vb.style.cssText=`width:${w}px;height:${h}px;top:${y}px`;R.style.background=`linear-gradient(${C[0]} ${y+h*.28}px,${C[1]} ${y+h*.72}px)`};
+ const fin=()=>{if(end)return;end=true;clearInterval(wd);removeEventListener('resize',lay);try{v.pause()}catch(e){}try{done()}finally{R.style.opacity=0;R.style.pointerEvents='none';setTimeout(()=>{v.removeAttribute('src');R.remove()},420)}};
+ const wd=setInterval(()=>{if(v.currentTime!==c){c=v.currentTime;lt=Date.now()}else if(!document.hidden&&Date.now()-lt>9000)fin()},500);
+ addEventListener('resize',lay);lay();v.addEventListener('timeupdate',()=>{if(v.currentTime>.02)im.style.display='none'});v.addEventListener('ended',fin);v.addEventListener('error',fin);
+ const p=v.play();if(p&&p.catch)p.catch(()=>{if(end)return;v.muted=true;v.play().catch(fin)});setTimeout(()=>{R.querySelector('.sk').style.display='block'},1200);R.querySelector('.sk').onclick=fin}
+window.Sandooq={open,hero,has:k=>!!HV[k]};
 })();
