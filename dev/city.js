@@ -62,7 +62,7 @@ const T={
  d_flowers:{nm:'حوض ورد',ds:'حوض ورد ملوّن بإطار حجر يحلّي الساحات.',n:2,cat:'dec',max:()=>30,deco:1,base:{wood:200,stone:100}},
  d_lamp:{nm:'فانوس شارع',ds:'فانوس حديد يضوي شوارع مدينتك.',n:1,cat:'dec',max:()=>30,deco:1,base:{stone:150}},
  d_bench:{nm:'كرسي حديقة',ds:'كرسي خشب يرتاح عليه أهل مدينتك.',n:2,cat:'dec',max:()=>30,deco:1,base:{wood:200}},
- d_banner:{nm:'راية الحضارة',ds:'راية زرقاء ترفرف فوق مدينتك.',n:1,cat:'dec',max:()=>30,deco:1,base:{wood:150}},
+ d_banner:{nm:'راية المدينة',ds:'راية زرقاء ترفرف فوق مدينتك.',n:1,cat:'dec',max:()=>30,deco:1,base:{wood:150}},
  d_well:{nm:'بئر ماء',ds:'بئر حجر بسقف خشب ودلو.',n:2,cat:'dec',max:()=>30,deco:1,base:{wood:200,stone:200}},
  d_cart:{nm:'عربة قش',ds:'عربة خشب محمّلة قش.',n:2,cat:'dec',max:()=>30,deco:1,base:{wood:250}},
  d_tree:{nm:'شجرة كبيرة',ds:'شجرة خضرا كثيفة تعطي ظل.',n:2,cat:'dec',max:()=>30,deco:1,base:{wood:100}},
@@ -73,7 +73,7 @@ const T={
  f_tile:{nm:'ممر حجري مزخرف',ds:'بلاط حجر بنقوش إسلامية. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الممر.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_tile.webp',base:{stone:60}},
  f_sand:{nm:'طريق رملي',ds:'رمل مدكوك بآثار أقدام. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الطريق.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_sand.webp',base:{food:40}},
  fount:{nm:'نافورة',ds:'زينة فخمة بوسط الساحات. ترقّيها ويتغير شكلها.',up:1,n:3,cat:'dec',req:2,max:()=>4,deco:1,base:{food:300,wood:300}},
- statue:{nm:'تمثال الحضارة',ds:'تمثال من تاريخ حضارتك. ترقّيه ويتغير شكله من حجر لبرونز لذهب.',up:1,n:9,cat:'dec',req:3,max:()=>2,deco:1,base:{wood:800}}
+ statue:{nm:'تمثال المدينة',ds:'تمثال يزيّن مدينتك. ترقّيه ويتغير شكله من حجر لبرونز لذهب.',up:1,n:9,cat:'dec',req:3,max:()=>2,deco:1,base:{wood:800}}
 };
 const UNITS={
  inf:{nm:'المشاة',ds:'وحدة قتال قريبة، تتحمّل الضرب وتحمي الصفوف.',pw:1,cost:{food:50,wood:50},t:.15},
@@ -810,9 +810,9 @@ function heroesWin(keep,sel){S.hlv=S.hlv||{};S.hsh=S.hsh||{};S.hxp=S.hxp||{};
  const SK=[{nm:'الطاقة الأساسية',e:HD[k].sk[0][0],x:HD[k].sk.map(q=>SKX[q[0]]).join('، و'),t:st.txt,on:o,st:1},...(st.sk2||[]).map(q=>({...q,x:SKX[q.e],on:o&&q.on}))];if(sel||hSk>=SK.length)hSk=0;
  const skd=()=>{const q=SK[hSk];return `<div class="hkd ${q.on?'':'off'}"><b>${q.nm}</b><strong>${q.t}</strong><span>${q.x}</span><small>${q.on?(hSk?'✓ مفتوحة وشغالة':sl<5?'✓ شغالة، وتقوى مع كل نجمة':'✓ شغالة على أعلى قوة'):!o?'تشتغل بعد ما تحصل على البطل':`🔒 تنفتح لما يوصل البطل ${q.st} نجوم`}</small></div>`};
  W.innerHTML=`<div class="abox hbox hpg ${HRAR[H.rar]||'lg'}" role="dialog" aria-label="${H.nm}"><div class="ahead"><button class="ax" aria-label="رجوع لكل الأبطال">✕</button><b>${H.nm}</b></div>
-<div class="hstage" style="--hb:url(ban_${H.civ}.webp)">
+<div class="hstage">
  <div class="hfig ${o?'':'lk'}"><img src="lead_${HX(k)}.webp" alt="${H.nm}"></div>
- <div class="htop"><span class="hrr">${H.rar}</span><small>${H.tag}</small><div class="hbad"><span><img src="ban_${H.civ}.webp" alt="">${({fr:'فرنسا',es:'إسبانيا',mn:'المغول',ar:'العرب',vk:'الفايكنج'})[H.civ]||''}</span></div></div>
+ <div class="htop"><span class="hrr">${H.rar}</span><small>${H.tag}</small></div>
  <div class="hst5">${[1,2,3,4,5].map(q=>`<i class="${o&&q<=sl?'on':''}">${HST}</i>`).join('')}</div>
 </div>
 <div class="ain hinfo">
@@ -886,7 +886,7 @@ function heroCard(k,extra){
  const el=document.createElement('div');el.className='hcard';el.style.setProperty('--c',C.c);el.style.setProperty('--d',C.d);
  el.innerHTML=`<div class="rays"></div><div class="hin">
   <div class="hl">${heroImg(k)}</div>
-  <div class="hr"><div class="hrar">${'★'.repeat(H.st)}<span>${H.rar}</span></div><h2>${H.nm}</h2><div class="htag"><img src="ban_${H.civ}.webp" alt="">${H.tag} · ${C.nm}</div>
+  <div class="hr"><div class="hrar">${'★'.repeat(H.st)}<span>${H.rar}</span></div><h2>${H.nm}</h2><div class="htag">${H.tag}</div>
    <p>${H.bio}</p><div class="rlist">${extra.map(([i,x])=>`<span><b>${i}</b>${x}</span>`).join('')}</div>
    <button class="ok" id="hOk">تم</button></div></div>`;
  root.appendChild(el);
@@ -1081,7 +1081,7 @@ function rkList(){const {P,A}=rkBase(),me={nm:S.name+(isDev()&&S.dvB!==0?' 👑'
 function rankWin(tab){if(tab)rkTab=tab;const W=$('cwin'),L=rkList(),al=rkTab==='al',k=rkTab==='kp'?'kp':rkTab==='th'?'lv':'pw';
  const mi=L.findIndex(x=>x.me),md=i=>i<3?'<img class="rkm" src="ic_m'+(i+1)+'.webp" alt="">':(i+1);
  const row=(x,i)=>al?`<div class="rkr ${x.me?'me':''}"><i>${md(i)}</i><div class="rkn"><b>[${escA(x.tg)}] ${escA(x.nm)}</b><small>${x.n} عضو</small></div><span>${fmt(x.pw)}</span></div>`
-  :`<div class="rkr ${x.me?'me':''}"><i>${md(i)}</i><img src="ban_${x.civ}.webp" alt=""><div class="rkn"><b>${x.al?'['+escA(x.al)+'] ':''}${escA(x.nm)}</b><small>القاعة ${x.lv}</small></div><span>${k==='lv'?'مستوى '+x.lv:fmt(x[k])}</span></div>`;
+  :`<div class="rkr ${x.me?'me':''}"><i>${md(i)}</i><img class="rkf" src="${x.me?myAv():chAv(x.nm,x.civ)}" alt=""><div class="rkn"><b>${x.al?'['+escA(x.al)+'] ':''}${escA(x.nm)}</b><small>القاعة ${x.lv}</small></div><span>${k==='lv'?'مستوى '+x.lv:fmt(x[k])}</span></div>`;
  const col=al?'قوة التحالف':k==='kp'?'نقاط القتل':k==='lv'?'مستوى القاعة':'القوة';
  W.innerHTML=`<div class="abox rkbox" role="dialog" aria-label="الترتيب"><div class="ahead"><span class="gsp"></span><b><img class="tic" src="ic_cup.webp" alt=""> الترتيب</b><button class="ax" aria-label="إغلاق">✕</button></div>
  <div class="btabs evtabs">${[['pw','<img class="tic" src="ic_swords.webp" alt=""> القوة'],['kp','<img class="tic" src="ic_kp.webp" alt=""> نقاط القتل'],['th','<img class="tic" src="ic_th.webp" alt=""> مستوى القاعة'],['al','<img class="tic" src="ic_shield.webp" alt=""> التحالفات']].map(([t,n])=>`<button class="${rkTab===t?'on':''}" data-rk="${t}">${n}</button>`).join('')}</div>
@@ -1675,10 +1675,10 @@ function chatHtml(){const A=S.ally,L=A.chat||[],ago=t=>{const d=Math.floor((Date
  <div class="chin"><input id="chIn" maxlength="200" placeholder="اكتب رسالة للتحالف…" autocomplete="off"><button class="chsend" data-a="chs" aria-label="إرسال">إرسال</button></div>`}
 /* ملف اللاعب لما تضغط صورته بالدردشة */
 function chatProfile(n){const A=S.ally,W=$('cwin'),bx=W.querySelector('.abox');if(!A||!bx)return;const me=!n,m=me?null:A.mem.find(x=>x.nm===n);
- const cv=me?civ.id:(m?m.civ:'fr'),C=(G.CIVS||[]).find(c=>c.id===cv)||{nm:''};
+ const cv=me?civ.id:(m?m.civ:'fr');
  const nm=me?S.name+(isDev()&&S.dvB!==0?' 👑':''):n,pw=me?power():(m?m.pw:0),lv=me?((S.blds.find(b=>b.t==='th')||{}).lv||1):(m?m.lv:'—'),kp=me?((S.st&&S.st.kp)|0):(m?(m.kp||Math.round(m.pw*.12)):0);
  const o=document.createElement('div');o.className='chpf';o.innerHTML=`<div class="chpfb" role="dialog" aria-label="ملف ${escA(nm)}"><button class="ax chpx" aria-label="إغلاق">✕</button>
-  <div class="chpft"><div class="chpfa ${me&&myFr()?'fr':''}"><img src="${me?myAv():(avOfName(n)||chAv(nm,cv))}" alt="">${me?frImg(myFr()):''}</div><div class="chpfi"><b>${A.tg?'['+escA(A.tg)+'] ':''}${escA(nm)}</b><span><img src="ban_${cv}.webp" alt="">${escA(C.nm||'')}</span><span class="chpfr">${me?(S.ally.aid?raRk(RA.myR):'R5 · قائد التحالف'):m?(m.r?raRk(m.r):'R1 · عضو'):'لاعب سابق بالتحالف'}</span></div></div>
+  <div class="chpft"><div class="chpfa ${me&&myFr()?'fr':''}"><img src="${me?myAv():(avOfName(n)||chAv(nm,cv))}" alt="">${me?frImg(myFr()):''}</div><div class="chpfi"><b>${A.tg?'['+escA(A.tg)+'] ':''}${escA(nm)}</b><span class="chpfr">${me?(S.ally.aid?raRk(RA.myR):'R5 · قائد التحالف'):m?(m.r?raRk(m.r):'R1 · عضو'):'لاعب سابق بالتحالف'}</span></div></div>
   <div class="chpfs"><div><small><img class="tic" src="ic_power.webp" alt=""> القوة</small><b>${fmt(pw)}</b></div><div><small><img class="tic" src="ic_th.webp" alt=""> مستوى القاعة</small><b>${lv}</b></div><div><small><img class="tic" src="ic_kp.webp" alt=""> نقاط القتل</small><b>${fmt(kp)}</b></div></div><div class="gtro chtro"><div class="gtroh"><b>🏆 الإنجازات</b></div><div class="chtrb">${me?trRow(null,0):'<p class="trnote">…</p>'}</div></div></div>`;
  if(!me&&m&&m.id&&typeof raPub==='function')raPub(m.id).then(p=>{const pa=o.querySelector('.chpfa');if(pa&&p&&frGet(p.frm)){pa.classList.add('fr');pa.insertAdjacentHTML('beforeend',frImg(p.frm))}const el=o.querySelector('.chtrb');if(el)el.innerHTML=p&&p.tro?trRow(p.tro,0):'<p class="trnote">ما فيه إنجازات للحين</p>'}).catch(()=>{});
  o.onclick=e=>{if(e.target===o||e.target.closest('.chpx'))o.remove()};bx.appendChild(o)}
@@ -2596,7 +2596,7 @@ function govWin(){S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=power(),I=
  const row=(k,v)=>`<div class="gsr"><span>${k}</span><b>${v}</b></div>`,slot=(c,n)=>`<button class="pfs ${c}" data-pfs="1" aria-label="خانة عتاد ${n}"><span>+</span><em><i></i><i></i><i></i></em></button>`;
  W.innerHTML=`<div class="abox pfbox ${S.ghe?'nog':''}" data-v="gov" role="dialog" aria-label="الملف الشخصي للحاكم"><div class="pfsc">
  <div class="pfst"><div class="ahead"><button class="ax" aria-label="إغلاق">✕</button><b>الملف الشخصي للحاكم</b></div>
-  <img class="pfh" src="lead_${HX(lead0())}.webp" alt="${escA(civ.nm||'')}">${slot('r a',1)+slot('r b',2)+slot('r c',3)+slot('l a',4)+slot('l b',5)+slot('l c',6)}
+  <img class="pfh" src="lead_${HX(lead0())}.webp" alt="">${slot('r a',1)+slot('r b',2)+slot('r c',3)+slot('l a',4)+slot('l b',5)+slot('l c',6)}
   <button class="pfeye" aria-label="إظهار أو إخفاء خانات العتاد">${pfi('eye')}${S.ghe?`<u>${pfi('off')}</u>`:''}</button></div>
  <div class="pfc"><div class="pfr"><div class="pfaw ${myFr()?'fr':''}"><button class="pfa" data-av="1" aria-label="غيّر صورتك"><img src="${myAv()}" alt=""><u>${pfi('swap')}</u></button>${frImg(myFr())}</div><button class="pfm" data-pfr="1">الإطارات</button>${S.av?'<button class="pfm" data-av="0">صورة الحاكم</button>':''}<button class="pfv" data-pfv="1">VIP ${vipLv()}</button></div>
   <div class="pfl"><button class="pfn" data-pfn="1" aria-label="تغيير الاسم"><b>${dnm(S.name)}</b>${pfi('edit')}</button>${tl?`<p class="pft">${TTL[tl.k].good?'👑':'⚠️'} ${TTL[tl.k].nm} · ${TTL[tl.k].ds}</p>`:''}
@@ -2604,7 +2604,7 @@ function govWin(){S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=power(),I=
    <div class="pf2"><button class="pfw" data-tr="1"><img src="ic_power.webp" alt="القوة"><b>${fmt(pw)}</b>${pfi('find')}</button><span class="pfw">${pfi('castle')}<span>المستوى</span><b>${th()}</b></span></div>
    <button class="pfw" data-pfk="1"><span>قتلى:</span><b>${(st.kp|0).toLocaleString("en")}</b>${pfi('find')}</button>
    <button class="pfw" data-pfy="1"><span>التحالف:</span><b class="pfan">${S.ally?(S.ally.tg?'['+escA(S.ally.tg)+'] ':'')+escA(S.ally.nm||''):'لا شيء'}</b>${pfi('find')}</button>
-   <div class="pf2"><span class="pfw"><span>المملكة:</span><b dir="ltr">#1</b></span><span class="pfcv"><img src="ban_${civ.id}.webp" alt="">${escA(civ.nm||'')}</span></div></div></div>
+   <div class="pf2"><span class="pfw"><span>المملكة:</span><b dir="ltr">#1</b></span></div></div></div>
  <section class="pfg"><h5>معرض الإنجازات${trReady()?`<i>${trReady()}</i>`:''}</h5><button class="pftr" data-trw="1" aria-label="كل الإنجازات">${trRow(null,1)}</button></section>
  <section class="pfg"><h5>معرض القلاع</h5><div class="pfgs">${own.map(k=>`<button class="pfq on" data-sk="${k.id}"><img src="${skImg(k.id)}" alt=""><small>${k.nm}</small></button>`).join('')+Array.from({length:Math.max(1,4-own.length)},()=>'<button class="pfq" data-sk="1" aria-label="مظاهر القلعة">+</button>').join('')}</div></section>
  <section class="pfg" id="pfst"><h5>إحصائيات المعارك</h5><div class="pfsr">${row('أعلى قوة',fmt(Math.max(st.hp|0,pw)))}${row('الانتصارات',fmt(st.win|0))}${row('الهزائم',fmt(st.lose|0))}${row('جنودك اللي ماتوا',fmt(st.dead|0))}${row('الوحدات المعالجة',fmt(st.heal|0))}${row('مرات الاستكشاف',fmt(st.scout|0))}</div></section>
@@ -2670,7 +2670,7 @@ function chMeta(){let m;try{m=JSON.parse(localStorage.getItem('sahra_ch')||'null
  const me={nm:S.name,civ:civ.id,pw:power()},o=m.list[m.act]||{};
  if(o.nm!==me.nm||o.civ!==me.civ||Math.abs((o.pw|0)-me.pw)>Math.max(1000,me.pw*.01)||o.nw){m.list[m.act]=me;try{localStorage.setItem('sahra_ch',JSON.stringify(m))}catch(e){}}
  return m}
-function chHtml(){const m=chMeta();let h=m.list.map((c,i)=>c?`<div class="gch1 ${i===m.act?'':'oth'}" ${i===m.act?'':`data-ch="${i}" role="button"`}><div class="ghex sm"><div class="ghi">${c.civ?`<img src="lf_${HX(c.civ)}.webp" alt="">`:'<div class="hsil">؟</div>'}</div></div><div class="gid"><b>${escA(c.nm||'شخصية جديدة')}</b><span>${c.civ?`<img src="ban_${c.civ}.webp" alt="">`:''}القوة: ${fmt(c.pw|0)}</span></div>${i===m.act?'<i>الحالية</i>':'<em class="gsw">تبديل ⇄</em>'}</div>`:'').join('');
+function chHtml(){const m=chMeta();let h=m.list.map((c,i)=>c?`<div class="gch1 ${i===m.act?'':'oth'}" ${i===m.act?'':`data-ch="${i}" role="button"`}><div class="ghex sm"><div class="ghi">${c.civ?`<img src="lf_${HX(c.civ)}.webp" alt="">`:'<div class="hsil">؟</div>'}</div></div><div class="gid"><b>${escA(c.nm||'شخصية جديدة')}</b><span>القوة: ${fmt(c.pw|0)}</span></div>${i===m.act?'<i>الحالية</i>':'<em class="gsw">تبديل ⇄</em>'}</div>`:'').join('');
  if(m.list.length<CHR_MAX){h+=chNew?`<div class="gnew"><b>شخصية جديدة</b><p>تبدأ مدينة ثانية من الصفر. مدينتك الحالية تبقى محفوظة وترجع لها متى ما تبي.</p><input id="chNm" maxlength="16" placeholder="اسم الحاكم الجديد" autocomplete="off"><div class="gnb"><button class="abt" data-cha="ok">ابدأ ✓</button><button class="abt gr" data-cha="no">إلغاء</button></div></div>`
   :`<button class="gadd" data-cha="new"><span>＋</span>شخصية جديدة <small>(${m.list.length}/${CHR_MAX})</small></button>`}
  return h}
@@ -2787,7 +2787,7 @@ async function devWin(tab){if(!isDev())return;if(tab){dvPg=tab;dvP=null;dvCs=nul
   <div class="gsec"><h5>🏰 المباني</h5><div class="dvrow"><select id="dvB">${opt(bl,'all')}</select><select id="dvBl">${opt(Array.from({length:MAXLV},(_,i)=>[i+1,'مستوى '+(i+1)]),MAXLV)}</select><button class="abt" data-dv="bld">طبّق</button></div></div>
   <div class="gsec"><h5>👑 VIP</h5><div class="dvrow"><select id="dvV">${opt(Array.from({length:VIPMAX},(_,i)=>[i+1,'VIP '+(i+1)]),vipLv())}</select><button class="abt" data-dv="vip">طبّق</button></div></div>
   <div class="gsec"><h5>✏️ تغيير مجاني</h5><div class="dvrow"><input id="dvNm" maxlength="16" placeholder="اسمك الجديد" value=""><button class="abt" data-dv="nm">غيّر الاسم</button></div>
-   <div class="dvrow"><select id="dvC">${opt(G.CIVS.map(c=>[c.id,c.nm]),civ.id)}</select><button class="abt" data-dv="civ">غيّر الحضارة والصورة</button></div></div>
+</div>
   <div class="gsec"><h5>🗺️ نقل المدينة</h5><div class="dvrow"><input id="dvX" type="number" inputmode="numeric" placeholder="X (١٥٠–٣٢٠)"><input id="dvY" type="number" inputmode="numeric" placeholder="Y (٢٦٠–٤٣٠)"><button class="abt" data-dv="tp">انقل</button></div><small class="anote">لو تركتها فاضية تنتقل لمكان عشوائي. لازم جيوشك تكون بالمدينة.</small></div>
   <div class="gsec"><h5>⚙️ أوضاع</h5>
    <div class="accr"><span>🧪 وضع الاختبار (كل شي ببلاش ما ينقص منك)</span><button class="abt ${S.dvT!==0?'gr':''}" data-dv="tst">${S.dvT!==0?'شغّال ✓':'طافي'}</button></div>
@@ -2853,7 +2853,7 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
  if(a==='bld'){const k=V('dvB'),l=Math.min(MAXLV,Math.max(1,+V('dvBl')||1));if(k==='wall'||k==='all')S.wall=l;for(const x of S.blds)if((k==='all'&&T[x.t]&&T[x.t].pw!=null&&!/^d_/.test(x.t))||x.t===k)x.lv=l;refresh();return done((k==='all'?'كل المباني':k==='wall'?'السور':T[k].nm)+' صارت مستوى '+l)}
  if(a==='vip'){const l=+V('dvV');vipS().pts=VIPT[l];save();hud();return done('صار VIP '+l)}
  if(a==='nm'){const v=(V('dvNm')||'').trim().slice(0,16);if(v.length<2)return G.toast('اكتب اسم من حرفين أو أكثر');if(!await nameOk('names',v,S.name))return;const o=S.name;S.name=v;save();hud();devWin();return done('غيّرت اسمك','من '+o+' إلى '+v)}
- if(a==='civ'){const c=V('dvC');if(c===civ.id)return G.toast('هذي حضارتك الحين');if(!confirm('تغيير الحضارة يعيد تحميل اللعبة. متأكد؟'))return;S.civ=c;if(!S.heroes.includes(c))S.heroes.push(c);save();try{localStorage.setItem('sahra_civ',c)}catch(e){}dvLog('غيّرت حضارتك',c);setTimeout(()=>location.reload(),600);return G.toast('جاري التغيير…')}
+ 
  if(a==='tp'){const x=+V('dvX'),y=+V('dvY');if(S.away&&Object.values(S.away).some(v=>v>0))return G.toast('رجّع جيوشك للمدينة أول');if(!window.WMap)return;const ok=await WMap.tele(x&&y?'adv':'rnd',x||null,y||null);if(ok)done('انتقلت مدينتك 🗺️',x&&y?x+','+y:'عشوائي');return}
  if(a==='tst'){S.dvT=S.dvT!==0?0:1;save();devWin();return G.toast(S.dvT?'وضع الاختبار شغّال 🧪':'وضع الاختبار طافي')}
  if(a==='bdg'){S.dvB=S.dvB!==0?0:1;save();hud();devWin();return}

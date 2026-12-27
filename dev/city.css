@@ -1561,3 +1561,4 @@ html.tall #cwin .gbox .shin,html.tall #cwin .gbox .gnew input{background:#1b1f4c
 .rwd .rlist span:nth-child(1){animation-delay:.1s}.rwd .rlist span:nth-child(2){animation-delay:.2s}.rwd .rlist span:nth-child(3){animation-delay:.3s}.rwd .rlist span:nth-child(4){animation-delay:.4s}.rwd .rlist span:nth-child(n+5){animation-delay:.5s}
 .rwd h4,.rwd .rlist,.rwd>.bt{position:relative;z-index:1}
 .rlist .itc{width:34px;height:34px;object-fit:contain;display:block;margin:-4px 0}
+.rkr .rkf{border-radius:50%;object-fit:cover;object-position:top;background:radial-gradient(#8d86e0,#3d4490)}
