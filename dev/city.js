@@ -859,15 +859,15 @@ function chestWin(){
 /* ٢٧ ديسمبر (وافق): الصندوق الذهبي صار صندوق الكريستال (fx_start: ٦٤ إطار ٣٦٠×٣٢٠) */
 const CFX={s:'fx_chest_s.webp?v=1',g:'fx_start.webp?v=1',gs:'fx_glow_s.webp?v=1',gg:'fx_glow_g.webp?v=1'},CFXI={};
 function cfxImg(k){if(!CFXI[k]){const i=new Image();i.decoding='async';i.src=CFX[k];CFXI[k]=i}return CFXI[k]}
-const CSP={s:{n:84,fs:220,fps:16},g:{n:64,fs:360,fh:320,cols:8,fps:14}};
-function sheetPlay(cv,im,{n,fs,fh=fs,cols=10,fps=14,loop=null,onEnd=null}){const x=cv.getContext('2d');let t0=0,dead=false,last=-1;
- const f=t=>{if(dead||!cv.isConnected)return;if(!t0)t0=t;let i=Math.floor((t-t0)/1000*fps);
+const CSP={s:{n:84,fs:220,fps:16},g:{n:64,fs:360,fh:320,cols:8,fps:14}},CSO=14;/* ٢٧ ديسمبر: الجوائز تطلع أول ما ينفتح الغطاء (إطار ١٤)، والصندوق يكمل حركته وهي طالعة */
+function sheetPlay(cv,im,{n,fs,fh=fs,cols=10,fps=14,loop=null,onEnd=null,from=0}){const x=cv.getContext('2d');let t0=0,dead=false,last=-1;
+ const f=t=>{if(dead||!cv.isConnected)return;if(!t0)t0=t;let i=from+Math.floor((t-t0)/1000*fps);
   if(i>=n){if(loop){i=loop[0]+(i-loop[0])%(loop[1]-loop[0])}else{dead=true;onEnd&&onEnd();return}}
   if(i!==last&&im.complete&&im.naturalWidth){last=i;x.clearRect(0,0,cv.width,cv.height);x.drawImage(im,(i%cols)*fs,Math.floor(i/cols)*fh,fs,fh,0,0,cv.width,cv.height)}
   requestAnimationFrame(f)};requestAnimationFrame(f);return ()=>{dead=true}}
 function chestFx(k,cb){const im=cfxImg(k),o=document.createElement('div');o.className='cfx';o.innerHTML=(k==='g'?'<canvas width="720" height="640" style="height:auto"></canvas>':'<canvas width="440" height="440"></canvas>')+'<small>اضغط للتخطي</small>';document.body.appendChild(o);
  let done=false;const fin=()=>{if(done)return;done=true;stop&&stop();o.classList.add('out');setTimeout(()=>o.remove(),250);cb()};
- let stop=null;const go=()=>{stop=sheetPlay(o.querySelector('canvas'),im,{...CSP[k],onEnd:fin})};
+ let stop=null;const go=()=>{stop=sheetPlay(o.querySelector('canvas'),im,{...CSP[k],...(k==='g'?{n:CSO}:{}),onEnd:fin})};
  if(im.complete&&im.naturalWidth)go();else{im.onload=go;im.onerror=fin;setTimeout(()=>{if(!stop)fin()},4000)}
  o.onclick=fin}
 function reward(t,img,list){
@@ -876,7 +876,7 @@ function reward(t,img,list){
  $('rOk').onclick=()=>{closeWin();chestWin()};
  if(gk){const cv=document.querySelector('#cwin .rglow canvas');if(cv)sheetPlay(cv,cfxImg(gk),{n:60,fs:200,fps:12,loop:[24,60]});
   /* الصندوق مفتوح (آخر إطار من الفيديو) بدل الصورة المقفولة */const ck=gk==='gg'?'g':'s',im=cfxImg(ck),pi=document.querySelector('#cwin .rglow img');
-  const put=()=>{if(!pi||!pi.isConnected||!im.naturalWidth)return;const c=document.createElement('canvas');c.width=c.height=300;if(ck==='g')c.getContext('2d').drawImage(im,7*360+46,7*320+44,274,274,0,0,300,300);else{const fs=220,i=83;c.getContext('2d').drawImage(im,(i%10)*fs+30,Math.floor(i/10)*fs+42,160,160,0,0,300,300)}c.className='rck';pi.replaceWith(c)};
+  const put=()=>{if(!pi||!pi.isConnected||!im.naturalWidth)return;const c=document.createElement('canvas');if(ck==='g'){c.width=360;c.height=320;c.className='rck g';pi.replaceWith(c);sheetPlay(c,im,{...CSP.g,from:CSO});return}c.width=c.height=300;{const fs=220,i=83;c.getContext('2d').drawImage(im,(i%10)*fs+30,Math.floor(i/10)*fs+42,160,160,0,0,300,300)}c.className='rck';pi.replaceWith(c)};
   if(im.complete)put();else im.addEventListener('load',put,{once:true})}
 }
 function heroCard(k,extra){
