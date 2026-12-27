@@ -835,17 +835,26 @@ function heroesWin(keep,sel){S.hlv=S.hlv||{};S.hsh=S.hsh||{};S.hxp=S.hxp||{};
 const today=()=>new Date().toISOString().slice(0,10);
 /* الصندوق الذهبي: يفتح بمفتاح أو بالجواهر، وفرصة القائد قليلة والشارات قليلة عشان التطوير ياخذ وقت */
 const GCH=400,GHERO=.20;/* ٢٧ ديسمبر (وافق): فرصة طلوع قائد ٨٪←٢٠٪ */
+/* نسب جوائز الصندوق (شرط أبل، وافق ٢٧ ديسمبر) — تنحسب من نفس أرقام الفتح فلا تختلف عنها */
+function oddsWin(){const pc=v=>+(v*100).toFixed(1)+'٪',row=(n,v)=>`<div class="gsr"><span>${n}</span><b>${pc(v)}</b></div>`,first=!S.heroes.includes(lead0());
+ const by={};for(const k in HEROES)if(!S.heroes.includes(k))by[HEROES[k].rar]=1;const R=Object.keys(by),sm=R.reduce((a,r)=>a+HRW[r],0),H=first?1:R.length?GHERO:0;
+ const A=first?[row('القائد '+HEROES[lead0()].nm+' (أول صندوق)',1)]:R.map(r=>row('قائد جديد '+r,H*HRW[r]/sm));
+ if(H<1)A.push(row('شارات قائد عندك: 2 إلى 4',(1-H)*.85),row('شارات قائد عندك: 5 إلى 8',(1-H)*.15));
+ win('نسب الجوائز',`<div class="odds"><p>كل صندوق ذهبي يعطيك جائزة من كل قسم.</p>
+ <section><h5>القادة</h5>${A.join('')}</section>
+ <section><h5>العتاد</h5>${[...GRC].reverse().map(([t,p])=>row('قطعة '+grNm('helm',t).split(' ')[1],p)).join('')}<small>القطعة وحدة من 6 بنفس الفرصة: خوذة، درع، قفاز، قلادة، حزام، حذاء.</small></section>
+ <section><h5>مع كل صندوق</h5>${row('كتاب خبرة ×5',1)}${row('طعام 20 إلى 50 ألف',1)}${row('خشب 20 إلى 50 ألف',1)}${row('تسريع 15 دقيقة ×2 (نوع عشوائي)',1)}${H?'<small>لو طلع لك قائد جديد تجيك معه تسريعين 15 دقيقة زيادة.</small>':''}</section></div><button class="bt blue" id="cBk" style="width:100%;margin-top:12px">رجوع للصندوق</button>`);$('cBk').onclick=()=>chestWin()}
 function chestWin(){
  const keys=S.items.gkey||0;
  win('الحانة',`<div class="chests one">
   <div class="cbox g"><img src="chest_k.webp" alt="الصندوق الذهبي"><h4>الصندوق الذهبي</h4><p>فرصة قائد أسطوري وعتاد + موارد وتسريعات</p>
-   <div class="gbtns"><button class="bt blue" id="cGoldK" ${keys?'':'disabled'}>بالمفتاح<small>${IC.gkey} ${keys}</small></button><button class="bt gold" id="cGold">بالجواهر<small>${IC.gem}${fmt(GCH)}</small></button></div></div>
+   <div class="gbtns"><button class="bt blue" id="cGoldK" ${keys?'':'disabled'}>بالمفتاح<small>${IC.gkey} ${keys}</small></button><button class="bt gold" id="cGold">بالجواهر<small>${IC.gem}${fmt(GCH)}</small></button></div><button class="cods" id="cOds">نسب الجوائز</button></div>
  </div><button class="bt blue" id="cHero" style="width:100%;margin-top:12px">⭐ القادة وتطويرهم</button>`);
- $('cHero').onclick=()=>heroesWin();
+ $('cHero').onclick=()=>heroesWin();$('cOds').onclick=oddsWin;
  /* ٢٧ ديسمبر: انحذف الصندوق الفضي (طلبه)، وموارده وتسريعاته صارت زيادة مع كل فتحة للذهبي */
  /* ٢٧ ديسمبر (طلبه): صور التسريعات والكتاب من العناصر بدل رموز الجوال */
  const itIc=id=>`<img class="ic itc" src="${itInfo(id).img}" alt="">`;
- const gBonus=()=>{const L=['food','wood'].map(r=>{const v=(20+Math.floor(Math.random()*7)*5)*1000;S.res[r]=(S.res[r]||0)+v;return [IC[r],fmt(v)]}),id='sp_'+SPKD[Math.floor(Math.random()*SPKD.length)][0]+'15';itAdd(id,2);const g=grRoll();if(g)itAdd(g,1);return [...L,[itIc(id),itNm(id)+' ×2'],...(g?[[itIc(g),itNm(g)]]:[])]};
+ const gBonus=()=>{const L=['food','wood'].map(r=>{const v=(20+Math.floor(Math.random()*7)*5)*1000;S.res[r]=(S.res[r]||0)+v;return [IC[r],fmt(v)]}),id='sp_'+SPKD[Math.floor(Math.random()*SPKD.length)][0]+'15';itAdd(id,2);const g=grRoll();itAdd(g,1);return [...L,[itIc(id),itNm(id)+' ×2'],[itIc(g),itNm(g)]]};
  /* القائد ينحفظ قبل المشهد عشان ما يضيع لو قفل اللعبة */
  const openGold=()=>{const B=gBonus();let h=!S.heroes.includes(lead0())?lead0():null;if(!h&&Math.random()<GHERO)h=rollHero();
   if(h){S.items.book=(S.items.book||0)+5;itAdd('sp_g15',2);S.heroes.push(h);if(team().length<4&&!S.team.includes(h))S.team.push(h);save();hud();
@@ -2456,9 +2465,9 @@ function gearB(ef){if(!S||!S.gear)return 0;let v=0;for(const k of GRO){const t=g
 /* الدمج: ٣ قطع متشابهة من الحقيبة (نفس القطعة والفئة) = قطعة من الفئة الأعلى */
 const GRN={c:'r',r:'l'},grHas=(k,t)=>(S.items&&S.items['gr_'+k+'_'+t])|0,grCan=(k,t)=>!!GRN[t]&&grHas(k,t)>=3;
 function grMerge(k,t){if(!grCan(k,t))return '';S.items['gr_'+k+'_'+t]-=3;const n=GRN[t];itAdd('gr_'+k+'_'+n,1);save();G.toast(`اندمجت 3 قطع وصارت ${grNm(k,n)} ✨`);return n}
-/* الصندوق الذهبي: ٣٥٪ عادي، ١٢٪ نادر، ١٪ أسطوري، والباقي بدون عتاد. الدب والماموث بالخريطة: أسطوري (dev/map.js) */
-const GRC=[['l',.01],['r',.12],['c',.35]];
-function grRoll(){let x=Math.random();for(const [t,p] of GRC){if(x<p)return 'gr_'+GRO[Math.floor(Math.random()*GRO.length)]+'_'+t;x-=p}return ''}
+/* الصندوق الذهبي (طلبه: النسب تكمل ١٠٠٪): كل فتحة تعطي قطعة أكيد — ٨٥٪ عادي، ١٤٪ نادر، ١٪ أسطوري. الدب والماموث بالخريطة: أسطوري (dev/map.js) */
+const GRC=[['l',.01],['r',.14],['c',.85]];
+function grRoll(){let x=Math.random();for(const [t,p] of GRC){if(x<p||t==='c')return 'gr_'+GRO[Math.floor(Math.random()*GRO.length)]+'_'+t;x-=p}}
 const grOn=k=>S&&S.gear&&GRT[S.gear[k]]?S.gear[k]:'';
 /* المطوّر ياخذ قطعة من كل نوع مرة وحدة للتجربة */
 function grDev(){S.items=S.items||{};if(!devOn())return;if(!S.items.devGear){S.items.devGear=1;for(const k of GRO)for(const t in GRT)itAdd('gr_'+k+'_'+t,1);save()}if(S.items.devGear<2){S.items.devGear=2;for(const k of GRO){itAdd('gr_'+k+'_c',3);itAdd('gr_'+k+'_r',3)}save()}}
