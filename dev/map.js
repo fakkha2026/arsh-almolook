@@ -764,14 +764,14 @@ const barMx=()=>(P&&P.bmx)|0,barLock=o=>o.k==='bar'&&!o.f&&!o.m&&!BZ(o)&&o.lv>ba
  rkSlots=(L,k)=>{let h=L.map(([img,n])=>rkSlot(img,n)).join('');for(let i=L.length;i<k;i++)h+=rkSlot();return h},
  fkImg=id=>id==='gkey'?'key_g.webp':id==='book'?'it_book.webp':'it_spg.webp';
 /* ٢٣ ديسمبر: جوائز حشد الدب والماموث (الموارد بأرقامه) — res و it لكل لاعب مشارك كاملة، pr = [الغرض، العدد، الاحتمال]، وlim = كم مرة باليوم تعطي أغراض وهدية تحالف */
-const BZR={bear:{res:{food:150000,wood:200000,stone:100000,gold:200000},it:{book:2,sp_g60:2,gem:30},pr:['gkey',1,.3],lim:5,g:0,why:'هزم الدب القطبي'},
- mammoth:{res:{food:300000,wood:400000,stone:200000,gold:400000},it:{gkey:1,book:5,sp_g60:5,gem:100},pr:['sp_g480',1,.25],lim:3,g:1,why:'هزم الماموث'}},
+const BZR={bear:{res:{food:150000,wood:200000,stone:100000,gold:200000},it:{book:2,sp_g60:2,gem:30},pr:['gkey',1,.3],gr:.02,lim:5,g:0,why:'هزم الدب القطبي'},
+ mammoth:{res:{food:300000,wood:400000,stone:200000,gold:400000},it:{gkey:1,book:5,sp_g60:5,gem:100},pr:['sp_g480',1,.25],gr:.05,lim:3,g:1,why:'هزم الماموث'}},
  bzDay=()=>{const d=new Date().toDateString();if(!P.bzd||P.bzd.d!==d)P.bzd={d,bear:0,mammoth:0};return P.bzd},
  BZI={skey:['key_s.webp','','blue'],gkey:['key_g.webp','','gold'],book:['it_book.webp','100','blue'],sp_g60:['it_spg.webp','1س','green'],sp_g480:['it_spg.webp','8س','gold'],gem:['i_gem.webp','','purple']},
- bzSlots=bz=>{const R=BZR[bz],I=(id,n)=>[BZI[id][0],BZI[id][1],n,BZI[id][2]];return [...Object.entries(R.res).map(([r,v])=>['rs_'+r+'.webp',v/1000+'K','','green']),...Object.entries(R.it).map(([id,n])=>I(id,'×'+n)),I(R.pr[0],Math.round(R.pr[2]*100)+'%')]},
+ bzSlots=bz=>{const R=BZR[bz],I=(id,n)=>[BZI[id][0],BZI[id][1],n,BZI[id][2]];return [...Object.entries(R.res).map(([r,v])=>['rs_'+r+'.webp',v/1000+'K','','green']),...Object.entries(R.it).map(([id,n])=>I(id,'×'+n)),I(R.pr[0],Math.round(R.pr[2]*100)+'%'),['gr_helm_l.webp','',Math.round(R.gr*100)+'%','gold']]/* عتاد أسطوري (قطعة عشوائية) */},
  bzGive=(bz,res,mem)=>{const R=BZR[bz],D=bzDay();if(D[bz]>=R.lim){setTimeout(()=>G.toast(`خلصت أغراض ${BZN[bz]} لليوم (${R.lim})، والموارد توصلك مع الجيش`),1500);return}D[bz]++;saveMap();
-  const it={...R.it};if(Math.random()<R.pr[2])it[R.pr[0]]=(it[R.pr[0]]||0)+R.pr[1];for(const id in it)if(id==='gem')City.gemAdd(it[id]);else City.itAdd(id,it[id]);res.it=it;if(!mem)try{City.aGift&&City.aGift(R.g,R.why)}catch(e){}
-  const N={skey:'مفتاح فضي',gkey:'مفتاح ذهبي',book:'كتاب خبرة',sp_g60:'تسريع ساعة',sp_g480:'تسريع ٨ ساعات',gem:'جوهرة'};setTimeout(()=>G.toast('🎁 '+Object.entries(it).map(([id,n])=>n+' '+N[id]).join('، ')),1500)};
+  const it={...R.it};if(Math.random()<R.pr[2])it[R.pr[0]]=(it[R.pr[0]]||0)+R.pr[1];if(Math.random()<R.gr)it['gr_'+['helm','chest','glove','neck','belt','boot'][Math.floor(Math.random()*6)]+'_l']=1;for(const id in it)if(id==='gem')City.gemAdd(it[id]);else City.itAdd(id,it[id]);res.it=it;if(!mem)try{City.aGift&&City.aGift(R.g,R.why)}catch(e){}
+  const N={skey:'مفتاح فضي',gkey:'مفتاح ذهبي',book:'كتاب خبرة',sp_g60:'تسريع ساعة',sp_g480:'تسريع ٨ ساعات',gem:'جوهرة'};setTimeout(()=>G.toast('🎁 '+Object.entries(it).map(([id,n])=>n+' '+(N[id]||(City.itNm?City.itNm(id):id))).join('، ')),1500)};
 /* ١٧ ديسمبر: صور جيمني (ui3_*) — كل شي بمكانه بالضبط مثل رايز */
 const U3=(W,H)=>(x0,y0,x1,y1)=>`left:${(x0/W*100).toFixed(2)}%;top:${(y0/H*100).toFixed(2)}%;width:${((x1-x0)/W*100).toFixed(2)}%;height:${((y1-y0)/H*100).toFixed(2)}%`;
 const u3it=(st,img,n,rar)=>`<div class="u3 u3it${img&&rar?' r_'+rar:''}" style="${st}">${img?`<img src="${img}" alt="">`:''}${n?`<em>${n}</em>`:''}</div>`;
