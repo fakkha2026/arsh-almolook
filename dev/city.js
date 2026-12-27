@@ -2465,8 +2465,8 @@ function gearB(ef){if(!S||!S.gear)return 0;let v=0;for(const k of GRO){const t=g
 /* الدمج: ٣ قطع متشابهة من الحقيبة (نفس القطعة والفئة) = قطعة من الفئة الأعلى */
 const GRN={c:'r',r:'l'},grHas=(k,t)=>(S.items&&S.items['gr_'+k+'_'+t])|0,grCan=(k,t)=>!!GRN[t]&&grHas(k,t)>=3;
 function grMerge(k,t){if(!grCan(k,t))return '';S.items['gr_'+k+'_'+t]-=3;const n=GRN[t];itAdd('gr_'+k+'_'+n,1);save();G.toast(`اندمجت 3 قطع وصارت ${grNm(k,n)} ✨`);return n}
-/* الصندوق الذهبي (طلبه: النسب تكمل ١٠٠٪): كل فتحة تعطي قطعة أكيد — ٧٠٪ عادي، ٢٥٪ نادر، ٥٪ أسطوري. الدب والماموث بالخريطة: أسطوري (dev/map.js) */
-const GRC=[['l',.05],['r',.25],['c',.70]];
+/* الصندوق الذهبي (طلبه: النسب تكمل ١٠٠٪): كل فتحة تعطي قطعة أكيد — ٥٠٪ عادي، ٣٥٪ نادر، ١٥٪ أسطوري. الدب والماموث بالخريطة: أسطوري (dev/map.js) */
+const GRC=[['l',.15],['r',.35],['c',.50]];
 function grRoll(){let x=Math.random();for(const [t,p] of GRC){if(x<p||t==='c')return 'gr_'+GRO[Math.floor(Math.random()*GRO.length)]+'_'+t;x-=p}}
 const grOn=k=>S&&S.gear&&GRT[S.gear[k]]?S.gear[k]:'';
 /* المطوّر ياخذ قطعة من كل نوع مرة وحدة للتجربة */
