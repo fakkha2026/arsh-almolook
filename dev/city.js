@@ -989,7 +989,7 @@ function questWin(){const q=qDay(),M=QM[S.qm|0],W=$('cwin');
 
 /* ===== الفعاليات (مثل رايز): تسجيل دخول ٧ أيام + ٣ فعاليات نقاط تتجدد كل ٣ أيام ===== */
 const EVLEN=3*864e5;
-const EVL=[{food:50000,wood:50000},{gem:100},{sp_g60:3},{stone:30000,gold:15000,bs_gat8:1},{skey:2},{gem:300,sp_g480:1,sh_8:1},{gkey:2,gem:500}];
+const EVL=[{food:50000,wood:50000},{gem:100},{sp_g60:3},{stone:30000,gold:15000,bs_gat8:1},{sp_g60:2},{gem:300,sp_g480:1,sh_8:1},{gkey:2,gem:500}];
 const EVP=[
  {k:'barb',nm:'صيد البرابرة',emo:'<img class="tic" src="ic_axe.webp" alt="">',ds:'اهزم البرابرة بالخريطة: كل انتصار يعطيك نقاط بقد مستوى البرابرة.',M:[[20,{food:60000,wood:60000}],[50,{gem:200,sp_g60:2,bs_atk10:1}],[100,{gkey:1,gem:400}]]},
  {k:'gat',nm:'مهرجان الجمع',emo:'<img class="tic" src="ic_wheat.webp" alt="">',ds:'اجمع موارد من حقول الخريطة: كل ١,٠٠٠ مورد = نقطة.',M:[[100,{stone:40000,gold:20000}],[300,{gem:200,rp_food2:2,rp_wood2:2,bs_gat8:1}],[600,{gkey:1,gem:400}]]},
@@ -1036,7 +1036,7 @@ function evWin(tab){if(tab)evTab=tab;const E=evS(),W=$('cwin');let body='';
 /* ===== عجلة الحظ (مثل رايز): لفّة مجانية كل يوم، لفّة بـ١٠٠ جوهرة، ١٠ لفّات بـ٩٠٠ ===== */
 const WHL=[
  {R:{gkey:2,gem:1000},w:3,big:1},{R:{food:100000},w:18},{R:{gem:50},w:12},{R:{wood:100000},w:18},{R:{sp_g60:3},w:12},
- {R:{bs_gat8:1},w:14},{R:{skey:1},w:10},{R:{gold:30000},w:13}];
+ {R:{bs_gat8:1},w:14},{R:{sp_g60:1},w:10},{R:{gold:30000},w:13}];
 const WH1=100,WH10=900;let whRot=0,whBusy=0;
 function whS(){S.ev=S.ev||{};S.ev.wh=S.ev.wh||{day:''};return S.ev.wh}
 const whFree=()=>whS().day!==today();
@@ -2739,7 +2739,7 @@ const DVG=[['اللاعبين والتواصل',[['pl','اللاعبين','ic_me
  ['اللعبة',[['cd','أكواد الهدايا','ch_g.webp','سوّ كود جديد','gm','أكواد'],['mu','مضاعفة للكل','ic_wheat.webp','جمع وبناء وتدريب','gm','مضاعفة'],['mt','الصيانة','bt_build.webp','قفل وفتح اللعبة','gm','صيانة']]],
  ['حسابي أنا',[['m1','موارد وجيش','i_gem.webp','جواهر وجنود وعناصر','me','موارد|تسريع|جيش|عناصر'],['m2','القادة والمباني','bt_hero.webp','مستويات و VIP','me','القادة|المباني|VIP'],['m3','إعداداتي','al_set.webp','الاسم والنقل والأوضاع','me','تغيير|نقل|أوضاع']]]];
 const DVA=DVG.flatMap(g=>g[1]);let dvPg='home',dvCs=null;
-const dvItems=()=>{const L=['gkey','skey','book'];for(const [k] of SPKD)for(const m of [1,5,15,60,180,480,1440,4320,10080])if(itInfo('sp_'+k+m))L.push('sp_'+k+m);for(const r in RPA)RPA[r].forEach((_,i)=>L.push('rp_'+r+i));for(const k in BST)L.push(k);return L};
+const dvItems=()=>{const L=['gkey','book'];for(const [k] of SPKD)for(const m of [1,5,15,60,180,480,1440,4320,10080])if(itInfo('sp_'+k+m))L.push('sp_'+k+m);for(const r in RPA)RPA[r].forEach((_,i)=>L.push('rp_'+r+i));for(const k in BST)L.push(k);return L};
 const opt=(L,sel)=>L.map(([v,t])=>`<option value="${v}" ${v==sel?'selected':''}>${t}</option>`).join('');
 const dvLog=(a,x)=>{try{CloudSave.adm.log(a,x)}catch(e){}};
 const ago2=t=>{if(!t)return '—';const m=Math.floor((Date.now()-t)/6e4);return m<1?'الحين':m<60?m+' د':m<1440?Math.floor(m/60)+' س':Math.floor(m/1440)+' يوم'};

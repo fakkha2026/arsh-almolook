@@ -764,8 +764,8 @@ const barMx=()=>(P&&P.bmx)|0,barLock=o=>o.k==='bar'&&!o.f&&!o.m&&!BZ(o)&&o.lv>ba
  rkSlots=(L,k)=>{let h=L.map(([img,n])=>rkSlot(img,n)).join('');for(let i=L.length;i<k;i++)h+=rkSlot();return h},
  fkImg=id=>id==='gkey'?'key_g.webp':id==='book'?'it_book.webp':'it_spg.webp';
 /* ٢٣ ديسمبر: جوائز حشد الدب والماموث (الموارد بأرقامه) — res و it لكل لاعب مشارك كاملة، pr = [الغرض، العدد، الاحتمال]، وlim = كم مرة باليوم تعطي أغراض وهدية تحالف */
-const BZR={bear:{res:{food:150000,wood:200000,stone:100000,gold:200000},it:{skey:1,book:2,sp_g60:1,gem:30},pr:['gkey',1,.3],lim:5,g:0,why:'هزم الدب القطبي'},
- mammoth:{res:{food:300000,wood:400000,stone:200000,gold:400000},it:{skey:2,gkey:1,book:5,sp_g60:3,gem:100},pr:['sp_g480',1,.25],lim:3,g:1,why:'هزم الماموث'}},
+const BZR={bear:{res:{food:150000,wood:200000,stone:100000,gold:200000},it:{book:2,sp_g60:2,gem:30},pr:['gkey',1,.3],lim:5,g:0,why:'هزم الدب القطبي'},
+ mammoth:{res:{food:300000,wood:400000,stone:200000,gold:400000},it:{gkey:1,book:5,sp_g60:5,gem:100},pr:['sp_g480',1,.25],lim:3,g:1,why:'هزم الماموث'}},
  bzDay=()=>{const d=new Date().toDateString();if(!P.bzd||P.bzd.d!==d)P.bzd={d,bear:0,mammoth:0};return P.bzd},
  BZI={skey:['key_s.webp','','blue'],gkey:['key_g.webp','','gold'],book:['it_book.webp','100','blue'],sp_g60:['it_spg.webp','1س','green'],sp_g480:['it_spg.webp','8س','gold'],gem:['i_gem.webp','','purple']},
  bzSlots=bz=>{const R=BZR[bz],I=(id,n)=>[BZI[id][0],BZI[id][1],n,BZI[id][2]];return [...Object.entries(R.res).map(([r,v])=>['rs_'+r+'.webp',v/1000+'K','','green']),...Object.entries(R.it).map(([id,n])=>I(id,'×'+n)),I(R.pr[0],Math.round(R.pr[2]*100)+'%')]},
