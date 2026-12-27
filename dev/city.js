@@ -2441,9 +2441,26 @@ function itInfo(id){
  if((m=/^sp_([gbtrh])(\d+)$/.exec(id))){const k=SPKD.find(x=>x[0]===m[1]),n=+m[2];return {cat:'sp',k:m[1],min:n,nm:`تسريع ${k[1]==='عام'?'':k[1]+' '}${durT(n)}`.replace('  ',' '),ds:k[0]==='g'?`يقلّص ${durT(n)} من أي شي شغّال: بناء، تدريب، بحث، علاج.`:`يقلّص ${durT(n)} من ${k[1]} بس.`,rar:n<=5?0:n<=15?1:n<=60?2:n<=480?3:4,img:`it_sp${m[1]}.webp`,tag:durS(n),ord:SPKD.indexOf(k)*100+SPM.indexOf(n)}}
  if((m=/^rp_(food|wood|stone|gold)(\d)$/.exec(id))){const r=m[1],i=+m[2],v=RPA[r][i];return {cat:'res',r,v,nm:`${fmt(v)} ${RNM[r]}`,ds:`يعطيك ${fmt(v)} ${RNM[r]} فورًا.`,rar:i+1,img:`it_${r}.webp`,tag:fmt(v),ord:['food','wood','stone','gold'].indexOf(r)*10+i}}
  if(BST[id]){const b=BST[id];return {cat:'bst',bk:b.k,v:b.v,h:b.h,nm:b.nm,ds:b.ds,rar:b.rar,img:b.img,tag:b.tag,ord:b.o}}
+ if((m=/^gr_([a-z]+)_([crl])$/.exec(id))&&GRS[m[1]]){const T=GRT[m[2]];return {cat:'gear',sl:m[1],t:m[2],nm:grNm(m[1],m[2]),ds:'قطعة عتاد يلبسها الحاكم من صفحته الشخصية.',rar:'g'+m[2],img:id+'.webp',ord:T.o*10+GRO.indexOf(m[1])}}
  if(id==='gkey')return {cat:'oth',nm:'مفتاح ذهبي',ds:'يفتح الصندوق الذهبي في الحانة ويعطيك قائد أو شظايا قادة، ومعها موارد وتسريعات.',rar:4,img:'key_g.webp',ord:1};
  if(id==='book')return {cat:'oth',nm:'كتاب خبرة',ds:'يعطي القائد '+BOOK_XP+' خبرة ويرفع مستواه وسعة جيشه. استخدمه من صفحة القادة.',rar:2,img:'it_book.webp',ord:2};
  return null}
+/* ===== ٢٧ ديسمبر: عتاد الحاكم (تصاميمه) — ٦ خانات × ٣ فئات، صور gr_<قطعة>_<فئة>.webp من tools/itad/qas.py.
+   القطع اللي بالحقيبة S.items['gr_..'] والملبوس S.gear[قطعة]=فئة. بدون قوة ولا مستويات لين يعتمد الأرقام ===== */
+const GRS={helm:'خوذة',chest:'درع',glove:'قفاز',neck:'قلادة',belt:'حزام',boot:'حذاء'},GRO=Object.keys(GRS),GRT={l:{nm:'أسطوري',o:0},r:{nm:'نادر',o:1},c:{nm:'عادي',o:2}};
+const grNm=(k,t)=>GRS[k]+' '+GRT[t].nm+(k==='helm'||k==='neck'?'ة':'');
+const grOn=k=>S&&S.gear&&GRT[S.gear[k]]?S.gear[k]:'';
+/* المطوّر ياخذ قطعة من كل نوع مرة وحدة للتجربة */
+function grDev(){S.items=S.items||{};if(devOn()&&!S.items.devGear){S.items.devGear=1;for(const k of GRO)for(const t in GRT)itAdd('gr_'+k+'_'+t,1);save()}}
+function grWear(k,t){S.gear=S.gear||{};const id='gr_'+k+'_'+t,old=grOn(k);if(t){if(!(S.items[id]>0))return false;S.items[id]--}if(old)itAdd('gr_'+k+'_'+old,1);if(t)S.gear[k]=t;else delete S.gear[k];save();return true}
+const grTile=(k,t,on,n)=>`<button class="bit rg${t} ${on?'on':''}" data-gt="${t}" aria-label="${grNm(k,t)}"><img src="gr_${k}_${t}.webp" alt="">${n?`<b>${n}</b>`:''}</button>`;
+function gearWin(k,sel){const W=$('cwin'),on=grOn(k),L=Object.keys(GRT).filter(t=>t===on||(S.items['gr_'+k+'_'+t]|0)>0);sel=L.includes(sel)?sel:on||L[0]||'';
+ W.innerHTML=`<div class="abox gbox pfset" data-v="gear" role="dialog" aria-label="${GRS[k]}"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>${GRS[k]}</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
+ ${sel?`<div class="grpv rg${sel}"><img src="gr_${k}_${sel}.webp" alt=""></div><div class="frif"><b>${grNm(k,sel)}</b>${on===sel?'<small>ملبوس الحين</small>':''}<button class="abt big ${on===sel?'':'gr'}" id="grGo">${on===sel?'شيل القطعة':on?'بدّل':'البس'}</button></div>
+ <div class="grls">${L.map(t=>grTile(k,t,t===sel,(S.items['gr_'+k+'_'+t]|0)+(t===on?1:0))+'').join('')}</div>`:`<p class="anote" style="text-align:center">ما عندك ${GRS[k]} الحين.</p>`}</div></div>`;
+ W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
+ W.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>gearWin(k,b.dataset.gt));
+ const g=$('grGo');if(g)g.onclick=()=>{if(on===sel)grWear(k,'');else grWear(k,sel);G.toast(on===sel?'انشالت القطعة':`لبست ${grNm(k,sel)} ✨`);govWin()}}
 /* ===== التعزيزات (مثل رايز): عناصر تعطي زيادة لوقت محدد، ونفس النوع الجديد يحل محل القديم ===== */
 const BSTK={gat:'زيادة الجمع',prod:'زيادة الإنتاج',atk:'زيادة الهجوم',trn:'زيادة سعة التدريب',mar:'زيادة سرعة المسير',sh:'درع السلام'};
 const BST={
@@ -2473,15 +2490,15 @@ function itMigrate(){const I=S.items;if(I.spd5){I.sp_g5=(I.sp_g5||0)+I.spd5;dele
 const itList=cat=>Object.keys(S.items||{}).filter(id=>(S.items[id]|0)>0).map(id=>[id,itInfo(id)]).filter(([,x])=>x&&x.cat===cat).sort((a,b)=>a[1].ord-b[1].ord);
 const itTile=(id,x,n,on)=>`<button class="bit r${x.rar} ${on?'on':''}" data-it="${id}" aria-label="${x.nm}">${x.img?`<img src="${x.img}" alt="">`:`<span class="bem">${x.emo||''}</span>`}${x.mark?`<i class="bmk">${x.mark}</i>`:''}${x.tag?`<em>${x.tag}</em>`:''}${n!=null?`<b>${fmt(n)}</b>`:''}</button>`;
 let bagTab='res',bagSel=null,bagQ=1;
-function bagWin(tab){if(tab){bagTab=tab;bagSel=null;bagQ=1}const W=$('cwin');
- const TB=[['res','الموارد'],['sp','التسريع'],['bst','تعزيزات'],['oth','أخرى']];
+function bagWin(tab){grDev();if(tab){bagTab=tab;bagSel=null;bagQ=1}const W=$('cwin');
+ const TB=[['res','الموارد'],['sp','التسريع'],['bst','تعزيزات'],['gear','العتاد'],['oth','أخرى']];
  const L=itList(bagTab);if(!L.find(([id])=>id===bagSel)){bagSel=L.length?L[0][0]:null;bagQ=1}
  const x=bagSel&&itInfo(bagSel),own=bagSel?(S.items[bagSel]|0):0;if(bagQ>own)bagQ=Math.max(1,own);
  let det='';
  if(x){const many=x.cat==='res';
   det=`<div class="bdet"><div class="bdh">${itTile(bagSel,x,null)}<div><b>${x.nm}</b><small>مملوك: ${fmt(own)}</small></div></div><p>${x.ds}</p><i class="bsp"></i>
   ${many?`<div class="bqty"><button data-q="-1" aria-label="أقل">－</button><span>${fmt(bagQ)}</span><button data-q="1" aria-label="أكثر">＋</button><button class="mx" data-q="max">الكل</button></div>`:''}
-  <button class="abt big ${x.off?'off':''}" id="bUse" ${x.off?'disabled':''}>${x.off?'قريبًا':'استخدام'}</button></div>`}
+  <button class="abt big ${x.off?'off':''}" id="bUse" ${x.off?'disabled':''}>${x.off?'قريبًا':x.cat==='gear'?(grOn(x.sl)?'بدّل':'البس'):'استخدام'}</button></div>`}
  W.innerHTML=`<div class="abox bagbox" role="dialog" aria-label="العناصر"><div class="ahead"><span class="gsp"></span><b>العناصر</b><button class="ax" aria-label="إغلاق">✕</button></div>
  <div class="btabs">${TB.map(([k,t])=>`<button class="${bagTab===k?'on':''}" data-bt="${k}">${t}<small>${itList(k).length}</small></button>`).join('')}</div>
  <div class="bbody"><div class="bgrid">${L.map(([id,i],n)=>(bagTab==='sp'&&(n===0||L[n-1][1].k!==i.k)?`<h6 class="bgh">${SPKD.find(k=>k[0]===i.k)[2]} ${i.k==='g'?'تسريع عام':'تسريع '+SPKD.find(k=>k[0]===i.k)[1]}</h6>`:'')+itTile(id,i,S.items[id],id===bagSel)).join('')||'<p class="anote">ما عندك عناصر هنا. تحصلها من الصناديق والمهام وهدايا التحالف.</p>'}</div>${det||'<div class="bdet bemp"><p>اختر عنصر عشان تشوف تفاصيله</p></div>'}</div></div>`;
@@ -2492,6 +2509,7 @@ function bagWin(tab){if(tab){bagTab=tab;bagSel=null;bagQ=1}const W=$('cwin');
  W.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const r=keep(),q=b.dataset.q;bagQ=q==='max'?own:Math.min(own,Math.max(1,bagQ+(+q)));bagWin();r()});
  const u=$('bUse');if(u&&x&&!x.off)u.onclick=()=>{const r=keep();itUse(bagSel,x,bagQ);r()}}
 function itUse(id,x,q){
+ if(x.cat==='gear'){if(grWear(x.sl,x.t))G.toast(`لبست ${x.nm} ✨`);return bagWin()}
  if(x.cat==='res'){q=Math.min(q,S.items[id]|0);if(q<1)return;S.items[id]-=q;S.res[x.r]=(S.res[x.r]||0)+x.v*q;save();hud();G.toast(`+${fmt(x.v*q)} ${RNM[x.r]}`);bagQ=1;return bagWin()}
  if(x.cat==='bst'){if(!(S.items[id]>0))return;const now=Date.now();
   if(x.bk==='sh'){S.items[id]--;S.shield=now+x.h*36e5;save();hud();shUI();G.toast('تفعّل '+x.nm);return bagWin()}
@@ -2592,11 +2610,11 @@ const PFI={edit:'<path d="M4 20h16v2H4zM15.500 3.500l5 5L10 19H5v-5z"/>',copy:'<
  gear:'<path fill-rule="evenodd" d="M10 1h4l.6 3 1.900.8 2.600-1.700 2.800 2.800-1.700 2.600.8 1.900 3 .6v4l-3 .6-.8 1.900 1.700 2.600-2.800 2.800-2.600-1.700-1.900.8-.6 3h-4l-.6-3-1.900-.8-2.600 1.700-2.800-2.800 1.700-2.600-.8-1.900-3-.6v-4l3-.6.800-1.900L2.100 5.900l2.800-2.800 2.600 1.700 1.900-.8zM12 8a4 4 0 100 8 4 4 0 000-8z"/>',
  eye:'<path fill-rule="evenodd" d="M12 5c5 0 9 3.500 11 7-2 3.500-6 7-11 7S3 15.500 1 12c2-3.500 6-7 11-7zm0 2.500a4.500 4.500 0 100 9 4.500 4.500 0 000-9zm0 2.500a2 2 0 110 4 2 2 0 010-4z"/>',off:'<path d="M3 1.500L22.500 21 21 22.500 1.500 3z"/>',swap:'<path d="M8 2v4h9a4 4 0 014 4v2h-3v-2H8v4L2 8zM16 22v-4H7a4 4 0 01-4-4v-2h3v2h10v-4l6 6z"/>'};
 const pfi=k=>`<svg class="pfi" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor">${PFI[k]}</g></svg>`;
-function govWin(){S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=power(),I=window.CloudSave&&CloudSave.info?CloudSave.info():{},id=String(I.uid||''),K=skinS(),own=SKINS.filter(k=>skOwn(k)),tl=ttlAct();
- const row=(k,v)=>`<div class="gsr"><span>${k}</span><b>${v}</b></div>`,slot=(c,n)=>`<button class="pfs ${c}" data-pfs="1" aria-label="خانة عتاد ${n}"><span>+</span><em><i></i><i></i><i></i></em></button>`;
+function govWin(){grDev();S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=power(),I=window.CloudSave&&CloudSave.info?CloudSave.info():{},id=String(I.uid||''),K=skinS(),own=SKINS.filter(k=>skOwn(k)),tl=ttlAct();
+ const row=(k,v)=>`<div class="gsr"><span>${k}</span><b>${v}</b></div>`,slot=(c,k)=>`<button class="pfs ${c} ${grOn(k)?'rg'+grOn(k):''}" data-pfs="${k}" aria-label="خانة ${GRS[k]}">${grOn(k)?`<img src="gr_${k}_${grOn(k)}.webp" alt="">`:'<span>+</span>'}<em><i></i><i></i><i></i></em></button>`;
  W.innerHTML=`<div class="abox pfbox ${S.ghe?'nog':''}" data-v="gov" role="dialog" aria-label="الملف الشخصي للحاكم"><div class="pfsc">
  <div class="pfst"><div class="ahead"><button class="ax" aria-label="إغلاق">✕</button><b>الملف الشخصي للحاكم</b></div>
-  <img class="pfh" src="lead_${HX(lead0())}.webp" alt="">${slot('r a',1)+slot('r b',2)+slot('r c',3)+slot('l a',4)+slot('l b',5)+slot('l c',6)}
+  <img class="pfh" src="lead_${HX(lead0())}.webp" alt="">${slot('r a','helm')+slot('r b','chest')+slot('r c','glove')+slot('l a','neck')+slot('l b','belt')+slot('l c','boot')}
   <button class="pfeye" aria-label="إظهار أو إخفاء خانات العتاد">${pfi('eye')}${S.ghe?`<u>${pfi('off')}</u>`:''}</button></div>
  <div class="pfc"><div class="pfr"><div class="pfaw ${myFr()?'fr':''}"><button class="pfa" data-av="1" aria-label="غيّر صورتك"><img src="${myAv()}" alt=""><u>${pfi('swap')}</u></button>${frImg(myFr())}</div><button class="pfm" data-pfr="1">الإطارات</button>${S.av?'<button class="pfm" data-av="0">صورة الحاكم</button>':''}<button class="pfv" data-pfv="1">VIP ${vipLv()}</button></div>
   <div class="pfl"><button class="pfn" data-pfn="1" aria-label="تغيير الاسم"><b>${dnm(S.name)}</b>${pfi('edit')}</button>${tl?`<p class="pft">${TTL[tl.k].good?'👑':'⚠️'} ${TTL[tl.k].nm} · ${TTL[tl.k].ds}</p>`:''}
@@ -2611,7 +2629,7 @@ function govWin(){S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=power(),I=
  </div><div class="pfb">${[['sk','castle','المظاهر'],['tr','list','القوات'],['rkw','cup','لوحة المتصدرين'],['set','gear','إعدادات']].map(([d,i,n])=>`<button data-${d}="1">${pfi(i)}<span>${n}</span></button>`).join('')}</div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;const on=(q,f)=>W.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
  on('[data-tr]',()=>troopWin('all'));on('[data-trw]',()=>trophyWin());on('[data-sk]',b=>skinWin(b.dataset.sk==='1'?undefined:b.dataset.sk));on('[data-rkw]',()=>rankWin());on('[data-set]',()=>setWin());
- on('[data-pfs]',()=>G.toast('العتاد قريب ⚔️'));on('[data-pfv]',()=>vipWin());on('[data-pfr]',()=>frWin(myFr()));on('[data-pfn]',()=>shopWin('spc'));on('[data-pfy]',()=>allyWin());on('[data-pfk]',()=>$('pfst').scrollIntoView({behavior:'smooth',block:'center'}));
+ on('[data-pfs]',b=>gearWin(b.dataset.pfs));on('[data-pfv]',()=>vipWin());on('[data-pfr]',()=>frWin(myFr()));on('[data-pfn]',()=>shopWin('spc'));on('[data-pfy]',()=>allyWin());on('[data-pfk]',()=>$('pfst').scrollIntoView({behavior:'smooth',block:'center'}));
  on('.pfeye',()=>{S.ghe=S.ghe?0:1;save();const y=W.querySelector('.pfsc').scrollTop;govWin();W.querySelector('.pfsc').scrollTop=y});
  on('[data-pfu]',()=>{if(!id)return G.toast('ما فيه اتصال');(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>G.toast('انتسخ معرّفك ✓')).catch(()=>{prompt('انسخ معرّفك:',id)})})}
 /* الإعدادات: كل اللي كان بصفحة الحاكم القديمة (الحساب، الكود، الشخصيات، الخروج) */

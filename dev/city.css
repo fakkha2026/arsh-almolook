@@ -1562,3 +1562,12 @@ html.tall #cwin .gbox .shin,html.tall #cwin .gbox .gnew input{background:#1b1f4c
 .rwd h4,.rwd .rlist,.rwd>.bt{position:relative;z-index:1}
 .rlist .itc{width:34px;height:34px;object-fit:contain;display:block;margin:-4px 0}
 .rkr .rkf{border-radius:50%;object-fit:cover;object-position:top;background:radial-gradient(#8d86e0,#3d4490)}
+
+/* عتاد الحاكم: ألوان الفئات مثل مرجعه (عادي أزرق، نادر بنفسجي، أسطوري برتقالي) */
+.bit.rgc,.pfs.rgc,.grpv.rgc{background:linear-gradient(#2f5fae,#86c4f5)!important;border-color:#7dbbff!important}
+.bit.rgr,.pfs.rgr,.grpv.rgr{background:linear-gradient(#6a2cc0,#c29af0)!important;border-color:#bb86ff!important}
+.bit.rgl,.pfs.rgl,.grpv.rgl{background:linear-gradient(#9a4a14,#ffc98a)!important;border-color:#ffa95c!important}
+.pfs>img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;filter:drop-shadow(0 2px 2px #0006)}
+.grpv{width:180px;height:180px;margin:14px auto 10px;border:3px solid;border-radius:22px;display:flex;align-items:center;justify-content:center}.grpv img{width:88%;filter:drop-shadow(0 4px 4px #0006)}
+.grls{display:grid;grid-template-columns:repeat(3,84px);gap:12px;justify-content:center;padding:14px 0}
+.bit.rgc img,.bit.rgr img,.bit.rgl img{width:90%;height:90%}
