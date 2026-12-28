@@ -1576,3 +1576,5 @@ html.tall #cwin .gbox .shin,html.tall #cwin .gbox .gnew input{background:#1b1f4c
 .odds>p{margin:0 0 10px;text-align:center;font-weight:700}.odds section{margin-bottom:10px;padding:8px 12px;border-radius:12px;background:#262b62}.odds h5{margin:0 0 4px;color:#ffd977;font:900 16px Cairo,sans-serif}.odds small{display:block;margin-top:4px;color:#b9bdf2;font:700 12px/1.6 Cairo,sans-serif}
 .odds .od2{margin-top:8px;padding-top:6px;border-top:1px solid #4a51a0}
 .odds .gsr:has(+small){border-bottom:0;padding-bottom:0}.odds .gsr+small{margin:0 8px 0 0;padding-bottom:7px}.odds .gsr+small:not(:last-child):not(:has(+.od2)){border-bottom:1px solid #4a51a055}
+/* إطار فتحته دائرية: الصورة تصير دائرية */
+.mav:has(.avfr.rd) .mavi,.pfaw:has(.avfr.rd) .pfa,.pfaw:has(.avfr.rd) .pfa img,.chpfa:has(.avfr.rd)>img:first-child,.frpa:has(.avfr.rd)>img:first-child{border-radius:50%!important;clip-path:none!important}

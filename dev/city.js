@@ -2586,16 +2586,25 @@ const TRO=[
 const FRM=[
  {id:'dragon',nm:'إطار التنين',tro:'win'},
  {id:'wolf',nm:'إطار الذئب الجليدي',tro:'kp'},
- {id:'sea',nm:'إطار ملك البحر',tro:'scout',wide:1}];
+ {id:'sea',nm:'إطار ملك البحر',tro:'scout',wide:1},
+ /* ٢٨ ديسمبر: ثمانية من فيديوهاته (tools/itarat/fidyo2). rd:1 فتحته دائرية فتصير الصورة دائرية */
+ {id:'valhalla',nm:'إطار قاعة فالهالا',tro:'pw',wide:1,rd:1},
+ {id:'shadow',nm:'إطار لورد الظلال',tro:'rk'},
+ {id:'volcano',nm:'إطار العرش البركاني',tro:'pal'},
+ {id:'steel',nm:'إطار التنين الفولاذي',tro:'gg'},
+ {id:'icelord',nm:'إطار لورد الجليد المظلم',tro:'qst'},
+ {id:'bolt',nm:'إطار صاعقة البرق',tro:'res'},
+ {id:'pumpkin',nm:'إطار حصاد الرعب',tro:'evn'},
+ {id:'pinkc',nm:'إطار الكريستال الوردي',tro:'hlp'}];
 const frGet=id=>FRM.find(f=>f.id===id),frTro=k=>FRM.find(f=>f.tro===k),frWon=f=>trGot(f.tro)>=3,frOwn=f=>frWon(f)||isDev();
 const myFr=()=>S&&frGet(S.frm)?S.frm:'';
-const frImg=id=>frGet(id)?`<img class="avfr" src="fr_${id}_s.webp" alt="">`:'';
+const frImg=id=>frGet(id)?`<img class="avfr ${frGet(id).rd?'rd':''}" src="fr_${id}_s.webp" alt="">`:'';
 function frApply(){const m=document.querySelector('#cme .mav');if(!m)return;const f=myFr(),o=m.querySelector('.avfr');if((m.dataset.fr||'')===f&&!!o===!!f)return;m.dataset.fr=f;m.classList.toggle('fr',!!f);if(o)o.remove();if(f)m.querySelector('.mavi').insertAdjacentHTML('afterend',frImg(f))}
 let frSel='';
 function frWin(id){const W=$('cwin');frSel=frGet(id)?id:frGet(frSel)?frSel:(myFr()||FRM[0].id);const f=frGet(frSel),d=TRO.find(x=>x[0]===f.tro),t=trTier(f.tro),won=frWon(f),own=frOwn(f),on=myFr()===f.id;
  const v=trVal(f.tro),goal=d[3][2],pc=won?100:Math.min(100,v/goal*100);
  W.innerHTML=`<div class="abox gbox pfset" data-v="frm" role="dialog" aria-label="الإطارات"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>الإطارات</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
- <div class="frpv"><div class="frpa"><img src="${myAv()}" alt=""><img class="avfr ${f.wide?'wd':''}" src="fr_${f.id}.webp" alt="${f.nm}"></div></div>
+ <div class="frpv"><div class="frpa"><img src="${myAv()}" alt=""><img class="avfr ${f.wide?'wd':''} ${f.rd?'rd':''}" src="fr_${f.id}.webp" alt="${f.nm}"></div></div>
  <div class="frif"><b>${f.nm}</b><small>ينفتح لما تكمّل إنجاز «${d[1]}» لين الذهبي</small>
   <button class="frtr" data-frt="1"><img src="${trImg(TRO.indexOf(d),3)}" alt=""><span><em>${d[2]}: ${fmt(goal)}</em><i class="trbar"><i style="width:${pc}%"></i><span>${won?'مكتمل ✓':fmt(Math.min(v,goal))+' / '+fmt(goal)}</span></i></span></button>
   ${own?`<button class="abt big ${on?'':'gr'}" data-frp="${on?'':f.id}">${on?'شيل الإطار':'البس الإطار'}</button>${won?'':'<p class="frdv">👑 مفتوح لك كمطوّر للتجربة، واللاعب يشوفه مقفول</p>'}`:t>=3?'<button class="abt big gr" data-frt="1">استلم الإنجاز وافتح الإطار</button>':'<button class="abt big" disabled>مقفول</button>'}</div>
