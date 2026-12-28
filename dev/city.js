@@ -1043,7 +1043,7 @@ function evWin(tab){if(tab)evTab=tab;const E=evS(),W=$('cwin');let body='';
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
  W.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>evWin(b.dataset.et));
  const lb=W.querySelector('[data-elg]');if(lb)lb.onclick=()=>{const L=evS().lg;if(!evLgOk())return;const i=L.n%7;L.n=i+1;L.day=today();evAdd('login',1);evGive(EVL[i]);G.toast(`استلمت جايزة اليوم ${i+1} 🎁`);evBadge();evWin()};
- W.querySelectorAll('[data-wh]').forEach(b=>b.onclick=()=>whSpin(+b.dataset.wh));
+ W.querySelectorAll('[data-wh]').forEach(b=>b.onclick=()=>whSpin(+b.dataset.wh));if(evTab==='wheel')whKick();
  const cb=W.querySelector('[data-csg]');if(cb)cb.onclick=()=>{const e=casEv().find(x=>x.id===cb.dataset.csg);if(!e||!csOk(e))return;csS(e.id).got=1;skGive(e.sk,e.d|0);save();G.toast('مبروك! كسبت '+SKINS.find(k=>k.id===e.sk).nm+' 🏰');evBadge();skinWin(e.sk)};
  W.querySelectorAll('[data-ems]').forEach(b=>b.onclick=()=>{const e=EVP.find(x=>x.k===evTab),i=+b.dataset.ems,E2=evS(),g=E2.got[e.k]=E2.got[e.k]||[];if(g.includes(i)||(E2.p[e.k]||0)<e.M[i][0])return;g.push(i);evGive(e.M[i][1]);chOpen(i,e.M[i][1]);evBadge();evWin()})}
 
@@ -1056,10 +1056,27 @@ const WH1=100,WH10=900;let whRot=0,whBusy=0;
 function whS(){S.ev=S.ev||{};S.ev.wh=S.ev.wh||{day:''};return S.ev.wh}
 const whFree=()=>whS().day!==today();
 function whPick(){const t=WHL.reduce((a,x)=>a+x.w,0);let r=Math.random()*t;for(let i=0;i<WHL.length;i++){r-=WHL[i].w;if(r<0)return i}return 0}
-function whIc(R){const [r,v]=Object.entries(R)[0];let im=IC[r]?IC[r]:`<img class="ic" src="${(itInfo(r)||{}).img||''}" alt="">`;return `${im}<b>${/key/.test(r)||/^(sp|bs|sh)_/.test(r)?'×'+v:fmt(v)}</b>`}
-function whBody(){const n=WHL.length,a=360/n;
- return `<div class="vsec evhd"><h5><img class="tic" src="ic_wheel.webp" alt=""> عجلة الحظ</h5><p>لفّ العجلة واكسب جوايز. لك لفّة مجانية كل يوم، والجايزة الكبرى نادرة!</p></div>
- <div class="whwrap"><img class="whptr" src="wh_ptr.webp" alt=""><div class="whl" id="whl" style="transform:rotate(${whRot}deg)">${Array.from({length:24},(_,k)=>{const t=k*Math.PI/12;return `<i class="whlp ${k%2?'b':''}" style="left:${(50+46.4*Math.sin(t)).toFixed(2)}%;top:${(50-46.4*Math.cos(t)).toFixed(2)}%"></i>`}).join('')}${WHL.map((s,i)=>`<div class="whs ${s.big?'big':''}" style="transform:rotate(${i*a}deg)"><div class="whi">${whIc(s.R)}</div></div>`).join('')}</div><img class="whc" src="wh_hub.webp" alt=""></div>
+/* ٢٨ ديسمبر: العجلة كلها (الوجه والجوايز واللمبات والسهم) مرسومة على لوحة وحدة. قبل كانت عناصر تدور بالـCSS،
+   والآيفون يزيح السهم وأيقونة العنوان والجائزة أثناء الدوران ويخفي خانة الفوز (تسجيله ٤:١٨ ص) */
+let whAn=null,whWin=null,whRaf=0,whImg={};
+const whI=u=>whImg[u]||(whImg[u]=Object.assign(new Image(),{src:u,onload:()=>whKick()}));
+const whSrc=R=>{const r=Object.keys(R)[0];return IC[r]?(/src="([^"]+)"/.exec(IC[r])||[])[1]:(itInfo(r)||{}).img};
+const whTx=R=>{const [r,v]=Object.entries(R)[0];return /key/.test(r)||/^(sp|bs|sh)_/.test(r)?'×'+v:fmt(v)};
+function whDraw(now){const c=$('whl');if(!c||!c.getContext)return false;const w=c.clientWidth;if(!w)return true;const d=Math.min(3,window.devicePixelRatio||1),px=Math.round(w*d);if(c.width!==px){c.width=c.height=px}
+ const x=c.getContext('2d'),D=px/1.14,R=D/2,m=px/2;let rot=whRot;
+ if(whAn){const t=Math.min(1,(now-whAn.t0)/4000);rot=whAn.a+(whAn.b-whAn.a)*(1-Math.pow(1-t,4));if(t>=1)whAn=null}
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,px,px);x.translate(m,m);x.save();x.rotate(rot*Math.PI/180);
+ const im=(u,X,Y,W,H)=>{const i=whI(u);if(i.complete&&i.naturalWidth){const k=Math.min(W/i.naturalWidth,H/i.naturalHeight),a=i.naturalWidth*k,b=i.naturalHeight*k;x.drawImage(i,X-a/2,Y-b/2,a,b)}};
+ im('wh_wheel.webp',0,0,D,D);
+ const pul=whWin&&now-whWin.t<3600?1+.3*Math.abs(Math.sin((now-whWin.t)/600*Math.PI/2)):1;
+ WHL.forEach((s,i)=>{x.save();x.rotate(i*2*Math.PI/WHL.length);x.translate(0,-R*.585);if(whWin&&whWin.i===i)x.scale(pul,pul);
+  im(whSrc(s.R),0,-D*.012,D*.125,D*.125);x.font=`900 ${Math.round(D*.043)}px Cairo,sans-serif`;x.textAlign='center';x.textBaseline='top';x.direction='ltr';x.lineWidth=D*.012;x.lineJoin='round';x.strokeStyle='#0a1138';x.fillStyle=s.big?'#ffe08a':'#fff';const t=whTx(s.R);x.strokeText(t,0,D*.055);x.fillText(t,0,D*.055);x.restore()});
+ const bl=Math.floor(now/(whAn?120:500))%2;for(let k=0;k<24;k++){const t=k*Math.PI/12,X=.464*D*Math.sin(t),Y=-.464*D*Math.cos(t),q=D*.026;x.globalAlpha=k%2===bl?1:.12;const g=x.createRadialGradient(X,Y,0,X,Y,q);g.addColorStop(0,'#fff');g.addColorStop(.25,'#fff');g.addColorStop(.42,'#fff2b8');g.addColorStop(.6,'#ffd24a88');g.addColorStop(1,'#ffd24a00');x.fillStyle=g;x.fillRect(X-q,Y-q,q*2,q*2)}
+ x.restore();im('wh_ptr.webp',0,-D*.475,D*.13,D*.166);return true}
+/* يرسم بكل لقطة وقت الدوران والاحتفال، ومرتين بالثانية وقت الهدوء (اللمبات) */
+function whKick(){cancelAnimationFrame(whRaf);let last=0;const f=now=>{const on=whAn||(whWin&&now-whWin.t<3700);if(on||now-last>=250){last=now;if(!whDraw(now))return}whRaf=requestAnimationFrame(f)};whDraw(performance.now());whRaf=requestAnimationFrame(f)}
+function whBody(){return `<div class="vsec evhd"><h5><img class="tic" src="ic_wheel.webp" alt=""> عجلة الحظ</h5><p>لفّ العجلة واكسب جوايز. لك لفّة مجانية كل يوم، والجايزة الكبرى نادرة!</p></div>
+ <div class="whwrap"><canvas class="whcv" id="whl" aria-label="عجلة الحظ"></canvas></div>
  <div class="whbtns"><button class="abt big gr" data-wh="1">${whFree()?'لفّة مجانية 🎁':`لفّة ${IC.gem} ${WH1}`}</button><button class="abt big" data-wh="10">١٠ لفّات ${IC.gem} ${WH10}</button></div>
  <div class="whres" id="whres"></div>`}
 function whSpin(k){if(whBusy)return;const free=k===1&&whFree(),cost=k===1?WH1:WH10;
@@ -1067,13 +1084,13 @@ function whSpin(k){if(whBusy)return;const free=k===1&&whFree(),cost=k===1?WH1:WH
  if(free)whS().day=today();else S.gems-=cost;
  const res=[];for(let i=0;i<k;i++)res.push(whPick());
  const last=res[res.length-1],a=360/WHL.length,cur=((whRot%360)+360)%360,want=(360-last*a)%360;
- whRot+=360*5+((want-cur+360)%360);whBusy=1;{const ww=$('cwin').querySelector('.whwrap');if(ww)ww.classList.add('spin')}
- const W=$('cwin'),el=W.querySelector('#whl');W.querySelectorAll('[data-wh]').forEach(b=>b.disabled=true);
- if(el){el.style.transition='transform 4s cubic-bezier(.15,.85,.2,1)';el.style.transform=`rotate(${whRot}deg)`}
+ const from=whRot;whRot+=360*5+((want-cur+360)%360);whBusy=1;whWin=null;whAn={a:from,b:whRot,t0:performance.now()};
+ $('cwin').querySelectorAll('[data-wh]').forEach(b=>b.disabled=true);
+ whKick();
  save();hud();
  setTimeout(()=>{whBusy=0;const tot={};for(const i of res)for(const r in WHL[i].R)tot[r]=(tot[r]||0)+WHL[i].R[r];evGive(tot);
   G.toast(res.some(i=>WHL[i].big)?'🎉 فزت بالجايزة الكبرى!':'استلمت جوايز العجلة 🎡');evBadge();
-  if(evTab==='wheel'&&$('cwin').classList.contains('on')){evWin();{const sg=$('cwin').querySelectorAll('.whs')[last];if(sg)sg.classList.add('win')}const rb=$('whres');if(rb)rb.innerHTML=`<h6>جوايزك</h6>${evRw(tot)}`}},4200)}
+  if(evTab==='wheel'&&$('cwin').classList.contains('on')){whWin={i:last,t:performance.now()};evWin();const rb=$('whres');if(rb)rb.innerHTML=`<h6>جوايزك</h6>${evRw(tot)}`}},4200)}
 
 
 /* ===== ترتيب اللاعبين (مثل رايز): القوة، نقاط القتل، مستوى القاعة، التحالفات ===== */

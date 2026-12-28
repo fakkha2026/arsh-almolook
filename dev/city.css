@@ -1463,9 +1463,8 @@ html.tall #cwin>.abox.hbox,html.tall #cwin .hbox .ahead{background:#262b62!impor
 .cse{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px;border-radius:14px;background:radial-gradient(circle at 50% 45%,#7d85dc,#343a80 72%);color:#fff;text-align:center;font-family:'Baloo Bhaijaan 2',Cairo,sans-serif}.cse h4{margin:0;font-size:21px;color:#ffd96b}.cse img{height:230px;max-width:90%;object-fit:contain;filter:drop-shadow(0 8px 8px #0007)}.cse b{font-size:18px}.cse small{font-size:14px}
 
 /* ٢٦ ديسمبر: سهم العجلة وأيقونة العنوان يتحركون من مكانهم بالآيفون — بدون ظل فلتر، وكل وحد بطبقة ثابتة */
-.ain .whwrap>img.whptr{left:0!important;right:0!important;margin:0 auto!important;filter:none!important;transform:translateZ(0)!important;animation:none!important}
 .ain .evhd h5{display:flex;align-items:center;justify-content:center;gap:6px}
-.ain .evhd h5>img.tic{flex:none;margin:0;filter:none;transform:translateZ(0);animation:none}
+.ain .evhd h5>img.tic{flex:none;margin:0;filter:none;transform:none;animation:none}
 
 /* ٢٦ ديسمبر: زر الخريطة/المدينة نفس تصميم أزرار الشريط وعلى نفس السطر */
 .cnav .fab.mapb .n9i{display:none}
@@ -1578,3 +1577,4 @@ html.tall #cwin .gbox .shin,html.tall #cwin .gbox .gnew input{background:#1b1f4c
 .odds .gsr:has(+small){border-bottom:0;padding-bottom:0}.odds .gsr+small{margin:0 8px 0 0;padding-bottom:7px}.odds .gsr+small:not(:last-child):not(:has(+.od2)){border-bottom:1px solid #4a51a055}
 /* إطار فتحته دائرية: الصورة تصير دائرية */
 .mav:has(.avfr.rd) .mavi,.pfaw:has(.avfr.rd) .pfa,.pfaw:has(.avfr.rd) .pfa img,.chpfa:has(.avfr.rd)>img:first-child,.frpa:has(.avfr.rd)>img:first-child{border-radius:50%!important;clip-path:none!important}
+.whcv{position:absolute;left:-7%;top:-7%;width:114%;height:114%;pointer-events:none}
