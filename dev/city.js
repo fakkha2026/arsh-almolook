@@ -2595,7 +2595,8 @@ const FRM=[
  {id:'icelord',nm:'إطار لورد الجليد المظلم',tro:'qst'},
  {id:'bolt',nm:'إطار صاعقة البرق',tro:'res'},
  {id:'pumpkin',nm:'إطار حصاد الرعب',tro:'evn'},
- {id:'pinkc',nm:'إطار الكريستال الوردي',tro:'hlp'}];
+ {id:'pinkc',nm:'إطار الكريستال الوردي',tro:'hlp'},
+ {id:'aurora',nm:'إطار الشفق القطبي',tro:'all',wide:1}];
 const frGet=id=>FRM.find(f=>f.id===id),frTro=k=>FRM.find(f=>f.tro===k),frWon=f=>trGot(f.tro)>=3,frOwn=f=>frWon(f)||isDev();
 const myFr=()=>S&&frGet(S.frm)?S.frm:'';
 const frImg=id=>frGet(id)?`<img class="avfr ${frGet(id).rd?'rd':''}" src="fr_${id}_s.webp" alt="">`:'';
