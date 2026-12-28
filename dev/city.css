@@ -1578,3 +1578,11 @@ html.tall #cwin .gbox .shin,html.tall #cwin .gbox .gnew input{background:#1b1f4c
 /* إطار فتحته دائرية: الصورة تصير دائرية */
 .mav:has(.avfr.rd) .mavi,.pfaw:has(.avfr.rd) .pfa,.pfaw:has(.avfr.rd) .pfa img,.chpfa:has(.avfr.rd)>img:first-child,.frpa:has(.avfr.rd)>img:first-child{border-radius:50%!important;clip-path:none!important}
 .whcv{position:absolute;left:-7%;top:-7%;width:114%;height:114%;pointer-events:none}
+/* ٢٨ ديسمبر (طلبه): جوايز الصندوق بوسط الشاشة وأكبر، وتنزل تحت بعض إذا ما كفّى العرض */
+html.tall #cwin .ain:has(>.rwd),html.tall #cwin .wbox:has(.rwd){display:flex;flex-direction:column}
+html.tall .rwd{flex:1 0 auto;justify-content:center;gap:14px;min-height:100%;box-sizing:border-box;padding:0 8px 28px}
+html.tall .rwd h4{font-size:27px}
+html.tall .rwd .rlist{gap:12px;width:100%;justify-content:center}
+html.tall .rwd .rlist span{font-size:20px;padding:9px 18px;border-radius:14px;gap:10px;min-height:60px;box-sizing:border-box;max-width:100%}
+html.tall .rwd .rlist span b img,html.tall .rwd .rlist span b svg,html.tall .rwd .rlist span>svg{width:46px!important;height:46px!important}
+html.tall .rwd .bt{font-size:21px;min-width:170px;min-height:54px;margin-top:8px}
