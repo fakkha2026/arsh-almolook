@@ -216,7 +216,7 @@ let TILT=(NMAP?45:34)*Math.PI/180/* ١٩ ديسمبر: ميلان الكامير
 /* ١٩ ديسمبر ٢:٣٠ م: مثل فيديو رايز — كل ما تبعّد الكاميرا يقل الميلان لين تصير شبه من فوق، وكل ما تقرّب ترجع تميل */
 /* ٢٤ ديسمبر (طلبه، مقاسة من صورته): ٤٥ درجة ثابتة بكل الزومات، وبدون منظور تقريباً (البعيد ما يصغر) */
 function tiltFor(s){return TILT}
-function tiltUpd(){const t=tiltFor(cam.s);if(Math.abs(t-TILT)>1e-4){TILT=t;ST=Math.sin(t);CT=Math.cos(t);/* بدون إعادة بناء الكانفس: نغير الزاوية بس عشان التبعيد يكون ناعم */const tf=`perspective(${PP}px) rotateX(${TILT}rad)`;if(gcv)gcv.style.transform=tf;if(typeof wcv!=='undefined'&&wcv)wcv.style.transform=tf;need=true}}
+function tiltUpd(){const t=tiltFor(cam.s);if(Math.abs(t-TILT)>1e-4){TILT=t;ST=Math.sin(t);CT=Math.cos(t);/* بدون إعادة بناء الكانفس: نغير الزاوية بس عشان التبعيد يكون ناعم */const tf=`perspective(${PP}px) rotateX(${TILT}rad)`;if(gcv)gcv.style.transform=tf;if(typeof wcv!=='undefined'&&wcv)wcv.style.transform=tf;if(NW.cv)NW.cv.style.transform=tf;need=true}}
 
 let gcv,gctx,GW=0,GH=0,gd=1,PP=1000;
 const SX=x=>(x-cam.x)*cam.s+GW/2,SY=y=>(y-cam.y)*cam.s+GH/2;     /* إحداثيات الأرض المسطحة */
@@ -448,12 +448,46 @@ function riverFx(){if(NMAP)return;const s=cam.s;if(!TL()||s<CDET)return;const n=
   const [X0,Y0,kk]=PJ(px-tx*ln,py-ty*ln),[X1,Y1]=PJ(px,py);if(!(kk>0))continue;
   ctx.globalAlpha=Math.sin(Math.PI*ph)*.5;ctx.strokeStyle='#eafcff';ctx.lineWidth=Math.max(1,s*kk*(.16+a3*.12));ctx.beginPath();ctx.moveTo(X0,Y0);ctx.lineTo(X1,Y1);ctx.stroke()}
  ctx.restore()}
+/* ٣٠ ديسمبر: ماء الخريطة الجديدة من فيديوهات جيمني الأربعة — طبقة WebGL لحالها (mwgl) ما تعيد رسم الخريطة: wn_riv = لون الماء وقناعه مفرود على كل نهر، wn_flow = ٤٨ لقطة لخطوط الماء من فيديو النهر، wn_f1..3 = الشلالات. ينبني من tools/newmap/maa36/bina.py */
+const NW={cv:null,gl:null,st:0,t:0,fl:[],vis:false},NWV=1;
+function nwTex(g,u,r8){const o={t:null,w:0,h:0,ok:false};fetch(u+'?v='+NWV).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b,r8?{}:{premultiplyAlpha:'premultiply'})).then(b=>{if(NW.gl!==g||g.isContextLost())return;const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!r8);g.pixelStorei(g.UNPACK_ALIGNMENT,1);
+  if(r8)g.texImage2D(g.TEXTURE_2D,0,g.R8,g.RED,g.UNSIGNED_BYTE,b);else g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,b);
+  g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAX_LOD,3);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+  o.t=t;o.w=b.width;o.h=b.height;o.ok=true;b.close&&b.close()}).catch(()=>{});return o}
+function nwProg(g,vs,fs){const p=g.createProgram();for(const [k,c] of [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]]){const h=g.createShader(k);g.shaderSource(h,'#version 300 es\n'+c);g.compileShader(h);g.attachShader(p,h)}g.bindAttribLocation(p,0,'a');g.bindAttribLocation(p,1,'b');g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){if(!g.isContextLost())console.warn('nw',g.getProgramInfoLog(p));return null}
+ const u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const k=g.getActiveUniform(p,i).name;u[k]=g.getUniformLocation(p,k)}return {p,u}}
+const NWVS=`precision highp float;in vec2 a;in vec4 b;uniform vec4 cam;uniform vec2 z;out vec4 v;out vec2 e;void main(){v=b;e=a;vec2 q=(a-cam.xy)*cam.z*2./z;gl_Position=vec4(q.x,-q.y,0.,1.);}`,
+NWR=`precision highp float;precision highp sampler2D;in vec4 v;in vec2 e;out vec4 o;uniform sampler2D A,F;uniform float t,lod,pw;uniform vec2 fz;uniform vec3 c;
+float fr(float i,vec2 q){float y=floor(i/6.),x=i-y*6.;return textureLod(F,vec2(x*(c.x+2.*c.z)+c.z+q.x*c.x,(y+q.y)*c.y)/fz,lod).r;}
+float fl(vec2 q,float s){float f=mod(s*24.,48.),i=floor(f);q.x=fract(q.x);return mix(fr(i,q),fr(mod(i+1.,48.),q),f-i);}
+void main(){vec4 m=texture(A,v.zw);if(m.a<.004)discard;vec3 k=m.rgb/m.a;float y=clamp(v.y*.5+.5,.02,.98);
+ float h=max(fl(vec2(v.x/2.27-t*.2,y*.86),t),.85*fl(vec2(v.x/2.75+.41-t*.17,(1.-y)*.86),t+.9));h*=pw;
+ float a=m.a*mix(.8,1.,h)*smoothstep(12.,40.,min(min(e.x,e.y),min(1000.-e.x,1000.-e.y)));/* الأطراف تحت الغيوم */o=vec4((k+vec3(.5,.56,.56)*h)*a,a);o.rgb=min(o.rgb,vec3(o.a));}`,
+NWF=`precision highp float;precision highp sampler2D;in vec4 v;out vec4 o;uniform sampler2D F;uniform float t;uniform vec2 px;
+vec4 g(float i){float y=floor(i/6.),x=i-y*6.;return texture(F,(vec2(x,y)+clamp(v.xy,px,1.-px))/6.);}
+void main(){float f=mod(t*16.,36.),i=floor(f);o=mix(g(i),g(mod(i+1.,36.)),f-i);}`;
+function nwInit(){const cv=$('mwgl');if(!cv)return false;if(NW.cv===cv&&(NW.st||!NW.gl))return NW.st>0;
+ NW.cv=cv;NW.fl=[];NW.st=0;const g=NW.gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});if(!g)return false;
+ if(!cv._nw){cv._nw=1;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();NW.st=-1});cv.addEventListener('webglcontextrestored',()=>{NW.st=0;NW.cv=null;need=true})}
+ NW.pr=nwProg(g,NWVS,NWR);NW.pf=nwProg(g,NWVS,NWF);if(!NW.pr||!NW.pf){NW.st=-1;return false}NW.st=1;NW.d=null;
+ fetch('wn.json?v='+NWV).then(r=>r.json()).then(D=>{if(NW.gl!==g||g.isContextLost())return;const V=[];NW.seg=[];
+  for(const [cx,cy,nx,s0,s1,P] of D.riv){const n=P.length/4,b=[1e9,1e9,-1e9,-1e9],st=V.length/6;for(let i=0;i<n;i++)for(const q of [-1,1]){const x=P[i*4]+P[i*4+2]*q,y=P[i*4+1]+P[i*4+3]*q,f=i/(n-1);b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);V.push(x,y,s0+(s1-s0)*f,q*1.25,(cx+nx*f)/D.aw,(cy+D.bh*(q+1)/2)/D.ah)}NW.seg.push([b,st,n*2])}
+  NW.fs=V.length/6;for(const b of D.f)for(const [i,j] of [[0,0],[1,0],[0,1],[1,1]])V.push(b[i*2],b[1+j*2],i,j,0,0);
+  const B=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,B);g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.enableVertexAttribArray(1);g.vertexAttribPointer(0,2,g.FLOAT,false,24,0);g.vertexAttribPointer(1,4,g.FLOAT,false,24,8);NW.A=nwTex(g,'wn_riv.webp');NW.F=nwTex(g,'wn_flow.webp',1);NW.d=D}).catch(()=>{});return true}
+function nwSize(){const c=$('mwgl');if(!c||!gcv)return;if(c.width!==gcv.width||c.height!==gcv.height){c.width=gcv.width;c.height=gcv.height}c.style.cssText=gcv.style.cssText}
+function nwDraw(){if(!TL()||!nwInit()||!NW.d||!NW.A.ok||!NW.F.ok)return;const g=NW.gl,s=cam.s,[xa,xb,ya,yb]=view(2),t=performance.now()/1000%3600,I=b=>b[2]>xa&&b[0]<xb&&b[3]>ya&&b[1]<yb,L=NW.seg.filter(q=>I(q[0])),W3=s>=2.2?NW.d.f.map((b,i)=>I(b)?i:-1).filter(i=>i>=0):[],was=NW.vis;NW.vis=L.length+W3.length>0;NW.t=performance.now();if(!NW.vis&&!was)return;
+ g.viewport(0,0,NW.cv.width,NW.cv.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);if(!NW.vis)return;g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+ const U=(p)=>{g.useProgram(p.p);g.uniform4f(p.u.cam,cam.x,cam.y,s,0);g.uniform2f(p.u.z,GW,GH);g.uniform1f(p.u.t,t)},T=(k,x)=>{g.activeTexture(g.TEXTURE0+k);g.bindTexture(g.TEXTURE_2D,x)};
+ if(L.length){const p=NW.pr,D=NW.d;U(p);T(0,NW.A.t);T(1,NW.F.t);g.uniform1i(p.u.A,0);g.uniform1i(p.u.F,1);g.uniform2f(p.u.fz,NW.F.w,NW.F.h);g.uniform3f(p.u.c,D.cw,D.ch,D.pd);g.uniform1f(p.u.lod,Math.max(0,Math.min(3,Math.log2(D.cw/(11.3*s*gd)))));g.uniform1f(p.u.pw,Math.max(.55,Math.min(1,.55+(s-1.5)*.2)));for(const q of L)g.drawArrays(g.TRIANGLE_STRIP,q[1],q[2])}
+ for(const i of W3){const f=NW.fl[i]||(NW.fl[i]=nwTex(g,'wn_f'+(i+1)+'.webp'));if(!f.ok)continue;const p=NW.pf;U(p);T(0,f.t);g.uniform1i(p.u.F,0);g.uniform2f(p.u.px,3/f.w,3/f.h);g.drawArrays(g.TRIANGLE_STRIP,NW.fs+i*4,4)}}
+/* الخريطة واقفة: نحرك الماء بس (٣٠ لقطة بالثانية) بدون رسم باقي الخريطة */
+function nwTick(t){if(NMAP&&TL()&&(NW.vis||!NW.d||!NW.t||t-NW.t>500)&&performance.now()-NW.t>=31)nwDraw()}
 /* ١٥ ديسمبر ليلاً: فيديوهات الماء من جيمني (الشلال، المستنقع، قطع النهر ١–٤) — كل فيديو مقصوص على الماء ولوب ناعم، وماسك ناعم يخلي الماء بس يتحرك فوق مكانه بالخريطة (طبقة mwcv). الفيديو يشتغل بس إذا مكانه ظاهر بالشاشة ومن زوم CDET */
 const WV={wf:[30.5,25.75,114.75,102.0],r1:[77.75,87.0,146.0,247.0],r2:[71.25,219.0,144.75,379.0],r3:[71.5,347.0,186.5,437.0],r4:[135.0,402.0,295.0,471.5],sw:[57.0,628.5,118.25,692.75],s1:[846.9,99.85,904.2,145.45],bl:[320.25,592.0,437.0,668.0],r5:[250.0,431.0,399.25,519.0],r6:[354.75,476.0,403.5,592.0]}/* ١٦ ديسمبر: البحيرة الصغيرة والكبيرة والنهر ٥ و٦ */;let WVS=null;
 function wvInit(){WVS={};for(const k in WV){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src='wv_'+k+'.mp4?v='+(k==='r1'?4:k==='r5'?3:1);WVS[k]={v,m:img('wv_'+k+'m.png?v='+(k==='r1'||k==='r5'?4:1)),b:WV[k],on:false,t:0,c:null}}}
 const wvLive=o=>o.on&&o.v.readyState>=2&&!o.v.paused;
 function wvIn(x,y){if(!WVS)return false;for(const k in WVS){const o=WVS[k],b=o.b;if(x>b[0]+4&&x<b[2]-4&&y>b[1]+4&&y<b[3]-4&&wvLive(o))return true}return false}
-function gmWater(){if(NMAP)return;if(!wcv)return;const c=wctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,wcv.width,wcv.height);if(!WVS)wvInit();
+function gmWater(){if(NMAP){nwDraw();return}if(!wcv)return;const c=wctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,wcv.width,wcv.height);if(!WVS)wvInit();
  const s=cam.s,act=GMON&&GTON===2&&s>=WVMIN&&FLA<.98,[xa,xb,ya,yb]=view(2),now=performance.now();
  for(const k in WVS){const o=WVS[k],[x0,y0,x1,y1]=o.b,vis=act&&x1>xa&&x0<xb&&y1>ya&&y0<yb;
   if(!vis){if(o.on){o.v.pause();o.on=false}continue}
@@ -1983,7 +2017,7 @@ function mini(){
 }
 function resize(){const r=$('map').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  PP=Math.max(W,H)*(NMAP&&TL()?12:TL()?4:1.15);/* ١٩ ديسمبر ٩م: عدسة رايز (منظور قوي: البعيد أصغر ٣٠٪ من بعيد و٧٠٪ من قريب) */const _T=TILT,_S=ST,_C=CT;if(NMAP&&TL()){TILT=45*Math.PI/180;ST=Math.sin(TILT);CT=Math.cos(TILT)}/* بالطول: منظور أخف (شبه مستوي مثل رايز) عشان القلاع تثبت على الأرض وقت التحريك */const vT=(H/2)*PP/(PP*CT-(H/2)*ST),kT=PP/(PP+vT*ST);GH=Math.ceil(2*vT+60);GW=Math.ceil(W/kT+60);gd=Math.min(1.5,dpr);TILT=_T;ST=_S;CT=_C;
- /* ٢٠ ديسمبر: ما نعيد إنشاء الكانفس الكبير لو مقاسه ما تغيّر (كان يتعب الجوال بكل فتحة) */const gw2=Math.round(GW*gd),gh2=Math.round(GH*gd);if(gcv.width!==gw2||gcv.height!==gh2){gcv.width=gw2;gcv.height=gh2;GK=''}Object.assign(gcv.style,{width:GW+'px',height:GH+'px',left:(W-GW)/2+'px',top:(H-GH)/2+'px',transform:`perspective(${PP}px) rotateX(${TILT}rad)`});if(wcv){if(NMAP){if(wcv.width!==1){wcv.width=1;wcv.height=1}wcv.style.display='none'}else{wcv.width=gcv.width;wcv.height=gcv.height;wcv.style.cssText=gcv.style.cssText}}need=true}
+ /* ٢٠ ديسمبر: ما نعيد إنشاء الكانفس الكبير لو مقاسه ما تغيّر (كان يتعب الجوال بكل فتحة) */const gw2=Math.round(GW*gd),gh2=Math.round(GH*gd);if(gcv.width!==gw2||gcv.height!==gh2){gcv.width=gw2;gcv.height=gh2;GK=''}Object.assign(gcv.style,{width:GW+'px',height:GH+'px',left:(W-GW)/2+'px',top:(H-GH)/2+'px',transform:`perspective(${PP}px) rotateX(${TILT}rad)`});if(wcv){if(NMAP){if(wcv.width!==1){wcv.width=1;wcv.height=1}wcv.style.display='none'}else{wcv.width=gcv.width;wcv.height=gcv.height;wcv.style.cssText=gcv.style.cssText}}if(NMAP)nwSize();need=true}
 const minS=()=>TL()?NMAP?1.5/* ٢٠ ديسمبر ٣ م: أقصى تبعيد مثل لقطته */:Math.max(1.6,Math.max(W/(MS-XMIN),H/MS)*1.15)/* ١٨ ديسمبر ١١:٥٠: مثل لعبة الثلج — أقصى تبعيد يبين جزء من الخريطة بس، وتمشي عشان تشوف الباقي */:.55,maxS=()=>TL()?(NMAP?15.5/WK/* ٢٤ ديسمبر: تقريب أكثر عشان الجيش يبان */:8):44/* ٢٠ ديسمبر: يقدر يقرب أكثر من قلعته (كان ٨) */;
 function clampCam(){cam.s=Math.max(minS(),Math.min(maxS(),cam.s));if(NMAP&&typeof gcv!=='undefined'&&gcv)tiltUpd();if(TL()&&NMAP){/* ٢٣ ديسمبر: الكاميرا تعدي حدود السيرفر حوالي ربع الشاشة عشان تبان جبال الأطراف كاملة، وورا الحدود تكمل الأرض (landEdge) */const l=unPJ(W*.24,H*.55)[0],rr=unPJ(W*.76,H*.55)[0],a=unPJ(W/2,H*.27)[1],b=unPJ(W/2,H*.72)[1];if(rr-l>=MS)cam.x+=MS/2-(l+rr)/2;else if(l<0)cam.x-=l;else if(rr>MS)cam.x+=MS-rr;if(b-a>=MS)cam.y+=MS/2-(a+b)/2;else if(a<0)cam.y-=a;else if(b>MS)cam.y+=MS-b;return}if(TL()){const fl=NMAP?0:smz((ZN-cam.s)/.8),ex=(MS-XMIN+NG)*fl,ey=(MS+NG)*fl,hx=Math.min((MS-XMIN)/2,W/2/cam.s),hy=Math.min(MS/2,H/2/cam.s*.8);cam.x=Math.max(XMIN-ex+hx,Math.min(MS+ex-hx,cam.x));cam.y=Math.max(-ey+hy,Math.min(MS+ey-hy,cam.y));return}cam.x=Math.max(-20,Math.min(MS+20,cam.x));cam.y=Math.max(-20,Math.min(MS+20,cam.y))}
 function zoomAt(f,px,py){if(f>1&&cam.s>=maxS()-.01)return;zIn=0;const [wx,wy]=unPJ(px,py);cam.s*=f;clampCam();const [nx,ny]=unPJ(px,py);cam.x+=wx-nx;cam.y+=wy-ny;clampCam();need=true;closePop()}
@@ -1993,7 +2027,7 @@ function flyTo(x,y,s,ms=900){const a={...cam},t0=performance.now();fly=t=>{const
  const ls=Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e;cam.s=Math.exp(ls);cam.x=a.x+(x-a.x)*e;cam.y=a.y+(y-a.y)*e;need=true;if(k>=1)fly=null}}
 let FXON=0;
 /* ١٧ ديسمبر (السرعة): لما ما تلمس الشاشة وما فيه جيوش تمشي، الحركات الخفيفة (دخان، أعلام، ماء) تنرسم ٣٠ مرة بالثانية بدل ٦٠ — الجوال يرتاح واللمس يستجيب أسرع. أول ما تلمس يرجع ٦٠ */
-let LIN=0,LDR=0;function loop(t){if(!on)return;if(fly)fly(t);const fx=FXON,wf=WVFX;FXON=0;WVFX=0;const act=need||fly||MARCHES.length||SCL.length||t-LIN<900,anim=cam.s>=DETV()||(fx&&cam.s>=CDET)||(wf&&cam.s>=WVMIN);if(act||(anim&&t-LDR>=31)){draw();LDR=t}else{FXON=fx;WVFX=wf}raf=requestAnimationFrame(loop)}
+let LIN=0,LDR=0;function loop(t){if(!on)return;if(fly)fly(t);const fx=FXON,wf=WVFX;FXON=0;WVFX=0;const act=need||fly||MARCHES.length||SCL.length||t-LIN<900,anim=cam.s>=DETV()||(fx&&cam.s>=CDET)||(wf&&cam.s>=WVMIN);if(act||(anim&&t-LDR>=31)){draw();LDR=t}else{FXON=fx;WVFX=wf;nwTick(t)}raf=requestAnimationFrame(loop)}
 
 function bind(){
  const pts=new Map();let st=null,moved=false,pinch=null;
@@ -2068,7 +2102,7 @@ function closePop(){const el=$('mpop');if(el)el.classList.remove('on','rk')}
 
 function ui(){
  const root=$('map');
- root.innerHTML=`<svg width="0" height="0" style="position:absolute"><filter id="wvn" color-interpolation-filters="sRGB"><feColorMatrix id="wvnm" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg><canvas id="mgcv"></canvas><canvas id="mwcv"></canvas><div class="msky"></div><div id="mnight"></div><canvas id="mcv"></canvas>
+ root.innerHTML=`<svg width="0" height="0" style="position:absolute"><filter id="wvn" color-interpolation-filters="sRGB"><feColorMatrix id="wvnm" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg><canvas id="mgcv"></canvas><canvas id="mwcv"></canvas><canvas id="mwgl"></canvas><div class="msky"></div><div id="mnight"></div><canvas id="mcv"></canvas>
  <div class="mtop"><button class="mco" id="mco"><span id="mcoord"></span><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 15l6 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
  ${TL()?'<div class="mres" id="mres"></div><button class="mco mstar" id="mstar" aria-label="المفضلة">⭐</button><button class="n9r w" id="mworldb" aria-label="خريطة العالم">'+N9I.globe+'</button>':''}
  <div class="mmini" id="mmini"><canvas id="mmcv" width="150" height="150"></canvas></div>
