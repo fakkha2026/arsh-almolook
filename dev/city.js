@@ -27,12 +27,14 @@ const IC={
  dec:'<img class="ic" src="tb_dec.webp" alt="">'
 };
 
+/* ٢٩ ديسمبر ٧:٣٩ م (قراره): السور ما يتطور لحاله، صموده ودفاعه يزيدون مع مستوى قاعة المدينة. S.wall القديم باقي بالحساب وما يستخدم */
+const cityDef=l=>[['صمود المدينة',15000+500*(l-1)],['دفاع المدينة',5+10*(l-1)]];
 /* المباني */
 const T={
- th:{nm:'قاعة المدينة',ds:'قلب مدينتك. ترقيتها تفتح مباني جديدة وترفع حد مستوى باقي المباني.',n:29,cat:null,w:'#efe2c4',h:58,r:56,pw:7,base:{food:1500,wood:1500},
-  stats:l=>[['سعة الجيش',2000+1000*(l-1)],['قائمة إرسال الجيوش',1+Math.floor(l/5)]]},
+ th:{nm:'قاعة المدينة',ds:'قلب مدينتك. ترقيتها تفتح مباني جديدة وترفع حد مستوى باقي المباني وتقوّي دفاع السور.',n:29,cat:null,w:'#efe2c4',h:58,r:56,pw:12/* ٧ للقاعة + ٥ للسور */,base:{food:1500,wood:1500},
+  stats:l=>[['سعة الجيش',2000+1000*(l-1)],['قائمة إرسال الجيوش',1+Math.floor(l/5)],...cityDef(l)]},
  wall:{nm:'سور المدينة',ds:'يحمي مدينتك من الهجمات. كل مستوى يزيد صموده ودفاعه.',pw:5,base:{food:1200,wood:1500},
-  stats:l=>[['صمود المدينة',15000+500*(l-1)],['دفاع المدينة',5+10*(l-1)]]},
+  stats:l=>cityDef(l)},
  bar:{nm:'الثكنات',ds:'هنا تدرّب المشاة، أساس أي جيش.',n:19,cat:'mil',max:()=>1,unit:'inf',w:'#e7d3a8',h:30,r:30,pw:3,base:{food:600,wood:600},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
  arc:{nm:'ميدان الرماة',ds:'تدريب الرماة بدقة.',n:19,cat:'mil',req:2,max:()=>1,unit:'arc',w:'#dcc79c',h:24,r:34,pw:3,base:{food:700,wood:900},
@@ -122,7 +124,7 @@ const pay=c=>{if(devOn())return;for(const r in c)S.res[r]-=c[r]};
 function syncTiers(){S.tiers=S.tiers||{};for(const u in S.troops){const a=S.tiers[u]=S.tiers[u]||[0,0,0,0,0],tot=S.troops[u]|0,sum=a.reduce((x,y)=>x+y,0);if(sum===tot)continue;
  if(!tot)continue;if(!sum){a.fill(0);a[0]=tot;continue}const k=tot/sum;let acc=0;for(let i=0;i<5;i++){a[i]=Math.floor(a[i]*k);acc+=a[i]}let r=tot-acc;for(let i=4;i>=0&&r>0;i--)if(a[i]||i===0){a[i]+=r;r=0}}}
 function tierF(u){syncTiers();const a=(S.tiers||{})[u];if(!a)return 1;const s=a.reduce((x,y)=>x+y,0);return s?a.reduce((x,c,i)=>x+c*TIER[i].f,0)/s:1}
-const power=()=>{let p=S.wall*T.wall.pw+(typeof alyPow==='function'?alyPow():0);for(const b of S.blds)p+=(T[b.t].pw||0)*b.lv;for(const u in S.troops)p+=S.troops[u]*UNITS[u].pw*tierF(u);return Math.round(p)};
+const power=()=>{let p=(typeof alyPow==='function'?alyPow():0);for(const b of S.blds)p+=(T[b.t].pw||0)*b.lv;for(const u in S.troops)p+=S.troops[u]*UNITS[u].pw*tierF(u);return Math.round(p)};
 const jobOf=key=>S.jobs.find(j=>j.key===key);
 const builders=()=>S.jobs.filter(j=>j.kind==='build').length;
 
@@ -311,10 +313,10 @@ function trees(front){
 function ardImg(){const n=CNT()?'ct_ard_n_':'ct_ard_',x=OX+(30-1288)*4,y=Y(N/2,N/2)+(230-745)*4;return [1,2].map(k=>`<img class="ardi" src="${n}${k}.webp?v=7" alt="" style="left:${x+(k-1)*5040}px;top:${y}px;width:${5040+(k===1?2:0)}px;height:4400px">`).join('')}
 /* ٢٩ ديسمبر ٤:٢٧ م: سور المدينة من تصميمه (sr_*)، القص من tools/sur/taqsees.py. الأرقام بكسلات صورته ٢٥٧٦×١٤٤٩ */
 const SRK=4.4255,srX=x=>OX-5692+x*SRK,srY=y=>Y(N/2,N/2)-3216+y*SRK,SRB={t:[760,140,1814,292],l:[60,140,762,1262],r:[1812,140,2520,1262],b:[760,1010,1814,1262]};
-const SRW=[[205,612],[712,310],[1864,310],[2371,612],[2371,690],[1580,1136],[996,1136],[205,690]],SRL=[[700,160],[1880,160],[2450,480],[2450,780],[1640,1250],[935,1250],[125,780],[125,480]];
+const SRW=[[205,612],[712,310],[1864,310],[2371,612],[2371,690],[1580,1136],[996,1136],[205,690]];
 /* هل الخانة داخل السور؟ (عشان العمال ما يطلعون برا) */
 const inSur=(i,j)=>{const x=1288+((i-j)*TW/2-8)/SRK,y=724.5+((i+j-N)*TH/2+10)/SRK;let c=false;for(let a=0,b=SRW.length-1;a<SRW.length;b=a++){const [xa,ya]=SRW[a],[xb,yb]=SRW[b];if((ya>y)!==(yb>y)&&x<(xb-xa)*(y-ya)/(yb-ya)+xa)c=!c}return c};
-function surImg(){const n=CNT()?'sr_n_':'sr_';return Object.entries(SRB).map(([k,[a,b,c,d]])=>`<img class="ardi" src="${n}${k}.webp?v=1" alt="" style="left:${srX(a)}px;top:${srY(b)}px;width:${(c-a)*SRK}px;height:${(d-b)*SRK}px">`).join('')+`<div data-wall="1" style="position:absolute;left:0;top:0;width:${WW}px;height:${WH}px;cursor:pointer;clip-path:polygon(evenodd,${[...SRL,SRL[0],...SRW,SRW[0]].map(([x,y])=>srX(x)+'px '+srY(y)+'px').join(',')})"></div>`}
+function surImg(){const n=CNT()?'sr_n_':'sr_';return Object.entries(SRB).map(([k,[a,b,c,d]])=>`<img class="ardi" src="${n}${k}.webp?v=1" alt="" style="left:${srX(a)}px;top:${srY(b)}px;width:${(c-a)*SRK}px;height:${(d-b)*SRK}px">`).join('')}
 function domePlate(){return dome().replace(/<div class="dome"[^]*?<\/div>\s*/,'')}
 function dome(){
  const cx=X(N/2,N/2),cy=Y(N/2,N/2)-40,R=N*TW*.62,bx=OX,by=Y(N/2,N/2)+800;
@@ -524,8 +526,7 @@ function overlay(){if(CLR)return;
   if(T[k].unit&&!job)btn+=`<button class="hex" data-a="${tj?'tspeed':'train'}" aria-label="تدريب">${tj?IC.fast:IC.train}</button>`;
   if(k==='aca'&&!job&&sel.lv>0)btn+=`<button class="hex y" data-a="acad" aria-label="الأبحاث"><span style="font-size:30px;line-height:1">📜</span></button>`;
   if(k==='tav'&&!job)btn+=`<button class="hex y" data-a="chest" aria-label="الصناديق"><img src="chest_k.webp" alt="" style="width:40px"></button>`;
-  if(k==='th')btn+=`<button class="hex" data-a="wall" aria-label="سور المدينة"><img src="at_guard.webp" alt="" style="width:44px"></button>`;
-  if(sel!=='wall'&&!place&&!SLT[k])btn+=`<button class="hex" data-a="move" aria-label="نقل"><img class="ic" src="i_move.webp" alt=""></button>`;
+   if(sel!=='wall'&&!place&&!SLT[k])btn+=`<button class="hex" data-a="move" aria-label="نقل"><img class="ic" src="i_move.webp" alt=""></button>`;
   if(sel!=='wall'&&T[k].deco&&!job)btn+=`<button class="hex r" data-a="del" aria-label="حذف"><span style="font-size:30px;line-height:1">🗑️</span></button>`;
   if(k==='hos')btn+=`<button class="hex" data-a="heal" aria-label="علاج">${IC.heal}</button>`;
   if(k==='trade'&&!job&&sel.lv>0)btn+=`<button class="hex y" data-a="trd" aria-label="دعم موارد"><img src="al_sup.webp" alt="" style="width:40px"></button>`;
@@ -599,7 +600,6 @@ function tap(e){
 
 /* ===== الأوامر ===== */
 function act(a){
- if(a==='wall'){sel='wall';drawBlds();focusXY(srX(1288),srY(1060),500);tev('sel','wall');return}
  const k=sel==='wall'?'wall':sel.t;
  if(a==='info')return infoWin(k);
  if(a==='move'&&sel!=='wall'){const b=sel;sel=null;place={b:{...b},mv:b};$('placebar').classList.add('on');root.classList.add('placing');$('ptxt').textContent='اسحب '+T[b.t].nm+' لمكانه الجديد';drawBlds();return}
@@ -1380,7 +1380,7 @@ function refresh(){drawBlds();hud();save()}
 
 function open(c){
  civ=G.CIVS.find(x=>x.id===c.id);
- S=load();if(!S||S.civ!==civ.id){S=fresh();let h0=null;try{h0=localStorage.getItem('sahra_h0')}catch(e){}if(h0&&HEROES[h0]){S.hero0=h0;S.heroes=[h0];S.team=[h0]}}try{localStorage.removeItem('sahra_h0')}catch(e){}S.blds=S.blds.filter(b=>T[b.t]);S.jobs=(S.jobs||[]).filter(j=>!String(j.bid).match(/^\d+$/)||S.blds.some(b=>b.id==j.bid)||j.bid==="wall");
+ S=load();if(!S||S.civ!==civ.id){S=fresh();let h0=null;try{h0=localStorage.getItem('sahra_h0')}catch(e){}if(h0&&HEROES[h0]){S.hero0=h0;S.heroes=[h0];S.team=[h0]}}try{localStorage.removeItem('sahra_h0')}catch(e){}S.blds=S.blds.filter(b=>T[b.t]);S.jobs=(S.jobs||[]).filter(j=>!String(j.bid).match(/^\d+$/)||S.blds.some(b=>b.id==j.bid)||j.bid==="wall");if(S.jobs.some(j=>j.bid==='wall')){/* كان يرقّي السور: نرجّع له موارده */const c=costUp('wall',Math.max(1,S.wall|0));for(const k in c)S.res[k]=(S.res[k]||0)+c[k];S.jobs=S.jobs.filter(j=>j.bid!=='wall')}
  S.wounded=S.wounded||{inf:0,arc:0,cav:0,sie:0};S.reports=S.reports||[];/* ترجيع جيش الحاكم اللي ضاع بخطأ تعدد الجيوش (٢٥ نوفمبر) — مرة وحدة لحسابه بس */
  if(!S.fix1&&S.name==='الحاكم238489929'){S.troops={inf:96693,arc:149899,cav:66149,sie:28195};S.away=null;S.fix1=1}
  if(!S.fix3&&S.name==='الحاكم238489929'){S.tiers={};for(const u in S.troops)S.tiers[u]=[0,0,0,0,S.troops[u]];S.fix3=1;S.fix2=1}
@@ -1487,16 +1487,12 @@ const STEPS=[
  {point:ptB('bar'),wait:'sel:bar'},
  {point:ptE('.hex[data-a="train"]'),wait:'trainwin'},
  {point:ptE('#tGo'),wait:'trained'},
- {say:['v','ممتاز! الجنود بدأوا التدريب. لكن سور المدينة ضعيف، وقبل نقوّيه لازم نرقّي قاعة المدينة.'],pre:()=>{const b=bldOf('th');if(b)focus(b.i+14,b.j+14)}},
+ {say:['v','ممتاز! الجنود بدأوا التدريب. لكن دفاع المدينة ضعيف، خلنا نرقّي قاعة المدينة عشان يقوى السور معها.'],pre:()=>{const b=bldOf('th');if(b)focus(b.i+14,b.j+14)}},
  {point:ptB('th'),wait:'sel:th'},
  {point:ptE('.hex[data-a="up"]'),wait:'upwin'},
  {point:ptE('#uGo'),wait:'upgraded'},
  {wait:'built:th'},
- {say:['v','القاعة صارت أقوى! الحين نقوّي سور المدينة عشان يصد أي هجوم.'],pre:()=>{sel=null;drawBlds();const b=bldOf('th');if(b)focus(b.i+14,b.j+14)}},
- {point:ptB('th'),wait:'sel:th'},
- {point:ptE('.hex[data-a="wall"]'),wait:'sel:wall'},
- {point:ptE('.hex[data-a="up"]'),wait:'upwin'},
- {point:ptE('#uGo'),wait:'upgraded'},
+ {say:['v','القاعة صارت أقوى، ودفاع السور زاد معها! كل ما رقّيت القاعة صار السور أقوى.'],pre:()=>{sel=null;drawBlds()}},
  {say:['v','الحانة يجتمع فيها القادة الشجعان اللي يبحثون عن حاكم يخدمونه. خلنا نبنيها.'],pre:()=>{tabNow='mil';focus(13,13)}},
  {point:ptE('#cbuild'),wait:'menu'},
  {point:ptE('.cardb[data-k="tav"]'),wait:'pick'},
@@ -2880,7 +2876,7 @@ async function devWin(tab){if(!isDev())return;if(tab){dvPg=tab;dvP=null;dvCs=nul
    <div class="dvrow"><label>مدة الحدث<select id="dvE5">${opt([[1,'يوم'],[3,'٣ أيام'],[7,'أسبوع'],[14,'أسبوعين'],[30,'شهر']],7)}</select></label><label>القلعة تبقى عنده<select id="dvE6">${opt([[0,'دائمة'],[7,'أسبوع'],[30,'٣٠ يوم']],0)}</select></label></div>
    <button class="abt big gr" data-dv="emk">نزّل الحدث الحين</button></div>
   <div class="gsec"><h5>أحداثك</h5>${L.map(e=>{const k=SKINS.find(x=>x.id===e.sk),on=!e.off&&e.until>now;return k?`<div class="accr dvev"><img src="${skImg(k.id)}" alt=""><span><b>${escA(e.nm)}</b><small>${k.nm} · ${CST[e.t][0]} · ${fmt(e.g)} نقطة</small><small>${on?'✅ شغّال · باقي '+bttl(e.until-now):'⏸️ انتهى'}</small></span>${on?`<button class="abt rd" data-dv="eoff" data-k="${e.id}">وقّف</button>`:`<button class="abt rd" data-dv="edel" data-k="${e.id}">حذف</button>`}</div>`:''}).join('')||'<p class="anote">ما فيه أحداث للحين</p>'}</div>`}
- else if(dvTab==='me'){const bl=[...new Set(S.blds.map(b=>b.t))].filter(k=>T[k]&&!/^d_/.test(k)&&k!=='road'&&k!=='palm').map(k=>[k,T[k].nm]);bl.unshift(['all','كل المباني'],['wall','سور المدينة']);
+ else if(dvTab==='me'){const bl=[...new Set(S.blds.map(b=>b.t))].filter(k=>T[k]&&!/^d_/.test(k)&&k!=='road'&&k!=='palm').map(k=>[k,T[k].nm]);bl.unshift(['all','كل المباني']);
   body=`<div class="gsec"><h5>💎 موارد وجواهر</h5><div class="dvrow"><select id="dvR">${opt([['gem','جواهر'],['food','طعام'],['wood','خشب'],['stone','حجر'],['gold','ذهب'],['allr','كل الموارد']],'gem')}</select><input id="dvRn" type="number" inputmode="numeric" value="1000000"><button class="abt" data-dv="res">أضف</button></div></div>
   <div class="gsec"><h5>⚡ تسريع فوري</h5><button class="abt big" data-dv="fin">خلّص كل البناء والتدريب والبحث والعلاج الحين (${S.jobs.length})</button></div>
   <div class="gsec"><h5>🦸 القادة</h5><div class="gnb"><button class="abt" data-dv="hAll">افتح كل القادة</button><button class="abt" data-dv="hMax">كل قادتي ★٥ وأعلى مستوى</button></div>
@@ -2979,7 +2975,7 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
   if(!c){E.innerHTML='<p class="anote">ما قدرت أقرأ مدينته</p>';return}
   const bl={};for(const x of c.blds||[]){if(!T[x.t]||/^d_|road|palm/.test(x.t))continue;const k=T[x.t].nm;bl[k]=Math.max(bl[k]||0,x.lv||1)}
   const tr=c.troops||{},ti=c.tiers||{};
-  E.innerHTML=`<div class="dvst">${Object.entries(c.res||{}).map(([r,v])=>`<span>${RNM[r]||r}<b>${fmt(Math.round(v))}</b></span>`).join('')}<span>جواهر<b>${fmt(Math.round(c.gems||0))}</b></span><span>السور<b>${c.wall|0}</b></span><span>الدرع<b>${c.shield>now?bttl(c.shield-now):'لا'}</b></span></div>
+  E.innerHTML=`<div class="dvst">${Object.entries(c.res||{}).map(([r,v])=>`<span>${RNM[r]||r}<b>${fmt(Math.round(v))}</b></span>`).join('')}<span>جواهر<b>${fmt(Math.round(c.gems||0))}</b></span><span>الدرع<b>${c.shield>now?bttl(c.shield-now):'لا'}</b></span></div>
    <h6>المباني (أعلى مستوى)</h6><div class="dvst">${Object.entries(bl).map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div>
    <h6>الجيش</h6><div class="dvst">${U4N.map(([u,nm])=>`<span>${nm}<b>${fmt(tr[u]|0)}</b><small>${(ti[u]||[]).map((n,i)=>n?RMN[i]+':'+fmt(n):'').filter(Boolean).join(' ')}</small></span>`).join('')}</div>
    <h6>القادة</h6><p class="anote">${(c.heroes||[]).map(k=>(HEROES[k]||{}).nm+' ★'+((c.hlv||{})[k]||1)).join('، ')||'—'}</p>
