@@ -4,10 +4,10 @@ p='dev/city.js';s=open(p).read()
 def r(x,y,n=1):
     global s
     assert s.count(x)==n,(x,s.count(x));s=s.replace(x,y)
-Z=dict(th=29,bar=19,arc=19,sta=19,sie=19,hos=19,farm=15.5,saw=15.25,qua=15.25,gold=15.25,sto=16.5,tav=19,aca=18,trade=18,fount=10,statue=11)
+Z=dict(th=29,bar=19,arc=19,sta=19,sie=19,hos=19,farm=15.5,saw=15.25,qua=15.25,gold=15.25,sto=16.5,tav=19,aca=18,trade=17,fount=10,statue=11)
 SH=dict(bar=-1,arc=2,sta=-1,sie=2,hos=1,farm=0,saw=0,qua=0,gold=5,sto=5,tav=0,aca=0,trade=0)
 N=180;K=4;C=(1288,745)
-PX=dict(th=[(1302,572)],aca=[(1725,1007)],trade=[(1577,1090)],tav=[(2005,661)],statue=[(1298,812),(1615,642)],fount=[(985,642)],
+PX=dict(th=[(1302,572)],aca=[(1725,1007)],trade=[(1575,1086)],tav=[(2005,661)],statue=[(1298,812),(1615,642)],fount=[(985,642)],
  farm=[(634,398),(490,483),(345,572),(196,661)],saw=[(950,937),(797,1013),(633,737),(508,665)],qua=[(1116,1014),(957,1100)],gold=[(494,815),(369,743)],sto=[(668,868)],
  bar=[(1979,432)],arc=[(1985,860)],sta=[(2159,541)],sie=[(2175,757)],hos=[(2330,652)])
 q=lambda v:round(v*4)/4
