@@ -72,7 +72,7 @@ const T={
  d_flags:{nm:'صف أعلام المملكة',ds:'خمس سواري بأعلام زرقاء عليها التاج، تعطي مدخل ملكي.',n:4,cat:'dec',max:()=>30,deco:1,base:{wood:400,stone:200}},
  f_tile:{nm:'ممر حجري مزخرف',ds:'بلاط حجر بنقوش إسلامية. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الممر.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_tile.webp',base:{stone:60}},
  f_sand:{nm:'طريق رملي',ds:'رمل مدكوك بآثار أقدام. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الطريق.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_sand.webp',base:{food:40}},
- fount:{nm:'نافورة',ds:'زينة فخمة بوسط الساحات. ترقّيها ويتغير شكلها.',up:1,n:10,cat:'dec',req:2,max:()=>4,deco:1,base:{food:300,wood:300}},
+ fount:{nm:'نافورة',ds:'زينة فخمة بوسط الساحات. ترقّيها ويتغير شكلها.',up:1,n:10,cat:'dec',req:2,max:()=>1,deco:1,base:{food:300,wood:300}},
  statue:{nm:'تمثال المدينة',ds:'تمثال يزيّن مدينتك. ترقّيه ويتغير شكله من حجر لبرونز لذهب.',up:1,n:11,cat:'dec',req:3,max:()=>2,deco:1,base:{wood:800}}
 };
 const UNITS={
@@ -86,7 +86,7 @@ const UNITS={
 /* ٢٩ ديسمبر ٥:٣٣ ص (طلبه): أرض فاضية عشب بس لين نرتبها من جديد. الرسم بس مخفي، والمباني ومستوياتها محفوظة بـ S.blds. ترجع بـ CLR=0 */
 const CLR=0;
 /* ٢٩ ديسمبر ٥:٤٤ ص: أماكن المباني على أرض تصميمه (ct_ard): كل مبنى على أرضيته الحجر. الأرقام من tools/ard_almadina */
-const SLT={th:[[57.75,56]],aca:[[136.75,82]],trade:[[136.25,100.25]],tav:[[116.25,26.5]],statue:[[92.25,91],[172.75,94]],fount:[[55,92.75],[94.25,53.5],[83.75,167.75],[105,166.5]],farm:[[3.75,85.5],[4,103.75],[4.5,122.5],[5,141.5]],saw:[[82,124.25],[80.5,142],[43.5,121.25],[25.75,121.25]],qua:[[100.5,122],[100,141.25]],gold:[[44,139.5],[26.25,139.5]],sto:[[122,143.5]],bar:[[89.75,3.25]],arc:[[136.75,49.5]],sta:[[112.75,4]],sie:[[137.5,26.5]],hos:[[135.75,5.5]]};
+const SLT={th:[[57.75,56]],aca:[[136.75,82]],trade:[[136.25,100.25]],tav:[[116.25,26.5]],statue:[[92.25,91],[93.75,53]],fount:[[55,92.75]],farm:[[3.75,85.5],[4,103.75],[4.5,122.5],[5,141.5]],saw:[[82,124.25],[80.5,142],[43.5,121.25],[25.75,121.25]],qua:[[100.5,122],[100,141.25]],gold:[[44,139.5],[26.25,139.5]],sto:[[122,143.5]],bar:[[89.75,3.25]],arc:[[136.75,49.5]],sta:[[112.75,4]],sie:[[137.5,26.5]],hos:[[135.75,5.5]]};
 /* الخانات الفاضية لنوع k، والمستوى اللي تنفتح فيه الخانة رقم x */
 const sltFree=k=>SLT[k].filter(([i,j])=>!S.blds.some(b=>b.t===k&&b.i===i&&b.j===j));
 const sltReq=(k,x)=>{const d=T[k];for(let l=1;l<=30;l++)if((d.req||1)<=l&&(!d.max||d.max(l)>x))return l;return 30};
@@ -308,7 +308,7 @@ function trees(front){
   return `<div style="position:absolute;left:${x-w*.45}px;top:${y-6}px;width:${w*.9}px;height:${w*.32}px;border-radius:50%;background:radial-gradient(#0005,#0000 70%)"></div><img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h+4}px;width:${w}px;height:${h}px">`}).join('')}</div>`;
 }
 /* أرض المدينة من تصميمه: صورتين جنب بعض فوق العشب (٤ وحدات عالم لكل بكسل من الأصل) */
-function ardImg(){const n=CNT()?'ct_ard_n_':'ct_ard_',x=OX+(30-1288)*4,y=Y(N/2,N/2)+(230-745)*4;return [1,2].map(k=>`<img class="ardi" src="${n}${k}.webp?v=4" alt="" style="left:${x+(k-1)*5040}px;top:${y}px;width:${5040+(k===1?2:0)}px;height:4400px">`).join('')}
+function ardImg(){const n=CNT()?'ct_ard_n_':'ct_ard_',x=OX+(30-1288)*4,y=Y(N/2,N/2)+(230-745)*4;return [1,2].map(k=>`<img class="ardi" src="${n}${k}.webp?v=5" alt="" style="left:${x+(k-1)*5040}px;top:${y}px;width:${5040+(k===1?2:0)}px;height:4400px">`).join('')}
 function domePlate(){return dome().replace(/<div class="dome"[^]*?<\/div>\s*/,'')}
 function dome(){
  const cx=X(N/2,N/2),cy=Y(N/2,N/2)-40,R=N*TW*.62,bx=OX,by=Y(N/2,N/2)+800;
@@ -474,7 +474,7 @@ function zOrder(){const L=S.blds.filter(b=>!T[b.t].flr&&b.t!=='road'),z={};
 function drawBlds(){if(CLR){const L=$('blds'),O=$('ov');if(L)L.innerHTML='';if(O)O.innerHTML='';return}ringSync();zOrder();
  const L=$('blds');if(!L)return;L.innerHTML='';
  const FL=[];
- for(const b of S.blds){if(T[b.t].deco&&!SLT[b.t])continue;/* الزينة الحرة القديمة مخفية: المدينة بأماكن ثابتة من تصميمه، والزينة محفوظة بالحساب */if(place&&place.mv===b)continue;if(T[b.t].flr){FL.push(b);continue}const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
+ for(const b of S.blds){if(T[b.t].deco&&(!SLT[b.t]||!SLT[b.t].some(([i,j])=>b.i===i&&b.j===j)))continue;/* الزينة الحرة القديمة مخفية: المدينة بأماكن ثابتة من تصميمه، والزينة محفوظة بالحساب */if(place&&place.mv===b)continue;if(T[b.t].flr){FL.push(b);continue}const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
  if(FL.length)L.appendChild(flrCanvas(FL));
  drawSlots(L);
  if(place){const e=bEl(place.b,1);e.id='ghost';if(!fits(place.b,place.mv))e.classList.add('bad');L.appendChild(e)}
