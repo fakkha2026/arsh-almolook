@@ -1,7 +1,7 @@
 /* ===== مدينة عرش الملوك ===== */
 {
 const ART={blds:{d_flowers:{src:'d_flowers.webp?v=2',ar:269/383,k:1.05},d_lamp:{src:'d_lamp.webp?v=2',ar:383/144,k:1.0},d_bench:{src:'d_bench.webp',ar:351/400,k:1.05},d_banner:{src:'d_banner.webp',ar:400/149,k:1.0},d_well:{src:'d_well.webp',ar:400/341,k:1.05},d_cart:{src:'d_cart.webp',ar:343/400,k:1.1},d_tree:{src:'d_tree.webp',ar:400/338,k:1.15},d_fence:{src:'d_fence.webp',ar:335/400,k:1.05},d_barrels:{src:'d_barrels.webp',ar:336/400,k:1.05},d_stall:{src:'d_stall.webp',ar:400/377,k:1.05},d_flags:{src:'d_flags.webp',ar:697/800,k:1.1},th:{src:'b_th.webp',ar:571/640,k:1.02},bar:{src:'b_bar.webp',ar:500/560,k:1.02},farm:{src:'b_farm.webp',ar:399/640,k:1.02},saw:{src:'b_saw.webp',ar:452/640,k:1.02},hos:{src:'b_hos.webp',ar:455/640,k:1.02},tav:{src:'b_tav.webp',ar:586/640,k:1.02},palm:{src:'tr_palm.webp',ar:360/186,k:1.2}}}; /* صور المباني من تصميمك: ART.blds.th='th.webp' مثلاً */
-const N=140,N0=66,TW=64,TH=37,M=2400;
+const N=180,N0=66,TW=64,TH=37,M=1700;
 const OX=N*TW/2+M,OY=M,WW=N*TW+2*M,WH=N*TH+2*M;
 const X=(i,j)=>OX+(i-j)*TW/2,Y=(i,j)=>OY+(i+j)*TH/2;
 const $=id=>document.getElementById(id);
@@ -29,7 +29,7 @@ const IC={
 
 /* المباني */
 const T={
- th:{nm:'قاعة المدينة',ds:'قلب مدينتك. ترقيتها تفتح مباني جديدة وترفع حد مستوى باقي المباني.',n:34,cat:null,w:'#efe2c4',h:58,r:56,pw:7,base:{food:1500,wood:1500},
+ th:{nm:'قاعة المدينة',ds:'قلب مدينتك. ترقيتها تفتح مباني جديدة وترفع حد مستوى باقي المباني.',n:29,cat:null,w:'#efe2c4',h:58,r:56,pw:7,base:{food:1500,wood:1500},
   stats:l=>[['سعة الجيش',2000+1000*(l-1)],['قائمة إرسال الجيوش',1+Math.floor(l/5)]]},
  wall:{nm:'دفاع المدينة',ds:'يحمي مدينتك من الهجمات. كل مستوى يزيد صموده ودفاعه.',pw:5,base:{food:1200,wood:1500},
   stats:l=>[['صمود المدينة',15000+500*(l-1)],['دفاع المدينة',5+10*(l-1)]]},
@@ -39,21 +39,21 @@ const T={
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
  sta:{nm:'الإسطبل',ds:'تدريب الفرسان الشجعان.',n:20,cat:'mil',req:3,max:()=>1,unit:'cav',w:'#cdb58a',h:26,r:28,pw:3,base:{food:900,wood:900},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
- sie:{nm:'ورشة المجانيق',ds:'تصنيع المجانيق اللي تهدم الأسوار.',n:26,cat:'mil',req:4,max:()=>1,unit:'sie',w:'#bfa47a',h:26,r:26,pw:3,base:{food:1000,wood:1400},
+ sie:{nm:'ورشة المجانيق',ds:'تصنيع المجانيق اللي تهدم الأسوار.',n:20,cat:'mil',req:4,max:()=>1,unit:'sie',w:'#bfa47a',h:26,r:26,pw:3,base:{food:1000,wood:1400},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
- tav:{nm:'الحانة',ds:'فيها قادة يبحثون عن حاكم يخدمونه. افتح الصناديق تحصل على قادة وجوائز.',n:28,cat:'mil',max:()=>1,w:'#d8b98a',h:28,r:26,pw:2,base:{food:300,wood:400},
+ tav:{nm:'الحانة',ds:'فيها قادة يبحثون عن حاكم يخدمونه. افتح الصناديق تحصل على قادة وجوائز.',n:20,cat:'mil',max:()=>1,w:'#d8b98a',h:28,r:26,pw:2,base:{food:300,wood:400},
   stats:l=>[['فرصة قائد نادر','+'+(l-1)+'%']]},
- hos:{nm:'المستشفى',ds:'يعالج الجنود الجرحى بعد المعارك.',n:26,cat:'mil',max:()=>1,w:'#f3ead6',h:30,r:26,pw:3,base:{food:500,wood:700},
+ hos:{nm:'المستشفى',ds:'يعالج الجنود الجرحى بعد المعارك.',n:20,cat:'mil',max:()=>1,w:'#f3ead6',h:30,r:26,pw:3,base:{food:500,wood:700},
   stats:l=>[['سعة الجرحى',4000*l]]},
  farm:{nm:'المزرعة',ds:'توفّر الطعام للمدينة.',n:16,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'food',pw:2,base:{food:200,wood:250},
   rate:l=>800+400*(l-1),stats:l=>[['إنتاج الطعام بالساعة',800+400*(l-1)]]},
  saw:{nm:'المنشرة',ds:'تنتج الخشب من الأشجار.',n:16,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'wood',w:'#cfa36a',h:22,r:22,pw:2,base:{food:250,wood:200},
   rate:l=>800+400*(l-1),stats:l=>[['إنتاج الخشب بالساعة',800+400*(l-1)]]},
- aca:{nm:'الأكاديمية',ds:'هنا تبحث العلوم الاقتصادية والعسكرية: تطوّر مدينتك وتفتح جنود أقوى.',n:28,cat:'eco',req:3,max:()=>1,w:'#e6dcc6',h:32,r:26,pw:3,base:{food:800,wood:800},
+ aca:{nm:'الأكاديمية',ds:'هنا تبحث العلوم الاقتصادية والعسكرية: تطوّر مدينتك وتفتح جنود أقوى.',n:20,cat:'eco',req:3,max:()=>1,w:'#e6dcc6',h:32,r:26,pw:3,base:{food:800,wood:800},
   stats:l=>[['سرعة البحث','+'+(l-1)+'%']]},
  sto:{nm:'المستودع',ds:'يحمي جزء من مواردك إذا انهجمت مدينتك.',n:16,cat:'eco',req:2,max:()=>1,w:'#d8c08e',h:28,r:24,pw:2,base:{food:500,wood:500},
   stats:l=>[['الموارد المحمية',5000*l]]},
- trade:{nm:'مركز التجارة',ds:'ترسل منه موارد لأعضاء تحالفك. كل ما طوّرته زادت سعة الإرسال ونقصت الضريبة.',n:28,cat:'eco',req:5,max:()=>1,w:'#e2c896',h:28,r:24,pw:3,base:{food:600,wood:600},
+ trade:{nm:'مركز التجارة',ds:'ترسل منه موارد لأعضاء تحالفك. كل ما طوّرته زادت سعة الإرسال ونقصت الضريبة.',n:19,cat:'eco',req:5,max:()=>1,w:'#e2c896',h:28,r:24,pw:3,base:{food:600,wood:600},
   stats:l=>[['سعة الإرسال',supCap(l)],['الضريبة',trTax(l)+'%']]},
  qua:{nm:'المحجر',ds:'يستخرج الحجر من الأرض.',n:16,cat:'eco',req:6,max:()=>2,prod:'stone',w:'#b9b2a6',h:18,r:0,pw:2,base:{food:2000,wood:2000},
   rate:l=>600+300*(l-1),stats:l=>[['إنتاج الحجر بالساعة',600+300*(l-1)]]},
@@ -72,8 +72,8 @@ const T={
  d_flags:{nm:'صف أعلام المملكة',ds:'خمس سواري بأعلام زرقاء عليها التاج، تعطي مدخل ملكي.',n:4,cat:'dec',max:()=>30,deco:1,base:{wood:400,stone:200}},
  f_tile:{nm:'ممر حجري مزخرف',ds:'بلاط حجر بنقوش إسلامية. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الممر.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_tile.webp',base:{stone:60}},
  f_sand:{nm:'طريق رملي',ds:'رمل مدكوك بآثار أقدام. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الطريق.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_sand.webp',base:{food:40}},
- fount:{nm:'نافورة',ds:'زينة فخمة بوسط الساحات. ترقّيها ويتغير شكلها.',up:1,n:15,cat:'dec',req:2,max:()=>4,deco:1,base:{food:300,wood:300}},
- statue:{nm:'تمثال المدينة',ds:'تمثال يزيّن مدينتك. ترقّيه ويتغير شكله من حجر لبرونز لذهب.',up:1,n:16,cat:'dec',req:3,max:()=>2,deco:1,base:{wood:800}}
+ fount:{nm:'نافورة',ds:'زينة فخمة بوسط الساحات. ترقّيها ويتغير شكلها.',up:1,n:10,cat:'dec',req:2,max:()=>4,deco:1,base:{food:300,wood:300}},
+ statue:{nm:'تمثال المدينة',ds:'تمثال يزيّن مدينتك. ترقّيه ويتغير شكله من حجر لبرونز لذهب.',up:1,n:11,cat:'dec',req:3,max:()=>2,deco:1,base:{wood:800}}
 };
 const UNITS={
  inf:{nm:'المشاة',ds:'وحدة قتال قريبة، تتحمّل الضرب وتحمي الصفوف.',pw:1,cost:{food:50,wood:50},t:.15},
@@ -84,8 +84,9 @@ const UNITS={
 
 /* ٢٩ ديسمبر (قراره): أماكن ثابتة لكل مبنى بدون سور — ورا الأكاديمية والتجارة والحانة، قدام القلعة والنوافير، يسار الموارد، يمين الجيش. [i,j] لكل خانة */
 /* ٢٩ ديسمبر ٥:٣٣ ص (طلبه): أرض فاضية عشب بس لين نرتبها من جديد. الرسم بس مخفي، والمباني ومستوياتها محفوظة بـ S.blds. ترجع بـ CLR=0 */
-const CLR=1;
-const SLT={th:[[62,62]],aca:[[1,1]],trade:[[33,1]],tav:[[1,33]],statue:[[100,100],[121,57]],fount:[[100,64],[64,100],[100,82],[82,100]],farm:[[1,66],[1,85],[1,104],[1,123]],saw:[[20,66],[20,85],[20,104],[20,123]],qua:[[39,66],[39,85]],gold:[[39,104],[39,123]],sto:[[58,123]],bar:[[66,1]],arc:[[91,1]],sta:[[116,1]],sie:[[68,26]],hos:[[99,26]]};
+const CLR=0;
+/* ٢٩ ديسمبر ٥:٤٤ ص: أماكن المباني على أرض تصميمه (ct_ard): كل مبنى على أرضيته الحجر. الأرقام من tools/ard_almadina */
+const SLT={th:[[57.75,56]],aca:[[132.5,83.25]],trade:[[157.5,84.75]],tav:[[133,105.25]],statue:[[92.25,91],[116.75,29.75]],fount:[[55,92.75],[94.25,53.5],[46.25,124],[46.25,141.75]],farm:[[3.5,85.25],[3.75,103.5],[4.25,122.25],[4.75,141.25]],saw:[[81.75,124],[80.25,141.75],[80.75,164.75],[25.5,121]],qua:[[100.25,121.75],[99.75,141]],gold:[[102,163.5],[25.5,138.75]],sto:[[121.25,142.75]],bar:[[88.5,2]],arc:[[128.75,50.25]],sta:[[111.5,1.25]],sie:[[134.75,28.25]],hos:[[136.25,2.25]]};
 /* الخانات الفاضية لنوع k، والمستوى اللي تنفتح فيه الخانة رقم x */
 const sltFree=k=>SLT[k].filter(([i,j])=>!S.blds.some(b=>b.t===k&&b.i===i&&b.j===j));
 const sltReq=(k,x)=>{const d=T[k];for(let l=1;l<=30;l++)if((d.req||1)<=l&&(!d.max||d.max(l)>x))return l;return 30};
@@ -306,9 +307,11 @@ function trees(front){
   if(t===10)return `<img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px">`;if(t>=7)return `<img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h+6}px;width:${w}px;height:${h}px">`;
   return `<div style="position:absolute;left:${x-w*.45}px;top:${y-6}px;width:${w*.9}px;height:${w*.32}px;border-radius:50%;background:radial-gradient(#0005,#0000 70%)"></div><img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h+4}px;width:${w}px;height:${h}px">`}).join('')}</div>`;
 }
+/* أرض المدينة من تصميمه: صورتين جنب بعض فوق العشب (٤ وحدات عالم لكل بكسل من الأصل) */
+function ardImg(){const n=CNT()?'ct_ard_n_':'ct_ard_',x=OX+(30-1288)*4,y=Y(N/2,N/2)+(230-745)*4;return [1,2].map(k=>`<img class="ardi" src="${n}${k}.webp?v=2" alt="" style="left:${x+(k-1)*5040}px;top:${y}px;width:${5040+(k===1?2:0)}px;height:4400px">`).join('')}
 function domePlate(){return dome().replace(/<div class="dome"[^]*?<\/div>\s*/,'')}
 function dome(){
- const cx=X(N/2,N/2),cy=Y(N/2,N/2)-40,R=N*TW*.62,bx=OX,by=Y(N/2,N/2)+1800;
+ const cx=X(N/2,N/2),cy=Y(N/2,N/2)-40,R=N*TW*.62,bx=OX,by=Y(N/2,N/2)+800;
  return `<div class="dome" style="left:${cx-R}px;top:${cy-R}px;width:${2*R}px;height:${2*R}px"><i style="top:38%"></i><i style="top:62%"></i></div>
  <div class="cplate" style="left:${bx}px;top:${by-20}px"><b>${dnm(S.name)}</b><span>${th()}</span></div>`;
 }
@@ -318,7 +321,7 @@ function hwall(A,B){const x0=X(...A),x1=X(...B),y=Y(...A),w=(x1-x0)*1.12,h=w/HW.
 /* السور الجاهز من تصميمك: ٣ مراحل، كل مرحلة نص ورا المباني ونص قدّامها */
 const WR={1:{w:1778,h:1470,hl:168,ht:270},2:{w:1792,h:1585,hl:177,ht:384},3:{w:1825,h:1619,hl:173,ht:418}},WS=1.78*N/N0;
 /* السور الكريمي (تصميمك: جدار واطي بشرفات وشريط ذهبي، بدون أبراج ولا بوابة): ورا المباني وقدّامها، أبعاده بالعالم من نص المدينة */
-const SQ={"b": {"x": -2286.3, "y": -1860.4, "w": 4566.9, "h": 1705.0}, "f": {"x": -2847.9, "y": -575.3, "w": 5684.5, "h": 2209.0}, "g": {"x": 1280.0, "y": 790.0}, "bot": 2150, "top": -2450, "W": 7804.2},SQM=2;
+const SQ={"b": {"x": -2286.3, "y": -1860.4, "w": 4566.9, "h": 1705.0}, "f": {"x": -2847.9, "y": -575.3, "w": 5684.5, "h": 2209.0}, "g": {"x": 1280.0, "y": 790.0}, "bot": 2850, "top": -2950, "W": 7804.2},SQM=2;
 const ALLOW0='000000000000000000000000000000000000000000000000000000000000000000000000000000001111000000000000000000000000000000000000000000000000000000000000111111111111111111111100000000000000000000000000000000000000000001111111111111111111111111111100000000000000000000000000000000000011111111111111111111111111111110000000000000000000000000000000000111111111111111111111111111111111100000000000000000000000000000001111111111111111111111111111111111110000000000000000000000000000011111111111111111111111111111111111111000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000001111111111111111111111111111111111111111110000000000000000000000011111111111111111111111111111111111111111111000000000000000000000111111111111111111111111111111111111111111111100000000000000000001111111111111111111111111111111111111111111111111000000000000000001111111111111111111111111111111111111111111111111100000000000000011111111111111111111111111111111111111111111111111100000000000000011111111111111111111111111111111111111111111111111110000000000000011111111111111111111111111111111111111111111111111111100000000000011111111111111111111111111111111111111111111111111111110000000000011111111111111111111111111111111111111111111111111111110000000000011111111111111111111111111111111111111111111111111111110000000000001111111111111111111111111111111111111111111111111111110000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111110000000000111111111111111111111111111111111111111111111111111111110000000000111111111111111111111111111111111111111111111111111111110000000000111111111111111111111111111111111111111111111111111111000000000000011111111111111111111111111111111111111111111111111111000000000000001111111111111111111111111111111111111111111111111111100000000000000111111111111111111111111111111111111111111111111111100000000000000011111111111111111111111111111111111111111111111111100000000000000001111111111111111111111111111111111111111111111111100000000000000000111111111111111111111111111111111111111111111111100000000000000000011111111111111111111111111111111111111111111111100000000000000000001111111111111111111111111111111111111111111111000000000000000000001111111111111111111111111111111111111111111110000000000000000000000111111111111111111111111111111111111111111100000000000000000000000011111111111111111111111111111111111111110000000000000000000000000001111111100011111111111111111111111111100000000000000000000000000000111111100000000000000001111111111111100000000000000000000000000000011111110000000000000000001111111111000000000000000000000000000000000000000000000000000000000111111110000000000000000000000000000000000000000000000000000000000111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',ALLOW=(()=>{let o='';const k=N0/N;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const a=Math.round((i+.5-N/2)*k+N0/2-.5),b=Math.round((j+.5-N/2)*k+N0/2-.5);o+=a>=0&&b>=0&&a<N0&&b<N0?ALLOW0[a*N0+b]:'0'}return o})(),okT=(i,j)=>i>=0&&j>=0&&i<N&&j<N;
 const wStage=()=>S.wall>=20?3:S.wall>=10?2:1;
 const WSQ={"fr1":{"b":[-2194.1,-1924.3,4379.7,1676.4],"f":[-2843.7,-636.5,5684.5,2320.3]},"fr2":{"b":[-2191.3,-1961.2,4388.2,1719.0],"f":[-2843.7,-619.5,5687.4,2303.3]},"fr3":{"b":[-2177.1,-2043.4,4351.3,1792.7],"f":[-2843.7,-662.0,5684.5,2345.9]},"es1":{"b":[-2137.4,-1966.8,4269.1,1719.0],"f":[-2843.7,-701.7,5684.5,2382.7]},"es2":{"b":[-2123.2,-1969.7,4243.5,1721.8],"f":[-2843.7,-724.4,5684.5,2408.3]},"es3":{"b":[-2123.2,-2051.9,4240.7,1801.2],"f":[-2843.7,-815.2,5684.5,2499.0]},"mn1":{"b":[-2216.8,-1961.2,4416.6,1710.5],"f":[-2846.5,-681.9,5687.4,2374.2]},"mn2":{"b":[-2185.6,-2148.4,4365.5,2039.5],"f":[-2846.5,-690.4,5798.0,2374.2]},"mn3":{"b":[-2174.2,-2173.9,4334.3,2127.4],"f":[-2843.7,-767.0,5798.0,2456.5]},"ar1":{"b":[-2143.0,-1983.9,4283.2,1704.8],"f":[-2843.7,-718.7,5684.5,2396.9]},"ar2":{"b":[-2134.5,-1969.7,4263.4,1693.4],"f":[-2843.7,-704.6,5684.5,2391.2]},"ar3":{"b":[-2137.4,-2069.0,4266.2,1792.7],"f":[-2846.5,-803.8,5687.4,2490.5]},"vk1":{"b":[-2171.4,-1981.0,4340.0,1710.5],"f":[-2843.7,-707.4,5684.5,2385.6]},"vk2":{"b":[-2157.2,-1989.5,4311.6,1702.0],"f":[-2843.7,-718.7,5684.5,2399.7]},"vk3":{"b":[-2123.2,-2103.0,4243.5,1818.3],"f":[-2843.7,-854.9,5684.5,2538.7]}};
@@ -411,7 +414,7 @@ function returnHome(r){
 }
 /* ===== البناء ===== */
 function render(){
- world.innerHTML=ground()+'<div id="blds"></div><div id="wks"></div>'+(CLR?'':domePlate())+'<div id="ov"></div>';
+ world.innerHTML=ground()+ardImg()+'<div id="blds"></div><div id="wks"></div>'+(CLR?'':domePlate())+'<div id="ov"></div>';
  if(CNT()){const sl=document.getElementById('ngslot');if(sl)sl.replaceWith(nightCanvas())}
  drawBlds();
 }
@@ -458,7 +461,7 @@ function flrCanvas(FL){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  if(s){const n=T[s.t].n;g.strokeStyle='#ffe066';g.lineWidth=3*q;g.beginPath();[[s.i,s.j],[s.i+n,s.j],[s.i+n,s.j+n],[s.i,s.j+n]].forEach(([i,j],z)=>{const x=(X(i,j)-x0)*q,y=(Y(i,j)-y0)*q;z?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke()}
  return c}
 /* الضغط على قطعة طريق (ما لها عنصر خاص): نحسب الخانة */
-function flrAt(e){const w=toWorld(e.clientX,e.clientY),t=tileAt(w.x,w.y);for(let k=S.blds.length-1;k>=0;k--){const b=S.blds[k],d=T[b.t];if(!d.flr)continue;if(t.i>=b.i&&t.i<b.i+d.n&&t.j>=b.j&&t.j<b.j+d.n)return b}return null}
+function flrAt(e){return null;const w=toWorld(e.clientX,e.clientY),t=tileAt(w.x,w.y);for(let k=S.blds.length-1;k>=0;k--){const b=S.blds[k],d=T[b.t];if(!d.flr)continue;if(t.i>=b.i&&t.i<b.i+d.n&&t.j>=b.j&&t.j<b.j+d.n)return b}return null}
 /* ترتيب الرسم: الشي اللي قدّام مبنى كبير (زي الفانوس جنب القاعة) لازم ينرسم فوقه حتى لو رقمه أصغر */
 let ZB={};
 function zOrder(){const L=S.blds.filter(b=>!T[b.t].flr&&b.t!=='road'),z={};
@@ -471,7 +474,7 @@ function zOrder(){const L=S.blds.filter(b=>!T[b.t].flr&&b.t!=='road'),z={};
 function drawBlds(){if(CLR){const L=$('blds'),O=$('ov');if(L)L.innerHTML='';if(O)O.innerHTML='';return}ringSync();zOrder();
  const L=$('blds');if(!L)return;L.innerHTML='';
  const FL=[];
- for(const b of S.blds){if(place&&place.mv===b)continue;if(T[b.t].flr){FL.push(b);continue}const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
+ for(const b of S.blds){if(T[b.t].deco&&!SLT[b.t])continue;/* الزينة الحرة القديمة مخفية: المدينة بأماكن ثابتة من تصميمه، والزينة محفوظة بالحساب */if(place&&place.mv===b)continue;if(T[b.t].flr){FL.push(b);continue}const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
  if(FL.length)L.appendChild(flrCanvas(FL));
  drawSlots(L);
  if(place){const e=bEl(place.b,1);e.id='ghost';if(!fits(place.b,place.mv))e.classList.add('bad');L.appendChild(e)}
@@ -680,7 +683,7 @@ function trainWin(){
 let tabNow='eco';
 function buildMenu(){
  const m=$('bmenu');m.classList.add('on');sel=null;drawBlds();
- const list=Object.entries(T).filter(([,d])=>d.cat===tabNow);
+ const list=Object.entries(T).filter(([k,d])=>d.cat===tabNow&&(!d.deco||SLT[k]));
  const t=th();
  $('btabs').innerHTML=[['eco','اقتصادي'],['mil','عسكري'],['dec','زينة']].map(([k,n])=>`<button class="tab ${k===tabNow?'on':''}" data-tab="${k}">${IC[k]}${n}${k!=='dec'&&bNew(k)?`<i class="tbdg">${bNew(k)}</i>`:''}</button>`).join('');
  $('bcards').innerHTML=list.map(([k,d])=>{
@@ -1290,7 +1293,7 @@ function wkSpot(b){const n=T[b.t].n;return [b.i+n*.5+(Math.random()-.5)*n*.4,b.j
 function wkFree(){for(let k=0;k<40;k++){const i=Math.random()*N,j=Math.random()*N;if(okT(Math.floor(i),Math.floor(j))&&!S.blds.some(b=>{const n=T[b.t].n;return !T[b.t].deco&&i>b.i-.3&&i<b.i+n+.3&&j>b.j-.3&&j<b.j+n+.3}))return [i,j]}return [N/2,N/2+8]}
 /* طريق العامل: يلف حول المباني بدل ما يمشي من تحتها */
 function wkBlocked(){const G=new Uint8Array(N*N);for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!okT(i,j))G[i*N+j]=1;
- for(const b of S.blds){if(T[b.t].deco||b.t==='road')continue;const n=T[b.t].n;for(let i=Math.max(0,b.i);i<Math.min(N,b.i+n);i++)for(let j=Math.max(0,b.j);j<Math.min(N,b.j+n);j++)G[i*N+j]=1}return G}
+ for(const b of S.blds){if(T[b.t].deco||b.t==='road')continue;const n=T[b.t].n;for(let i=Math.max(0,Math.floor(b.i));i<Math.min(N,b.i+n);i++)for(let j=Math.max(0,Math.floor(b.j));j<Math.min(N,b.j+n);j++)G[i*N+j]=1}return G}
 function wkLOS(G,a,b){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(d*3);for(let k=1;k<n;k++){const i=Math.floor(a[0]+(b[0]-a[0])*k/n),j=Math.floor(a[1]+(b[1]-a[1])*k/n);if(i<0||j<0||i>=N||j>=N||G[i*N+j])return false}return true}
 function wkPath(a,b){const G=wkBlocked(),id=(i,j)=>i*N+j;let si=Math.floor(a[0]),sj=Math.floor(a[1]),ti=Math.floor(b[0]),tj=Math.floor(b[1]);
  if(wkLOS(G,a,b))return [b];
@@ -1428,7 +1431,7 @@ if(!S.stB9){for(const b of S.blds)if(b.t==='statue'){b.i=Math.max(1,b.i-1);b.j=M
  const thb=S.blds.find(b=>b.t==='th');
  /* ١٧ ديسمبر: الكاميرا الأولى — لو الشاشة لسا ما انقاست (مخفية وقت التحميل) ناخذ حجم النافذة، ونعيدها بعد ما تنرسم لو اللاعب ما لمس */
  const cam0=()=>{const w=vp.clientWidth||innerWidth,h=vp.clientHeight||innerHeight;cam.s=h>w?Math.max(minS(),Math.min(1,h*.93/(SQ.bot-SQ.top))):Math.min(1,Math.max(minS(),w/1100));
-  if(h>w)center(X(N/2,N/2),Y(N/2,N/2)+(SQ.top+SQ.bot)/2);else center(X(thb.i+17,thb.j+17),Y(thb.i+17,thb.j+17)-200)};
+  if(h>w)center(X(N/2,N/2),Y(N/2,N/2)+(SQ.top+SQ.bot)/2);else center(X(thb.i+14,thb.j+14),Y(thb.i+14,thb.j+14)-200)};
  cam0();{let tch=0;vp.addEventListener('pointerdown',()=>tch=1,{once:true});for(const d of [60,400,1200])setTimeout(()=>{if(!tch)cam0()},d)}
  $('cbuild').onclick=buildMenu;$('cshd').onclick=e=>{e.stopPropagation();shieldWin()};$('cbst').onclick=e=>{e.stopPropagation();bagWin('bst')};$('cme').onclick=()=>govWin();$('cvip').onclick=e=>{e.stopPropagation();vipWin()};
  $('cmap').onclick=goMap;$('cqst').onclick=()=>questWin();$('cqpl').onclick=()=>questWin();$('cqph').onclick=()=>{S.qpc=S.qpc?0:1;save();qPan()};$('cevt').onclick=()=>evWin();$('cmail').onclick=()=>mailWin();$('cshop').onclick=()=>shopWin();$('cres').onclick=e=>{if(e.target.closest('.gm'))shopWin('gem');else bagWin('res')/* ٢١ ديسمبر: الضغط على الموارد يفتح موارد الحقيبة */};$('chro').onclick=()=>heroesWin();$('cbag').onclick=()=>bagWin();$('caly').onclick=()=>allyWin();$('cchat').onclick=()=>{if(!S.ally)return allyWin();allyWin('chat')};$('bdim').onclick=()=>$('bmenu').classList.remove('on');
@@ -1478,12 +1481,12 @@ const STEPS=[
  {point:ptB('bar'),wait:'sel:bar'},
  {point:ptE('.hex[data-a="train"]'),wait:'trainwin'},
  {point:ptE('#tGo'),wait:'trained'},
- {say:['v','ممتاز! الجنود بدأوا التدريب. لكن دفاع المدينة ضعيف، وقبل نقوّيه لازم نرقّي قاعة المدينة.'],pre:()=>{const b=bldOf('th');if(b)focus(b.i+17,b.j+17)}},
+ {say:['v','ممتاز! الجنود بدأوا التدريب. لكن دفاع المدينة ضعيف، وقبل نقوّيه لازم نرقّي قاعة المدينة.'],pre:()=>{const b=bldOf('th');if(b)focus(b.i+14,b.j+14)}},
  {point:ptB('th'),wait:'sel:th'},
  {point:ptE('.hex[data-a="up"]'),wait:'upwin'},
  {point:ptE('#uGo'),wait:'upgraded'},
  {wait:'built:th'},
- {say:['v','القاعة صارت أقوى! الحين نقوّي دفاع المدينة عشان يصد أي هجوم.'],pre:()=>{sel=null;drawBlds();const b=bldOf('th');if(b)focus(b.i+17,b.j+17)}},
+ {say:['v','القاعة صارت أقوى! الحين نقوّي دفاع المدينة عشان يصد أي هجوم.'],pre:()=>{sel=null;drawBlds();const b=bldOf('th');if(b)focus(b.i+14,b.j+14)}},
  {point:ptB('th'),wait:'sel:th'},
  {point:ptE('.hex[data-a="wall"]'),wait:'sel:wall'},
  {point:ptE('.hex[data-a="up"]'),wait:'upwin'},

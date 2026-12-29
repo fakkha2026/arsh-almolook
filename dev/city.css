@@ -1598,3 +1598,4 @@ html.tall .rwd .bt{font-size:21px;min-width:170px;min-height:54px;margin-top:8px
 .placing .slt{opacity:.45}
 #ptxt:has(.cost){display:flex;flex-direction:column;align-items:center;gap:3px;min-width:170px}#ptxt b{white-space:nowrap}
 #ptxt .cost{display:flex;justify-content:center;gap:10px;margin:0;padding:0;background:none;border:0;font-size:14px}#ptxt .cost span{display:flex;align-items:center;gap:3px;white-space:nowrap}#ptxt .cost .ic{width:20px;height:20px}
+.ardi{position:absolute;max-width:none;pointer-events:none}
