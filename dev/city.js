@@ -31,33 +31,33 @@ const IC={
 const T={
  th:{nm:'قاعة المدينة',ds:'قلب مدينتك. ترقيتها تفتح مباني جديدة وترفع حد مستوى باقي المباني.',n:25,cat:null,w:'#efe2c4',h:58,r:56,pw:7,base:{food:1500,wood:1500},
   stats:l=>[['سعة الجيش',2000+1000*(l-1)],['قائمة إرسال الجيوش',1+Math.floor(l/5)]]},
- wall:{nm:'الجدار',ds:'يحمي مدينتك من الهجمات. كل مستوى يزيد صموده ودفاعه.',pw:5,base:{food:1200,wood:1500},
-  stats:l=>[['الحد الأقصى لصمود الجدار',15000+500*(l-1)],['دفاع الجدار',5+10*(l-1)]]},
- bar:{nm:'الثكنات',ds:'هنا تدرّب المشاة، أساس أي جيش.',n:7,cat:'mil',max:()=>1,unit:'inf',w:'#e7d3a8',h:30,r:30,pw:3,base:{food:600,wood:600},
+ wall:{nm:'دفاع المدينة',ds:'يحمي مدينتك من الهجمات. كل مستوى يزيد صموده ودفاعه.',pw:5,base:{food:1200,wood:1500},
+  stats:l=>[['صمود المدينة',15000+500*(l-1)],['دفاع المدينة',5+10*(l-1)]]},
+ bar:{nm:'الثكنات',ds:'هنا تدرّب المشاة، أساس أي جيش.',n:12,cat:'mil',max:()=>1,unit:'inf',w:'#e7d3a8',h:30,r:30,pw:3,base:{food:600,wood:600},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
- arc:{nm:'ميدان الرماة',ds:'تدريب الرماة بدقة.',n:7,cat:'mil',req:2,max:()=>1,unit:'arc',w:'#dcc79c',h:24,r:34,pw:3,base:{food:700,wood:900},
+ arc:{nm:'ميدان الرماة',ds:'تدريب الرماة بدقة.',n:12,cat:'mil',req:2,max:()=>1,unit:'arc',w:'#dcc79c',h:24,r:34,pw:3,base:{food:700,wood:900},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
- sta:{nm:'الإسطبل',ds:'تدريب الفرسان الشجعان.',n:7,cat:'mil',req:3,max:()=>1,unit:'cav',w:'#cdb58a',h:26,r:28,pw:3,base:{food:900,wood:900},
+ sta:{nm:'الإسطبل',ds:'تدريب الفرسان الشجعان.',n:12,cat:'mil',req:3,max:()=>1,unit:'cav',w:'#cdb58a',h:26,r:28,pw:3,base:{food:900,wood:900},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
- sie:{nm:'ورشة المجانيق',ds:'تصنيع المجانيق اللي تهدم الأسوار.',n:7,cat:'mil',req:4,max:()=>1,unit:'sie',w:'#bfa47a',h:26,r:26,pw:3,base:{food:1000,wood:1400},
+ sie:{nm:'ورشة المجانيق',ds:'تصنيع المجانيق اللي تهدم الأسوار.',n:12,cat:'mil',req:4,max:()=>1,unit:'sie',w:'#bfa47a',h:26,r:26,pw:3,base:{food:1000,wood:1400},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
- tav:{nm:'الحانة',ds:'فيها قادة يبحثون عن حاكم يخدمونه. افتح الصناديق تحصل على قادة وجوائز.',n:7,cat:'mil',max:()=>1,w:'#d8b98a',h:28,r:26,pw:2,base:{food:300,wood:400},
+ tav:{nm:'الحانة',ds:'فيها قادة يبحثون عن حاكم يخدمونه. افتح الصناديق تحصل على قادة وجوائز.',n:15,cat:'mil',max:()=>1,w:'#d8b98a',h:28,r:26,pw:2,base:{food:300,wood:400},
   stats:l=>[['فرصة قائد نادر','+'+(l-1)+'%']]},
- hos:{nm:'المستشفى',ds:'يعالج الجنود الجرحى بعد المعارك.',n:7,cat:'mil',max:()=>1,w:'#f3ead6',h:30,r:26,pw:3,base:{food:500,wood:700},
+ hos:{nm:'المستشفى',ds:'يعالج الجنود الجرحى بعد المعارك.',n:12,cat:'mil',max:()=>1,w:'#f3ead6',h:30,r:26,pw:3,base:{food:500,wood:700},
   stats:l=>[['سعة الجرحى',4000*l]]},
- farm:{nm:'المزرعة',ds:'توفّر الطعام للمدينة.',n:7,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'food',pw:2,base:{food:200,wood:250},
+ farm:{nm:'المزرعة',ds:'توفّر الطعام للمدينة.',n:9,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'food',pw:2,base:{food:200,wood:250},
   rate:l=>800+400*(l-1),stats:l=>[['إنتاج الطعام بالساعة',800+400*(l-1)]]},
- saw:{nm:'المنشرة',ds:'تنتج الخشب من الأشجار.',n:7,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'wood',w:'#cfa36a',h:22,r:22,pw:2,base:{food:250,wood:200},
+ saw:{nm:'المنشرة',ds:'تنتج الخشب من الأشجار.',n:9,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'wood',w:'#cfa36a',h:22,r:22,pw:2,base:{food:250,wood:200},
   rate:l=>800+400*(l-1),stats:l=>[['إنتاج الخشب بالساعة',800+400*(l-1)]]},
- aca:{nm:'الأكاديمية',ds:'هنا تبحث العلوم الاقتصادية والعسكرية: تطوّر مدينتك وتفتح جنود أقوى.',n:10,cat:'eco',req:3,max:()=>1,w:'#e6dcc6',h:32,r:26,pw:3,base:{food:800,wood:800},
+ aca:{nm:'الأكاديمية',ds:'هنا تبحث العلوم الاقتصادية والعسكرية: تطوّر مدينتك وتفتح جنود أقوى.',n:15,cat:'eco',req:3,max:()=>1,w:'#e6dcc6',h:32,r:26,pw:3,base:{food:800,wood:800},
   stats:l=>[['سرعة البحث','+'+(l-1)+'%']]},
- sto:{nm:'المستودع',ds:'يحمي جزء من مواردك إذا انهجمت مدينتك.',n:7,cat:'eco',req:2,max:()=>1,w:'#d8c08e',h:28,r:24,pw:2,base:{food:500,wood:500},
+ sto:{nm:'المستودع',ds:'يحمي جزء من مواردك إذا انهجمت مدينتك.',n:9,cat:'eco',req:2,max:()=>1,w:'#d8c08e',h:28,r:24,pw:2,base:{food:500,wood:500},
   stats:l=>[['الموارد المحمية',5000*l]]},
- trade:{nm:'مركز التجارة',ds:'ترسل منه موارد لأعضاء تحالفك. كل ما طوّرته زادت سعة الإرسال ونقصت الضريبة.',n:10,cat:'eco',req:5,max:()=>1,w:'#e2c896',h:28,r:24,pw:3,base:{food:600,wood:600},
+ trade:{nm:'مركز التجارة',ds:'ترسل منه موارد لأعضاء تحالفك. كل ما طوّرته زادت سعة الإرسال ونقصت الضريبة.',n:15,cat:'eco',req:5,max:()=>1,w:'#e2c896',h:28,r:24,pw:3,base:{food:600,wood:600},
   stats:l=>[['سعة الإرسال',supCap(l)],['الضريبة',trTax(l)+'%']]},
- qua:{nm:'المحجر',ds:'يستخرج الحجر من الأرض.',n:7,cat:'eco',req:6,max:()=>2,prod:'stone',w:'#b9b2a6',h:18,r:0,pw:2,base:{food:2000,wood:2000},
+ qua:{nm:'المحجر',ds:'يستخرج الحجر من الأرض.',n:9,cat:'eco',req:6,max:()=>2,prod:'stone',w:'#b9b2a6',h:18,r:0,pw:2,base:{food:2000,wood:2000},
   rate:l=>600+300*(l-1),stats:l=>[['إنتاج الحجر بالساعة',600+300*(l-1)]]},
- gold:{nm:'منجم الذهب',ds:'يستخرج الذهب لعمل عملات قيّمة.',n:7,cat:'eco',req:10,max:()=>2,prod:'gold',w:'#a99a7d',h:20,r:0,pw:2,base:{food:5000,wood:5000},
+ gold:{nm:'منجم الذهب',ds:'يستخرج الذهب لعمل عملات قيّمة.',n:9,cat:'eco',req:10,max:()=>2,prod:'gold',w:'#a99a7d',h:20,r:0,pw:2,base:{food:5000,wood:5000},
   rate:l=>300+150*(l-1),stats:l=>[['إنتاج الذهب بالساعة',300+150*(l-1)]]},
  d_flowers:{nm:'حوض ورد',ds:'حوض ورد ملوّن بإطار حجر يحلّي الساحات.',n:2,cat:'dec',max:()=>30,deco:1,base:{wood:200,stone:100}},
  d_lamp:{nm:'فانوس شارع',ds:'فانوس حديد يضوي شوارع مدينتك.',n:1,cat:'dec',max:()=>30,deco:1,base:{stone:150}},
@@ -72,8 +72,8 @@ const T={
  d_flags:{nm:'صف أعلام المملكة',ds:'خمس سواري بأعلام زرقاء عليها التاج، تعطي مدخل ملكي.',n:4,cat:'dec',max:()=>30,deco:1,base:{wood:400,stone:200}},
  f_tile:{nm:'ممر حجري مزخرف',ds:'بلاط حجر بنقوش إسلامية. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الممر.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_tile.webp',base:{stone:60}},
  f_sand:{nm:'طريق رملي',ds:'رمل مدكوك بآثار أقدام. بعد ما تحط القطعة تطلع لك الجاية جنبها، تكمّل فيها الطريق.',n:2,cat:'dec',max:()=>400,deco:1,flr:'fl_sand.webp',base:{food:40}},
- fount:{nm:'نافورة',ds:'زينة فخمة بوسط الساحات. ترقّيها ويتغير شكلها.',up:1,n:3,cat:'dec',req:2,max:()=>4,deco:1,base:{food:300,wood:300}},
- statue:{nm:'تمثال المدينة',ds:'تمثال يزيّن مدينتك. ترقّيه ويتغير شكله من حجر لبرونز لذهب.',up:1,n:9,cat:'dec',req:3,max:()=>2,deco:1,base:{wood:800}}
+ fount:{nm:'نافورة',ds:'زينة فخمة بوسط الساحات. ترقّيها ويتغير شكلها.',up:1,n:7,cat:'dec',req:2,max:()=>4,deco:1,base:{food:300,wood:300}},
+ statue:{nm:'تمثال المدينة',ds:'تمثال يزيّن مدينتك. ترقّيه ويتغير شكله من حجر لبرونز لذهب.',up:1,n:8,cat:'dec',req:3,max:()=>2,deco:1,base:{wood:800}}
 };
 const UNITS={
  inf:{nm:'المشاة',ds:'وحدة قتال قريبة، تتحمّل الضرب وتحمي الصفوف.',pw:1,cost:{food:50,wood:50},t:.15},
@@ -81,6 +81,20 @@ const UNITS={
  cav:{nm:'الفرسان',ds:'سريعين ويخترقون صفوف الرماة.',pw:2,cost:{food:80,wood:60},t:.25},
  sie:{nm:'المجانيق',ds:'تهدم الأسوار والمباني من بعيد.',pw:3,cost:{food:80,wood:120},t:.4}
 };
+
+/* ٢٩ ديسمبر (قراره): أماكن ثابتة لكل مبنى بدون سور — ورا الأكاديمية والتجارة والحانة، قدام القلعة والنوافير، يسار الموارد، يمين الجيش. [i,j] لكل خانة */
+const SLT={th:[[44,44]],aca:[[7,7]],trade:[[23,7]],tav:[[7,23]],statue:[[70,70],[24,24]],fount:[[70,45],[45,70],[70,59],[59,70]],
+ farm:[0,1,2,3].map(k=>[7,39+10*k]),saw:[0,1,2,3].map(k=>[17,39+10*k]),qua:[[27,39],[27,49]],gold:[[27,59],[27,69]],sto:[[37,69]],
+ bar:[[39,8]],arc:[[52,8]],sta:[[65,8]],sie:[[45,22]],hos:[[58,22]]};
+/* الخانات الفاضية لنوع k، والمستوى اللي تنفتح فيه الخانة رقم x */
+const sltFree=k=>SLT[k].filter(([i,j])=>!S.blds.some(b=>b.t===k&&b.i===i&&b.j===j));
+const sltReq=(k,x)=>{const d=T[k];for(let l=1;l<=30;l++)if((d.req||1)<=l&&(!d.max||d.max(l)>x))return l;return 30};
+/* يرتّب مباني اللاعب على أماكنها (المستويات والتطوير ما تتغير)، والزينة اللي تتعارض تتنقل، والبلاط اللي تحت المباني ينشال وترجع موارده */
+function fixSlots(){for(const k in SLT){const L=S.blds.filter(b=>b.t===k),ok=b=>SLT[k].some(([i,j])=>b.i===i&&b.j===j),seen=new Set(),mv=[];
+  for(const b of L){const q=b.i+','+b.j;if(ok(b)&&!seen.has(q))seen.add(q);else mv.push(b)}
+  const F=SLT[k].filter(([i,j])=>!seen.has(i+','+j));for(const b of mv){const f=F.shift();if(f){b.i=f[0];b.j=f[1]}}}
+ S.blds=S.blds.filter(b=>{const d=T[b.t];if(!d.flr||!onSlot(b))return true;for(const q in d.base)S.res[q]=(S.res[q]||0)+d.base[q];return false})}
+function onSlot(b){const n=T[b.t].n;for(const k in SLT){const m=T[k].n;for(const [i,j] of SLT[k])if(b.i<i+m&&i<b.i+n&&b.j<j+m&&j<b.j+n)return true}return false}
 
 let S,civ,root,vp,world,cam={x:0,y:0,s:1},sel=null,place=null,dirty=false,loop=null;
 
@@ -304,8 +318,8 @@ function hwall(A,B){const x0=X(...A),x1=X(...B),y=Y(...A),w=(x1-x0)*1.12,h=w/HW.
 /* السور الجاهز من تصميمك: ٣ مراحل، كل مرحلة نص ورا المباني ونص قدّامها */
 const WR={1:{w:1778,h:1470,hl:168,ht:270},2:{w:1792,h:1585,hl:177,ht:384},3:{w:1825,h:1619,hl:173,ht:418}},WS=1.78*N/N0;
 /* السور الكريمي (تصميمك: جدار واطي بشرفات وشريط ذهبي، بدون أبراج ولا بوابة): ورا المباني وقدّامها، أبعاده بالعالم من نص المدينة */
-const SQ={"b": {"x": -2286.3, "y": -1860.4, "w": 4566.9, "h": 1705.0}, "f": {"x": -2847.9, "y": -575.3, "w": 5684.5, "h": 2209.0}, "g": {"x": 1280.0, "y": 790.0}, "bot": 1633.7, "W": 7804.2},SQM=2;
-const ALLOW0='000000000000000000000000000000000000000000000000000000000000000000000000000000001111000000000000000000000000000000000000000000000000000000000000111111111111111111111100000000000000000000000000000000000000000001111111111111111111111111111100000000000000000000000000000000000011111111111111111111111111111110000000000000000000000000000000000111111111111111111111111111111111100000000000000000000000000000001111111111111111111111111111111111110000000000000000000000000000011111111111111111111111111111111111111000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000001111111111111111111111111111111111111111110000000000000000000000011111111111111111111111111111111111111111111000000000000000000000111111111111111111111111111111111111111111111100000000000000000001111111111111111111111111111111111111111111111111000000000000000001111111111111111111111111111111111111111111111111100000000000000011111111111111111111111111111111111111111111111111100000000000000011111111111111111111111111111111111111111111111111110000000000000011111111111111111111111111111111111111111111111111111100000000000011111111111111111111111111111111111111111111111111111110000000000011111111111111111111111111111111111111111111111111111110000000000011111111111111111111111111111111111111111111111111111110000000000001111111111111111111111111111111111111111111111111111110000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111110000000000111111111111111111111111111111111111111111111111111111110000000000111111111111111111111111111111111111111111111111111111110000000000111111111111111111111111111111111111111111111111111111000000000000011111111111111111111111111111111111111111111111111111000000000000001111111111111111111111111111111111111111111111111111100000000000000111111111111111111111111111111111111111111111111111100000000000000011111111111111111111111111111111111111111111111111100000000000000001111111111111111111111111111111111111111111111111100000000000000000111111111111111111111111111111111111111111111111100000000000000000011111111111111111111111111111111111111111111111100000000000000000001111111111111111111111111111111111111111111111000000000000000000001111111111111111111111111111111111111111111110000000000000000000000111111111111111111111111111111111111111111100000000000000000000000011111111111111111111111111111111111111110000000000000000000000000001111111100011111111111111111111111111100000000000000000000000000000111111100000000000000001111111111111100000000000000000000000000000011111110000000000000000001111111111000000000000000000000000000000000000000000000000000000000111111110000000000000000000000000000000000000000000000000000000000111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',ALLOW=(()=>{let o='';const k=N0/N;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const a=Math.round((i+.5-N/2)*k+N0/2-.5),b=Math.round((j+.5-N/2)*k+N0/2-.5);o+=a>=0&&b>=0&&a<N0&&b<N0?ALLOW0[a*N0+b]:'0'}return o})(),okT=(i,j)=>i>=5&&j>=5&&i<N-5&&j<N-5&&!((i<10||i>=N-10)&&(j<10||j>=N-10))&&!(i>=N-9&&j>=GJ-7&&j<GJ+13),GX=()=>OX+SQ.g.x,GY=()=>Y(N/2,N/2)+SQ.g.y;
+const SQ={"b": {"x": -2286.3, "y": -1860.4, "w": 4566.9, "h": 1705.0}, "f": {"x": -2847.9, "y": -575.3, "w": 5684.5, "h": 2209.0}, "g": {"x": 1280.0, "y": 790.0}, "bot": 1450, "top": -1750, "W": 7804.2},SQM=2;
+const ALLOW0='000000000000000000000000000000000000000000000000000000000000000000000000000000001111000000000000000000000000000000000000000000000000000000000000111111111111111111111100000000000000000000000000000000000000000001111111111111111111111111111100000000000000000000000000000000000011111111111111111111111111111110000000000000000000000000000000000111111111111111111111111111111111100000000000000000000000000000001111111111111111111111111111111111110000000000000000000000000000011111111111111111111111111111111111111000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000001111111111111111111111111111111111111111110000000000000000000000011111111111111111111111111111111111111111111000000000000000000000111111111111111111111111111111111111111111111100000000000000000001111111111111111111111111111111111111111111111111000000000000000001111111111111111111111111111111111111111111111111100000000000000011111111111111111111111111111111111111111111111111100000000000000011111111111111111111111111111111111111111111111111110000000000000011111111111111111111111111111111111111111111111111111100000000000011111111111111111111111111111111111111111111111111111110000000000011111111111111111111111111111111111111111111111111111110000000000011111111111111111111111111111111111111111111111111111110000000000001111111111111111111111111111111111111111111111111111110000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111000000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000001111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111100000000000111111111111111111111111111111111111111111111111111111110000000000111111111111111111111111111111111111111111111111111111110000000000111111111111111111111111111111111111111111111111111111110000000000111111111111111111111111111111111111111111111111111111000000000000011111111111111111111111111111111111111111111111111111000000000000001111111111111111111111111111111111111111111111111111100000000000000111111111111111111111111111111111111111111111111111100000000000000011111111111111111111111111111111111111111111111111100000000000000001111111111111111111111111111111111111111111111111100000000000000000111111111111111111111111111111111111111111111111100000000000000000011111111111111111111111111111111111111111111111100000000000000000001111111111111111111111111111111111111111111111000000000000000000001111111111111111111111111111111111111111111110000000000000000000000111111111111111111111111111111111111111111100000000000000000000000011111111111111111111111111111111111111110000000000000000000000000001111111100011111111111111111111111111100000000000000000000000000000111111100000000000000001111111111111100000000000000000000000000000011111110000000000000000001111111111000000000000000000000000000000000000000000000000000000000111111110000000000000000000000000000000000000000000000000000000000111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',ALLOW=(()=>{let o='';const k=N0/N;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const a=Math.round((i+.5-N/2)*k+N0/2-.5),b=Math.round((j+.5-N/2)*k+N0/2-.5);o+=a>=0&&b>=0&&a<N0&&b<N0?ALLOW0[a*N0+b]:'0'}return o})(),okT=(i,j)=>i>=1&&j>=1&&i<N-1&&j<N-1;
 const wStage=()=>S.wall>=20?3:S.wall>=10?2:1;
 const WSQ={"fr1":{"b":[-2194.1,-1924.3,4379.7,1676.4],"f":[-2843.7,-636.5,5684.5,2320.3]},"fr2":{"b":[-2191.3,-1961.2,4388.2,1719.0],"f":[-2843.7,-619.5,5687.4,2303.3]},"fr3":{"b":[-2177.1,-2043.4,4351.3,1792.7],"f":[-2843.7,-662.0,5684.5,2345.9]},"es1":{"b":[-2137.4,-1966.8,4269.1,1719.0],"f":[-2843.7,-701.7,5684.5,2382.7]},"es2":{"b":[-2123.2,-1969.7,4243.5,1721.8],"f":[-2843.7,-724.4,5684.5,2408.3]},"es3":{"b":[-2123.2,-2051.9,4240.7,1801.2],"f":[-2843.7,-815.2,5684.5,2499.0]},"mn1":{"b":[-2216.8,-1961.2,4416.6,1710.5],"f":[-2846.5,-681.9,5687.4,2374.2]},"mn2":{"b":[-2185.6,-2148.4,4365.5,2039.5],"f":[-2846.5,-690.4,5798.0,2374.2]},"mn3":{"b":[-2174.2,-2173.9,4334.3,2127.4],"f":[-2843.7,-767.0,5798.0,2456.5]},"ar1":{"b":[-2143.0,-1983.9,4283.2,1704.8],"f":[-2843.7,-718.7,5684.5,2396.9]},"ar2":{"b":[-2134.5,-1969.7,4263.4,1693.4],"f":[-2843.7,-704.6,5684.5,2391.2]},"ar3":{"b":[-2137.4,-2069.0,4266.2,1792.7],"f":[-2846.5,-803.8,5687.4,2490.5]},"vk1":{"b":[-2171.4,-1981.0,4340.0,1710.5],"f":[-2843.7,-707.4,5684.5,2385.6]},"vk2":{"b":[-2157.2,-1989.5,4311.6,1702.0],"f":[-2843.7,-718.7,5684.5,2399.7]},"vk3":{"b":[-2123.2,-2103.0,4243.5,1818.3],"f":[-2843.7,-854.9,5684.5,2538.7]}};
 /* سور كل حضارة على ٣ مراحل (١–٩، ١٠–١٩، ٢٠–٣٠) */
@@ -397,7 +411,7 @@ function returnHome(r){
 }
 /* ===== البناء ===== */
 function render(){
- world.innerHTML=ground()+trees(false)+village()+wallsBack()+'<div id="blds"></div><div id="wks"></div>'+front()+trees(true).replace('class="walls"','class="walls" style="z-index:8002"')+domePlate()+'<div id="ov"></div>';
+ world.innerHTML=ground()+'<div id="blds"></div><div id="wks"></div>'+domePlate()+'<div id="ov"></div>';
  if(CNT()){const sl=document.getElementById('ngslot');if(sl)sl.replaceWith(nightCanvas())}
  drawBlds();
 }
@@ -459,11 +473,17 @@ function drawBlds(){ringSync();zOrder();
  const FL=[];
  for(const b of S.blds){if(place&&place.mv===b)continue;if(T[b.t].flr){FL.push(b);continue}const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
  if(FL.length)L.appendChild(flrCanvas(FL));
+ drawSlots(L);
  if(place){const e=bEl(place.b,1);e.id='ghost';if(!fits(place.b,place.mv))e.classList.add('bad');L.appendChild(e)}
  scafSync();overlay();
 }
+/* علامات البناء على الأماكن الفاضية: مفتوحة = مطرقة، مقفولة = قفل ومستوى القاعة المطلوب */
+function drawSlots(L){let h='';const t=th();for(const k in SLT){const n=T[k].n,have=S.blds.filter(b=>b.t===k).length;
+  sltFree(k).forEach(([i,j],x)=>{if(place&&place.b.t===k&&place.b.i===i&&place.b.j===j)return;const rq=sltReq(k,have+x),lk=rq>t,w=n*TW,g=n*TH,sz=Math.max(150,Math.min(230,w*.34));
+   h+=`<div class="slt${lk?' lk':''}" data-sl="${k}" data-i="${i}" data-j="${j}" data-rq="${rq}" role="button" aria-label="${T[k].nm}" style="left:${X(i,j)-w/2}px;top:${Y(i,j)}px;width:${w}px;height:${g}px;z-index:${Math.round((i+j+n)*10)}"><svg viewBox="0 0 ${w} ${g}" width="${w}" height="${g}"><polygon points="${w/2},${g*.06} ${w*.94},${g/2} ${w/2},${g*.94} ${w*.06},${g/2}"/></svg><i class="slh"></i><img src="${lk?'ic_lock.webp':'bt_build.webp'}" alt="" style="width:${lk?sz*.62:sz}px"><b>${T[k].nm}${lk?`<small>قاعة مستوى ${rq}</small>`:''}</b></div>`})}
+ L.insertAdjacentHTML('beforeend',h)}
 function anchor(b){
- if(b==='wall')return {x:GX(),y:GY()-40,top:GY()-330};
+ if(b==='wall'){const A=anchor(S.blds.find(x=>x.t==='th'));return {...A,top:A.top-(jobOf('b:'+S.blds.find(x=>x.t==='th').id)?130:0)}}
  const n=T[b.t].n,a=art(b.t,b.lv,civ.roof);return {x:X(b.i+n,b.j+n),y:Y(b.i+n,b.j+n),top:Y(b.i+n,b.j+n)-a.H+(a.img?20:70)};
 }
 const ready=b=>{const d=T[b.t];return d.prod&&b.lv>0&&(b.st||0)>=Math.max(50,d.rate(b.lv)*.05)};
@@ -495,7 +515,8 @@ function overlay(){
   if(T[k].unit&&!job)btn+=`<button class="hex" data-a="${tj?'tspeed':'train'}" aria-label="تدريب">${tj?IC.fast:IC.train}</button>`;
   if(k==='aca'&&!job&&sel.lv>0)btn+=`<button class="hex y" data-a="acad" aria-label="الأبحاث"><span style="font-size:30px;line-height:1">📜</span></button>`;
   if(k==='tav'&&!job)btn+=`<button class="hex y" data-a="chest" aria-label="الصناديق"><img src="chest_k.webp" alt="" style="width:40px"></button>`;
-  if(sel!=='wall'&&!place)btn+=`<button class="hex" data-a="move" aria-label="نقل"><img class="ic" src="i_move.webp" alt=""></button>`;
+  if(k==='th')btn+=`<button class="hex" data-a="wall" aria-label="دفاع المدينة"><img src="at_guard.webp" alt="" style="width:44px"></button>`;
+  if(sel!=='wall'&&!place&&!SLT[k])btn+=`<button class="hex" data-a="move" aria-label="نقل"><img class="ic" src="i_move.webp" alt=""></button>`;
   if(sel!=='wall'&&T[k].deco&&!job)btn+=`<button class="hex r" data-a="del" aria-label="حذف"><span style="font-size:30px;line-height:1">🗑️</span></button>`;
   if(k==='hos')btn+=`<button class="hex" data-a="heal" aria-label="علاج">${IC.heal}</button>`;
   if(k==='trade'&&!job&&sel.lv>0)btn+=`<button class="hex y" data-a="trd" aria-label="دعم موارد"><img src="al_sup.webp" alt="" style="width:40px"></button>`;
@@ -521,7 +542,7 @@ function goMap(){if(S.tut!=='done'){G.toast('كمّل الدرس أول');return
 function zoomAt(f,cx,cy){if(f<1&&cam.s<=minS()+1e-3)return;zOut=0;const w=toWorld(cx,cy),r=vp.getBoundingClientRect();cam.s=Math.min(1.6,Math.max(minS(),cam.s*f));cam.x=cx-r.left-w.x*cam.s;cam.y=cy-r.top-w.y*cam.s;apply();overlay()}
 /* أقل زوم: السور كامل يبان بالشاشة بس ما نصغّر أكثر (التصغير الزايد يثقل الجوال ويطفّي اللعبة) */
 /* أقصى تبعيد: السور ياخذ ٨٦٪ من عرض الشاشة أو ٩٣٪ من طولها (صورتك ١ ديسمبر) */
-const SQWW=Math.max(SQ.f.x+SQ.f.w,SQ.b.x+SQ.b.w)-Math.min(SQ.f.x,SQ.b.x),minS=()=>{const w=vp.clientWidth,h=vp.clientHeight;return Math.max(w/WW,h/WH,Math.min(w*.86/SQWW,h*.93/(SQ.bot-SQ.b.y)))};
+const SQWW=4800,minS=()=>{const w=vp.clientWidth,h=vp.clientHeight;return Math.max(w/WW,h/WH,Math.min(w*.86/SQWW,h*.93/(SQ.bot-SQ.top)))};
 function tileAt(wx,wy){const u=(wx-OX)/(TW/2),v=(wy-OY)/(TH/2);return {i:(v+u)/2,j:(v-u)/2}}
 
 function bindCam(){
@@ -530,7 +551,7 @@ function bindCam(){
   vp.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:cam.s};return}
   start={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};moved=false;
-  dragGhost=!!(place&&e.target.closest('#ghost .hit'));
+  dragGhost=!!(place&&!place.fx&&e.target.closest('#ghost .hit'));
  });
  vp.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -552,7 +573,7 @@ function tap(e){
  const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return;
  const hx=el.closest('.hex');if(hx&&hx.dataset.a){act(hx.dataset.a);return}
  if(place){
-  if(el.closest('#ghost'))return;
+  if(place.fx||el.closest('#ghost'))return;
   const w=toWorld(e.clientX,e.clientY),t=tileAt(w.x,w.y),n=T[place.b.t].n;place.b.i=Math.round(t.i-n/2);place.b.j=Math.round(t.j-n/2);drawBlds();return;
  }
  const hp=el.closest('[data-help]');if(hp){alyAsk(hp.dataset.help);return}
@@ -563,11 +584,13 @@ function tap(e){
  if(h){const b=S.blds.find(x=>x.id==h.dataset.b);sel=(sel&&sel!=='wall'&&sel.id===b.id)?null:b;drawBlds();if(sel)tev('sel',b.t);return}
  {const fb=!el.closest('.bld')&&flrAt(e);if(fb){sel=(sel&&sel!=='wall'&&sel.id===fb.id)?null:fb;drawBlds();return}}
  if(el.closest('[data-wall]')){sel=sel==='wall'?null:'wall';drawBlds();if(sel)tev('sel','wall');return}
+ {const q=el.closest('[data-sl]');if(q){const k=q.dataset.sl,rq=+q.dataset.rq;if(rq>th())return G.toast(`${T[k].nm}: ينفتح بقاعة مدينة مستوى ${rq}`);sel=null;pick(k,[+q.dataset.i,+q.dataset.j]);return}}
  if(sel){sel=null;drawBlds()}
 }
 
 /* ===== الأوامر ===== */
 function act(a){
+ if(a==='wall'){sel='wall';drawBlds();tev('sel','wall');return}
  const k=sel==='wall'?'wall':sel.t;
  if(a==='info')return infoWin(k);
  if(a==='move'&&sel!=='wall'){const b=sel;sel=null;place={b:{...b},mv:b};$('placebar').classList.add('on');root.classList.add('placing');$('ptxt').textContent='اسحب '+T[b.t].nm+' لمكانه الجديد';drawBlds();return}
@@ -611,7 +634,7 @@ function infoWin(k){
  const l=k==='wall'?S.wall:sel.lv;
  win(T[k].nm,`<div class="two"><div class="pic">${k==='wall'?wallPic():bigArt(k,l)}</div><div><p class="desc">${T[k].ds}</p>${T[k].deco?'':`<p class="lvl">مستوى ${l}</p>${statRows(k,l)}`}${T[k].prod?`<p class="desc">الإنتاج ينضاف لمواردك تلقائياً.</p>`:''}</div></div>`);
 }
-function wallPic(){return `<img src="w_g.webp" alt="">`}
+function wallPic(){return `<img src="at_guard.webp" alt="">`}
 function upWin(){
  const k=sel==='wall'?'wall':sel.t,l=k==='wall'?S.wall:sel.lv,nx=l+1,c=costUp(k,l),t=Math.max(1,Math.round(timeUp(k,l)*(1-bon('build')))),g=gemsFor(t);
  const need=k!=='th'&&l>=th()?`قاعة المدينة لازم تكون مستوى ${nx} أو أعلى`:(k==='th'&&l>=MAXLV?'وصلت أعلى مستوى':'');
@@ -636,7 +659,7 @@ function upMissG(c){if(devOn())return 0;let m=0;for(const r in c)m+=Math.max(0,c
 function payInst(c){if(devOn())return;for(const r in c)S.res[r]=Math.max(0,(S.res[r]||0)-c[r])}
 function startBuild(b,t){const bid=b==='wall'?'wall':b.id;S.jobs.push({key:'b:'+bid,kind:'build',bid,end:Date.now()+t*1000,dur:t});refresh()}
 function trainWin(){
- const b=sel,u=T[b.t].unit,U=UNITS[u],capOf=i=>Math.round(TCAP[i]*(1+bon('army')));syncTiers();let ti=0;for(let i=4;i>=0;i--)if(b.lv>=TIER[i].lv&&(!i||acLv('t'+(i+1)+'_'+u))){ti=i;break}let cap=capOf(ti),n=Math.min(cap,Math.floor(Math.min(S.res.food/U.cost.food,S.res.wood/U.cost.wood)));n=Math.max(1,n);
+ const b=sel,u=T[b.t].unit,U=UNITS[u],capOf=i=>Math.round(TCAP[i]*(1+bon('army')));syncTiers();let ti=0;for(let i=4;i>=0;i--)if(b.lv>=TIER[i].lv&&(!i||acLv('t'+(i+1)+'_'+u))){ti=i;break}let cap=capOf(ti),n=Math.min(cap,Math.floor(Math.min(S.res.food/U.cost.food,S.res.wood/U.cost.wood)));if(S.tut!=='done')n=Math.min(n,200);/* ٢٩ ديسمبر: بالدرس ما يصرف كل موارده */n=Math.max(1,n);
  const fig=`<img id="tpic" src="p_${u}${ti?ti+1:''}.webp" alt="${U.nm}" style="max-width:100%;max-height:100%;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))">`;
  const body=()=>{const F=TIER[ti].f,c={food:Math.round(U.cost.food*n*F),wood:Math.round(U.cost.wood*n*F)},t=U.t*n*F*(1-0.02*(b.lv-1))*(1-bon('trs')),g=gemsFor(t)+Math.ceil(n/20)+upMissG(c);return {c,t,g}};
  win(`تدريب ${U.nm}`,`<div class="two"><div class="pic" style="height:300px">${fig}</div><div>
@@ -666,12 +689,13 @@ function buildMenu(){
   <div class="ft">${lk?`رقِّ قاعة المدينة للمستوى ${d.req} للفتح!`:`<div class="cs">${Object.entries(c).map(([r,v])=>`<span style="color:${S.res[r]>=v?'#fff':'#ff9a9a'}">${IC[r]}${fmt(v)}</span>`).join('')}</div><div class="row"><span>مبني ${have}/${mx}</span><span>⌛ ${tfmt(2)}</span></div>`}</div></button>`}).join('');
  tev('menu');
 }
-function pick(k){
+function pick(k,at){
  const d=T[k],t=th();if((d.req||1)>t)return G.toast(`افتحه بقاعة مدينة مستوى ${d.req}`);
  if(S.blds.filter(b=>b.t===k).length>=d.max(t))return G.toast('وصلت الحد لهذا المبنى، رقِّ قاعة المدينة');
  if(!can(d.base))return G.toast('مواردك ما تكفي');
  if(!d.deco&&builders()>=2)return G.toast('البنّاؤون مشغولين، انتظر أو سرّع');
  $('bmenu').classList.remove('on');
+ if(SLT[k]){const f=at||sltFree(k)[0];if(!f)return G.toast('كل أماكن هذا المبنى مبنية');place={b:{id:++S.nid,t:k,i:f[0],j:f[1],lv:1},fx:1};$('placebar').classList.add('on');root.classList.add('placing');$('ptxt').innerHTML=`<b>بناء ${d.nm}</b>${costHtml(d.base)}`;focus(f[0]+d.n/2,f[1]+d.n/2,450);drawBlds();tev('pick');return}
  const r=vp.getBoundingClientRect(),c=toWorld(r.left+r.width/2,r.top+r.height/2),tl=tileAt(c.x,c.y);
  const b={id:++S.nid,t:k,i:Math.round(tl.i-d.n/2),j:Math.round(tl.j-d.n/2),lv:1};
  const sp=freeSpot(b);if(sp){b.i=sp.i;b.j=sp.j}
@@ -679,7 +703,7 @@ function pick(k){
 }
 function occTh(b,t){const n=T[b.t].n,m=T[t.t].n;return b.i<t.i+m&&t.i<b.i+n&&b.j<t.j+m&&t.j<b.j+n}
 function occ(b,skip){const n=T[b.t].n,fl=!!T[b.t].flr;for(const o of S.blds){if(o===skip||!!T[o.t].flr!==fl)continue;const m=T[o.t].n;if(b.i<o.i+m&&o.i<b.i+n&&b.j<o.j+m&&o.j<b.j+n)return true}return false}
-function fits(b,skip){const n=T[b.t].n;if(GROVES.some(([a0,a1,b0,b1])=>b.i<a1&&b.i+n>a0&&b.j<b1&&b.j+n>b0))return false;for(let a=b.i;a<b.i+n;a++)for(let c=b.j;c<b.j+n;c++)if(!okT(a,c))return false;return !occ(b,skip)}
+function fits(b,skip){const n=T[b.t].n;if(SLT[b.t]&&SLT[b.t].some(([i,j])=>b.i===i&&b.j===j))return !S.blds.some(o=>o!==skip&&o!==b&&o.t===b.t&&o.i===b.i&&o.j===b.j);if(onSlot(b))return false;if(GROVES.some(([a0,a1,b0,b1])=>b.i<a1&&b.i+n>a0&&b.j<b1&&b.j+n>b0))return false;for(let a=b.i;a<b.i+n;a++)for(let c=b.j;c<b.j+n;c++)if(!okT(a,c))return false;return !occ(b,skip)}
 function fixAll(){for(const b of [...S.blds]){const k=S.blds.indexOf(b);S.blds.splice(k,1);if(!fits(b)){const sp=freeSpot({...b,i:Math.round(N/2-T[b.t].n/2),j:Math.round(N/2-T[b.t].n/2)})||freeSpot(b);if(sp){b.i=sp.i;b.j=sp.j}}S.blds.splice(k,0,b)}}
 function freeSpot(b){const n=T[b.t].n;for(let r=0;r<N;r++)for(let di=-r;di<=r;di++)for(let dj=-r;dj<=r;dj++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const c={...b,i:b.i+di,j:b.j+dj};if(fits(c))return c}return null}
 function confirmPlace(){
@@ -942,7 +966,7 @@ function sqRows(){const now=Date.now(),R=[];
  const row=(sec,ic,nm,st,cls,act,j)=>R.push({sec,ic,nm,st,cls,act,j});
  if(SQT==='city'){
   const B=S.jobs.filter(j=>j.kind==='build');
-  for(let k=0;k<2;k++){const j=B[k];if(j){const b=j.bid==='wall'?null:S.blds.find(x=>x.id===j.bid),n=j.bid==='wall'?'السور':(b&&T[b.t]?T[b.t].nm:'مبنى');row('🏗️ طابور البناء','🔨',`طابور البناء ${k+1}`,`${n} · ${bttl(j.end-now)}`,'run','spd',j)}
+  for(let k=0;k<2;k++){const j=B[k];if(j){const b=j.bid==='wall'?null:S.blds.find(x=>x.id===j.bid),n=j.bid==='wall'?T.wall.nm:(b&&T[b.t]?T[b.t].nm:'مبنى');row('🏗️ طابور البناء','🔨',`طابور البناء ${k+1}`,`${n} · ${bttl(j.end-now)}`,'run','spd',j)}
    else row('🏗️ طابور البناء','🔨',`طابور البناء ${k+1}`,'خامل','idle','build')}
   for(const t of ['bar','arc','sta','sie']){const b=S.blds.find(x=>x.t===t&&x.lv>0);if(!b)continue;const j=S.jobs.find(x=>x.key==='t:'+b.id);
    row('⚔️ التدريب',{bar:'🛡️',arc:'🏹',sta:'🐎',sie:'🪨'}[t],T[t].nm,j?`يدرّب ${fmt(j.n)} · ${bttl(j.end-now)}`:'خامل',j?'run':'idle',j?'spd':'train:'+b.id,j)}
@@ -1337,7 +1361,7 @@ function tick(){shUI();if(S&&S.inc&&S.inc.length)incTick();
   if(j.kind==='heal'){for(const u in j.T)S.troops[u]=(S.troops[u]||0)+j.T[u];stA('heal',Object.values(j.T).reduce((a,b)=>a+b,0));G.toast(`تعالج ${Object.values(j.T).reduce((a,b)=>a+b,0)} جندي ورجعوا للجيش`)}
   else if(j.kind==='res'){S.acad=S.acad||{};S.acad[j.rid]=(S.acad[j.rid]|0)+1;const x=AK[j.rid];G.toast(x.mx===1?`انفتح ${x.nm} ⚔️`:`خلص بحث ${x.nm} — مستوى ${S.acad[j.rid]} 📜`);acadRe()}
   else if(j.kind==='train'){syncTiers();S.troops[j.u]+=j.n;S.tiers[j.u][j.ti||0]+=j.n;try{evAdd('war',j.n/10)}catch(e){}G.toast(`خلص تدريب ${j.n} من ${UNITS[j.u].nm}`)}
-  else if(j.bid==='wall'){S.wall++;G.toast(`الجدار صار مستوى ${S.wall}`);tev('built','wall');upd.push('wall')}
+  else if(j.bid==='wall'){S.wall++;G.toast(`دفاع المدينة صار مستوى ${S.wall}`);tev('built','wall');upd.push('wall')}
   else{const b=S.blds.find(x=>x.id===j.bid);if(b){b.lv++;G.toast(j.isNew?`تم بناء ${T[b.t].nm}`:`${T[b.t].nm} صار مستوى ${b.lv}`);tev('built',b.t);upd.push(b)}}
  }}
  const bk=bubKey();if(ch)drawBlds();if(upd.length){const dp=Math.max(0,power()-pw0);upd.forEach((b,i)=>upFx(b,i?0:dp))}else if((S.jobs.length||bk!==S._bk)&&cityVis()){scafSync();overlay()}/* ٢٠ ديسمبر: ما نحدّث رسم المدينة وهي مخفية (الخريطة مفتوحة) */S._bk=bk;
@@ -1381,7 +1405,7 @@ function open(c){
  if(!S.stB7){for(const b of S.blds)if(b.t==='statue'){b.i=Math.max(1,b.i-2);b.j=Math.max(1,b.j-2);const k=S.blds.indexOf(b);S.blds.splice(k,1);if(!fits(b)){const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}}S.blds.splice(k,0,b)}S.stB7=1}
 if(!S.stB9){for(const b of S.blds)if(b.t==='statue'){b.i=Math.max(1,b.i-1);b.j=Math.max(1,b.j-1);const k=S.blds.indexOf(b);S.blds.splice(k,1);if(!fits(b)){const sp=freeSpot({...b});if(sp){b.i=sp.i;b.j=sp.j}}S.blds.splice(k,0,b)}S.stB9=1}
  if(!S.shieldInit){S.shield=Date.now()+3*864e5;S.shieldInit=1}
- S.blds=S.blds.filter(b=>T[b.t]);fixAll();
+ S.blds=S.blds.filter(b=>T[b.t]);fixSlots();fixAll();
  /* إنتاج وقت الغياب */
  S.items=S.items||{};itMigrate();if(S.ar)delete S.ar;setTimeout(skLoad,1500);if(!S.name){let pn=null;try{pn=localStorage.getItem('sahra_nm');localStorage.removeItem('sahra_nm')}catch(e){}S.name=(pn&&pn.trim())||('الحاكم'+(238480000+Math.floor(Math.random()*9999)))}S.heroes=(S.heroes||[]).filter(k=>HEROES[k]);S.tav=S.tav||{};
  S.tickAt=S.last||Date.now();S._n=0;
@@ -1403,8 +1427,8 @@ if(!S.stB9){for(const b of S.blds)if(b.t==='statue'){b.i=Math.max(1,b.i-1);b.j=M
  render();bindCam();
  const thb=S.blds.find(b=>b.t==='th');
  /* ١٧ ديسمبر: الكاميرا الأولى — لو الشاشة لسا ما انقاست (مخفية وقت التحميل) ناخذ حجم النافذة، ونعيدها بعد ما تنرسم لو اللاعب ما لمس */
- const cam0=()=>{const w=vp.clientWidth||innerWidth,h=vp.clientHeight||innerHeight;cam.s=h>w?Math.max(minS(),Math.min(1,h*.93/(SQ.bot-SQ.b.y))):Math.min(1,Math.max(minS(),w/1100));
-  if(h>w)center(X(N/2,N/2),Y(N/2,N/2)+(SQ.b.y+SQ.bot)/2);else center(X(thb.i+7.5,thb.j+7.5),Y(thb.i+7.5,thb.j+7.5)+40)};
+ const cam0=()=>{const w=vp.clientWidth||innerWidth,h=vp.clientHeight||innerHeight;cam.s=h>w?Math.max(minS(),Math.min(1,h*.93/(SQ.bot-SQ.top))):Math.min(1,Math.max(minS(),w/1100));
+  if(h>w)center(X(N/2,N/2),Y(N/2,N/2)+(SQ.top+SQ.bot)/2);else center(X(thb.i+12,thb.j+12),Y(thb.i+12,thb.j+12)-200)};
  cam0();{let tch=0;vp.addEventListener('pointerdown',()=>tch=1,{once:true});for(const d of [60,400,1200])setTimeout(()=>{if(!tch)cam0()},d)}
  $('cbuild').onclick=buildMenu;$('cshd').onclick=e=>{e.stopPropagation();shieldWin()};$('cbst').onclick=e=>{e.stopPropagation();bagWin('bst')};$('cme').onclick=()=>govWin();$('cvip').onclick=e=>{e.stopPropagation();vipWin()};
  $('cmap').onclick=goMap;$('cqst').onclick=()=>questWin();$('cqpl').onclick=()=>questWin();$('cqph').onclick=()=>{S.qpc=S.qpc?0:1;save();qPan()};$('cevt').onclick=()=>evWin();$('cmail').onclick=()=>mailWin();$('cshop').onclick=()=>shopWin();$('cres').onclick=e=>{if(e.target.closest('.gm'))shopWin('gem');else bagWin('res')/* ٢١ ديسمبر: الضغط على الموارد يفتح موارد الحقيبة */};$('chro').onclick=()=>heroesWin();$('cbag').onclick=()=>bagWin();$('caly').onclick=()=>allyWin();$('cchat').onclick=()=>{if(!S.ally)return allyWin();allyWin('chat')};$('bdim').onclick=()=>$('bmenu').classList.remove('on');
@@ -1439,7 +1463,6 @@ const ws=(x,y)=>{const r=vp.getBoundingClientRect();return {x:r.left+cam.x+x*cam
 const bldOf=t=>S.blds.find(b=>b.t===t&&b.lv>0);
 const ptB=t=>()=>{const b=bldOf(t);if(!b)return null;const e=document.querySelector(`.bld[data-id="${b.id}"]`);if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.45}};
 const ptE=sel=>()=>{const e=typeof sel==='string'?document.querySelector(sel):sel();if(!e)return null;let r=e.getBoundingClientRect();if(e.closest('.cards')&&(r.left<0||r.right>innerWidth)){e.scrollIntoView({inline:'center',block:'nearest'});r=e.getBoundingClientRect()}if(!r.width)return null;return {x:r.left+r.width/2,y:r.top+r.height*.3}};
-const ptW=()=>{const p=ws(GX(),GY()-90);return p};
 function card(){const t=th();for(const k of ['farm','saw']){const d=T[k];if(S.blds.filter(b=>b.t===k).length<d.max(t))return k}return 'farm'}
 const STEPS=[
  {say:['v','مرحباً بك يا حاكم! أنا الوزير، وبكون عونك في بناء إمبراطوريتك من أول حجر.']},
@@ -1448,20 +1471,21 @@ const STEPS=[
  {point:ptE(()=>document.querySelector(`.cardb[data-k="${card()}"]`)),wait:'pick'},
  {point:ptE('#pyes'),wait:'placed'},
  {wait:'built'},
- {say:['p','النجدة! النجدة يا حاكم! البرابرة ظهروا برا السور!']},
+ {say:['p','النجدة! النجدة يا حاكم! البرابرة ظهروا برا المدينة!']},
  {cine:1},
- {say:['b','هههه! الأرض اللي برا سوركم صارت لنا… والدور الجاي على مدينتك يا حاكم!']},
- {say:['v','البرابرة عند أسوارنا… ما نقدر نسكت عن هذا. لازم نجهز جيش يحمي المدينة.'],pre:()=>{hideBoss();const b=bldOf('bar');if(b)focus(b.i+1.5,b.j+1.5)}},
+ {say:['b','هههه! الأرض اللي حولكم صارت لنا… والدور الجاي على مدينتك يا حاكم!']},
+ {say:['v','البرابرة عند حدودنا… ما نقدر نسكت عن هذا. لازم نجهز جيش يحمي المدينة.'],pre:()=>{hideBoss();const b=bldOf('bar');if(b)focus(b.i+T[b.t].n/2,b.j+T[b.t].n/2)}},
  {point:ptB('bar'),wait:'sel:bar'},
  {point:ptE('.hex[data-a="train"]'),wait:'trainwin'},
  {point:ptE('#tGo'),wait:'trained'},
- {say:['v','ممتاز! الجنود بدأوا التدريب. لكن السور ضعيف، وقبل نقوّيه لازم نرقّي قاعة المدينة.'],pre:()=>{const b=bldOf('th');if(b)focus(b.i+7.5,b.j+7.5)}},
+ {say:['v','ممتاز! الجنود بدأوا التدريب. لكن دفاع المدينة ضعيف، وقبل نقوّيه لازم نرقّي قاعة المدينة.'],pre:()=>{const b=bldOf('th');if(b)focus(b.i+12,b.j+12)}},
  {point:ptB('th'),wait:'sel:th'},
  {point:ptE('.hex[data-a="up"]'),wait:'upwin'},
  {point:ptE('#uGo'),wait:'upgraded'},
  {wait:'built:th'},
- {say:['v','القاعة صارت أقوى! الحين نرقّي السور عشان يصد أي هجوم.'],pre:()=>focusXY(GX(),GY()-60)},
- {point:ptW,wait:'sel:wall'},
+ {say:['v','القاعة صارت أقوى! الحين نقوّي دفاع المدينة عشان يصد أي هجوم.'],pre:()=>{sel=null;drawBlds();const b=bldOf('th');if(b)focus(b.i+12,b.j+12)}},
+ {point:ptB('th'),wait:'sel:th'},
+ {point:ptE('.hex[data-a="wall"]'),wait:'sel:wall'},
  {point:ptE('.hex[data-a="up"]'),wait:'upwin'},
  {point:ptE('#uGo'),wait:'upgraded'},
  {say:['v','الحانة يجتمع فيها القادة الشجعان اللي يبحثون عن حاكم يخدمونه. خلنا نبنيها.'],pre:()=>{tabNow='mil';focus(13,13)}},
@@ -1469,11 +1493,11 @@ const STEPS=[
  {point:ptE('.cardb[data-k="tav"]'),wait:'pick'},
  {point:ptE('#pyes'),wait:'placed'},
  {wait:'built:tav'},
- {say:['v','هذا مفتاح ذهبي هدية مني. افتح فيه الصندوق الذهبي، وبيطلع لك قائد.'],pre:()=>{if(!S.items.gift){S.items.gift=1;S.items.gkey=(S.items.gkey||0)+1;save()}const b=bldOf('tav');if(b)focus(b.i+1.5,b.j+1.5)}},
+ {say:['v','هذا مفتاح ذهبي هدية مني. افتح فيه الصندوق الذهبي، وبيطلع لك قائد.'],pre:()=>{if(!S.items.gift){S.items.gift=1;S.items.gkey=(S.items.gkey||0)+1;save()}const b=bldOf('tav');if(b)focus(b.i+T[b.t].n/2,b.j+T[b.t].n/2)}},
  {point:ptB('tav'),wait:'sel:tav'},
  {point:ptE('.hex[data-a="chest"]'),wait:'chestwin'},
- {point:ptE('#cGold'),wait:'herook'},
- {say:['h','يا حاكم! سلاحي تحت أمرك من اليوم. سمعت عن البرابرة اللي برا السور… خلنا نلاحقهم ونهاجمهم!']},
+ {point:ptE('#cGoldK'),wait:'herook'},
+ {say:['h','يا حاكم! سلاحي تحت أمرك من اليوم. سمعت عن البرابرة اللي برا المدينة… خلنا نلاحقهم ونهاجمهم!']},
  {say:['v','أحسنت يا حاكم! صار عندك جيش وقائد. قريباً نطلع للخريطة ونرد لهم الصاع، وأنا معك دايم.']},
 ];
 function tutStart(){
@@ -2847,7 +2871,7 @@ async function devWin(tab){if(!isDev())return;if(tab){dvPg=tab;dvP=null;dvCs=nul
    <div class="dvrow"><label>مدة الحدث<select id="dvE5">${opt([[1,'يوم'],[3,'٣ أيام'],[7,'أسبوع'],[14,'أسبوعين'],[30,'شهر']],7)}</select></label><label>القلعة تبقى عنده<select id="dvE6">${opt([[0,'دائمة'],[7,'أسبوع'],[30,'٣٠ يوم']],0)}</select></label></div>
    <button class="abt big gr" data-dv="emk">نزّل الحدث الحين</button></div>
   <div class="gsec"><h5>أحداثك</h5>${L.map(e=>{const k=SKINS.find(x=>x.id===e.sk),on=!e.off&&e.until>now;return k?`<div class="accr dvev"><img src="${skImg(k.id)}" alt=""><span><b>${escA(e.nm)}</b><small>${k.nm} · ${CST[e.t][0]} · ${fmt(e.g)} نقطة</small><small>${on?'✅ شغّال · باقي '+bttl(e.until-now):'⏸️ انتهى'}</small></span>${on?`<button class="abt rd" data-dv="eoff" data-k="${e.id}">وقّف</button>`:`<button class="abt rd" data-dv="edel" data-k="${e.id}">حذف</button>`}</div>`:''}).join('')||'<p class="anote">ما فيه أحداث للحين</p>'}</div>`}
- else if(dvTab==='me'){const bl=[...new Set(S.blds.map(b=>b.t))].filter(k=>T[k]&&!/^d_/.test(k)&&k!=='road'&&k!=='palm').map(k=>[k,T[k].nm]);bl.unshift(['all','كل المباني'],['wall','السور']);
+ else if(dvTab==='me'){const bl=[...new Set(S.blds.map(b=>b.t))].filter(k=>T[k]&&!/^d_/.test(k)&&k!=='road'&&k!=='palm').map(k=>[k,T[k].nm]);bl.unshift(['all','كل المباني'],['wall','دفاع المدينة']);
   body=`<div class="gsec"><h5>💎 موارد وجواهر</h5><div class="dvrow"><select id="dvR">${opt([['gem','جواهر'],['food','طعام'],['wood','خشب'],['stone','حجر'],['gold','ذهب'],['allr','كل الموارد']],'gem')}</select><input id="dvRn" type="number" inputmode="numeric" value="1000000"><button class="abt" data-dv="res">أضف</button></div></div>
   <div class="gsec"><h5>⚡ تسريع فوري</h5><button class="abt big" data-dv="fin">خلّص كل البناء والتدريب والبحث والعلاج الحين (${S.jobs.length})</button></div>
   <div class="gsec"><h5>🦸 القادة</h5><div class="gnb"><button class="abt" data-dv="hAll">افتح كل القادة</button><button class="abt" data-dv="hMax">كل قادتي ★٥ وأعلى مستوى</button></div>

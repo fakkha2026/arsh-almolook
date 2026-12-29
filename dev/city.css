@@ -1586,3 +1586,15 @@ html.tall .rwd .rlist{gap:12px;width:100%;justify-content:center}
 html.tall .rwd .rlist span{font-size:20px;padding:9px 18px;border-radius:14px;gap:10px;min-height:60px;box-sizing:border-box;max-width:100%}
 html.tall .rwd .rlist span b img,html.tall .rwd .rlist span b svg,html.tall .rwd .rlist span>svg{width:46px!important;height:46px!important}
 html.tall .rwd .bt{font-size:21px;min-width:170px;min-height:54px;margin-top:8px}
+
+/* ٢٩ ديسمبر: علامات البناء على الأماكن الثابتة */
+.slt{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.slt svg{position:absolute;left:0;top:0}.slt polygon{pointer-events:auto;cursor:pointer;fill:rgba(201,168,106,.5);stroke:#fff;stroke-width:7;stroke-dasharray:26 17;stroke-linejoin:round}
+.slt .slh{position:absolute;inset:0;clip-path:polygon(50% 6%,94% 50%,50% 94%,6% 50%);pointer-events:auto;cursor:pointer}
+.slt.lk polygon{fill:rgba(60,60,60,.28);stroke:rgba(255,255,255,.55)}
+.slt img{position:relative;height:auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.4))}
+.slt b{position:relative;margin-top:-6px;color:#fff;font:800 46px/1.15 Cairo,sans-serif;text-align:center;white-space:nowrap;text-shadow:0 0 8px #000,0 3px 5px #000,0 0 4px #000}
+.slt small{display:block;font-size:36px;color:#ffe08a}
+.placing .slt{opacity:.45}
+#ptxt:has(.cost){display:flex;flex-direction:column;align-items:center;gap:3px;min-width:170px}#ptxt b{white-space:nowrap}
+#ptxt .cost{display:flex;justify-content:center;gap:10px;margin:0;padding:0;background:none;border:0;font-size:14px}#ptxt .cost span{display:flex;align-items:center;gap:3px;white-space:nowrap}#ptxt .cost .ic{width:20px;height:20px}
