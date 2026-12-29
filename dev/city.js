@@ -308,7 +308,7 @@ function trees(front){
   return `<div style="position:absolute;left:${x-w*.45}px;top:${y-6}px;width:${w*.9}px;height:${w*.32}px;border-radius:50%;background:radial-gradient(#0005,#0000 70%)"></div><img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h+4}px;width:${w}px;height:${h}px">`}).join('')}</div>`;
 }
 /* أرض المدينة من تصميمه: صورتين جنب بعض فوق العشب (٤ وحدات عالم لكل بكسل من الأصل) */
-function ardImg(){const n=CNT()?'ct_ard_n_':'ct_ard_',x=OX+(30-1288)*4,y=Y(N/2,N/2)+(230-745)*4;return [1,2].map(k=>`<img class="ardi" src="${n}${k}.webp?v=6" alt="" style="left:${x+(k-1)*5040}px;top:${y}px;width:${5040+(k===1?2:0)}px;height:4400px">`).join('')}
+function ardImg(){const n=CNT()?'ct_ard_n_':'ct_ard_',x=OX+(30-1288)*4,y=Y(N/2,N/2)+(230-745)*4;return [1,2].map(k=>`<img class="ardi" src="${n}${k}.webp?v=7" alt="" style="left:${x+(k-1)*5040}px;top:${y}px;width:${5040+(k===1?2:0)}px;height:4400px">`).join('')}
 /* ٢٩ ديسمبر ٤:٢٧ م: سور المدينة من تصميمه (sr_*)، القص من tools/sur/taqsees.py. الأرقام بكسلات صورته ٢٥٧٦×١٤٤٩ */
 const SRK=4.4255,srX=x=>OX-5692+x*SRK,srY=y=>Y(N/2,N/2)-3216+y*SRK,SRB={t:[760,140,1814,292],l:[60,140,762,1262],r:[1812,140,2520,1262],b:[760,1010,1814,1262]};
 const SRW=[[205,612],[712,310],[1864,310],[2371,612],[2371,690],[1580,1136],[996,1136],[205,690]],SRL=[[700,160],[1880,160],[2450,480],[2450,780],[1640,1250],[935,1250],[125,780],[125,480]];
