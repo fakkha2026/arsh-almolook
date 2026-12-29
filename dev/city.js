@@ -33,31 +33,31 @@ const T={
   stats:l=>[['سعة الجيش',2000+1000*(l-1)],['قائمة إرسال الجيوش',1+Math.floor(l/5)]]},
  wall:{nm:'دفاع المدينة',ds:'يحمي مدينتك من الهجمات. كل مستوى يزيد صموده ودفاعه.',pw:5,base:{food:1200,wood:1500},
   stats:l=>[['صمود المدينة',15000+500*(l-1)],['دفاع المدينة',5+10*(l-1)]]},
- bar:{nm:'الثكنات',ds:'هنا تدرّب المشاة، أساس أي جيش.',n:20,cat:'mil',max:()=>1,unit:'inf',w:'#e7d3a8',h:30,r:30,pw:3,base:{food:600,wood:600},
+ bar:{nm:'الثكنات',ds:'هنا تدرّب المشاة، أساس أي جيش.',n:18,cat:'mil',max:()=>1,unit:'inf',w:'#e7d3a8',h:30,r:30,pw:3,base:{food:600,wood:600},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
- arc:{nm:'ميدان الرماة',ds:'تدريب الرماة بدقة.',n:20,cat:'mil',req:2,max:()=>1,unit:'arc',w:'#dcc79c',h:24,r:34,pw:3,base:{food:700,wood:900},
+ arc:{nm:'ميدان الرماة',ds:'تدريب الرماة بدقة.',n:18.25,cat:'mil',req:2,max:()=>1,unit:'arc',w:'#dcc79c',h:24,r:34,pw:3,base:{food:700,wood:900},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
- sta:{nm:'الإسطبل',ds:'تدريب الفرسان الشجعان.',n:20,cat:'mil',req:3,max:()=>1,unit:'cav',w:'#cdb58a',h:26,r:28,pw:3,base:{food:900,wood:900},
+ sta:{nm:'الإسطبل',ds:'تدريب الفرسان الشجعان.',n:18,cat:'mil',req:3,max:()=>1,unit:'cav',w:'#cdb58a',h:26,r:28,pw:3,base:{food:900,wood:900},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
- sie:{nm:'ورشة المجانيق',ds:'تصنيع المجانيق اللي تهدم الأسوار.',n:20,cat:'mil',req:4,max:()=>1,unit:'sie',w:'#bfa47a',h:26,r:26,pw:3,base:{food:1000,wood:1400},
+ sie:{nm:'ورشة المجانيق',ds:'تصنيع المجانيق اللي تهدم الأسوار.',n:18.25,cat:'mil',req:4,max:()=>1,unit:'sie',w:'#bfa47a',h:26,r:26,pw:3,base:{food:1000,wood:1400},
   stats:l=>[['عدد الدفعة (I إلى V)','١٠٠٠٠ ← ٢٠٠٠'],['سرعة التدريب','+'+2*(l-1)+'%']]},
- tav:{nm:'الحانة',ds:'فيها قادة يبحثون عن حاكم يخدمونه. افتح الصناديق تحصل على قادة وجوائز.',n:20,cat:'mil',max:()=>1,w:'#d8b98a',h:28,r:26,pw:2,base:{food:300,wood:400},
+ tav:{nm:'الحانة',ds:'فيها قادة يبحثون عن حاكم يخدمونه. افتح الصناديق تحصل على قادة وجوائز.',n:18.5,cat:'mil',max:()=>1,w:'#d8b98a',h:28,r:26,pw:2,base:{food:300,wood:400},
   stats:l=>[['فرصة قائد نادر','+'+(l-1)+'%']]},
- hos:{nm:'المستشفى',ds:'يعالج الجنود الجرحى بعد المعارك.',n:20,cat:'mil',max:()=>1,w:'#f3ead6',h:30,r:26,pw:3,base:{food:500,wood:700},
+ hos:{nm:'المستشفى',ds:'يعالج الجنود الجرحى بعد المعارك.',n:18.25,cat:'mil',max:()=>1,w:'#f3ead6',h:30,r:26,pw:3,base:{food:500,wood:700},
   stats:l=>[['سعة الجرحى',4000*l]]},
- farm:{nm:'المزرعة',ds:'توفّر الطعام للمدينة.',n:16,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'food',pw:2,base:{food:200,wood:250},
+ farm:{nm:'المزرعة',ds:'توفّر الطعام للمدينة.',n:14.5,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'food',pw:2,base:{food:200,wood:250},
   rate:l=>800+400*(l-1),stats:l=>[['إنتاج الطعام بالساعة',800+400*(l-1)]]},
- saw:{nm:'المنشرة',ds:'تنتج الخشب من الأشجار.',n:16,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'wood',w:'#cfa36a',h:22,r:22,pw:2,base:{food:250,wood:200},
+ saw:{nm:'المنشرة',ds:'تنتج الخشب من الأشجار.',n:14.5,cat:'eco',max:t=>Math.min(4,2+Math.floor(t/4)),prod:'wood',w:'#cfa36a',h:22,r:22,pw:2,base:{food:250,wood:200},
   rate:l=>800+400*(l-1),stats:l=>[['إنتاج الخشب بالساعة',800+400*(l-1)]]},
- aca:{nm:'الأكاديمية',ds:'هنا تبحث العلوم الاقتصادية والعسكرية: تطوّر مدينتك وتفتح جنود أقوى.',n:20,cat:'eco',req:3,max:()=>1,w:'#e6dcc6',h:32,r:26,pw:3,base:{food:800,wood:800},
+ aca:{nm:'الأكاديمية',ds:'هنا تبحث العلوم الاقتصادية والعسكرية: تطوّر مدينتك وتفتح جنود أقوى.',n:18.5,cat:'eco',req:3,max:()=>1,w:'#e6dcc6',h:32,r:26,pw:3,base:{food:800,wood:800},
   stats:l=>[['سرعة البحث','+'+(l-1)+'%']]},
- sto:{nm:'المستودع',ds:'يحمي جزء من مواردك إذا انهجمت مدينتك.',n:16,cat:'eco',req:2,max:()=>1,w:'#d8c08e',h:28,r:24,pw:2,base:{food:500,wood:500},
+ sto:{nm:'المستودع',ds:'يحمي جزء من مواردك إذا انهجمت مدينتك.',n:14.5,cat:'eco',req:2,max:()=>1,w:'#d8c08e',h:28,r:24,pw:2,base:{food:500,wood:500},
   stats:l=>[['الموارد المحمية',5000*l]]},
- trade:{nm:'مركز التجارة',ds:'ترسل منه موارد لأعضاء تحالفك. كل ما طوّرته زادت سعة الإرسال ونقصت الضريبة.',n:19,cat:'eco',req:5,max:()=>1,w:'#e2c896',h:28,r:24,pw:3,base:{food:600,wood:600},
+ trade:{nm:'مركز التجارة',ds:'ترسل منه موارد لأعضاء تحالفك. كل ما طوّرته زادت سعة الإرسال ونقصت الضريبة.',n:18,cat:'eco',req:5,max:()=>1,w:'#e2c896',h:28,r:24,pw:3,base:{food:600,wood:600},
   stats:l=>[['سعة الإرسال',supCap(l)],['الضريبة',trTax(l)+'%']]},
- qua:{nm:'المحجر',ds:'يستخرج الحجر من الأرض.',n:16,cat:'eco',req:6,max:()=>2,prod:'stone',w:'#b9b2a6',h:18,r:0,pw:2,base:{food:2000,wood:2000},
+ qua:{nm:'المحجر',ds:'يستخرج الحجر من الأرض.',n:14.5,cat:'eco',req:6,max:()=>2,prod:'stone',w:'#b9b2a6',h:18,r:0,pw:2,base:{food:2000,wood:2000},
   rate:l=>600+300*(l-1),stats:l=>[['إنتاج الحجر بالساعة',600+300*(l-1)]]},
- gold:{nm:'منجم الذهب',ds:'يستخرج الذهب لعمل عملات قيّمة.',n:16,cat:'eco',req:10,max:()=>2,prod:'gold',w:'#a99a7d',h:20,r:0,pw:2,base:{food:5000,wood:5000},
+ gold:{nm:'منجم الذهب',ds:'يستخرج الذهب لعمل عملات قيّمة.',n:14.5,cat:'eco',req:10,max:()=>2,prod:'gold',w:'#a99a7d',h:20,r:0,pw:2,base:{food:5000,wood:5000},
   rate:l=>300+150*(l-1),stats:l=>[['إنتاج الذهب بالساعة',300+150*(l-1)]]},
  d_flowers:{nm:'حوض ورد',ds:'حوض ورد ملوّن بإطار حجر يحلّي الساحات.',n:2,cat:'dec',max:()=>30,deco:1,base:{wood:200,stone:100}},
  d_lamp:{nm:'فانوس شارع',ds:'فانوس حديد يضوي شوارع مدينتك.',n:1,cat:'dec',max:()=>30,deco:1,base:{stone:150}},
@@ -86,7 +86,7 @@ const UNITS={
 /* ٢٩ ديسمبر ٥:٣٣ ص (طلبه): أرض فاضية عشب بس لين نرتبها من جديد. الرسم بس مخفي، والمباني ومستوياتها محفوظة بـ S.blds. ترجع بـ CLR=0 */
 const CLR=0;
 /* ٢٩ ديسمبر ٥:٤٤ ص: أماكن المباني على أرض تصميمه (ct_ard): كل مبنى على أرضيته الحجر. الأرقام من tools/ard_almadina */
-const SLT={th:[[57.75,56]],aca:[[132.5,83.25]],trade:[[157.5,84.75]],tav:[[133,105.25]],statue:[[92.25,91],[116.75,29.75]],fount:[[55,92.75],[94.25,53.5],[46.25,124],[46.25,141.75]],farm:[[3.5,85.25],[3.75,103.5],[4.25,122.25],[4.75,141.25]],saw:[[81.75,124],[80.25,141.75],[80.75,164.75],[25.5,121]],qua:[[100.25,121.75],[99.75,141]],gold:[[102,163.5],[25.5,138.75]],sto:[[121.25,142.75]],bar:[[88.5,2]],arc:[[128.75,50.25]],sta:[[111.5,1.25]],sie:[[134.75,28.25]],hos:[[136.25,2.25]]};
+const SLT={th:[[57.75,56]],aca:[[133.25,84]],trade:[[158.5,85.75]],tav:[[133.75,106]],statue:[[92.25,91],[116.75,29.75]],fount:[[55,92.75],[94.25,53.5],[46.25,124],[46.25,141.75]],farm:[[4.25,86],[4.5,104.25],[5,123],[5.5,142]],saw:[[82.5,124.75],[81,142.5],[81.5,165.5],[26.25,121.75]],qua:[[101,122.5],[100.5,141.75]],gold:[[103.5,164.75],[26.75,140]],sto:[[122.5,144]],bar:[[89.5,3]],arc:[[129.75,51.25]],sta:[[112.5,2]],sie:[[136,29.5]],hos:[[137.25,3.25]]};
 /* الخانات الفاضية لنوع k، والمستوى اللي تنفتح فيه الخانة رقم x */
 const sltFree=k=>SLT[k].filter(([i,j])=>!S.blds.some(b=>b.t===k&&b.i===i&&b.j===j));
 const sltReq=(k,x)=>{const d=T[k];for(let l=1;l<=30;l++)if((d.req||1)<=l&&(!d.max||d.max(l)>x))return l;return 30};
@@ -308,7 +308,7 @@ function trees(front){
   return `<div style="position:absolute;left:${x-w*.45}px;top:${y-6}px;width:${w*.9}px;height:${w*.32}px;border-radius:50%;background:radial-gradient(#0005,#0000 70%)"></div><img src="${src}" alt="" style="left:${x-w/2}px;top:${y-h+4}px;width:${w}px;height:${h}px">`}).join('')}</div>`;
 }
 /* أرض المدينة من تصميمه: صورتين جنب بعض فوق العشب (٤ وحدات عالم لكل بكسل من الأصل) */
-function ardImg(){const n=CNT()?'ct_ard_n_':'ct_ard_',x=OX+(30-1288)*4,y=Y(N/2,N/2)+(230-745)*4;return [1,2].map(k=>`<img class="ardi" src="${n}${k}.webp?v=2" alt="" style="left:${x+(k-1)*5040}px;top:${y}px;width:${5040+(k===1?2:0)}px;height:4400px">`).join('')}
+function ardImg(){const n=CNT()?'ct_ard_n_':'ct_ard_',x=OX+(30-1288)*4,y=Y(N/2,N/2)+(230-745)*4;return [1,2].map(k=>`<img class="ardi" src="${n}${k}.webp?v=3" alt="" style="left:${x+(k-1)*5040}px;top:${y}px;width:${5040+(k===1?2:0)}px;height:4400px">`).join('')}
 function domePlate(){return dome().replace(/<div class="dome"[^]*?<\/div>\s*/,'')}
 function dome(){
  const cx=X(N/2,N/2),cy=Y(N/2,N/2)-40,R=N*TW*.62,bx=OX,by=Y(N/2,N/2)+800;
@@ -483,7 +483,7 @@ function drawBlds(){if(CLR){const L=$('blds'),O=$('ov');if(L)L.innerHTML='';if(O
 /* علامات البناء على الأماكن الفاضية: مفتوحة = مطرقة، مقفولة = قفل ومستوى القاعة المطلوب */
 function drawSlots(L){let h='';const t=th();for(const k in SLT){const n=T[k].n,have=S.blds.filter(b=>b.t===k).length;
   sltFree(k).forEach(([i,j],x)=>{if(place&&place.b.t===k&&place.b.i===i&&place.b.j===j)return;const rq=sltReq(k,have+x),lk=rq>t,w=n*TW,g=n*TH,sz=Math.max(190,Math.min(330,w*.3));
-   h+=`<div class="slt${lk?' lk':''}" data-sl="${k}" data-i="${i}" data-j="${j}" data-rq="${rq}" role="button" aria-label="${T[k].nm}" style="left:${X(i,j)-w/2}px;top:${Y(i,j)}px;width:${w}px;height:${g}px;z-index:${Math.round((i+j+n)*10)}"><svg viewBox="0 0 ${w} ${g}" width="${w}" height="${g}"><polygon points="${w/2},${g*.06} ${w*.94},${g/2} ${w/2},${g*.94} ${w*.06},${g/2}"/></svg><i class="slh"></i><img src="${lk?'ic_lock.webp':'bt_build.webp'}" alt="" style="width:${lk?sz*.62:sz}px"><b>${T[k].nm}${lk?`<small>قاعة مستوى ${rq}</small>`:''}</b></div>`})}
+   h+=`<div class="slt${lk?' lk':''}" data-sl="${k}" data-i="${i}" data-j="${j}" data-rq="${rq}" role="button" aria-label="${T[k].nm}" style="left:${X(i,j)-w/2}px;top:${Y(i,j)}px;width:${w}px;height:${g}px;z-index:${Math.round((i+j+n)*10)}">${T[k].deco?"":`<img class="slp" src="ct_pad.webp?v=1" alt="" style="${CNT()?"filter:brightness(.55) saturate(.8) hue-rotate(12deg)":""}">`}<svg viewBox="0 0 ${w} ${g}" width="${w}" height="${g}"><polygon points="${w/2},${g*.06} ${w*.94},${g/2} ${w/2},${g*.94} ${w*.06},${g/2}"/></svg><i class="slh"></i><img src="${lk?'ic_lock.webp':'bt_build.webp'}" alt="" style="width:${lk?sz*.62:sz}px"><b>${T[k].nm}${lk?`<small>قاعة مستوى ${rq}</small>`:''}</b></div>`})}
  L.insertAdjacentHTML('beforeend',h)}
 function anchor(b){
  if(b==='wall'){const A=anchor(S.blds.find(x=>x.t==='th'));return {...A,top:A.top-(jobOf('b:'+S.blds.find(x=>x.t==='th').id)?130:0)}}

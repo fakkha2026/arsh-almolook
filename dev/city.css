@@ -1599,3 +1599,6 @@ html.tall .rwd .bt{font-size:21px;min-width:170px;min-height:54px;margin-top:8px
 #ptxt:has(.cost){display:flex;flex-direction:column;align-items:center;gap:3px;min-width:170px}#ptxt b{white-space:nowrap}
 #ptxt .cost{display:flex;justify-content:center;gap:10px;margin:0;padding:0;background:none;border:0;font-size:14px}#ptxt .cost span{display:flex;align-items:center;gap:3px;white-space:nowrap}#ptxt .cost .ic{width:20px;height:20px}
 .ardi{position:absolute;max-width:none;pointer-events:none}
+.slt img.slp{position:absolute;left:0;bottom:-3%;width:100%;filter:none}
+.slt:has(.slp) polygon{fill:rgba(255,255,255,.06)}
+.slt.lk:has(.slp) polygon{fill:rgba(40,40,40,.22)}
