@@ -4,12 +4,12 @@ p='dev/city.js';s=open(p).read()
 def r(x,y,n=1):
     global s
     assert s.count(x)==n,(x,s.count(x));s=s.replace(x,y)
-Z=dict(th=29,bar=18,arc=18.25,sta=18,sie=18.25,hos=18.25,farm=14.5,saw=14.5,qua=14.5,gold=14.5,sto=14.5,tav=17.75,aca=17.75,trade=18,fount=10,statue=11)
-SH=dict(bar=-1,arc=2,sta=-1,sie=2,hos=1,farm=0,saw=0,qua=0,gold=5,sto=5,tav=0,aca=0,trade=4)
+Z=dict(th=29,bar=19,arc=19,sta=19,sie=19,hos=19,farm=15.5,saw=15.5,qua=15.5,gold=15.5,sto=15.5,tav=19,aca=18,trade=18,fount=10,statue=11)
+SH=dict(bar=-1,arc=2,sta=-1,sie=2,hos=1,farm=0,saw=0,qua=0,gold=5,sto=5,tav=0,aca=0,trade=0)
 N=180;K=4;C=(1288,745)
-PX=dict(th=[(1302,572)],aca=[(1725,1007)],trade=[(1918,1194)],tav=[(1577,1092)],statue=[(1298,812),(1985,641)],fount=[(985,642),(1615,642),(665,746),(524,828)],
- farm=[(634,398),(490,483),(345,572),(196,661)],saw=[(950,937),(797,1013),(617,1122),(524,664)],qua=[(1116,1014),(957,1100)],gold=[(797,1215),(383,746)],sto=[(1116,1208)],
- bar=[(1981,424)],arc=[(1916,833)],sta=[(2171,526)],sie=[(2140,760)],hos=[(2359,646)])
+PX=dict(th=[(1302,572)],aca=[(1725,1007)],trade=[(1577,1090)],tav=[(2005,661)],statue=[(1298,812),(1918,1198)],fount=[(985,642),(1615,642),(617,1122),(797,1215)],
+ farm=[(634,398),(490,483),(345,572),(196,661)],saw=[(950,937),(797,1013),(665,746),(524,664)],qua=[(1116,1014),(957,1100)],gold=[(524,828),(383,746)],sto=[(1116,1208)],
+ bar=[(1979,432)],arc=[(1985,860)],sta=[(2159,541)],sie=[(2175,757)],hos=[(2330,652)])
 q=lambda v:round(v*4)/4
 def sl(k,x,y):
     a=(x-C[0])*K/32;b=(y+SH.get(k,0)-C[1])*K/18.5;n=Z[k];f=lambda v:int(v) if v==int(v) else v
@@ -19,8 +19,8 @@ for k,n in Z.items():
     s,c=re.subn(r"((?:\n|\{\n) "+k+r":\{nm:'[^\n]*?,n:)[\d.]+(,cat:)",r"\g<1>%s\2"%n,s,count=1);assert c==1,k
 a=s.index("const SLT={");b=s.index("};",a)+2
 s=s[:a]+"const SLT={"+",".join(k+":"+str(v).replace(' ','') for k,v in S.items())+"};"+s[b:]
-s=s.replace('.webp?v=3" alt="" style="left:${x+(k-1)','.webp?v=4" alt="" style="left:${x+(k-1)');open(p,'w').write(s)
-h=open('dev/index.html').read().replace('v=1799310000','v=1799320000');open('dev/index.html','w').write(h)
+open(p,'w').write(s)
+pass
 L=[(k,i,j,Z[k]) for k in S for i,j in S[k]]
 for x in range(len(L)):
     k,i,j,n=L[x]
