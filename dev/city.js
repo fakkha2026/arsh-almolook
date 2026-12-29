@@ -83,6 +83,8 @@ const UNITS={
 };
 
 /* ٢٩ ديسمبر (قراره): أماكن ثابتة لكل مبنى بدون سور — ورا الأكاديمية والتجارة والحانة، قدام القلعة والنوافير، يسار الموارد، يمين الجيش. [i,j] لكل خانة */
+/* ٢٩ ديسمبر ٥:٣٣ ص (طلبه): أرض فاضية عشب بس لين نرتبها من جديد. الرسم بس مخفي، والمباني ومستوياتها محفوظة بـ S.blds. ترجع بـ CLR=0 */
+const CLR=1;
 const SLT={th:[[62,62]],aca:[[1,1]],trade:[[33,1]],tav:[[1,33]],statue:[[100,100],[121,57]],fount:[[100,64],[64,100],[100,82],[82,100]],farm:[[1,66],[1,85],[1,104],[1,123]],saw:[[20,66],[20,85],[20,104],[20,123]],qua:[[39,66],[39,85]],gold:[[39,104],[39,123]],sto:[[58,123]],bar:[[66,1]],arc:[[91,1]],sta:[[116,1]],sie:[[68,26]],hos:[[99,26]]};
 /* الخانات الفاضية لنوع k، والمستوى اللي تنفتح فيه الخانة رقم x */
 const sltFree=k=>SLT[k].filter(([i,j])=>!S.blds.some(b=>b.t===k&&b.i===i&&b.j===j));
@@ -409,7 +411,7 @@ function returnHome(r){
 }
 /* ===== البناء ===== */
 function render(){
- world.innerHTML=ground()+'<div id="blds"></div><div id="wks"></div>'+domePlate()+'<div id="ov"></div>';
+ world.innerHTML=ground()+'<div id="blds"></div><div id="wks"></div>'+(CLR?'':domePlate())+'<div id="ov"></div>';
  if(CNT()){const sl=document.getElementById('ngslot');if(sl)sl.replaceWith(nightCanvas())}
  drawBlds();
 }
@@ -424,7 +426,7 @@ function bEl(b,ghost){
 }
 /* سقالات البناء: تطلع جنب المبنى وهو ينبني أو يترقى */
 const SCF=[[420,402],[391,520],[324,520]];
-function scafSync(){const L=$('blds');if(!L)return;const want=new Set();
+function scafSync(){if(CLR)return;const L=$('blds');if(!L)return;const want=new Set();
  for(const b of S.blds){if(T[b.t].deco||b.t==='road'||!jobOf('b:'+b.id))continue;want.add('scf'+b.id);
   let e=document.getElementById('scf'+b.id);const n=T[b.t].n,k=n<=3?0:n<=5?1:2,[iw,ih]=SCF[k],w=k===0?n*TW*.55:k===1?n*TW*.5:n*TW*.3,h=w*ih/iw;
   if(!e){e=document.createElement('img');e.id='scf'+b.id;e.className='scf';e.src=`scf${k+1}.webp`;L.appendChild(e)}
@@ -466,7 +468,7 @@ function zOrder(){const L=S.blds.filter(b=>!T[b.t].flr&&b.t!=='road'),z={};
   const nA=T[A.t].n,nB=T[B.t].n;if(A.i-A.j>B.i-B.j+nB+nA||B.i-B.j>A.i-A.j+nA+nB)continue;
   if(fr(A,B)){z[A.id]=z[B.id]+1;ch=1}}if(!ch)break}
  ZB=z}
-function drawBlds(){ringSync();zOrder();
+function drawBlds(){if(CLR){const L=$('blds'),O=$('ov');if(L)L.innerHTML='';if(O)O.innerHTML='';return}ringSync();zOrder();
  const L=$('blds');if(!L)return;L.innerHTML='';
  const FL=[];
  for(const b of S.blds){if(place&&place.mv===b)continue;if(T[b.t].flr){FL.push(b);continue}const e=bEl(b);if(sel&&sel!=='wall'&&sel.id===b.id)e.classList.add('sel');L.appendChild(e)}
@@ -489,7 +491,7 @@ const woundTot=()=>Object.values(S.wounded||{}).reduce((a,b)=>a+(b||0),0);
 const bubKey=()=>woundTot()+'|'+S.blds.map(b=>(ready(b)?'r':'')+(T[b.t].unit&&!jobOf('t:'+b.id)?'z':'')+(jobOf('b:'+b.id)?'j':'')).join(',');
 function collect(id){const b=S.blds.find(x=>x.id===id);if(!b||!ready(b))return;const r=T[b.t].prod,n=Math.floor(b.st);S.res[r]+=n;qAdd('col');b.st=0;
  const A=anchor(b),f=document.createElement('div');f.className='plus';f.style.cssText=`left:${A.x}px;top:${A.top-10}px`;f.innerHTML=`${IC[r]}<b>+${fmt(n)}</b>`;$('ov').appendChild(f);setTimeout(()=>{f.remove();overlay()},900);hud();save()}
-function overlay(){
+function overlay(){if(CLR)return;
  const O=$('ov');if(!O)return;let h='';
  for(const j of S.jobs){
   const b=j.bid==='wall'?'wall':S.blds.find(x=>x.id===j.bid);if(!b)continue;const A=anchor(b),left=Math.max(0,(j.end-Date.now())/1000),p=1-left/j.dur;
@@ -687,7 +689,7 @@ function buildMenu(){
   <div class="ft">${lk?`رقِّ قاعة المدينة للمستوى ${d.req} للفتح!`:`<div class="cs">${Object.entries(c).map(([r,v])=>`<span style="color:${S.res[r]>=v?'#fff':'#ff9a9a'}">${IC[r]}${fmt(v)}</span>`).join('')}</div><div class="row"><span>مبني ${have}/${mx}</span><span>⌛ ${tfmt(2)}</span></div>`}</div></button>`}).join('');
  tev('menu');
 }
-function pick(k,at){
+function pick(k,at){if(CLR){$('bmenu').classList.remove('on');return G.toast('المدينة قيد إعادة الترتيب')}
  const d=T[k],t=th();if((d.req||1)>t)return G.toast(`افتحه بقاعة مدينة مستوى ${d.req}`);
  if(S.blds.filter(b=>b.t===k).length>=d.max(t))return G.toast('وصلت الحد لهذا المبنى، رقِّ قاعة المدينة');
  if(!can(d.base))return G.toast('مواردك ما تكفي');
@@ -1308,7 +1310,7 @@ function wkZ(w){let z=Math.round((w.i+w.j)*10)+3;const u=w.i-w.j;
   if(w.i>=b.i+n-.05||w.j>=b.j+n-.05)z=Math.max(z,Math.round((b.i+b.j+2*n)*10)+2)}return z}
 /* مكان بعيد داخل السور: العامل يتجول في كل المدينة رايح جاي */
 function wkFar(w){let best=null,bd=-1;for(let k=0;k<6;k++){const p=wkFree(),d=Math.hypot(p[0]-w.i,p[1]-w.j);if(d>bd&&d<34){bd=d;best=p}}return best||wkFree()}
-function wkInit(){const L=$('wks');if(!L)return;L.innerHTML='';WKS=[];
+function wkInit(){if(CLR){WKS=[];return}const L=$('wks');if(!L)return;L.innerHTML='';WKS=[];
  for(let k=0;k<2;k++){const p=wkFree(),e=document.createElement('div');e.className='wk';L.appendChild(e);WKS.push({e,i:p[0],j:p[1],tg:null,job:null,ph:Math.random()*8,idle:Math.random()*2,flip:false,row:0})}}
 /* الأداء: نتأكد المدينة ظاهرة مرة كل ثلث ثانية بس (بدل كل فريم) */
 let cvT=0,cvV=false;function cityVis(){const n=performance.now();if(n-cvT>300){cvT=n;cvV=!!(root&&root.getClientRects().length)}return cvV}
@@ -1498,7 +1500,7 @@ const STEPS=[
  {say:['h','يا حاكم! سلاحي تحت أمرك من اليوم. سمعت عن البرابرة اللي برا المدينة… خلنا نلاحقهم ونهاجمهم!']},
  {say:['v','أحسنت يا حاكم! صار عندك جيش وقائد. قريباً نطلع للخريطة ونرد لهم الصاع، وأنا معك دايم.']},
 ];
-function tutStart(){
+function tutStart(){if(CLR)return;
  if(S.tut==='done')return;
  /* إذا وصل آخر الدرس أو عنده قائد من الحانة، الدرس خلص وما يرجع له */
  if((S.tutI|0)>=STEPS.length-3||(S.heroes&&S.heroes.length&&S.blds.some(b=>b.t==='tav'))){S.tut='done';delete S.tutI;save();return}
