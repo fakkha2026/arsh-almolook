@@ -1613,3 +1613,8 @@ html.tall .rwd .bt{font-size:21px;min-width:170px;min-height:54px;margin-top:8px
 .kq .qb{width:100%;min-height:52px;font-size:19px}
 .rwd.many .rlist span,html.tall .rwd.many .rlist span{font-size:16px;padding:6px 12px;min-height:46px;animation-delay:.1s}
 html.tall .rwd.many .rlist{gap:8px}html.tall .rwd.many .rlist span b img,html.tall .rwd.many .rlist span b svg,html.tall .rwd.many .rlist span>svg{width:34px!important;height:34px!important}
+
+/* ٣٠ ديسمبر: التدريب الشغّال داخل صفحة التدريب */
+.trjob{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:12px}.trjob[hidden],#tbt[hidden],#tc[hidden]{display:none!important}
+.trjob .bt{min-width:110px;min-height:52px}
+.trjob .spbar{height:52px}.trjob .spbar span{direction:rtl;font-size:15px;line-height:48px}

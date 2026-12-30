@@ -618,7 +618,7 @@ function act(a){
  if(a==='move'&&sel!=='wall'){const b=sel;sel=null;place={b:{...b},mv:b};$('placebar').classList.add('on');root.classList.add('placing');$('ptxt').textContent='اسحب '+T[b.t].nm+' لمكانه الجديد';drawBlds();return}
  if(a==='up')return upWin();
  if(a==='speed'){const j=jobOf(sel==='wall'?'b:wall':'b:'+sel.id);return speed(j)}
- if(a==='tspeed')return speed(jobOf('t:'+sel.id));
+ if(a==='tspeed'){const j=jobOf('t:'+sel.id),b=sel;return j&&speedWin(j,S.tut==='done'?()=>trainWin(b,j.ti,j.n):0)}
  if(a==='train')return trainWin();
  if(a==='acad')return acadWin();
  if(a==='chest')return chestWin();
@@ -680,22 +680,26 @@ function upMissG(c){if(devOn())return 0;let m=0;for(const r in c)m+=Math.max(0,c
 /* فوري: يخصم اللي عنده من الموارد، والناقص انحسب جواهر بـ upMissG */
 function payInst(c){if(devOn())return;for(const r in c)S.res[r]=Math.max(0,(S.res[r]||0)-c[r])}
 function startBuild(b,t){const bid=b==='wall'?'wall':b.id;S.jobs.push({key:'b:'+bid,kind:'build',bid,end:Date.now()+t*1000,dur:t});refresh()}
-function trainWin(){
- const b=sel,u=T[b.t].unit,U=UNITS[u],capOf=i=>Math.round(TCAP[i]*(1+bon('army')));syncTiers();let ti=0;for(let i=4;i>=0;i--)if(b.lv>=TIER[i].lv&&(!i||acLv('t'+(i+1)+'_'+u))){ti=i;break}let cap=capOf(ti),n=Math.min(cap,Math.floor(Math.min(S.res.food/U.cost.food,S.res.wood/U.cost.wood)));if(S.tut!=='done')n=Math.min(n,200);/* ٢٩ ديسمبر: بالدرس ما يصرف كل موارده */n=Math.max(1,n);
+/* ٣٠ ديسمبر (طلبه): الصفحة تبقى مفتوحة بعد كل تدريب بنفس المستوى والعدد، ووقت التدريب يبان فيها مع زر تسريع */
+let trT=0;
+function trainWin(b0,ti0,n0){
+ const b=b0&&b0.id?b0:sel,u=T[b.t].unit,U=UNITS[u],capOf=i=>Math.round(TCAP[i]*(1+bon('army')));syncTiers();let ti=0;for(let i=4;i>=0;i--)if(b.lv>=TIER[i].lv&&(!i||acLv('t'+(i+1)+'_'+u))){ti=i;break}let cap=capOf(ti),n=Math.min(cap,Math.floor(Math.min(S.res.food/U.cost.food,S.res.wood/U.cost.wood)));if(S.tut!=='done')n=Math.min(n,200);/* ٢٩ ديسمبر: بالدرس ما يصرف كل موارده */n=Math.max(1,n);if(ti0!=null){ti=ti0;cap=capOf(ti);n=Math.max(1,Math.min(cap,n0))}
  const fig=`<img id="tpic" src="p_${u}${ti?ti+1:''}.webp" alt="${U.nm}" style="max-width:100%;max-height:100%;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))">`;
  const body=()=>{const F=TIER[ti].f,c={food:Math.round(U.cost.food*n*F),wood:Math.round(U.cost.wood*n*F)},t=U.t*n*F*(1-0.02*(b.lv-1))*(1-bon('trs')),g=gemsFor(t)+Math.ceil(n/20)+upMissG(c);return {c,t,g}};
  win(`تدريب ${U.nm}`,`<div class="two"><div class="pic" style="height:300px">${fig}</div><div>
   <div class="tiers" id="tiers">${TIER.map((T_,i)=>`<button class="tier ${i===ti?'on':''} ${b.lv<T_.lv||(i&&!acLv('t'+(i+1)+'_'+u))?'lk':''}" data-ti="${i}" aria-label="مستوى ${T_.r}">${T_.r}${b.lv<T_.lv?`<small>مستوى ${T_.lv}</small>`:i&&!acLv('t'+(i+1)+'_'+u)?'<small>بحث <img class="tic lk" src="ic_lock.webp" alt=""></small>':''}</button>`).join('')}</div><p class="desc" id="tinf"></p>
-  <p class="lvl">${U.nm} <span id="tnm"></span> <small style="font-size:14px;opacity:.8">— عندك ${fmt(S.troops[u])}</small></p><p class="desc">${U.ds}</p>
+  <p class="lvl">${U.nm} <span id="tnm"></span> <small style="font-size:14px;opacity:.8">— عندك <span id="tow"></span></small></p><p class="desc">${U.ds}</p>
   <div class="slide"><button id="tm" aria-label="أقل">−</button><input type="range" id="tr" min="1" max="${cap}" value="${n}" aria-label="العدد"><button id="tp" aria-label="أكثر">+</button><output id="to">${n}</output></div>
-  <div id="tc"></div>
-  <div class="btns"><button class="bt gold" id="tNow">فوري<small id="tg"></small></button><button class="bt blue" id="tGo">تدريب<small id="tt"></small></button></div></div></div>`);
- const upd=()=>{const {c,t,g}=body();$('tpic').src=`p_${u}${ti?ti+1:''}.webp`;$('tnm').textContent=TIER[ti].r;$('tinf').innerHTML=`المستوى ${TIER[ti].r}: القوة ×${TIER[ti].f} · الدفعة لين ${fmt(cap)} · عندك منه ${fmt(S.tiers[u][ti])}`;document.querySelectorAll('#tiers .tier').forEach((e,i)=>e.classList.toggle('on',i===ti));$('to').textContent=n;$('tc').innerHTML=costHtml(c);$('tg').innerHTML=IC.gem+g;$('tt').innerHTML='⌛ '+tfmt(t);$('tGo').disabled=!can(c)};
+  <div id="tc"></div><div class="trjob" id="trun" hidden><div class="spbar"><i></i><span></span></div><button class="bt blue" id="tSp">تسريع</button></div>
+  <div class="btns" id="tbt"><button class="bt gold" id="tNow">فوري<small id="tg"></small></button><button class="bt blue" id="tGo">تدريب<small id="tt"></small></button></div></div></div>`);
+ clearInterval(trT);const mine=$('trun'),job=()=>jobOf('t:'+b.id),run=()=>{const j=job(),on=!!j;mine.hidden=!on;$('tbt').hidden=on;$('tc').hidden=on;if(!on)return;const l=Math.max(0,j.end-Date.now());mine.querySelector('i').style.width=Math.min(100,100*(1-l/1000/(j.dur||1)))+'%';mine.querySelector('span').textContent=`تدريب ${fmt(j.n)} · ${bttl(l)}`};
+ const upd=()=>{const {c,t,g}=body();$('tow').textContent=fmt(S.troops[u]);run();$('tpic').src=`p_${u}${ti?ti+1:''}.webp`;$('tnm').textContent=TIER[ti].r;$('tinf').innerHTML=`المستوى ${TIER[ti].r}: القوة ×${TIER[ti].f} · الدفعة لين ${fmt(cap)} · عندك منه ${fmt(S.tiers[u][ti])}`;document.querySelectorAll('#tiers .tier').forEach((e,i)=>e.classList.toggle('on',i===ti));$('to').textContent=n;$('tc').innerHTML=costHtml(c);$('tg').innerHTML=IC.gem+g;$('tt').innerHTML='⌛ '+tfmt(t);$('tGo').disabled=!can(c)};
  $('tr').oninput=e=>{n=+e.target.value;upd()};$('tiers').onclick=e=>{const x=e.target.closest('[data-ti]');if(!x)return;const i=+x.dataset.ti;if(b.lv<TIER[i].lv)return G.toast(`المستوى ${TIER[i].r} يفتح لما يوصل ${T[b.t].nm} مستوى ${TIER[i].lv}`);if(i&&!acLv('t'+(i+1)+'_'+u))return G.toast(`المستوى ${TIER[i].r} يحتاج بحث «${AK['t'+(i+1)+'_'+u].nm}» من الأكاديمية`);ti=i;cap=capOf(ti);n=Math.max(1,Math.min(n,cap));$('tr').max=cap;$('tr').value=n;upd()};
  $('tm').onclick=()=>{n=Math.max(1,n-1);$('tr').value=n;upd()};$('tp').onclick=()=>{n=Math.min(cap,n+1);$('tr').value=n;upd()};
- $('tGo').onclick=()=>{const {c,t}=body();pay(c);S.jobs.push({key:'t:'+b.id,kind:'train',bid:b.id,u,n,ti,end:Date.now()+t*1000,dur:t});closeWin();refresh();tev('trained')};
- $('tNow').onclick=()=>{const {c,g}=body();if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);syncTiers();S.troops[u]+=n;S.tiers[u][ti]+=n;closeWin();G.toast(`تدرّب ${n} من ${U.nm}`);refresh();tev('trained')};
- upd();tev('trainwin');
+ $('tGo').onclick=()=>{const {c,t}=body();pay(c);S.jobs.push({key:'t:'+b.id,kind:'train',bid:b.id,u,n,ti,end:Date.now()+t*1000,dur:t});if(S.tut!=='done')closeWin();save();refresh();tev('trained');if(S.tut==='done')upd()};
+ $('tSp').onclick=()=>{const j=job();if(j)speedWin(j,()=>trainWin(b,ti,n))};
+ $('tNow').onclick=()=>{const {c,g}=body();if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);syncTiers();S.troops[u]+=n;S.tiers[u][ti]+=n;if(S.tut!=='done')closeWin();G.toast(`تدرّب ${n} من ${U.nm}`);save();refresh();tev('trained');if(S.tut==='done')upd()};
+ upd();{let was=!!job();trT=setInterval(()=>{if($('trun')!==mine||!$('cwin').classList.contains('on'))return clearInterval(trT);const on=!!job();on===was?on&&run():upd();was=on},500)}tev('trainwin');
 }
 
 /* ===== قائمة البناء ===== */
