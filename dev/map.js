@@ -819,7 +819,8 @@ const BTN=['مروض الذئاب','رماة العظام','محاربو الف�
 /* البرابري يختفي آخر دورته (٦ ساعات) ويرجع بعد ١٠ دقايق بنفس مكانه */
 setInterval(()=>{try{const now=Date.now();for(const o of (WD&&WD.bars)||[]){if(o.m||o.f)continue;const e=barEnd(o);if(e-now<1000&&!(o.dead&&o.dead>now)){o.dead=e+BGONE;need=true}}}catch(e){}},1000);
 const u3it2=(st,img,n,c,rar)=>`<div class="u3 u3it${img&&rar?' r_'+rar:''}" style="${st}">${img?`<img src="${img}" alt="">`:''}${n?`<em>${n}</em>`:''}${c?`<b>${c}</b>`:''}</div>`;
-const BZA={bear:{cw:257,ch:220},mammoth:{cw:232,ch:220}};
+const BZA={bear:{cw:257,ch:220},mammoth:{cw:232,ch:220}},
+ /* ٣٠ ديسمبر: شيت الهجوم من فيديو جيمني (tools/beasts/hujoom.py): ٦٤ صورة، w/h/x/y بالنسبة لارتفاع خانة الوقفة */BZH={bear:{cw:387,ch:353,w:1.4073,h:1.2836,x:-.5873,y:-.2818},mammoth:{cw:330,ch:287,w:1.2,h:1.0436,x:-.5699,y:-.0013}};
 /* ٢١ ديسمبر: نافذة نقطة الموارد مثل رايز (خلفية من تصميمه) */
 const RKN={food:'مزرعة',wood:'مستودع أخشاب',stone:'محجر',gold:'منجم ذهب'};
 function rkRes(o,x,y){const el=$('mpop');el.oninput=null;el.classList.add('rk');clearInterval(el._tm);const P_=U3(1619,1226);el.style.width='min(330px,calc(92*var(--vw)))';
@@ -1477,12 +1478,12 @@ const SKB={khawla:[1.07,1],lagertha:[1.06,.9],khutulun:[1.06,1],isabella:[1.05,.
 const skA=h=>(SKB[h]||[1,1])[0],skL=h=>(SKB[h]||[1,1])[1],rgT=h=>h==='bjorn'?2025:2700;
 const SKN=new Proxy({cres:'نصل الهلال',heal:'نفَس الحياة',bolt:'غضب السماء',ring:'ضربة الزلزال'},{get:(o,k)=>SKD[k]?SKD[k][0]:o[k]}),RGT=2700;
 const tsum=o=>Object.values(o||{}).reduce((a,b)=>a+(b||0),0),fN=n=>Math.round(n).toLocaleString('en');
-const enFace=o=>o.k==='city'?'lf_'+HX(o.civ||'fr')+'.webp':'lf_barb.webp';
+const bzOf=o=>BZ(o);const enFace=o=>o.k==='city'?'lf_'+HX(o.civ||'fr')+'.webp':BZ(o)?'bzp_'+BZ(o)+'.webp?v=1':'lf_barb.webp';
 function btStart(M){const o=M.tg,r=M.res,now=performance.now(),GR=M.grp;
  if(!o._bt||o._bt.end<now){const E0=o.k==='city'?Math.max(800,Math.round(o.pw/9)):Math.max(1500,Math.round(r.bp*2.6)),E1=r.win?0:Math.round(E0*(1-Math.min(.8,(r.ap/(r.bp||1))*.7)));
   o._bt={E0,E1,E:E0,nums:[],smk:[],shk:0,shA:0,t0:now,end:now+FDUR+300}}
  const B=o._bt,A0=tsum(M.T),A1=Math.max(0,A0-tsum(r.wounded)-tsum(r.died)),sk=M.h?SKT[M.h]||null:null,RG=rgT(M.h),share=GR&&GR.ap?Math.min(1,r.ap/GR.ap):1;
- r.e0=B.E0;r.e1=B.E1;r.ef=enFace(o);r.en=o.k==='city'?o.nm:'برابرة مستوى '+o.lv;r.dur=FDUR/1000;r.mf=M.h||(civ&&civ.id)||'fr';
+ r.e0=B.E0;r.e1=B.E1;r.ef=enFace(o);r.en=o.k==='city'?o.nm:BZ(o)?BZN[BZ(o)]:'برابرة مستوى '+o.lv;r.dur=FDUR/1000;r.mf=M.h||(civ&&civ.id)||'fr';
  const ev=[];for(let t=380;t<FDUR-350;t+=430+Math.random()*200)ev.push({t,w:.6+Math.random()*.8,m:1});
  if(sk)for(let t=RG;t<FDUR-300;t+=RG){ev.push({t,w:3.4,sk:1});if(sk==='subutai'&&t+320<FDUR-300)ev.push({t:t+320,w:2.2})}
  ev.sort((a,b)=>a.t-b.t);const W=ev.reduce((a,e)=>a+e.w,0),ms=ev.filter(e=>e.m),heal=(sk==='heal'||HEALS.has(sk))&&A0>A1?Math.round((A0-A1)*.4):0,WM=ms.reduce((a,e)=>a+e.w,0);
@@ -1533,7 +1534,7 @@ function flyNums(arr,X,Y){const now=performance.now();for(const n of arr){const 
 function countTag(x,y,n,col){ctx.save();ctx.direction='ltr';ctx.font='900 14px Cairo,sans-serif';const t=fN(n),w=ctx.measureText(t).width+14;ctx.fillStyle='rgba(10,14,22,.78)';ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,20,6);ctx.fill();ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);ctx.restore()}
 function rageBar(x,y,h,q,full){ctx.save();ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.roundRect(x-4,y-h/2-2,8,h+4,4);ctx.fill();const g=ctx.createLinearGradient(0,y+h/2,0,y-h/2);g.addColorStop(0,'#cfd8e6');g.addColorStop(1,'#fff');ctx.fillStyle=g;if(full){ctx.shadowColor='#fff3a0';ctx.shadowBlur=12}
  ctx.beginPath();ctx.roundRect(x-2.5,y+h/2-h*q,5,h*q,2.5);ctx.fill();ctx.restore()}
-function smoke(B,o,s){const now=performance.now();for(const p of B.smk){const q=(now-p.t)/p.d,[X,Y,k]=PJ(o.x+p.x,o.y+p.y);fxD('dust',q*6,X,Y-s*k*.2,s*k*p.r*2.6*FXK,.95,q>.75?(1-q)/.25:1)}}
+function smoke(B,o,s){const now=performance.now();for(const p of B.smk){const q=(now-p.t)/p.d,[X,Y,k]=PJ(o.x+p.x,o.y+p.y);{const bz=BZ(o);fxD('dust',q*6,X,Y-s*k*.2,s*k*p.r*2.6*FXK*(bz?.45:1),.95,(q>.75?(1-q)/.25:1)*(bz?.7:1))}}}
 /* المهارات */
 /* رسم مهارة القائد من تصميمه */
 /* عرض الهدف بالخريطة: الضربة تتناسب مع حجم القلعة وتطلع أكبر منها */
@@ -1717,7 +1718,7 @@ function marches1(L){if(!MARCH)return;const P=marchPos();if(!P||!MARCH)return;co
   if(B&&!BARS.has(M.tg)){BARS.add(M.tg);const o=M.tg;
    L.push({y:-1e9+1,f(){if(b)for(const f of b.fx)skillFx(f,o,P,s,false)}});
    L.push({y:1e9-2,f(){if(s>=DETV())smoke(B,o,s);if(b)for(const f of b.fx)skillFx(f,o,P,s,true)}});
-   labels.push(()=>{const [X,Y,k]=PJ(o.x,o.y),sz=o.k==='city'?CZ*CSZ()*(3.4+Math.min(30,o.lv||1)*.14):o.f?3.6+fortSt(o)*.9:2.4,r=Math.max(17,Math.min(26,s*k*.9)),yy=P.dy>0&&o.k==='bar'?Y+s*k*sz*.5+r+10:Y-s*k*sz*(o.k==='city'?.8:.75)-r-14;/* الجيش جاي من فوق: وجه العدو تحت الهدف عشان ما يغطي القادة */defHex(X,yy,r,o,B);flyNums(B.nums,X,yy-r-14)})}
+   labels.push(()=>{const [X,Y,k]=PJ(o.x,o.y),sz=o.k==='city'?CZ*CSZ()*(3.4+Math.min(30,o.lv||1)*.14):o.f?3.6+fortSt(o)*.9:2.4,r=Math.max(17,Math.min(26,s*k*.9)),yy=bzOf(o)&&o._bh?(P.dy>0?Y+r+16:Y-o._bh*(bzOf(o)==='bear'?1.16:1.04)-r-6)/* الدب والماموث: الوجه فوقهم عشان الهجوم يبان كامل */:P.dy>0&&o.k==='bar'?Y+s*k*sz*.5+r+10:Y-s*k*sz*(o.k==='city'?.8:.75)-r-14;/* الجيش جاي من فوق: وجه العدو تحت الهدف عشان ما يغطي القادة */defHex(X,yy,r,o,B);flyNums(B.nums,X,yy-r-14)})}
   else if(B&&b)L.push({y:1e9-2,f(){for(const f of b.fx)skillFx(f,M.tg,P,s,true)}})}
  const len=Math.hypot(P.dx,P.dy)||1,ux=P.dx/len,uy=P.dy/len,sdx=P.dx,sdy=P.dy*CT,flipDir=sdx<0,row=sdy<0?1:0,t=performance.now()/1000;
  const LOD=BZ>1.7,{U:UA,DEP:DP0,DP2}=form(M),DEP=(LOD?DP2:DP0)*BZ,HL=HLD*BZ,SH=(HLD-HL)-(M.ph==='back'?DEP-DP0:0),units=LOD?UA.filter(q=>q.fr):UA,LM=NMAP?1+.4*Math.abs(ux):1;/* يمشي بالعرض: الصف يتباعد أكثر عشان ما يتراكبون *//* SH يخلي القادة بنفس مكانهم والجيش يمتد لورا */
@@ -1929,7 +1930,8 @@ function objects(L){
      if(mine?fr>0:fa<.5){if(mine&&!NMAP)labels.push(()=>{ctx.save();ctx.globalAlpha=ia;pin(X,Y-38*z,Math.min(1.1,.6+s/24));ctx.restore()});
      if(s>=8.5||mine)labels.push(()=>{plate(X,Y+12,nm,col,l,.8);if(mine&&shOn)shTag(X,Y+36)});hits.push({o,x:X,y:Y-12,r:22})}}
    }else if(o.k==='bar'){
-    if(det){if(o.dead&&Date.now()<o.dead)return;if(o.m){const fight=MARCHES.some(M=>M.tg===o&&M.ph==='fight'),hh=sk*OSZ()*(2.3+o.m*.45),tt=performance.now()/1000;frameN(DMS[o.m],fight?1:0,Math.floor(tt*(fight?11:7)+((o.x*7+o.y)%8)),X,Y,hh,false,dmLock(o)?.55:1);labels.push(()=>{if(!(o._bt&&MARCHES.some(M=>M.tg===o&&M.ph==='fight')))badge(X,Y+sk*OSZ()*.6,o.lv)});hits.push({o,x:X,y:Y-hh*.45,r:hh*.5})}else if(o.f){const st=fortSt(o),im=img(TL()?`bfn${st}.webp`:`bf${st}.webp`),FS=[[597,477],[700,662],[700,625]][st-1],w=sk*OSZ()*(3.6+st*.9),h=w*FS[1]/FS[0];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);barbGroup(o,X,Y+h*.3,sk*OSZ(),k);labels.push(()=>{if(!(o._bt&&MARCHES.some(M=>M.tg===o&&M.ph==='fight')))badge(X,Y+h*.42,o.lv)});hits.push({o,x:X,y:Y-h*.2,r:w*.45})}else if(BZ(o)){const sz=sk*OSZ(),bz=BZ(o),A=BZA[bz],im=img('bz_'+bz+'.webp?v=1');if(ready(im)){const h=sz*(bz==='mammoth'?4.2:3.4),w=h*A.cw/A.ch,f=Math.floor(performance.now()/1000*4.8+o.x)%48;ctx.save();ctx.fillStyle='rgba(30,40,20,.25)';ctx.beginPath();ctx.ellipse(X,Y,w*.38,h*.1,0,0,7);ctx.fill();ctx.drawImage(im,(f%8)*A.cw,Math.floor(f/8)*A.ch,A.cw,A.ch,X-w/2,Y-h*.97,w,h);ctx.restore();need=true;hits.push({o,x:X,y:Y-h*.5,r:w*.5})}}else{const sz=sk*OSZ();barbGroup(o,X,Y,sz,k);labels.push(()=>{if(!(o._bt&&MARCHES.some(M=>M.tg===o&&M.ph==='fight')))badge(X,Y+sz*.6,o.lv)});hits.push({o,x:X,y:Y-sz*.8,r:sz*1.6})}}
+    if(det){if(o.dead&&Date.now()<o.dead)return;if(o.m){const fight=MARCHES.some(M=>M.tg===o&&M.ph==='fight'),hh=sk*OSZ()*(2.3+o.m*.45),tt=performance.now()/1000;frameN(DMS[o.m],fight?1:0,Math.floor(tt*(fight?11:7)+((o.x*7+o.y)%8)),X,Y,hh,false,dmLock(o)?.55:1);labels.push(()=>{if(!(o._bt&&MARCHES.some(M=>M.tg===o&&M.ph==='fight')))badge(X,Y+sk*OSZ()*.6,o.lv)});hits.push({o,x:X,y:Y-hh*.45,r:hh*.5})}else if(o.f){const st=fortSt(o),im=img(TL()?`bfn${st}.webp`:`bf${st}.webp`),FS=[[597,477],[700,662],[700,625]][st-1],w=sk*OSZ()*(3.6+st*.9),h=w*FS[1]/FS[0];if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.72,w,h);barbGroup(o,X,Y+h*.3,sk*OSZ(),k);labels.push(()=>{if(!(o._bt&&MARCHES.some(M=>M.tg===o&&M.ph==='fight')))badge(X,Y+h*.42,o.lv)});hits.push({o,x:X,y:Y-h*.2,r:w*.45})}else if(BZ(o)){const sz=sk*OSZ(),bz=BZ(o),A=BZA[bz],im=img('bz_'+bz+'.webp?v=1');if(ready(im)){const h=sz*(bz==='mammoth'?4.2:3.4),w=h*A.cw/A.ch,f=Math.floor(performance.now()/1000*4.8+o.x)%48;o._bh=h;ctx.save();ctx.fillStyle='rgba(30,40,20,.25)';ctx.beginPath();ctx.ellipse(X,Y,w*.38,h*.1,0,0,7);ctx.fill();{/* فيه جيش جاي أو يقاتل: يلتفت لجهته، ووقت القتال يضرب */const M=MARCHES.find(M=>M.tg===o&&(M.ph==='go'||M.ph==='fight')),B=BZH[bz],ai=M?img('bza_'+bz+'.webp?v=1'):null;if(M&&M.b&&M.b[0]<o.x-.2){ctx.translate(X*2,0);ctx.scale(-1,1)}
+     if(M&&M.ph==='fight'&&ready(ai)){const q=Math.floor((performance.now()-M.t0)/4500*64)%64;ctx.drawImage(ai,(q%8)*B.cw,(q>>3)*B.ch,B.cw,B.ch,X+B.x*h,Y-h*.97+B.y*h,B.w*h,B.h*h)}else ctx.drawImage(im,(f%8)*A.cw,Math.floor(f/8)*A.ch,A.cw,A.ch,X-w/2,Y-h*.97,w,h)}ctx.restore();need=true;hits.push({o,x:X,y:Y-h*.5,r:w*.5})}}else{const sz=sk*OSZ();barbGroup(o,X,Y,sz,k);labels.push(()=>{if(!(o._bt&&MARCHES.some(M=>M.tg===o&&M.ph==='fight')))badge(X,Y+sz*.6,o.lv)});hits.push({o,x:X,y:Y-sz*.8,r:sz*1.6})}}
     else{if(NMAP)return;/* ٢٠ ديسمبر: من بعيد ما تطلع أيقونات البرابرة (تطلع لما تقرّب بس) */if(o.dead&&Date.now()<o.dead)return;const zz=TL()?Math.min(1.1,.42+s/20):Math.min(1.1,.55+s/24);if(TL()){const ia=1-FAR,ih=mIcon(X,Y,o.m?'dark':o.f?'elite':'bar',ia);labels.push(()=>{ctx.save();ctx.globalAlpha=ia;badge(X,Y+6,o.lv,.72,o.f);ctx.restore()});if(ia>.5)hits.push({o,x:X,y:Y-ih*.5,r:Math.max(16,ih*.55)})}else{axe(X,Y,zz);labels.push(()=>badge(X,Y+12*zz,o.lv,.85));hits.push({o,x:X,y:Y-6,r:18})}}
    }else{if(o.dead&&Date.now()<o.dead)return;if(o.dead){o.dead=0;o.amt=rAmt(o.t,o.lv)}
     const RI={food:['rs_food.webp',233/360,3.2],wood:['rs_wood.webp',261/360,3],stone:['rs_stone.webp',258/360,2.8],gold:['rs_gold.webp',282/360,2.6]}[o.t];
