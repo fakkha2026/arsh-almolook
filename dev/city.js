@@ -483,6 +483,15 @@ function zOrder(){const L=S.blds.filter(b=>!T[b.t].flr&&b.t!=='road'),z={};
   const nA=T[A.t].n,nB=T[B.t].n;if(A.i-A.j>B.i-B.j+nB+nA||B.i-B.j>A.i-A.j+nA+nB)continue;
   if(fr(A,B)){z[A.id]=z[B.id]+1;ch=1}}if(!ch)break}
  ZB=z}
+/* ٣٠ ديسمبر: مدينتي تحترق — شعلات من فيديوه فوق القلعة وكم مبنى (تنطفي مع S.bu) */
+let FRT=0;function cityFire(){const w=document.getElementById('blds'),B=(S&&S.bu||0)>Date.now()&&w&&!CLR;let L=document.getElementById('cfire');if(!B){if(L)L.remove();return}
+ if(!L||L.parentNode!==w.parentNode){if(L)L.remove();L=document.createElement('div');L.id='cfire';L.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:7000';w.parentNode.appendChild(L);
+  const T0=S.blds.filter(b=>b.t==='th'),O=S.blds.filter(b=>/^(aca|trade|tav|sto|bar|farm|hos)$/.test(b.t)&&b.lv>0).slice(0,5),h=[];
+  const add=(b,dx,dy,k)=>{const n=T[b.t].n,wd=n*TW*k;h.push([X(b.i+n/2,b.j+n/2)+dx*n*TW-wd/2,Y(b.i+n/2,b.j+n/2)+dy*n*TW-wd*247/212,wd])};
+  for(const b of T0){add(b,-.2,-.02,.2);add(b,.2,-.04,.17);add(b,0,.05,.22);add(b,.04,-.2,.16)}for(const b of O){add(b,-.12,.03,.3);add(b,.15,.06,.24)}
+  L.innerHTML=h.map(([x,y,wd])=>`<i style="position:absolute;left:${x}px;top:${y}px;width:${wd}px;height:${wd*247/212}px;background:url(fx_hareeq.webp?v=1) 0 0/600% 600%"></i>`).join('')}
+ const t=performance.now()/1000;[...L.children].forEach((e,i)=>{const f=Math.floor(t*21+i*11)%36;e.style.backgroundPosition=`${f%6*20}% ${Math.floor(f/6)*20}%`})}
+setInterval(()=>{try{const L=document.getElementById('cfire');if(S&&((S.bu||0)>Date.now()||L)&&!document.hidden&&(!L||!((S.bu||0)>Date.now())||cityVis()))cityFire()}catch(e){}},50);
 function drawBlds(){if(CLR){const L=$('blds'),O=$('ov');if(L)L.innerHTML='';if(O)O.innerHTML='';return}ringSync();zOrder();
  const L=$('blds');if(!L)return;L.innerHTML='';
  const FL=[];

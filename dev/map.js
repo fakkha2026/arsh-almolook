@@ -1525,7 +1525,7 @@ const BURN_P=[[-.28,.38],[.22,.30],[.02,.12],[-.12,.55],[.32,.55],[-.36,.66],[.1
 /* نقاط الحريق: بس على أجزاء القلعة نفسها (مو الفراغ اللي وراها) — تنحسب من شفافية الصورة */
 const BURN_C=[[-.05,.42],[.25,.5],[-.3,.55],[.1,.65],[-.15,.72],[.33,.68],[-.38,.75],[.02,.3],[.2,.35],[-.22,.4],[.05,.55],[-.05,.82],[.28,.8],[-.28,.85]],BPC=new Map();
 function burnPts(im){if(BPC.has(im))return BPC.get(im);let out=BURN_P;try{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.drawImage(im,0,0,64,64);const d=g.getImageData(0,0,64,64).data,A=(u,v)=>{const x=Math.max(0,Math.min(63,u*64|0)),y=Math.max(0,Math.min(63,v*64|0));return d[(y*64+x)*4+3]};
- const ok=BURN_C.filter(([px,py])=>A(px+.5,py)>200&&A(px+.5,py-.05)>120&&A(px+.5,py+.06)>200);if(ok.length)out=ok.slice(0,7)}catch(e){}BPC.set(im,out);return out}
+ const ok=BURN_C.filter(([px,py])=>A(px+.5,py)>200&&A(px+.5,py-.05)>120&&A(px+.5,py+.06)>200);if(ok.length)out=ok.slice(0,5)}catch(e){}BPC.set(im,out);return out}
 function burnFx(X,Y,w,h,amt,im){if(amt<=0)return;const PT=im?burnPts(im):BURN_P,t=performance.now()/1000,n=Math.max(1,Math.round(PT.length*Math.min(1,amt)));FXON=1;ctx.save();
  for(let i=0;i<n;i++){const [px,py]=PT[i],x=X+px*w,y=Y-h*.72+py*h,fw=w*(.2+.03*Math.sin(i*3.1))*1.3;
   /* دخان أسود من تصميمه: عمودين بمراحل مختلفة عشان ما ينقطع */
@@ -1533,7 +1533,8 @@ function burnFx(X,Y,w,h,amt,im){if(amt<=0)return;const PT=im?burnPts(im):BURN_P,
   /* توهج خفيف */
   const gl=ctx.createRadialGradient(x,y,0,x,y,fw*1.1);gl.addColorStop(0,'rgba(255,150,40,.35)');gl.addColorStop(1,'rgba(255,120,20,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(x,y,fw*1.1,0,7);ctx.fill();
   /* النار من تصميمه */
-  const k=1+.06*Math.sin(t*9+i*2),fr=Math.floor(t*9+i*1.7)%3;ctx.save();ctx.translate(x,y);ctx.scale(1,k);fxD('fire',fr,0,0,fw,.98);ctx.restore()}
+  /* ٣٠ ديسمبر: النار من فيديوه (fx_hareeq: ٣٦ صورة، tools/hareeq) — كل شعلة بوقت وحجم مختلف */
+  const hq=img('fx_hareeq.webp?v=1'),fw2=fw*[1.5,1.05,1.3,.95,1.2,1,1.1][i%7];if(ready(hq)){const fr=Math.floor(t*21+i*11)%36,fh=fw2*247/212;ctx.drawImage(hq,fr%6*212,Math.floor(fr/6)*247,212,247,x-fw2/2,y-fh*.97,fw2,fh)}else fxD('fire',Math.floor(t*9+i*1.7)%3,0+x,y,fw,.98)}
  ctx.restore()}
 function hexF(x,y,r,src,col,glow){ctx.save();const hp=rr=>{ctx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/2;ctx.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a))}ctx.closePath()};
  if(glow){ctx.shadowColor='#ffe27a';ctx.shadowBlur=18}hp(r+4);ctx.fillStyle='#3a2408';ctx.fill();ctx.shadowBlur=0;hp(r+2.5);ctx.fillStyle=col;ctx.fill();hp(r);ctx.fillStyle='#14243a';ctx.fill();ctx.clip();
