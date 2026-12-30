@@ -1606,13 +1606,15 @@ function cartsDraw(L){const C=window.City&&City.carts?City.carts():[];if(!C.leng
    if(s<DETV()||!ready(im)){ctx.save();ctx.fillStyle='#2e9e4a';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🐪',X,Y-8);ctx.restore();return}
    /* شيت مشي الجمل: صف ١ نازل (وجهه يسار)، صف ٢ طالع (وجهه يمين)، ٨ صور كل صف من فيديو */const dn=Yb>=Ya,row=dn?0:1,fr=Math.floor(performance.now()/110)%8,h=s*k*2.348*1.05,w=h*398/210;ctx.save();ctx.translate(X,Y);if(dn?Xb>Xa:Xb<Xa)ctx.scale(-1,1);ctx.drawImage(im,fr*398,row*210,398,210,-w/2,-h,w,h);ctx.restore()}});
   labels.push(()=>{const [X,Y,k]=PJ(x,y);plate(X,Y-Math.max(22,s*k*2.6),'🐪 '+(c.nm||'تاجر'),'#7ee08a',null,.8)})}}
+/* ٣٠ ديسمبر (طلبه): الكشّاف بنفس حجم البرابرة */
+const scH=q=>NMAP?q*OSZ()*BBZ*UZ*1.35*1.4*1.45/* الراكب نفسه بحجم البربري، والحصان تحته */:q*1.75;
 function scoutDraw(L){const s=cam.s;
  for(const SC of SCL){const p=scoutPos(SC);if(!p)continue;
  L.push({y:-1e9,f(){const [X0,Y0]=PJ(...SC.a),[X1,Y1]=PJ(...SC.b);ctx.save();ctx.setLineDash([5,6]);ctx.lineDashOffset=-performance.now()/30;ctx.strokeStyle='rgba(255,215,80,.9)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X0,Y0);ctx.lineTo(X1,Y1);ctx.stroke();ctx.restore()}});
  L.push({y:p.y,f(){const [X,Y,k]=PJ(p.x,p.y);
   if(s<DETV()){ctx.save();ctx.fillStyle='#c98a12';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y-8,9,0,7);ctx.fill();ctx.stroke();ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🔍',X,Y-8);ctx.restore();return}
-  const fr=Math.floor(p.trav/2.7*8);frameN('sc',p.dy*CT<0?1:0,fr,X,Y,s*k*1.75,p.dx<0)}});
- labels.push(()=>{const [X,Y,k]=PJ(p.x,p.y);plate(X,Y-Math.max(22,s*k*2.4),'🔍 '+SCN(SC.i||0),'#ffd54a',null,.8)})}
+  const hh=scH(s*k),fr=Math.floor(p.trav/(NMAP?5:2.7)*8);frameN('sc',p.dy*CT<0?1:0,fr,X,Y,hh,p.dx<0)}});
+ labels.push(()=>{const [X,Y,k]=PJ(p.x,p.y);plate(X,Y-Math.max(22,NMAP&&s>=DETV()?scH(s*k)*1.12+10:s*k*2.4),'🔍 '+SCN(SC.i||0),'#ffd54a',null,.8)})}
  SCL=SCL.filter(c=>!c.done)}
 
 /* ===== القائمة اليمين (مثل رايز): الجيوش والكشّافين — تختار مين ترسل وتشوف وش يسوون ===== */
