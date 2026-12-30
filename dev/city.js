@@ -2535,7 +2535,7 @@ function itInfo(id){
  if((m=/^sp_([gbtrh])(\d+)$/.exec(id))){const k=SPKD.find(x=>x[0]===m[1]),n=+m[2];return {cat:'sp',k:m[1],min:n,nm:`تسريع ${k[1]==='عام'?'':k[1]+' '}${durT(n)}`.replace('  ',' '),ds:k[0]==='g'?`يقلّص ${durT(n)} من أي شي شغّال: بناء، تدريب، بحث، علاج.`:`يقلّص ${durT(n)} من ${k[1]} بس.`,rar:n<=5?0:n<=15?1:n<=60?2:n<=480?3:4,img:`it_sp${m[1]}.webp`,tag:durS(n),ord:SPKD.indexOf(k)*100+SPM.indexOf(n)}}
  if((m=/^rp_(food|wood|stone|gold)(\d)$/.exec(id))){const r=m[1],i=+m[2],v=RPA[r][i];return {cat:'res',r,v,nm:`${fmt(v)} ${RNM[r]}`,ds:`يعطيك ${fmt(v)} ${RNM[r]} فورًا.`,rar:i+1,img:`it_${r}.webp`,tag:fmt(v),ord:['food','wood','stone','gold'].indexOf(r)*10+i}}
  if(BST[id]){const b=BST[id];return {cat:'bst',bk:b.k,v:b.v,h:b.h,nm:b.nm,ds:b.ds,rar:b.rar,img:b.img,tag:b.tag,ord:b.o}}
- if((m=/^gr_([a-z]+)_([crl])$/.exec(id))&&GRS[m[1]]){const T=GRT[m[2]];return {cat:'gear',sl:m[1],t:m[2],nm:grNm(m[1],m[2]),ds:`${grEf(m[1],m[2])} لكل جيوشك لما يلبسها الحاكم.${GRN[m[2]]?` كل 3 قطع مثلها تندمج وتصير ${grNm(m[1],GRN[m[2]])}.`:''}`,rar:'g'+m[2],img:id+'.webp',ord:T.o*10+GRO.indexOf(m[1])}}
+ if((m=/^gr_([a-z]+)_([crl])$/.exec(id))&&GRS[m[1]]){const T=GRT[m[2]];return {cat:'gear',sl:m[1],t:m[2],nm:grNm(m[1],m[2]),ds:`${grEf(m[1],m[2])} لكل جيوشك لما يلبسها الحاكم.${GRN[m[2]]?` كل ${GRM} قطعة مثلها تندمج وتصير ${grNm(m[1],GRN[m[2]])}.`:''}`,rar:'g'+m[2],img:id+'.webp',ord:T.o*10+GRO.indexOf(m[1])}}
  if(id==='gkey')return {cat:'oth',nm:'مفتاح ذهبي',ds:'يفتح الصندوق الذهبي في الحانة ويعطيك قائد أو شظايا قادة، ومعها موارد وتسريعات.',rar:4,img:'key_g.webp',ord:1};
  if(id==='book')return {cat:'oth',nm:'كتاب خبرة',ds:'يعطي القائد '+BOOK_XP+' خبرة ويرفع مستواه وسعة جيشه. استخدمه من صفحة القادة.',rar:2,img:'it_book.webp',ord:2};
  return null}
@@ -2547,9 +2547,9 @@ const grNm=(k,t)=>GRS[k]+' '+GRT[t].nm+(k==='helm'||k==='neck'?'ة':'');
 const GRV={c:.01,r:.02,l:.04},GRE={helm:['atk','الهجوم'],glove:['atk','الهجوم'],chest:['def','الدفاع'],boot:['def','الدفاع'],neck:['hp','صحة الجنود'],belt:['cmd','سعة الجيش']};
 const grEf=(k,t)=>`${GRE[k][1]} +${Math.round(GRV[t]*100)}٪`;
 function gearB(ef){if(!S||!S.gear)return 0;let v=0;for(const k of GRO){const t=grOn(k),e=GRE[k][0];if(t&&(e==='cmd'?ef==='cmd':ef.startsWith(e+'_')))v+=GRV[t]}return v}
-/* الدمج: ٣ قطع متشابهة من الحقيبة (نفس القطعة والفئة) = قطعة من الفئة الأعلى */
-const GRN={c:'r',r:'l'},grHas=(k,t)=>(S.items&&S.items['gr_'+k+'_'+t])|0,grCan=(k,t)=>!!GRN[t]&&grHas(k,t)>=3;
-function grMerge(k,t){if(!grCan(k,t))return '';S.items['gr_'+k+'_'+t]-=3;const n=GRN[t];itAdd('gr_'+k+'_'+n,1);save();G.toast(`اندمجت 3 قطع وصارت ${grNm(k,n)} ✨`);return n}
+/* الدمج (طلبه ٣٠ ديسمبر، كان ٣): ٢٠ قطعة متشابهة من الحقيبة (نفس القطعة والفئة) = قطعة من الفئة الأعلى */
+const GRM=20,GRN={c:'r',r:'l'},grHas=(k,t)=>(S.items&&S.items['gr_'+k+'_'+t])|0,grCan=(k,t)=>!!GRN[t]&&grHas(k,t)>=GRM;
+function grMerge(k,t){if(!grCan(k,t))return '';S.items['gr_'+k+'_'+t]-=GRM;const n=GRN[t];itAdd('gr_'+k+'_'+n,1);save();G.toast(`اندمجت ${GRM} قطعة وصارت ${grNm(k,n)} ✨`);return n}
 /* الصندوق الذهبي (طلبه: النسب تكمل ١٠٠٪): (٣٠ ديسمبر، طلبه) ٣٥٪ عادي، ٢٠٪ نادر، ١٠٪ أسطوري، والباقي ٣٥٪ بدون عتاد. الدب والماموث بالخريطة: أسطوري (dev/map.js) */
 const GRC=[['l',.10],['r',.20],['c',.35]],GR0=.35;
 function grRoll(){let x=Math.random();for(const [t,p] of GRC){if(x<p)return 'gr_'+GRO[Math.floor(Math.random()*GRO.length)]+'_'+t;x-=p}return ''}
@@ -2560,7 +2560,7 @@ function grWear(k,t){S.gear=S.gear||{};const id='gr_'+k+'_'+t,old=grOn(k);if(t){
 const grTile=(k,t,on,n)=>`<button class="bit rg${t} ${on?'on':''}" data-gt="${t}" aria-label="${grNm(k,t)}"><img src="gr_${k}_${t}.webp" alt="">${n?`<b>${n}</b>`:''}</button>`;
 function gearWin(k,sel){const W=$('cwin'),on=grOn(k),L=Object.keys(GRT).filter(t=>t===on||(S.items['gr_'+k+'_'+t]|0)>0);sel=L.includes(sel)?sel:on||L[0]||'';
  W.innerHTML=`<div class="abox gbox pfset" data-v="gear" role="dialog" aria-label="${GRS[k]}"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>${GRS[k]}</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
- ${sel?`<div class="grpv rg${sel}"><img src="gr_${k}_${sel}.webp" alt=""></div><div class="frif"><b>${grNm(k,sel)}</b><small class="gref">${grEf(k,sel)}${on===sel?' · ملبوس':''}</small><button class="abt big ${on===sel?'':'gr'}" id="grGo">${on===sel?'شيل القطعة':on?'بدّل':'البس'}</button>${GRN[sel]?`<button class="abt big grmg" id="grMg" ${grCan(k,sel)?'':'disabled'}>ادمج 3 قطع وخذ ${grNm(k,GRN[sel])} <small>${Math.min(3,grHas(k,sel))}/3</small></button>`:''}</div>
+ ${sel?`<div class="grpv rg${sel}"><img src="gr_${k}_${sel}.webp" alt=""></div><div class="frif"><b>${grNm(k,sel)}</b><small class="gref">${grEf(k,sel)}${on===sel?' · ملبوس':''}</small><button class="abt big ${on===sel?'':'gr'}" id="grGo">${on===sel?'شيل القطعة':on?'بدّل':'البس'}</button>${GRN[sel]?`<button class="abt big grmg" id="grMg" ${grCan(k,sel)?'':'disabled'}>ادمج ${GRM} قطعة وخذ ${grNm(k,GRN[sel])} <small>${Math.min(GRM,grHas(k,sel))}/${GRM}</small></button>`:''}</div>
  <div class="grls">${L.map(t=>grTile(k,t,t===sel,(S.items['gr_'+k+'_'+t]|0)+(t===on?1:0))+'').join('')}</div>`:`<p class="anote" style="text-align:center">ما عندك ${GRS[k]} الحين. العتاد يطلع من الصندوق الذهبي، والأسطوري من الدب والماموث.</p>`}</div></div>`;
  W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
  W.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>gearWin(k,b.dataset.gt));
@@ -2603,7 +2603,7 @@ function bagWin(tab){grDev();if(tab){bagTab=tab;bagSel=null;bagQ=1}const W=$('cw
  if(x){const many=x.cat==='res';
   det=`<div class="bdet"><div class="bdh">${itTile(bagSel,x,null)}<div><b>${x.nm}</b><small>مملوك: ${fmt(own)}</small></div></div><p>${x.ds}</p><i class="bsp"></i>
   ${many?`<div class="bqty"><button data-q="-1" aria-label="أقل">－</button><span>${fmt(bagQ)}</span><button data-q="1" aria-label="أكثر">＋</button><button class="mx" data-q="max">الكل</button></div>`:''}
-  <button class="abt big ${x.off?'off':''}" id="bUse" ${x.off?'disabled':''}>${x.off?'قريبًا':x.cat==='gear'?(grOn(x.sl)?'بدّل':'البس'):'استخدام'}</button>${x.cat==='gear'&&GRN[x.t]?`<button class="abt big grmg" id="bMg" ${grCan(x.sl,x.t)?'':'disabled'}>ادمج 3 <small>${Math.min(3,own)}/3</small></button>`:''}</div>`}
+  <button class="abt big ${x.off?'off':''}" id="bUse" ${x.off?'disabled':''}>${x.off?'قريبًا':x.cat==='gear'?(grOn(x.sl)?'بدّل':'البس'):'استخدام'}</button>${x.cat==='gear'&&GRN[x.t]?`<button class="abt big grmg" id="bMg" ${grCan(x.sl,x.t)?'':'disabled'}>ادمج ${GRM} <small>${Math.min(GRM,own)}/${GRM}</small></button>`:''}</div>`}
  W.innerHTML=`<div class="abox bagbox" role="dialog" aria-label="العناصر"><div class="ahead"><span class="gsp"></span><b>العناصر</b><button class="ax" aria-label="إغلاق">✕</button></div>
  <div class="btabs">${TB.map(([k,t])=>`<button class="${bagTab===k?'on':''}" data-bt="${k}">${t}<small>${itList(k).length}</small></button>`).join('')}</div>
  <div class="bbody"><div class="bgrid">${L.map(([id,i],n)=>(bagTab==='sp'&&(n===0||L[n-1][1].k!==i.k)?`<h6 class="bgh">${SPKD.find(k=>k[0]===i.k)[2]} ${i.k==='g'?'تسريع عام':'تسريع '+SPKD.find(k=>k[0]===i.k)[1]}</h6>`:'')+itTile(id,i,S.items[id],id===bagSel)).join('')||'<p class="anote">ما عندك عناصر هنا. تحصلها من الصناديق والمهام وهدايا التحالف.</p>'}</div>${det||'<div class="bdet bemp"><p>اختر عنصر عشان تشوف تفاصيله</p></div>'}</div></div>`;
