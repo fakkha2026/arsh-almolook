@@ -912,7 +912,28 @@ function chestWin(){
   chestFx('g',()=>openGold0(B,R.k))},openGold0=(B,k)=>{
   if(k){const n=Math.random()<.85?2+Math.floor(Math.random()*3):5+Math.floor(Math.random()*4);S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+n;S.items.book=(S.items.book||0)+5;save();hud();return reward('الصندوق الذهبي','chest_k.webp',[['<img class="ic itc" src="it_shard.webp" alt="">',`شارات ${HEROES[k].nm} ×${n}`],[itIc('book'),'كتاب خبرة ×5'],...B])}
   S.items.book=(S.items.book||0)+10;itAdd('sp_g15',3);save();reward('الصندوق الذهبي','chest_k.webp',[[itIc('book'),'كتاب خبرة ×10'],[itIc('sp_g15'),'تسريع ١٥ دقيقة ×3'],...B])};
- $('cGoldK').onclick=()=>{if(!(S.items.gkey>0))return G.toast('ما عندك مفاتيح ذهبية، تحصلها من المهام');S.items.gkey--;openGold();raGift(1,'فتح صندوق ذهبي')};
+ /* ٣٠ ديسمبر (طلبه): يحدد كم مفتاح يستخدم — كل الصناديق تنفتح مرة وحدة بنفس نسب الفتحة الوحدة، والجوائز مجموعة */
+ const openMany=n=>{n=Math.min(n|0,S.items.gkey|0);if(n<1)return;if(n===1){S.items.gkey--;openGold();raGift(1,'فتح صندوق ذهبي');return}
+  S.items.gkey-=n;const M=new Map(),nh=[],add=(k,ic,nm,v,o)=>{const e=M.get(k)||{ic,nm,v:0,o};e.v+=v;M.set(k,e)},it=(id,v,o)=>{itAdd(id,v);add(id,itIc(id),itNm(id),v,o)};
+  for(let q=0;q<n;q++){for(const r of ['food','wood']){const v=(20+Math.floor(Math.random()*7)*5)*1000;S.res[r]=(S.res[r]||0)+v;add(r,IC[r],r,v,6)}
+   it('sp_'+SPKD[Math.floor(Math.random()*SPKD.length)][0]+'15',2,5);{const g=grRoll();it(g,1,/_l$/.test(g)?1:/_r$/.test(g)?2:3)}
+   const X=S.heroes.includes(lead0())?rollHero():{h:lead0()};
+   if(X.h){it('book',5,4);it('sp_g15',2,5);S.heroes.push(X.h);if(team().length<4&&!S.team.includes(X.h))S.team.push(X.h);nh.push(X.h)}
+   else if(X.k){const c=Math.random()<.85?2+Math.floor(Math.random()*3):5+Math.floor(Math.random()*4);S.hsh=S.hsh||{};S.hsh[X.k]=(S.hsh[X.k]||0)+c;add('h_'+X.k,'<img class="ic itc" src="it_shard.webp" alt="">','شارات '+HEROES[X.k].nm,c,0);it('book',5,4)}
+   else{it('book',10,4);it('sp_g15',3,5)}}
+  save();hud();for(let q=0;q<Math.min(20,n);q++)setTimeout(()=>raGift(1,'فتح صندوق ذهبي'),q*400);
+  const L=[...nh.map(h=>[`<img class="ic itc" src="lf_${HX(h)}.webp" alt="">`,'قائد جديد: '+HEROES[h].nm]),...[...M.entries()].sort((a,b)=>a[1].o-b[1].o||b[1].v-a[1].v).map(([k,e])=>k==='food'||k==='wood'?[e.ic,fmt(e.v)]:[e.ic,`${e.nm} ×${fmt(e.v)}`])];
+  const sum=()=>{reward(`فتحت ${n} صندوق`,'chest_k.webp',L);const w=document.querySelector('#cwin .rwd');if(w)w.classList.add('many')},next=i=>i<nh.length?(closeWin(),heroCard(nh[i],[],()=>next(i+1))):sum();
+  chestFx('g',()=>next(0))};
+ const keyQty=()=>{const mx=S.items.gkey|0,W=$('cwin');W.querySelectorAll('.shq').forEach(e=>e.remove());let n=Math.min(10,mx);const d=document.createElement('div');d.className='shq kq';
+  d.innerHTML=`<div class="shqb" role="dialog" aria-label="كم مفتاح تستخدم"><button class="ax shqx" aria-label="إغلاق">✕</button><b class="shqn">كم مفتاح تستخدم؟</b><p class="shqp">${IC.gkey} عندك ${fmt(mx)}</p>
+  <div class="kqc">${[1,10,20].map(v=>`<button data-n="${v}" ${v>mx?'disabled':''}>${v}</button>`).join('')}<button data-n="${mx}">الكل<small>${fmt(mx)}</small></button></div>
+  <div class="slide"><button class="qm" aria-label="أقل">−</button><input type="range" class="qr" min="1" max="${mx}" value="${n}" aria-label="العدد"><button class="qp" aria-label="أكثر">+</button><output class="qo">${n}</output></div>
+  <button class="bt gold qb"></button></div>`;(W.querySelector('.chests')||W).closest('.wbox,.ain,#cwin').appendChild(d);
+  const q=x=>d.querySelector(x),up=()=>{q('.qr').value=n;q('.qo').textContent=n;q('.qb').textContent=n===1?'افتح صندوق واحد':`افتح ${n} ${n<11?'صناديق':'صندوق'}`;d.querySelectorAll('.kqc button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n))};
+  q('.qr').oninput=()=>{n=+q('.qr').value;up()};q('.qm').onclick=()=>{n=Math.max(1,n-1);up()};q('.qp').onclick=()=>{n=Math.min(mx,n+1);up()};d.querySelectorAll('.kqc button').forEach(b=>b.onclick=()=>{n=+b.dataset.n;up()});
+  const cl=()=>d.remove();q('.shqx').onclick=cl;d.onclick=e=>{if(e.target===d)cl()};q('.qb').onclick=()=>{cl();openMany(n)};up()};
+ $('cGoldK').onclick=()=>{const k=S.items.gkey|0;if(k<1)return G.toast('ما عندك مفاتيح ذهبية، تحصلها من المهام');k===1||S.tut!=='done'||!S.heroes.includes(lead0())?openMany(1):keyQty()};
  $('cGold').onclick=()=>{if(S.gems<GCH)return G.toast('ما عندك جواهر كافية');S.gems-=GCH;openGold();raGift(1,'فتح صندوق ذهبي')};
  tev('chestwin');setTimeout(()=>{cfxImg('g');cfxImg('gg')},300)
 }
@@ -940,7 +961,7 @@ function reward(t,img,list){
   const put=()=>{if(!pi||!pi.isConnected||!im.naturalWidth)return;const c=document.createElement('canvas');if(ck==='g'){c.width=360;c.height=320;c.className='rck g';pi.replaceWith(c);sheetPlay(c,im,{...CSP.g,from:CSO});return}c.width=c.height=300;{const fs=220,i=83;c.getContext('2d').drawImage(im,(i%10)*fs+30,Math.floor(i/10)*fs+42,160,160,0,0,300,300)}c.className='rck';pi.replaceWith(c)};
   if(im.complete)put();else im.addEventListener('load',put,{once:true})}
 }
-function heroCard(k,extra){
+function heroCard(k,extra,cb){
  const H=HEROES[k],C=G.CIVS.find(c=>c.id===H.civ);
  const el=document.createElement('div');el.className='hcard';el.style.setProperty('--c',C.c);el.style.setProperty('--d',C.d);
  el.innerHTML=`<div class="rays"></div><div class="hin">
@@ -949,7 +970,7 @@ function heroCard(k,extra){
    <p>${H.bio}</p><div class="rlist">${extra.map(([i,x])=>`<span><b>${i}</b>${x}</span>`).join('')}</div>
    <button class="ok" id="hOk">تم</button></div></div>`;
  root.appendChild(el);
- el.querySelector('#hOk').onclick=()=>{el.remove();tev('herook')};
+ el.querySelector('#hOk').onclick=()=>{el.remove();tev('herook');cb&&cb()};
 }
 
 /* ===== المهام: رئيسية (وحدة ورا الثانية) + يومية تتجدد كل يوم ===== */
