@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>عرش الملوك</title>
-<script src="rot.js?v=1796118800"></script>
+<script src="rot.js?v=1796118700"></script>
+<script>/* ٢٣ ديسمبر: القادة الكرتونيين مكان القدامى (نفس الحساب والمستوى، الصورة والاسم بس) */window.HNEW={"ar": "saif", "fr": "lucien", "es": "carmen", "mn": "timur", "vk": "olaf", "joan": "elodie", "roland": "bastian", "diego": "gonzalo", "ramon": "pedro", "isabella": "valentina", "batu": "ganzo", "subutai": "bulat", "khutulun": "sarna", "othman": "faris", "khawla": "reem", "bjorn": "thorgan", "lagertha": "frida"};window.HX=k=>HNEW[k]||k;</script><script>window.__ERR=[];addEventListener('error',e=>{__ERR.push((e.message||'')+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)},true);addEventListener('unhandledrejection',e=>{__ERR.push('P:'+(e.reason&&e.reason.message||e.reason))})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -13,9 +14,9 @@
    PICTURE: مشهد صحراء وجيش وقلعة، ورايات الحضارات تحت
    COLOUR AND TYPE: ذهبي #f4c542، كحلي خريطة، ولون كل حضارة؛ خط Cairo ثقيل
    LAYOUT: شاشة لعبة كاملة بالعرض، وتترتب فوق بعض إذا الجوال بالطول */
-:root{color-scheme:dark;--gold:#f4c542;--gold2:#c9901c;--navy:#0e2b47;--ink:#fff;--c:#1f5fbf;--cd:#123a78}
+:root{color-scheme:dark;--gold:#f4c542;--gold2:#c9901c;--navy:#22275c;--ink:#fff;--c:#4049ac;--cd:#2e347b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0a1c2e;color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif;overflow:hidden;user-select:none}
+html,body{margin:0;height:100%;background:#1c204c;color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif;overflow:hidden;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .screen{position:fixed;inset:0;display:none;padding:var(--st) var(--sr) var(--sb) var(--sl)}
@@ -23,17 +24,30 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
 /* ===== التحميل ===== */
-#load .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;background:#e9a75a}
+#load .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;background:#8a6f80}
+/* ٣٠ ديسمبر: الصفحة الثانية — فيديو القادة الأسطوريين */
+#load .qal{transition:opacity .45s}
+#load.vid .qal{opacity:0}
+#load .fid{background:#0d0a18;object-position:50% 50%;pointer-events:none}
+#load .logo,#load .ver{transition:opacity .4s}
+#load .loadbox{transition:opacity .3s}
+#load.vid .loadbox{opacity:0}
+#load .fid[hidden]{display:none}
+.fskip{position:absolute;left:0;right:0;margin:0 auto;width:170px;bottom:calc(4% + var(--sb));padding:9px 34px;border-radius:26px;font-weight:900;font-size:20px;color:#fff;background:linear-gradient(#8b54d8,#54249a);border:2px solid #ffd54a;box-shadow:0 4px 14px rgba(0,0,0,.5);text-shadow:0 1px 3px #000;opacity:0;pointer-events:none;transition:opacity .4s}
+#load.done .fskip{opacity:1;pointer-events:auto}
+#load.vid .logo,#load.vid .ver{opacity:0}/* بطلبه: بدون اسم اللعبة وقت الفيديو */
+@media (min-aspect-ratio:1/1){#load .fid{object-fit:contain}}
 .shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),transparent 22%,transparent 72%,rgba(0,0,0,.45))}
 .logo{position:absolute;top:6%;left:0;right:0;text-align:center;line-height:1;pointer-events:none}
 .logo b{display:block;font-weight:900;font-size:clamp(34px,calc(7*var(--vw)),84px);color:#ffd54a;-webkit-text-stroke:2px #7a4a0c;
  text-shadow:0 2px 0 #b97a12,0 4px 0 #8a560b,0 7px 0 #5a3606,0 12px 24px rgba(0,0,0,.55)}
-.logo small{display:inline-block;margin-top:10px;padding:2px 18px;font-weight:800;font-size:clamp(13px,calc(1.8*var(--vw)),18px);background:#8e1d1d;border:2px solid #ffd54a;border-radius:6px;color:#ffe9a6;letter-spacing:.5px}
+.logo img{display:block;margin:0 auto;width:min(460px,calc(90*var(--vw)))}
+.logo small{display:inline-block;margin-top:4px;padding:2px 18px;font-weight:800;font-size:clamp(13px,calc(1.8*var(--vw)),18px);background:#4a1f7d;border:2px solid #ffd54a;border-radius:6px;color:#ffe9a6;letter-spacing:.5px}
 .ver{position:absolute;top:calc(10px + var(--st));left:16px;font-size:13px;opacity:.75;text-shadow:0 1px 2px #000}
-.loadbox{position:absolute;bottom:calc(5% + var(--sb));left:50%;transform:translateX(-50%);width:min(680px,calc(86*var(--vw)));text-align:center}
+.loadbox{position:absolute;bottom:calc(1.5% + var(--sb));left:50%;transform:translateX(-50%);width:min(680px,calc(86*var(--vw)));text-align:center}
 .tip{font-size:clamp(13px,calc(1.7*var(--vw)),16px);font-weight:700;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);margin-bottom:10px;min-height:1.6em}
 .bar{position:relative;height:30px;border-radius:15px;background:rgba(20,20,30,.72);border:2px solid rgba(255,255,255,.25);overflow:hidden}
-.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#5fc4ff,#1a7fd6);border-radius:15px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#7781ea,#4851b3);border-radius:15px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
 .bar span{position:relative;font-weight:800;font-size:14px;line-height:26px;text-shadow:0 1px 2px #000}
 .flag{transform-box:fill-box;transform-origin:left center;animation:wave 1.6s ease-in-out infinite}
 @keyframes wave{50%{transform:skewY(6deg) scaleX(.9)}}
@@ -45,7 +59,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
  radial-gradient(ellipse at 30% 40%,rgba(255,255,255,.07),transparent 55%),
  repeating-linear-gradient(0deg,transparent 0 58px,rgba(255,255,255,.05) 58px 60px),
  repeating-linear-gradient(90deg,transparent 0 58px,rgba(255,255,255,.05) 58px 60px),
- linear-gradient(160deg,#1b4d74,#0e2b47 60%,#0a2036)}
+ linear-gradient(160deg,#2f357e,#22275c 60%,#1e2250)}
 .acct{position:absolute;top:calc(8px + var(--st));left:12px;z-index:5;display:flex;align-items:center;gap:6px;padding:4px 14px;min-height:36px;border-radius:10px;background:rgba(0,0,0,.35);font-size:13px;font-weight:700}
 .stage{position:absolute;inset:0 0 clamp(150px,calc(26*var(--vh)),210px);display:flex;align-items:center;gap:calc(2*var(--vw));padding:clamp(44px,calc(8*var(--vh)),70px) calc(3*var(--vw)) 8px}
 .ribbon{position:relative;margin:0 auto 14px;width:fit-content;max-width:92%;padding:6px clamp(22px,calc(4*var(--vw)),54px);font-weight:900;font-size:clamp(18px,calc(3.2*var(--vw)),34px);line-height:1.3;color:#fff;text-align:center;
@@ -54,13 +68,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .ribbon::before{right:-18px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
 .ribbon::after{left:-18px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
 .panel{flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
-.story{background:rgba(6,30,52,.78);border:2px solid rgba(120,180,230,.25);border-radius:16px;padding:clamp(14px,calc(2.4*var(--vw)),30px) clamp(16px,calc(3*var(--vw)),40px);font-size:clamp(14px,calc(1.75*var(--vw)),19px);font-weight:600;max-height:calc(52*var(--vh));overflow:auto}
+.story{background:rgba(28,32,77,.78);border:2px solid rgba(122,131,230,.25);border-radius:16px;padding:clamp(14px,calc(2.4*var(--vw)),30px) clamp(16px,calc(3*var(--vw)),40px);font-size:clamp(14px,calc(1.75*var(--vw)),19px);font-weight:600;max-height:calc(52*var(--vh));overflow:auto}
 .story p{margin:0 0 .7em}
 .agree{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:clamp(12px,calc(1.4*var(--vw)),15px);color:#cfe3f5;min-height:44px}
-.agree .box{flex:none;width:28px;height:28px;border-radius:6px;border:2px solid #9cc6e8;background:#0b2238;display:grid;place-items:center}
+.agree .box{flex:none;width:28px;height:28px;border-radius:6px;border:2px solid #9da3e8;background:#1e2352;display:grid;place-items:center}
 .agree.on .box{background:linear-gradient(#5be36a,#1f9d34);border-color:#c9ffd0}
 .agree .box svg{width:18px;opacity:0}.agree.on .box svg{opacity:1}
-.agree u{color:#7fd0ff}
+.agree u{color:#8c94f4}
 .guide{flex:0 0 clamp(150px,calc(24*var(--vw)),300px);align-self:flex-end;height:100%;position:relative}
 .slot{position:relative;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center}
 .slot svg{height:100%;width:auto;max-width:100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
@@ -108,11 +122,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
  background:linear-gradient(#ffd54a,#f2a516);box-shadow:0 5px 0 #b06a08,0 8px 16px rgba(0,0,0,.3)}
 .ok:active{transform:translateY(3px);box-shadow:0 2px 0 #b06a08}
 .note{font-size:12px;opacity:.7;margin:0}
-.toast{position:fixed;top:18%;left:50%;transform:translate(-50%,-10px);z-index:9500;padding:10px 22px;border-radius:12px;background:rgba(0,0,0,.8);font-weight:700;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
+.toast{position:fixed;top:18%;left:50%;transform:translate(-50%,-10px);z-index:9500;padding:10px 22px;border-radius:12px;background:rgba(0,0,0,.8);font-weight:700;opacity:0;pointer-events:none;transition:.3s;width:max-content;max-width:88vw;box-sizing:border-box;text-align:center;line-height:1.6}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ===== التأكيد ===== */
-#done{background:radial-gradient(circle at 50% 40%,var(--l),var(--d) 70%,#06111c)}
+#done{background:radial-gradient(circle at 50% 40%,var(--l),var(--d) 70%,#171a3f)}
 .done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
 .done .ban{width:clamp(110px,calc(18*var(--vw)),170px);pointer-events:none}
 .done h2{margin:0;font-size:clamp(24px,calc(4*var(--vw)),42px);font-weight:900;color:#ffd54a;text-shadow:0 3px 0 #6b3d05}
@@ -134,9 +148,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
  .okw .ok{width:min(320px,calc(80*var(--vw)));min-height:56px;font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-<link rel="stylesheet" href="city.css?v=1796118800">
-<link rel="stylesheet" href="map.css?v=1796118800">
+.wgo{display:block;margin:16px auto 0;min-width:210px}</style>
+<link rel="stylesheet" href="city.css?v=1799630000">
+<link rel="stylesheet" href="map.css?v=1799630000">
 <script>(function(){/* تثبيت الشاشة: ما تقرّب لما تكتب، وترجع مكانها بعد الكيبورد */
 var fix=function(){setTimeout(function(){window.scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0},60)};
 document.addEventListener('focusout',function(e){if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))fix()});
@@ -150,7 +164,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
 .ralert.on{display:flex}
 .ralert.en{background:linear-gradient(#c3261c,#6e0f0a)}
 .ralert.al{background:linear-gradient(#d0761a,#7a3c06)}
-.ralert.me{background:linear-gradient(#2e6fc4,#163a73)}
+.ralert.me{background:linear-gradient(#4750b5,#2d347b)}
 .ralert .ri{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#0005;border:1.5px solid #f6d77a;font-size:15px}
 .ralert.en .ri{animation:raP 1s ease-in-out infinite}
 @keyframes raP{50%{box-shadow:0 0 0 4px #ff4a3a66}}
@@ -164,14 +178,16 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
 
 <!-- ===== شاشة التحميل ===== -->
 <section id="load" class="screen on" aria-label="شاشة التحميل">
- <img class="scene" src="loading.webp?v=1" alt="">
+ <video class="scene fid" id="fid" muted autoplay playsinline webkit-playsinline disablepictureinpicture preload="auto" aria-label="القادة الأسطوريين"></video>
+ <canvas class="scene fid" id="fcv" hidden></canvas>
+ <img class="scene qal" src="dkh1.webp?v=1" alt="">
  <div class="shade"></div>
  <div class="ver">الإصدار ٠.١</div>
- <div class="logo"><b>عرش الملوك</b><small>ابنِ مجدك</small></div>
+ <div class="logo"><img src="dkh_ism.webp?v=1" alt="عرش الملوك"></div>
  <div class="loadbox">
-  <div class="tip" id="tip">كل حضارة لها ميزة ووحدة خاصة</div>
   <div class="bar"><i id="fill"></i><span id="pct">تحميل ٠٪</span></div>
  </div>
+ <button class="fskip" id="fskip" type="button">تخطي</button>
 </section>
 
 <!-- ===== شاشة الترحيب ===== -->
@@ -184,12 +200,13 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
     <p>من هنا تبدأ حكايتك، من خيمة صغيرة في قلب الرمال إلى إمبراطورية يتكلم عنها العالم.</p>
     <p>تبني جيشاً ما ينهزم وتفرض اسمك على الخريطة؟ أو تصير حاكماً حكيماً يحمي أهله ويعقد التحالفات؟</p>
     <p>القرار لك… والرمال تشهد.</p>
-    <p style="margin:0">اختر حضارتك، وخذ أول خطوة.</p>
+    <p style="margin:0">اضغط «ابدأ»، وخذ أول خطوة.</p>
    </div>
    <button class="agree on" id="agree" aria-pressed="true">
     <span class="box"><svg viewBox="0 0 20 20"><path d="M3 10l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <span>قرأت ووافقت على <u>شروط الاستخدام</u> و<u>سياسة الخصوصية</u></span>
    </button>
+   <button class="ok wgo" id="wGoIn">ابدأ</button>
   </div>
   <div class="guide"><div class="slot" id="guideSlot"></div></div>
  </div>
@@ -231,16 +248,16 @@ document.addEventListener('pointercancel',()=>{d=null},true);
 document.addEventListener('pointerup',e=>{if(!d||e.pointerId!==d.id)return;const t=d.t,m=Math.hypot(e.clientX-d.x,e.clientY-d.y);d=null;if(m>10||!t.isConnected)return;const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||!t.contains(el))return;skipT=performance.now();t.click()},true);
 document.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-skipT<700){e.stopImmediatePropagation();e.preventDefault()}},true);
 /* تحميل صور النوافذ مسبقاً عشان تفتح فوراً */
-addEventListener('load',()=>setTimeout(()=>{const H=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun','isabella'],L=[];for(const k of H)L.push('lf_'+k+'.webp','lead_'+k+'.webp');for(const k of ['bag','book','food','wood','stone','gold','spg','spb','spt','spr','sph'])L.push('it_'+k+'.webp');for(const k of ['fr','es','mn','ar','vk'])L.push('ban_'+k+'.webp');let i=0;const nx=()=>{if(i>=L.length)return;const im=new Image();im.onload=im.onerror=nx;im.src=L[i++]};nx();nx();nx()},3000));
+addEventListener('load',()=>setTimeout(()=>{const H=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn','khawla','lagertha','khutulun','isabella'],L=[];for(const k of H)L.push('lf_'+HX(k)+'.webp','lead_'+HX(k)+'.webp');for(const k of ['bag','book','food','wood','stone','gold','spg','spb','spt','spr','sph'])L.push('it_'+k+'.webp');let i=0;const nx=()=>{if(i>=L.length)return;const im=new Image();im.onload=im.onerror=nx;im.src=L[i++]};nx();nx();nx()},3000));
 })();
 </script>
 <script src="fb.js?v=10125"></script>
 <script src="fbconfig.js?v=1"></script>
-<script src="cloud.js?v=1796118800"></script>
+<script src="cloud.js?v=1796118700"></script>
 <script>
 {
 /* صورك: حط هنا رابط data: لأي صورة تصممها وتنركّب مكان الرسم المؤقت */
-const ART={guide:'guide.webp',leaders:{fr:'lead_fr.webp',es:'lead_es.webp',mn:'lead_mn.webp',ar:'lead_ar.webp',vk:'lead_vk.webp'}};
+const ART={guide:'guide.webp',leaders:{fr:'lead_lucien.webp',es:'lead_carmen.webp',mn:'lead_timur.webp',ar:'lead_saif.webp',vk:'lead_olaf.webp'}};
 
 const EMB={
  fr:'<path d="M50 8C38 26 38 44 50 60 62 44 62 26 50 8z"/><path d="M45 54C28 54 14 42 20 26c4 12 12 18 24 20zM55 54c17 0 31-12 25-28-4 12-12 18-24 20z"/><rect x="28" y="58" width="44" height="9" rx="3"/><path d="M42 67l8 25 8-25z"/>',
@@ -254,18 +271,17 @@ const UI={sw:'<path d="M4 22L20 6l2 2L6 24zM18 4l4 4M3 21l4 4" stroke="#ffd54a" 
  hs:'<path d="M5 25l3-9c1-4 5-6 9-6h4l4-5 2 4-3 4 2 4h-4l-2 8h-3l-1-6h-6l-2 6z" fill="#ffd54a"/>'};
 
 const CIVS=[
- {id:'fr',nm:'الفرنسية',short:'فرنسا',fd:'شارلمان',c:'#1f5fbf',l:'#4f8fe6',d:'#0f2f66',u:'الفارس الملكي',ui:'hs',
+ {id:'fr',nm:'الفرنسية',short:'فرنسا',fd:'لوسيان',c:'#1f5fbf',l:'#4f8fe6',d:'#0f2f66',u:'الفارس الملكي',ui:'hs',
   an:'مجد الفرنجة',ax:'يزيد دفاع الفرسان بنسبة {5%} وسرعة البناء بنسبة {5%} وإنتاج الطعام بنسبة {10%}.',roof:'#2d5fa8'},
- {id:'es',nm:'الإسبانية',short:'إسبانيا',fd:'السيد الكمبيادور',c:'#b3262e',l:'#e0545b',d:'#5e1015',u:'حامل الترس',ui:'sw',
+ {id:'es',nm:'الإسبانية',short:'إسبانيا',fd:'كارمن',c:'#b3262e',l:'#e0545b',d:'#5e1015',u:'حامل الترس',ui:'sw',
   an:'أسوار قشتالة',ax:'يزيد دفاع المشاة بنسبة {5%} وصمود السور بنسبة {10%} وسرعة جمع الحجر بنسبة {10%}.',roof:'#c0561f'},
- {id:'mn',nm:'المغول',short:'المغول',fd:'جنكيز خان',c:'#b8651a',l:'#e39540',d:'#5c2f08',u:'الرامي الخيّال',ui:'bw',
+ {id:'mn',nm:'المغول',short:'المغول',fd:'تيمور',c:'#b8651a',l:'#e39540',d:'#5c2f08',u:'الرامي الخيّال',ui:'bw',
   an:'رياح السهوب',ax:'يزيد هجوم الرماة بنسبة {5%} وسرعة مسير القوات بنسبة {10%} والغنائم من الأعداء بنسبة {10%}.',roof:'#e9e1cf'},
- {id:'ar',nm:'العربية',short:'العرب',fd:'صلاح الدين',c:'#1e7a46',l:'#3fb06e',d:'#0b3d21',u:'الهجّان',ui:'hs',
+ {id:'ar',nm:'العربية',short:'العرب',fd:'سيف',c:'#1e7a46',l:'#3fb06e',d:'#0b3d21',u:'الهجّان',ui:'hs',
   an:'عزم الصحراء',ax:'يزيد هجوم الفرسان بنسبة {5%} وسرعة جمع الذهب بنسبة {10%} وسرعة علاج الجنود بنسبة {10%}.',roof:'#e8b93a'},
- {id:'vk',nm:'الفايكنج',short:'الفايكنج',fd:'راغنار',c:'#2f8fc0',l:'#62c0ea',d:'#123f5c',u:'محارب الفأس',ui:'sw',
+ {id:'vk',nm:'الفايكنج',short:'الفايكنج',fd:'أولاف',c:'#2f8fc0',l:'#62c0ea',d:'#123f5c',u:'محارب الفأس',ui:'sw',
   an:'غضب الشمال',ax:'يزيد هجوم المشاة بنسبة {5%} وحمولة القوات بنسبة {10%} وسرعة التدريب بنسبة {5%}.',roof:'#3b6f9a'}
 ];
-const TIPS=['كل حضارة لها ميزة ووحدة خاصة','طوّر قاعة المدينة عشان تفتح مباني جديدة','القائد القوي يقلب نتيجة المعركة','الخندق والفخاخ تحمي مدينتك من المهاجمين','أرسل جيشك يجمع الموارد من الخريطة'];
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const $=id=>document.getElementById(id);
 const store={get(){try{return localStorage.getItem('sahra_civ')}catch(e){return null}},set(v){try{localStorage.setItem('sahra_civ',v)}catch(e){}}};
@@ -317,7 +333,7 @@ $('rail').innerHTML=CIVS.map((c,i)=>`<button class="ban" role="option" data-i="$
 
 function show(id){
  for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);
- $('pick').classList.toggle('on',id==='welcome'||id==='civ');
+ /* ٢٦ ديسمبر: بطلبه انلغت صفحة اختيار الحضارة — كل لاعب جديد يبدأ بحضارة CIV0 */
 }
 function theme(el,c){el.style.setProperty('--c',c.c);el.style.setProperty('--l',c.l);el.style.setProperty('--d',c.d)}
 function select(i){
@@ -352,33 +368,64 @@ function done(c){
 
 $('rail').addEventListener('click',e=>{const b=e.target.closest('.ban');if(b)select(+b.dataset.i)});
 $('rail').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const n=(cur<0?0:cur)+(e.key==='ArrowLeft'?1:-1);if(n>=0&&n<CIVS.length)select(n)}});
+const CIV0='ar';/* حضارة اللاعب الجديد */
+$('wGoIn').onclick=()=>{if(!agreed)return toast('وافق على الشروط أول');const c=CIVS.find(x=>x.id===CIV0),go=h=>{if(h)try{localStorage.setItem('sahra_h0',h)}catch(e){}store.set(c.id);if(window.City){show('city');City.open(c)}else done(c)};window.Sandooq?Sandooq.open(go):go()};
 $('agree').onclick=()=>{agreed=!agreed;$('agree').classList.toggle('on',agreed);$('agree').setAttribute('aria-pressed',agreed)};
 $('back').onclick=()=>{cur=-1;for(const b of document.querySelectorAll('.ban'))b.classList.remove('sel');show('welcome')};
 setSlot($('guideSlot'),ART.guide,figure('#f3efe6','#c9b48a','صورة المرشدة من تصميمك','guide'));
 
-/* التحميل */
-let t0=null,ti=0,fin=false;const DUR=1600;/* ١٧ ديسمبر (السرعة): شريط التحميل كان ياخذ ٤٫٢ ثانية ثابتة حتى لو كل شي جاهز */
-const tipT=setInterval(()=>{ti=(ti+1)%TIPS.length;$('tip').textContent=TIPS[ti]},1600);
+/* التحميل — ٣٠ ديسمبر (طلبه): صفحة القلعة: الشريط لين ١٠٠٪ ← فيديو القادة بدون شريط ← زر «تخطي» بعد ما ينتهي ← اللعبة */
+let t0=null,fin=false,ph=0/* 0 القلعة، 1 الفيديو، 2 انتهى */,pv=0,pt=0,fvBuf=null,fvBad='',accOK=false,preOK=false,lastC=-1,lastT=0,wc=null;const DUR=2200,FV=$('fid'),FC=$('fcv');FV.muted=true;FV.defaultMuted=true;FV.autoplay=false;
+fetch('dkh_fid.mp4?v=2').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{fvBuf=b;FV.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));FV.load()}).catch(()=>{fvBad='تحميل'});
+/* توفير الطاقة بالآيفون يمنع تشغيل الفيديو لحاله: نفك الصور من الملف بنفسنا ونرسمها (WebCodecs) */
+function mp4Read(buf){const D=new DataView(buf),U=new Uint8Array(buf),B={};
+ const walk=(a,b)=>{while(a+8<=b){let n=D.getUint32(a);const k=String.fromCharCode(U[a+4],U[a+5],U[a+6],U[a+7]);if(n<8)break;
+  if(['moov','trak','mdia','minf','stbl'].includes(k))walk(a+8,a+n);else B[k]=a+8;a+=n}};walk(0,buf.byteLength);
+ const e=B.stsd+8;let c=e+86,desc=null;const en=e+D.getUint32(e);while(c+8<=en){const n=D.getUint32(c);if(n<8)break;if(String.fromCharCode(U[c+4],U[c+5],U[c+6],U[c+7])==='avcC'){desc=U.slice(c+8,c+n);break}c+=n}
+ const n=D.getUint32(B.stsz+8),fx=D.getUint32(B.stsz+4),sz=i=>fx||D.getUint32(B.stsz+12+i*4),co=[],nc=D.getUint32(B.stco+4);for(let i=0;i<nc;i++)co.push(D.getUint32(B.stco+8+i*4));
+ const sc=[],ns=D.getUint32(B.stsc+4);for(let i=0;i<ns;i++)sc.push([D.getUint32(B.stsc+8+i*12),D.getUint32(B.stsc+12+i*12)]);
+ const key=new Set();if(B.stss){const q=D.getUint32(B.stss+4);for(let i=0;i<q;i++)key.add(D.getUint32(B.stss+8+i*4)-1)}
+ const S=[];let i=0;for(let c=0;c<nc&&i<n;c++){let per=1;for(const x of sc)if(x[0]<=c+1)per=x[1];let o=co[c];for(let j=0;j<per&&i<n;j++,i++){S.push([o,sz(i),key.has(i)]);o+=sz(i)}}
+ const hx=x=>x.toString(16).padStart(2,'0');return{S,desc,codec:'avc1.'+hx(desc[1])+hx(desc[2])+hx(desc[3]),w:D.getUint16(e+32),h:D.getUint16(e+34)}}
+function wcStart(){
+ try{if(!window.VideoDecoder||!fvBuf)return false;const M=mp4Read(fvBuf),Q=[],cx=FC.getContext('2d');FC.width=M.w;FC.height=M.h;let i=0,st=0,cur=-1,bad=false;
+  const dec=new VideoDecoder({output:f=>Q.push(f),error:e=>{bad=true;fvBad='فك '+(e.message||'').slice(0,40)}});dec.configure({codec:M.codec,description:M.desc,codedWidth:M.w,codedHeight:M.h,optimizeForLatency:true});
+  wc={tick(ts){if(bad)return -1;while(i<M.S.length&&dec.decodeQueueSize<6&&Q.length<8){const[o,z,k]=M.S[i];dec.decode(new EncodedVideoChunk({type:k?'key':'delta',timestamp:Math.round(i*1e6/24),duration:41667,data:new Uint8Array(fvBuf,o,z)}));if(++i===M.S.length)dec.flush().catch(()=>{})}
+    if(!st){if(!Q.length)return 0;st=ts}const t=(ts-st)*1e3;let f=null;while(Q.length&&Q[0].timestamp<=t+4000){if(f)f.close();f=Q.shift()}
+    if(f){cx.drawImage(f,0,0,M.w,M.h);cur=Math.round(f.timestamp*24/1e6);f.close();FC.hidden=false}return cur>=M.S.length-1?1e9:cur>=0?cur/24+.03:0},
+   stop(){try{dec.close()}catch(e){}for(const f of Q)f.close();Q.length=0}};return true}catch(e){fvBad='فك '+(e.message||e);return false}}
+function vidStart(ts){ph=1;lastC=-1;lastT=ts;let q;try{q=FV.play()}catch(e){}if(q&&q.catch)q.catch(e=>{if(!wc&&ph===1&&!FV.currentTime&&!wcStart()){fvBad=fvBad||e.name;ph=3}})}
 /* ١٧ ديسمبر: نحمّل صور السور والأرض مسبقاً وقت شاشة التحميل، والمدينة ما تفتح إلا وهي جاهزة (عشان ما تطلع ناقصة) */
 const PRE=(()=>{const c=store.get()||'ar';let w=1;try{const d=JSON.parse(localStorage.getItem('sahra_city')||'null');w=d&&d.wall||1}catch(e){}
  const st=w>=20?3:w>=10?2:1,h=new Date().getHours()+new Date().getMinutes()/60,nt=h>=18||h<5,L=[nt?'cg_night.webp?v=1':'cg_day.webp?v=1'];for(const p of ['b','f'])L.push(nt?`n_w_${c}${st}_${p}.webp`:`w_${c}${st}_${p}.webp?v=1`);
  return Promise.all(L.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=u;(window.__pre=window.__pre||[]).push(i)})))})();
-function finish(){
- if(fin)return;fin=true;clearInterval(tipT);
- $('tip').textContent='جاري استرجاع حسابك…';
- Promise.all([window.CloudSave?CloudSave.wait(15000):Promise.resolve(),Promise.race([PRE,new Promise(r=>setTimeout(r,5000))])]).then(finish2);
-}
+(window.CloudSave?CloudSave.wait(15000):Promise.resolve()).catch(()=>{}).then(()=>{accOK=true});Promise.race([PRE,new Promise(r=>setTimeout(r,5000))]).then(()=>{preOK=true});
+function finish(){if(fin)return;fin=true;finish2()}
 function finish2(){
+ if(wc)setTimeout(()=>wc.stop(),900);
+ setTimeout(()=>{try{FV.pause();const u=FV.src;FV.removeAttribute('src');FV.load();if(u)URL.revokeObjectURL(u)}catch(e){}},900);
  const saved=CIVS.find(c=>c.id===store.get());
  if(saved&&window.City){show('city');window.City.open(saved)}else saved?done(saved):show('welcome');
 }
 function step(ts){
- if(fin)return;t0??=ts;const p=Math.min(1,(ts-t0)/DUR),v=Math.round(100*(1-(1-p)**2));
- $('fill').style.width=v+'%';$('pct').textContent='تحميل '+AR(v)+'٪';
- p<1?requestAnimationFrame(step):setTimeout(finish,120);
+ if(fin)return;t0??=ts;const e=ts-t0;
+ if(!ph){/* القلعة: الشريط يمشي، وما يكمل ١٠٠ إلا والحساب والفيديو جاهزين */
+  const rdy=accOK&&preOK&&(fvBuf||fvBad||e>25000),p=Math.min(1,e/DUR),go=rdy&&p>=1;
+  if(go)pv=Math.min(100,pv+Math.max(.6,(ts-pt)*.06));else pv=Math.max(pv,90*(1-(1-p)**2)+(p>=1?9*(1-Math.exp(-(e-DUR)/6000)):0));pt=ts;
+  const v=Math.round(pv);$('fill').style.width=v+'%';$('pct').textContent='تحميل '+AR(v)+'٪';
+  if(v>=100){if(!fvBuf){fvBad=fvBad||'بطء';lastC=0;setTimeout(finish,200);return}setTimeout(()=>{if(!fin)vidStart(performance.now())},250);ph=.5}
+ }else if(ph===1){
+  let c=wc?wc.tick(ts):FV.currentTime;if(c<0){ph=3}else{
+   if(c>.02)$('load').classList.add('vid');if(c!==lastC){lastC=c;lastT=ts}
+   if(c>=(FV.duration||21.4)/2)$('load').classList.add('done');/* «تخطي» يطلع من نص العرض (طلبه) */
+   if(wc?c>=1e9:FV.ended||(FV.duration&&c>=FV.duration-.05)||false){ph=2;$('load').classList.add('done')}
+   else if(ts-lastT>4000){if(!wc&&c<.02&&wcStart())lastT=ts;else if(c<.02)ph=3;else{ph=2;$('load').classList.add('done')}}}
+ }
+ if(ph===3){lastC=0;finish();return}
+ if(ph!==2)requestAnimationFrame(step)
 }
 requestAnimationFrame(step);
-$('load').addEventListener('click',()=>{if(t0&&performance.now()-t0>800)finish()});
+$('fskip').addEventListener('click',()=>{if($('load').classList.contains('done'))finish()});
 {const ov=$('accov'),cs=()=>window.CloudSave,go=async f=>{try{const m=await f();if(m)toast(m)}catch(e){toast(e.message||'صار خطأ')}};
 $('wacc').onclick=()=>ov.classList.add('on');$('wNo').onclick=()=>ov.classList.remove('on');
 $('wgG').onclick=()=>{if(cs())go(()=>cs().loginGoogle())};
@@ -387,9 +434,10 @@ $('wRs').onclick=()=>{const e=$('wE').value;if(!e.trim())return toast('اكتب 
 window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of document.querySelectorAll('.ban'))b.classList.remove('sel');show('welcome')}};
 }
 </script>
-<script src="kbd.js?v=1795954000"></script>
-<script src="city.js?v=1796118800"></script>
-<script src="map.js?v=1796118800"></script>
+<script src="kbd.js?v=1799630000"></script>
+<script src="sandooq.js?v=1799630000"></script>
+<script src="city.js?v=1799630000"></script>
+<script src="map.js?v=1799630000"></script>
 <script>
 /* توحيد أحجام صور النوافذ بالكود نفسه (مو بس CSS) — عشان تطلع مضبوطة بكل الأجهزة حتى القديمة */
 (function(){
@@ -405,7 +453,7 @@ window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of documen
 })();
 /* لو فيه نسخة أحدث من اللعبة على السيرفر، الجهاز يحمّلها لحاله (بعض الأجوال تحتفظ بالنسخة القديمة) */
 (function(){
- const cur=(document.querySelector('script[src^="city.js?v=1796118800"]')||{}).getAttribute?.('src')||'';
+ const cur=(document.querySelector('script[src^="city.js?v=1799630000"]')||{}).getAttribute?.('src')||'';
  function chk(){fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/city\.js\?v=(\d+)/);if(!m||cur.includes(m[1]))return;
   let k='';try{k=sessionStorage.getItem('upv')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('upv',m[1])}catch(e){}
   location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})}

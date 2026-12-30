@@ -55,6 +55,8 @@ function loadMap(){let p=null;try{p=JSON.parse(localStorage.getItem('sahra_map')
   try{const M=JSON.parse(localStorage.getItem('sahra_marks')||'[]');if(Array.isArray(M)&&M.length){M.forEach(m=>{if(m&&m.x!=null){m.x=f(m.x);m.y=f(m.y)}});localStorage.setItem('sahra_marks',JSON.stringify(M))}}catch(e){}}
  if(p&&p.w6&&!p.w7){const f=v=>Math.round(v*.5);if(p.home)p.home=[f(p.home[0]),f(p.home[1])];if(Array.isArray(p.exp))p.exp=p.exp.map(r=>r.map(f));p.w7=1;try{localStorage.setItem('sahra_map',JSON.stringify(p))}catch(e){}
   try{const M=JSON.parse(localStorage.getItem('sahra_marks')||'[]');if(Array.isArray(M)&&M.length){M.forEach(m=>{if(m&&m.x!=null){m.x=f(m.x);m.y=f(m.y)}});localStorage.setItem('sahra_marks',JSON.stringify(M))}}catch(e){}}/* ١٥ ديسمبر: ٢٠٠٠←١٠٠٠ (×٠٫٥) سيرفر ٥٠٠ لاعب */
+ /* ٣٠ ديسمبر (الدمج): مكان محفوظ من الخريطة القديمة برا الحدود أو على جبل — نعرضه بأقرب أرض فاضية لين يرد السيرفر بالمكان النهائي */
+ if(NMAP&&p&&p.home)try{let [x,y]=p.home;if(obs(x,y,'city')||(inPZ(x,y)&&!palWar())){x=Math.max(50,Math.min(MS-50,x));y=Math.max(50,Math.min(MS-50,y));p.home=fixXY(x,y,'city',null,0);localStorage.setItem('sahra_map',JSON.stringify(p))}}catch(e){}
  return p}
 function saveMap(){try{localStorage.setItem('sahra_map',JSON.stringify(P))}catch(e){}}
 

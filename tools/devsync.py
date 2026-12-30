@@ -55,6 +55,9 @@ def html_to_dev(s, files):
 def html_to_root(s, files):
     s = s.replace('<head>\n' + BASE, '<head>', 1).replace(BASE, '')
     s = s.replace(BADGE + '\n', '').replace(BADGE, '')
+    if '<div id="devTag"' in s:  # شارة التطوير وتقريرها
+        s = s[:s.index('<div id="devTag"')] + s[s.index('</body>', s.index('<div id="devTag"')):]
+    s = re.sub(r"\n if\(fvBad&&!lastC\).*", '', s)  # رسالة سبب الفيديو للتطوير بس
     for f in files:
         s = re.sub(r'((?:src|href)=")dev/' + re.escape(f) + r'\?', r'\1' + f + '?', s)
     s = s.replace("fetch('dev/index.html?t='", "fetch('index.html?t='")
