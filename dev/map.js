@@ -1438,7 +1438,7 @@ function rallyInfo(){if(!RL)return;if(RL.id)return ralWin(RL.id);const el=$('mpo
  el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=(W-w)/2+'px';el.style.top=Math.max(60,(H-hh)/2)+'px';
  el.onclick=e=>{if(!e.target.closest('[data-x="rc"]'))return;RL.parts.forEach(([h,T])=>City.cancelOut&&City.cancelOut(T));RL=null;rallySave();closePop();rallyTick();G.toast('انلغى الحشد ورجعت جيوشك')}}
 /* سرعة الجيش بالخريطة (وحدة/ثانية) — هادية عشان الخطوة تطابق المسافة */
-const VMAR=1.1*WK,MAXS=120,VM=()=>VMAR*(1+(window.City&&City.tv?City.tv('march'):0));
+const VMAR=3.3*WK,/* ٣٠ ديسمبر: طلب تسريع المسيرة — ٣ أضعاف (كانت 1.1) */MAXS=120,VM=()=>VMAR*(1+(window.City&&City.tv?City.tv('march'):0));
 function marchPos(){const M=MARCH,now=performance.now(),p=Math.min(1,(now-M.t0)/M.dur);
  if(M.ph==='go'&&p>=1&&M.kind==='bld'){M.ph='stay';M.t0=now;M.dur=1;M.res={kind:'bld',sent:{...M.T},wounded:{},loot:{}};City.tBuildOn&&City.tBuildOn(M.tg.bk,(M.tg.ref&&M.tg.ref.raw||M.tg).x,(M.tg.ref&&M.tg.ref.raw||M.tg).y,1);G.toast('⚒️ جيشك وصل وبدأ يبني');need=true}
   else if(M.ph==='stay'&&M.kind==='bld'){const f=City.tFind&&City.tFind(M.tg.bk,M.tg.x,M.tg.y);if(!f||f.end<=Date.now()){backStart(M);G.toast(f?'✅ خلص البناء وجيشك راجع':'جيشك راجع للمدينة')}}
