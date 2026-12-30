@@ -31,6 +31,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #load.vid .qal{opacity:0}
 #load .fid{background:#0d0a18;object-position:50% 50%;pointer-events:none}
 #load .logo,#load .ver{transition:opacity .4s}
+#load .loadbox{transition:opacity .3s}
+#load.vid .loadbox{opacity:0}
+#load .fid[hidden]{display:none}
+.fskip{position:absolute;left:0;right:0;margin:0 auto;width:170px;bottom:calc(4% + var(--sb));padding:9px 34px;border-radius:26px;font-weight:900;font-size:20px;color:#fff;background:linear-gradient(#8b54d8,#54249a);border:2px solid #ffd54a;box-shadow:0 4px 14px rgba(0,0,0,.5);text-shadow:0 1px 3px #000;opacity:0;pointer-events:none;transition:opacity .4s}
+#load.done .fskip{opacity:1;pointer-events:auto}
 #load.vid .logo,#load.vid .ver{opacity:0}/* بطلبه: بدون اسم اللعبة وقت الفيديو */
 @media (min-aspect-ratio:1/1){#load .fid{object-fit:contain}}
 .shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),transparent 22%,transparent 72%,rgba(0,0,0,.45))}
@@ -145,8 +150,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .wgo{display:block;margin:16px auto 0;min-width:210px}</style>
-<link rel="stylesheet" href="dev/city.css?v=1799600000">
-<link rel="stylesheet" href="dev/map.css?v=1799600000">
+<link rel="stylesheet" href="dev/city.css?v=1799610000">
+<link rel="stylesheet" href="dev/map.css?v=1799610000">
 <script>(function(){/* تثبيت الشاشة: ما تقرّب لما تكتب، وترجع مكانها بعد الكيبورد */
 var fix=function(){setTimeout(function(){window.scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0},60)};
 document.addEventListener('focusout',function(e){if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))fix()});
@@ -175,6 +180,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
 <!-- ===== شاشة التحميل ===== -->
 <section id="load" class="screen on" aria-label="شاشة التحميل">
  <video class="scene fid" id="fid" muted autoplay playsinline webkit-playsinline disablepictureinpicture preload="auto" aria-label="القادة الأسطوريين"></video>
+ <canvas class="scene fid" id="fcv" hidden></canvas>
  <img class="scene qal" src="dkh1.webp?v=1" alt="">
  <div class="shade"></div>
  <div class="ver">الإصدار ٠.١</div>
@@ -182,6 +188,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
  <div class="loadbox">
   <div class="bar"><i id="fill"></i><span id="pct">تحميل ٠٪</span></div>
  </div>
+ <button class="fskip" id="fskip" type="button">تخطي</button>
 </section>
 
 <!-- ===== شاشة الترحيب ===== -->
@@ -368,43 +375,58 @@ $('agree').onclick=()=>{agreed=!agreed;$('agree').classList.toggle('on',agreed);
 $('back').onclick=()=>{cur=-1;for(const b of document.querySelectorAll('.ban'))b.classList.remove('sel');show('welcome')};
 setSlot($('guideSlot'),ART.guide,figure('#f3efe6','#c9b48a','صورة المرشدة من تصميمك','guide'));
 
-/* التحميل */
-let t0=null,fin=false,fv=0/* 0 ننتظر الفيديو، 1 شغّال، 2 بدون فيديو */,fvT=0,fvC=0,fvE=0;const DUR=1900,P1=12;/* صفحة القلعة ثانيتين تقريباً (لين ١٢٪)، ثم الفيديو لين ١٠٠٪ */
-/* نحمّل الفيديو كامل وقت صفحة القلعة. إذا تأخر أو ما اشتغل ندخل اللعبة على طول */
-let fvOK=0,fvS=0,fvW='';const FV=$('fid'),FVU='dkh_fid.mp4?v=1';FV.muted=true;FV.defaultMuted=true;FV.autoplay=false;
-FV.addEventListener('error',()=>{fvW='ملف '+((FV.error||{}).code||'')});
-fetch(FVU).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(fin)return;FV.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));FV.load();fvOK=1}).catch(()=>{if(!fin){fvS=1;FV.src=FVU;FV.load();fvOK=1}});
-const fvPlay=()=>{FV.muted=true;let q;try{q=FV.play()}catch(e){fvW='تشغيل';return}if(q&&q.catch)q.catch(e=>{fvW=e.name||'رفض';if(!fin&&fv===1&&!FV.currentTime&&e.name==='NotAllowedError'){fv=3;fvE=performance.now()}})};
+/* التحميل — ٣٠ ديسمبر (طلبه): صفحة القلعة: الشريط لين ١٠٠٪ ← فيديو القادة بدون شريط ← زر «تخطي» بعد ما ينتهي ← اللعبة */
+let t0=null,fin=false,ph=0/* 0 القلعة، 1 الفيديو، 2 انتهى */,pv=0,pt=0,fvBuf=null,fvBad='',accOK=false,preOK=false,lastC=-1,lastT=0,wc=null;const DUR=2200,FV=$('fid'),FC=$('fcv');FV.muted=true;FV.defaultMuted=true;FV.autoplay=false;
+fetch('dkh_fid.mp4?v=2').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{fvBuf=b;FV.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));FV.load()}).catch(()=>{fvBad='تحميل'});
+/* توفير الطاقة بالآيفون يمنع تشغيل الفيديو لحاله: نفك الصور من الملف بنفسنا ونرسمها (WebCodecs) */
+function mp4Read(buf){const D=new DataView(buf),U=new Uint8Array(buf),B={};
+ const walk=(a,b)=>{while(a+8<=b){let n=D.getUint32(a);const k=String.fromCharCode(U[a+4],U[a+5],U[a+6],U[a+7]);if(n<8)break;
+  if(['moov','trak','mdia','minf','stbl'].includes(k))walk(a+8,a+n);else B[k]=a+8;a+=n}};walk(0,buf.byteLength);
+ const e=B.stsd+8;let c=e+86,desc=null;const en=e+D.getUint32(e);while(c+8<=en){const n=D.getUint32(c);if(n<8)break;if(String.fromCharCode(U[c+4],U[c+5],U[c+6],U[c+7])==='avcC'){desc=U.slice(c+8,c+n);break}c+=n}
+ const n=D.getUint32(B.stsz+8),fx=D.getUint32(B.stsz+4),sz=i=>fx||D.getUint32(B.stsz+12+i*4),co=[],nc=D.getUint32(B.stco+4);for(let i=0;i<nc;i++)co.push(D.getUint32(B.stco+8+i*4));
+ const sc=[],ns=D.getUint32(B.stsc+4);for(let i=0;i<ns;i++)sc.push([D.getUint32(B.stsc+8+i*12),D.getUint32(B.stsc+12+i*12)]);
+ const key=new Set();if(B.stss){const q=D.getUint32(B.stss+4);for(let i=0;i<q;i++)key.add(D.getUint32(B.stss+8+i*4)-1)}
+ const S=[];let i=0;for(let c=0;c<nc&&i<n;c++){let per=1;for(const x of sc)if(x[0]<=c+1)per=x[1];let o=co[c];for(let j=0;j<per&&i<n;j++,i++){S.push([o,sz(i),key.has(i)]);o+=sz(i)}}
+ const hx=x=>x.toString(16).padStart(2,'0');return{S,desc,codec:'avc1.'+hx(desc[1])+hx(desc[2])+hx(desc[3]),w:D.getUint16(e+32),h:D.getUint16(e+34)}}
+function wcStart(){
+ try{if(!window.VideoDecoder||!fvBuf)return false;const M=mp4Read(fvBuf),Q=[],cx=FC.getContext('2d');FC.width=M.w;FC.height=M.h;let i=0,st=0,cur=-1,bad=false;
+  const dec=new VideoDecoder({output:f=>Q.push(f),error:e=>{bad=true;fvBad='فك '+(e.message||'').slice(0,40)}});dec.configure({codec:M.codec,description:M.desc,codedWidth:M.w,codedHeight:M.h,optimizeForLatency:true});
+  wc={tick(ts){if(bad)return -1;while(i<M.S.length&&dec.decodeQueueSize<6&&Q.length<8){const[o,z,k]=M.S[i];dec.decode(new EncodedVideoChunk({type:k?'key':'delta',timestamp:Math.round(i*1e6/24),duration:41667,data:new Uint8Array(fvBuf,o,z)}));if(++i===M.S.length)dec.flush().catch(()=>{})}
+    if(!st){if(!Q.length)return 0;st=ts}const t=(ts-st)*1e3;let f=null;while(Q.length&&Q[0].timestamp<=t+4000){if(f)f.close();f=Q.shift()}
+    if(f){cx.drawImage(f,0,0,M.w,M.h);cur=Math.round(f.timestamp*24/1e6);f.close();FC.hidden=false}return cur>=M.S.length-1?1e9:cur>=0?cur/24+.03:0},
+   stop(){try{dec.close()}catch(e){}for(const f of Q)f.close();Q.length=0}};return true}catch(e){fvBad='فك '+(e.message||e);return false}}
+function vidStart(ts){ph=1;lastC=-1;lastT=ts;let q;try{q=FV.play()}catch(e){}if(q&&q.catch)q.catch(e=>{if(!wc&&ph===1&&!FV.currentTime&&!wcStart()){fvBad=fvBad||e.name;ph=3}})}
 /* ١٧ ديسمبر: نحمّل صور السور والأرض مسبقاً وقت شاشة التحميل، والمدينة ما تفتح إلا وهي جاهزة (عشان ما تطلع ناقصة) */
 const PRE=(()=>{const c=store.get()||'ar';let w=1;try{const d=JSON.parse(localStorage.getItem('sahra_city')||'null');w=d&&d.wall||1}catch(e){}
  const st=w>=20?3:w>=10?2:1,h=new Date().getHours()+new Date().getMinutes()/60,nt=h>=18||h<5,L=[nt?'cg_night.webp?v=1':'cg_day.webp?v=1'];for(const p of ['b','f'])L.push(nt?`n_w_${c}${st}_${p}.webp`:`w_${c}${st}_${p}.webp?v=1`);
  return Promise.all(L.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=u;(window.__pre=window.__pre||[]).push(i)})))})();
-function finish(){
- if(fin)return;fin=true;
- $('fill').style.width='100%';$('pct').textContent='جاري استرجاع حسابك…';
- Promise.all([window.CloudSave?CloudSave.wait(15000):Promise.resolve(),Promise.race([PRE,new Promise(r=>setTimeout(r,5000))])]).then(finish2);
-}
+(window.CloudSave?CloudSave.wait(15000):Promise.resolve()).catch(()=>{}).then(()=>{accOK=true});Promise.race([PRE,new Promise(r=>setTimeout(r,5000))]).then(()=>{preOK=true});
+function finish(){if(fin)return;fin=true;finish2()}
 function finish2(){
- if(fvW&&!FV.currentTime)setTimeout(()=>toast('الفيديو ما اشتغل ('+fvW+')'),1500);/* نسخة التطوير: نعرف السبب */
+ if(wc)setTimeout(()=>wc.stop(),900);
+ if(fvBad&&!lastC)setTimeout(()=>toast('الفيديو ما اشتغل ('+fvBad+')'),1500);/* نسخة التطوير: نعرف السبب */
  setTimeout(()=>{try{FV.pause();const u=FV.src;FV.removeAttribute('src');FV.load();if(u)URL.revokeObjectURL(u)}catch(e){}},900);
  const saved=CIVS.find(c=>c.id===store.get());
  if(saved&&window.City){show('city');window.City.open(saved)}else saved?done(saved):show('welcome');
 }
 function step(ts){
- if(fin)return;t0??=ts;const e=ts-t0,p=Math.min(1,e/DUR);let v=P1*(1-(1-p)**2);
- if(!fv&&p>=1){
-  if(fvOK===1){fv=1;fvT=ts;fvPlay()}
-  else if(e>20000){fvW='بطء';fv=2;fvE=ts}}
- if(fv===1){const c=FV.currentTime,d=FV.duration||1e9;if(c>.02)$('load').classList.add('vid');if(c!==fvC){fvC=c;fvT=ts}
-  v=P1+(100-P1)*Math.min(1,c/d);if(FV.ended||c>=d-.05){finish();return}if(ts-fvT>3500){/* ما تحرّك: نجرّب الملف مباشرة، بعدين ندخل */if(!fvS&&c<.02){fvS=1;fvT=ts;FV.src=FVU;FV.load();fvPlay()}else{fvW=fvW||'وقف عند '+c.toFixed(1);if(c<.02){fv=2;fvE=ts}else{finish();return}}}}
- else if(fv===3){/* وضع توفير الطاقة بالآيفون يمنع التشغيل لحاله: أول لمسة تشغّله، أو ندخل بعد ١٠ ثواني */if(ts-fvE>10000){fv=2;fvE=ts}else{$('pct').textContent='المس الشاشة';requestAnimationFrame(step);return}}
- else if(fv===2){const q=Math.min(1,(ts-fvE)/900);v=P1+(100-P1)*q;if(q>=1){finish();return}}
- v=Math.round(v);$('fill').style.width=v+'%';$('pct').textContent='تحميل '+AR(v)+'٪';requestAnimationFrame(step)
+ if(fin)return;t0??=ts;const e=ts-t0;
+ if(!ph){/* القلعة: الشريط يمشي، وما يكمل ١٠٠ إلا والحساب والفيديو جاهزين */
+  const rdy=accOK&&preOK&&(fvBuf||fvBad||e>25000),p=Math.min(1,e/DUR),go=rdy&&p>=1;
+  if(go)pv=Math.min(100,pv+Math.max(.6,(ts-pt)*.06));else pv=Math.max(pv,90*(1-(1-p)**2)+(p>=1?9*(1-Math.exp(-(e-DUR)/6000)):0));pt=ts;
+  const v=Math.round(pv);$('fill').style.width=v+'%';$('pct').textContent='تحميل '+AR(v)+'٪';
+  if(v>=100){if(!fvBuf){fvBad=fvBad||'بطء';lastC=0;setTimeout(finish,200);return}setTimeout(()=>{if(!fin)vidStart(performance.now())},250);ph=.5}
+ }else if(ph===1){
+  let c=wc?wc.tick(ts):FV.currentTime;if(c<0){ph=3}else{
+   if(c>.02)$('load').classList.add('vid');if(c!==lastC){lastC=c;lastT=ts}
+   if(wc?c>=1e9:FV.ended||(FV.duration&&c>=FV.duration-.05)||false){ph=2;$('load').classList.add('done')}
+   else if(ts-lastT>4000){if(!wc&&c<.02&&wcStart())lastT=ts;else if(c<.02)ph=3;else{ph=2;$('load').classList.add('done')}}}
+ }
+ if(ph===3){lastC=0;finish();return}
+ if(ph!==2)requestAnimationFrame(step)
 }
 requestAnimationFrame(step);
-/* اللمس يتخطى الفيديو بس بعد ما يشتغل ثانية (ما يتخطى من صفحة القلعة) */
-$('load').addEventListener('click',()=>{if(fv===3){fv=1;fvT=performance.now();fvPlay();return}
- if(fv===1&&FV.currentTime>1)finish()});
+$('fskip').addEventListener('click',()=>{if(ph===2)finish()});
 {const ov=$('accov'),cs=()=>window.CloudSave,go=async f=>{try{const m=await f();if(m)toast(m)}catch(e){toast(e.message||'صار خطأ')}};
 $('wacc').onclick=()=>ov.classList.add('on');$('wNo').onclick=()=>ov.classList.remove('on');
 $('wgG').onclick=()=>{if(cs())go(()=>cs().loginGoogle())};
@@ -413,10 +435,10 @@ $('wRs').onclick=()=>{const e=$('wE').value;if(!e.trim())return toast('اكتب 
 window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of document.querySelectorAll('.ban'))b.classList.remove('sel');show('welcome')}};
 }
 </script>
-<script src="dev/kbd.js?v=1799600000"></script>
-<script src="dev/sandooq.js?v=1799600000"></script>
-<script src="dev/city.js?v=1799600000"></script>
-<script src="dev/map.js?v=1799600000"></script>
+<script src="dev/kbd.js?v=1799610000"></script>
+<script src="dev/sandooq.js?v=1799610000"></script>
+<script src="dev/city.js?v=1799610000"></script>
+<script src="dev/map.js?v=1799610000"></script>
 <script>
 /* توحيد أحجام صور النوافذ بالكود نفسه (مو بس CSS) — عشان تطلع مضبوطة بكل الأجهزة حتى القديمة */
 (function(){
@@ -432,7 +454,7 @@ window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of documen
 })();
 /* لو فيه نسخة أحدث من اللعبة على السيرفر، الجهاز يحمّلها لحاله (بعض الأجوال تحتفظ بالنسخة القديمة) */
 (function(){
- const cur=(document.querySelector('script[src^="dev/city.js?v=1799600000"]')||{}).getAttribute?.('src')||'';
+ const cur=(document.querySelector('script[src^="dev/city.js?v=1799610000"]')||{}).getAttribute?.('src')||'';
  function chk(){fetch('dev/index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/city\.js\?v=(\d+)/);if(!m||cur.includes(m[1]))return;
   let k='';try{k=sessionStorage.getItem('upv')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('upv',m[1])}catch(e){}
   location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})}
