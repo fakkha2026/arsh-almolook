@@ -138,8 +138,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .wgo{display:block;margin:16px auto 0;min-width:210px}</style>
-<link rel="stylesheet" href="dev/city.css?v=1799550000">
-<link rel="stylesheet" href="dev/map.css?v=1799550000">
+<link rel="stylesheet" href="dev/city.css?v=1799560000">
+<link rel="stylesheet" href="dev/map.css?v=1799560000">
 <script>(function(){/* تثبيت الشاشة: ما تقرّب لما تكتب، وترجع مكانها بعد الكيبورد */
 var fix=function(){setTimeout(function(){window.scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0},60)};
 document.addEventListener('focusout',function(e){if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))fix()});
@@ -172,7 +172,6 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
  <div class="ver">الإصدار ٠.١</div>
  <div class="logo"><img src="dkh_ism.webp?v=1" alt="عرش الملوك"></div>
  <div class="loadbox">
-  <div class="tip" id="tip">طوّر قاعة المدينة عشان تفتح مباني جديدة</div>
   <div class="bar"><i id="fill"></i><span id="pct">تحميل ٠٪</span></div>
  </div>
 </section>
@@ -269,7 +268,6 @@ const CIVS=[
  {id:'vk',nm:'الفايكنج',short:'الفايكنج',fd:'أولاف',c:'#2f8fc0',l:'#62c0ea',d:'#123f5c',u:'محارب الفأس',ui:'sw',
   an:'غضب الشمال',ax:'يزيد هجوم المشاة بنسبة {5%} وحمولة القوات بنسبة {10%} وسرعة التدريب بنسبة {5%}.',roof:'#3b6f9a'}
 ];
-const TIPS=['طوّر قاعة المدينة عشان تفتح مباني جديدة','القائد القوي يقلب نتيجة المعركة','الخندق والفخاخ تحمي مدينتك من المهاجمين','أرسل جيشك يجمع الموارد من الخريطة'];
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const $=id=>document.getElementById(id);
 const store={get(){try{return localStorage.getItem('sahra_civ')}catch(e){return null}},set(v){try{localStorage.setItem('sahra_civ',v)}catch(e){}}};
@@ -363,15 +361,14 @@ $('back').onclick=()=>{cur=-1;for(const b of document.querySelectorAll('.ban'))b
 setSlot($('guideSlot'),ART.guide,figure('#f3efe6','#c9b48a','صورة المرشدة من تصميمك','guide'));
 
 /* التحميل */
-let t0=null,ti=0,fin=false;const DUR=1600;/* ١٧ ديسمبر (السرعة): شريط التحميل كان ياخذ ٤٫٢ ثانية ثابتة حتى لو كل شي جاهز */
-const tipT=setInterval(()=>{ti=(ti+1)%TIPS.length;$('tip').textContent=TIPS[ti]},1600);
+let t0=null,fin=false;const DUR=1600;/* ١٧ ديسمبر (السرعة): شريط التحميل كان ياخذ ٤٫٢ ثانية ثابتة حتى لو كل شي جاهز */
 /* ١٧ ديسمبر: نحمّل صور السور والأرض مسبقاً وقت شاشة التحميل، والمدينة ما تفتح إلا وهي جاهزة (عشان ما تطلع ناقصة) */
 const PRE=(()=>{const c=store.get()||'ar';let w=1;try{const d=JSON.parse(localStorage.getItem('sahra_city')||'null');w=d&&d.wall||1}catch(e){}
  const st=w>=20?3:w>=10?2:1,h=new Date().getHours()+new Date().getMinutes()/60,nt=h>=18||h<5,L=[nt?'cg_night.webp?v=1':'cg_day.webp?v=1'];for(const p of ['b','f'])L.push(nt?`n_w_${c}${st}_${p}.webp`:`w_${c}${st}_${p}.webp?v=1`);
  return Promise.all(L.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=u;(window.__pre=window.__pre||[]).push(i)})))})();
 function finish(){
- if(fin)return;fin=true;clearInterval(tipT);
- $('tip').textContent='جاري استرجاع حسابك…';
+ if(fin)return;fin=true;
+ $('fill').style.width='100%';$('pct').textContent='جاري استرجاع حسابك…';
  Promise.all([window.CloudSave?CloudSave.wait(15000):Promise.resolve(),Promise.race([PRE,new Promise(r=>setTimeout(r,5000))])]).then(finish2);
 }
 function finish2(){
@@ -393,10 +390,10 @@ $('wRs').onclick=()=>{const e=$('wE').value;if(!e.trim())return toast('اكتب 
 window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of document.querySelectorAll('.ban'))b.classList.remove('sel');show('welcome')}};
 }
 </script>
-<script src="dev/kbd.js?v=1799550000"></script>
-<script src="dev/sandooq.js?v=1799550000"></script>
-<script src="dev/city.js?v=1799550000"></script>
-<script src="dev/map.js?v=1799550000"></script>
+<script src="dev/kbd.js?v=1799560000"></script>
+<script src="dev/sandooq.js?v=1799560000"></script>
+<script src="dev/city.js?v=1799560000"></script>
+<script src="dev/map.js?v=1799560000"></script>
 <script>
 /* توحيد أحجام صور النوافذ بالكود نفسه (مو بس CSS) — عشان تطلع مضبوطة بكل الأجهزة حتى القديمة */
 (function(){
@@ -412,7 +409,7 @@ window.G={CIVS,show,toast,figure,AR,changeCiv:()=>{cur=-1;for(const b of documen
 })();
 /* لو فيه نسخة أحدث من اللعبة على السيرفر، الجهاز يحمّلها لحاله (بعض الأجوال تحتفظ بالنسخة القديمة) */
 (function(){
- const cur=(document.querySelector('script[src^="dev/city.js?v=1799550000"]')||{}).getAttribute?.('src')||'';
+ const cur=(document.querySelector('script[src^="dev/city.js?v=1799560000"]')||{}).getAttribute?.('src')||'';
  function chk(){fetch('dev/index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/city\.js\?v=(\d+)/);if(!m||cur.includes(m[1]))return;
   let k='';try{k=sessionStorage.getItem('upv')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('upv',m[1])}catch(e){}
   location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})}
