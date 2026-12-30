@@ -618,7 +618,7 @@ function act(a){
  if(a==='move'&&sel!=='wall'){const b=sel;sel=null;place={b:{...b},mv:b};$('placebar').classList.add('on');root.classList.add('placing');$('ptxt').textContent='اسحب '+T[b.t].nm+' لمكانه الجديد';drawBlds();return}
  if(a==='up')return upWin();
  if(a==='speed'){const j=jobOf(sel==='wall'?'b:wall':'b:'+sel.id);return speed(j)}
- if(a==='tspeed')return speed(jobOf('t:'+sel.id));
+ if(a==='tspeed'){const j=jobOf('t:'+sel.id),b=sel;return j&&speedWin(j,S.tut==='done'?()=>trainWin(b,j.ti,j.n):0)}
  if(a==='train')return trainWin();
  if(a==='acad')return acadWin();
  if(a==='chest')return chestWin();
@@ -680,22 +680,26 @@ function upMissG(c){if(devOn())return 0;let m=0;for(const r in c)m+=Math.max(0,c
 /* فوري: يخصم اللي عنده من الموارد، والناقص انحسب جواهر بـ upMissG */
 function payInst(c){if(devOn())return;for(const r in c)S.res[r]=Math.max(0,(S.res[r]||0)-c[r])}
 function startBuild(b,t){const bid=b==='wall'?'wall':b.id;S.jobs.push({key:'b:'+bid,kind:'build',bid,end:Date.now()+t*1000,dur:t});refresh()}
-function trainWin(){
- const b=sel,u=T[b.t].unit,U=UNITS[u],capOf=i=>Math.round(TCAP[i]*(1+bon('army')));syncTiers();let ti=0;for(let i=4;i>=0;i--)if(b.lv>=TIER[i].lv&&(!i||acLv('t'+(i+1)+'_'+u))){ti=i;break}let cap=capOf(ti),n=Math.min(cap,Math.floor(Math.min(S.res.food/U.cost.food,S.res.wood/U.cost.wood)));if(S.tut!=='done')n=Math.min(n,200);/* ٢٩ ديسمبر: بالدرس ما يصرف كل موارده */n=Math.max(1,n);
+/* ٣٠ ديسمبر (طلبه): الصفحة تبقى مفتوحة بعد كل تدريب بنفس المستوى والعدد، ووقت التدريب يبان فيها مع زر تسريع */
+let trT=0;
+function trainWin(b0,ti0,n0){
+ const b=b0&&b0.id?b0:sel,u=T[b.t].unit,U=UNITS[u],capOf=i=>Math.round(TCAP[i]*(1+bon('army')));syncTiers();let ti=0;for(let i=4;i>=0;i--)if(b.lv>=TIER[i].lv&&(!i||acLv('t'+(i+1)+'_'+u))){ti=i;break}let cap=capOf(ti),n=Math.min(cap,Math.floor(Math.min(S.res.food/U.cost.food,S.res.wood/U.cost.wood)));if(S.tut!=='done')n=Math.min(n,200);/* ٢٩ ديسمبر: بالدرس ما يصرف كل موارده */n=Math.max(1,n);if(ti0!=null){ti=ti0;cap=capOf(ti);n=Math.max(1,Math.min(cap,n0))}
  const fig=`<img id="tpic" src="p_${u}${ti?ti+1:''}.webp" alt="${U.nm}" style="max-width:100%;max-height:100%;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))">`;
  const body=()=>{const F=TIER[ti].f,c={food:Math.round(U.cost.food*n*F),wood:Math.round(U.cost.wood*n*F)},t=U.t*n*F*(1-0.02*(b.lv-1))*(1-bon('trs')),g=gemsFor(t)+Math.ceil(n/20)+upMissG(c);return {c,t,g}};
  win(`تدريب ${U.nm}`,`<div class="two"><div class="pic" style="height:300px">${fig}</div><div>
   <div class="tiers" id="tiers">${TIER.map((T_,i)=>`<button class="tier ${i===ti?'on':''} ${b.lv<T_.lv||(i&&!acLv('t'+(i+1)+'_'+u))?'lk':''}" data-ti="${i}" aria-label="مستوى ${T_.r}">${T_.r}${b.lv<T_.lv?`<small>مستوى ${T_.lv}</small>`:i&&!acLv('t'+(i+1)+'_'+u)?'<small>بحث <img class="tic lk" src="ic_lock.webp" alt=""></small>':''}</button>`).join('')}</div><p class="desc" id="tinf"></p>
-  <p class="lvl">${U.nm} <span id="tnm"></span> <small style="font-size:14px;opacity:.8">— عندك ${fmt(S.troops[u])}</small></p><p class="desc">${U.ds}</p>
+  <p class="lvl">${U.nm} <span id="tnm"></span> <small style="font-size:14px;opacity:.8">— عندك <span id="tow"></span></small></p><p class="desc">${U.ds}</p>
   <div class="slide"><button id="tm" aria-label="أقل">−</button><input type="range" id="tr" min="1" max="${cap}" value="${n}" aria-label="العدد"><button id="tp" aria-label="أكثر">+</button><output id="to">${n}</output></div>
-  <div id="tc"></div>
-  <div class="btns"><button class="bt gold" id="tNow">فوري<small id="tg"></small></button><button class="bt blue" id="tGo">تدريب<small id="tt"></small></button></div></div></div>`);
- const upd=()=>{const {c,t,g}=body();$('tpic').src=`p_${u}${ti?ti+1:''}.webp`;$('tnm').textContent=TIER[ti].r;$('tinf').innerHTML=`المستوى ${TIER[ti].r}: القوة ×${TIER[ti].f} · الدفعة لين ${fmt(cap)} · عندك منه ${fmt(S.tiers[u][ti])}`;document.querySelectorAll('#tiers .tier').forEach((e,i)=>e.classList.toggle('on',i===ti));$('to').textContent=n;$('tc').innerHTML=costHtml(c);$('tg').innerHTML=IC.gem+g;$('tt').innerHTML='⌛ '+tfmt(t);$('tGo').disabled=!can(c)};
+  <div id="tc"></div><div class="trjob" id="trun" hidden><div class="spbar"><i></i><span></span></div><button class="bt blue" id="tSp">تسريع</button></div>
+  <div class="btns" id="tbt"><button class="bt gold" id="tNow">فوري<small id="tg"></small></button><button class="bt blue" id="tGo">تدريب<small id="tt"></small></button></div></div></div>`);
+ clearInterval(trT);const mine=$('trun'),job=()=>jobOf('t:'+b.id),run=()=>{const j=job(),on=!!j;mine.hidden=!on;$('tbt').hidden=on;$('tc').hidden=on;if(!on)return;const l=Math.max(0,j.end-Date.now());mine.querySelector('i').style.width=Math.min(100,100*(1-l/1000/(j.dur||1)))+'%';mine.querySelector('span').textContent=`تدريب ${fmt(j.n)} · ${bttl(l)}`};
+ const upd=()=>{const {c,t,g}=body();$('tow').textContent=fmt(S.troops[u]);run();$('tpic').src=`p_${u}${ti?ti+1:''}.webp`;$('tnm').textContent=TIER[ti].r;$('tinf').innerHTML=`المستوى ${TIER[ti].r}: القوة ×${TIER[ti].f} · الدفعة لين ${fmt(cap)} · عندك منه ${fmt(S.tiers[u][ti])}`;document.querySelectorAll('#tiers .tier').forEach((e,i)=>e.classList.toggle('on',i===ti));$('to').textContent=n;$('tc').innerHTML=costHtml(c);$('tg').innerHTML=IC.gem+g;$('tt').innerHTML='⌛ '+tfmt(t);$('tGo').disabled=!can(c)};
  $('tr').oninput=e=>{n=+e.target.value;upd()};$('tiers').onclick=e=>{const x=e.target.closest('[data-ti]');if(!x)return;const i=+x.dataset.ti;if(b.lv<TIER[i].lv)return G.toast(`المستوى ${TIER[i].r} يفتح لما يوصل ${T[b.t].nm} مستوى ${TIER[i].lv}`);if(i&&!acLv('t'+(i+1)+'_'+u))return G.toast(`المستوى ${TIER[i].r} يحتاج بحث «${AK['t'+(i+1)+'_'+u].nm}» من الأكاديمية`);ti=i;cap=capOf(ti);n=Math.max(1,Math.min(n,cap));$('tr').max=cap;$('tr').value=n;upd()};
  $('tm').onclick=()=>{n=Math.max(1,n-1);$('tr').value=n;upd()};$('tp').onclick=()=>{n=Math.min(cap,n+1);$('tr').value=n;upd()};
- $('tGo').onclick=()=>{const {c,t}=body();pay(c);S.jobs.push({key:'t:'+b.id,kind:'train',bid:b.id,u,n,ti,end:Date.now()+t*1000,dur:t});closeWin();refresh();tev('trained')};
- $('tNow').onclick=()=>{const {c,g}=body();if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);syncTiers();S.troops[u]+=n;S.tiers[u][ti]+=n;closeWin();G.toast(`تدرّب ${n} من ${U.nm}`);refresh();tev('trained')};
- upd();tev('trainwin');
+ $('tGo').onclick=()=>{const {c,t}=body();pay(c);S.jobs.push({key:'t:'+b.id,kind:'train',bid:b.id,u,n,ti,end:Date.now()+t*1000,dur:t});if(S.tut!=='done')closeWin();save();refresh();tev('trained');if(S.tut==='done')upd()};
+ $('tSp').onclick=()=>{const j=job();if(j)speedWin(j,()=>trainWin(b,ti,n))};
+ $('tNow').onclick=()=>{const {c,g}=body();if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);syncTiers();S.troops[u]+=n;S.tiers[u][ti]+=n;if(S.tut!=='done')closeWin();G.toast(`تدرّب ${n} من ${U.nm}`);save();refresh();tev('trained');if(S.tut==='done')upd()};
+ upd();{let was=!!job();trT=setInterval(()=>{if($('trun')!==mine||!$('cwin').classList.contains('on'))return clearInterval(trT);const on=!!job();on===was?on&&run():upd();was=on},500)}tev('trainwin');
 }
 
 /* ===== قائمة البناء ===== */
@@ -890,9 +894,9 @@ const GCH=400,GHERO=.20;/* ٢٧ ديسمبر (وافق): فرصة طلوع قا�
 function oddsWin(){const pc=v=>+(v*100).toFixed(1)+'٪',row=(n,v)=>`<div class="gsr"><span>${n}</span><b>${pc(v)}</b></div>`,first=!S.heroes.includes(lead0());
  const T=['عادي','نادر','أسطوري'],A=first?[row('القائد '+HEROES[lead0()].nm+' (أول صندوق)',1)]:T.map(r=>{const v=HRW[r],n=heroNew(r);return row(r,v)+`<small>${[n?`قائد جديد ${pc(v*n)}`:'',n<1?`شارات قائد عندك ${pc(v*(1-n))}`:''].filter(Boolean).join(' · ')}</small>`});
  if(!first)A.push('<small class="od2">عدد الشارات: 2 إلى 4 (85٪) أو 5 إلى 8 (15٪).</small>');
- win('نسب الجوائز',`<div class="odds"><p>كل صندوق ذهبي يعطيك جائزة من كل قسم.</p>
+ win('نسب الجوائز',`<div class="odds"><p>هذي نسب كل صندوق ذهبي تفتحه.</p>
  <section><h5>القادة والشارات</h5>${A.join('')}</section>
- <section><h5>العتاد</h5>${[...GRC].reverse().map(([t,p])=>row(GRT[t].nm,p)).join('')}<small>القطعة وحدة من 6 بنفس الفرصة: خوذة، درع، قفاز، قلادة، حزام، حذاء.</small></section>
+ <section><h5>العتاد</h5>${[...GRC].reverse().map(([t,p])=>row(GRT[t].nm,p)).join('')}${row('بدون عتاد',GR0)}<small>القطعة وحدة من 6 بنفس الفرصة: خوذة، درع، قفاز، قلادة، حزام، حذاء.</small></section>
  <section><h5>مع كل صندوق</h5>${row('كتاب خبرة ×5',1)}${row('طعام 20 إلى 50 ألف',1)}${row('خشب 20 إلى 50 ألف',1)}${row('تسريع 15 دقيقة ×2 (نوع عشوائي)',1)}<small>لو طلع لك قائد جديد تجيك معه تسريعين 15 دقيقة زيادة.</small></section></div><button class="bt blue" id="cBk" style="width:100%;margin-top:12px">رجوع للصندوق</button>`);$('cBk').onclick=()=>chestWin()}
 function chestWin(){
  const keys=S.items.gkey||0;
@@ -904,7 +908,7 @@ function chestWin(){
  /* ٢٧ ديسمبر: انحذف الصندوق الفضي (طلبه)، وموارده وتسريعاته صارت زيادة مع كل فتحة للذهبي */
  /* ٢٧ ديسمبر (طلبه): صور التسريعات والكتاب من العناصر بدل رموز الجوال */
  const itIc=id=>`<img class="ic itc" src="${itInfo(id).img}" alt="">`;
- const gBonus=()=>{const L=['food','wood'].map(r=>{const v=(20+Math.floor(Math.random()*7)*5)*1000;S.res[r]=(S.res[r]||0)+v;return [IC[r],fmt(v)]}),id='sp_'+SPKD[Math.floor(Math.random()*SPKD.length)][0]+'15';itAdd(id,2);const g=grRoll();itAdd(g,1);return [...L,[itIc(id),itNm(id)+' ×2'],[itIc(g),itNm(g)]]};
+ const gBonus=()=>{const L=['food','wood'].map(r=>{const v=(20+Math.floor(Math.random()*7)*5)*1000;S.res[r]=(S.res[r]||0)+v;return [IC[r],fmt(v)]}),id='sp_'+SPKD[Math.floor(Math.random()*SPKD.length)][0]+'15';itAdd(id,2);const g=grRoll();if(g)itAdd(g,1);return [...L,[itIc(id),itNm(id)+' ×2'],...(g?[[itIc(g),itNm(g)]]:[])]};
  /* القائد ينحفظ قبل المشهد عشان ما يضيع لو قفل اللعبة */
  const openGold=()=>{const B=gBonus();const R=S.heroes.includes(lead0())?rollHero():{h:lead0()},h=R.h;
   if(h){S.items.book=(S.items.book||0)+5;itAdd('sp_g15',2);S.heroes.push(h);if(team().length<4&&!S.team.includes(h))S.team.push(h);save();hud();
@@ -912,7 +916,28 @@ function chestWin(){
   chestFx('g',()=>openGold0(B,R.k))},openGold0=(B,k)=>{
   if(k){const n=Math.random()<.85?2+Math.floor(Math.random()*3):5+Math.floor(Math.random()*4);S.hsh=S.hsh||{};S.hsh[k]=(S.hsh[k]||0)+n;S.items.book=(S.items.book||0)+5;save();hud();return reward('الصندوق الذهبي','chest_k.webp',[['<img class="ic itc" src="it_shard.webp" alt="">',`شارات ${HEROES[k].nm} ×${n}`],[itIc('book'),'كتاب خبرة ×5'],...B])}
   S.items.book=(S.items.book||0)+10;itAdd('sp_g15',3);save();reward('الصندوق الذهبي','chest_k.webp',[[itIc('book'),'كتاب خبرة ×10'],[itIc('sp_g15'),'تسريع ١٥ دقيقة ×3'],...B])};
- $('cGoldK').onclick=()=>{if(!(S.items.gkey>0))return G.toast('ما عندك مفاتيح ذهبية، تحصلها من المهام');S.items.gkey--;openGold();raGift(1,'فتح صندوق ذهبي')};
+ /* ٣٠ ديسمبر (طلبه): يحدد كم مفتاح يستخدم — كل الصناديق تنفتح مرة وحدة بنفس نسب الفتحة الوحدة، والجوائز مجموعة */
+ const openMany=n=>{n=Math.min(n|0,S.items.gkey|0);if(n<1)return;if(n===1){S.items.gkey--;openGold();raGift(1,'فتح صندوق ذهبي');return}
+  S.items.gkey-=n;const M=new Map(),nh=[],add=(k,ic,nm,v,o)=>{const e=M.get(k)||{ic,nm,v:0,o};e.v+=v;M.set(k,e)},it=(id,v,o)=>{itAdd(id,v);add(id,itIc(id),itNm(id),v,o)};
+  for(let q=0;q<n;q++){for(const r of ['food','wood']){const v=(20+Math.floor(Math.random()*7)*5)*1000;S.res[r]=(S.res[r]||0)+v;add(r,IC[r],r,v,6)}
+   it('sp_'+SPKD[Math.floor(Math.random()*SPKD.length)][0]+'15',2,5);{const g=grRoll();if(g)it(g,1,/_l$/.test(g)?1:/_r$/.test(g)?2:3)}
+   const X=S.heroes.includes(lead0())?rollHero():{h:lead0()};
+   if(X.h){it('book',5,4);it('sp_g15',2,5);S.heroes.push(X.h);if(team().length<4&&!S.team.includes(X.h))S.team.push(X.h);nh.push(X.h)}
+   else if(X.k){const c=Math.random()<.85?2+Math.floor(Math.random()*3):5+Math.floor(Math.random()*4);S.hsh=S.hsh||{};S.hsh[X.k]=(S.hsh[X.k]||0)+c;add('h_'+X.k,'<img class="ic itc" src="it_shard.webp" alt="">','شارات '+HEROES[X.k].nm,c,0);it('book',5,4)}
+   else{it('book',10,4);it('sp_g15',3,5)}}
+  save();hud();for(let q=0;q<Math.min(20,n);q++)setTimeout(()=>raGift(1,'فتح صندوق ذهبي'),q*400);
+  const L=[...nh.map(h=>[`<img class="ic itc" src="lf_${HX(h)}.webp" alt="">`,'قائد جديد: '+HEROES[h].nm]),...[...M.entries()].sort((a,b)=>a[1].o-b[1].o||b[1].v-a[1].v).map(([k,e])=>k==='food'||k==='wood'?[e.ic,fmt(e.v)]:[e.ic,`${e.nm} ×${fmt(e.v)}`])];
+  const sum=()=>{reward(`فتحت ${n} صندوق`,'chest_k.webp',L);const w=document.querySelector('#cwin .rwd');if(w)w.classList.add('many')},next=i=>i<nh.length?(closeWin(),heroCard(nh[i],[],()=>next(i+1))):sum();
+  chestFx('g',()=>next(0))};
+ const keyQty=()=>{const mx=S.items.gkey|0,W=$('cwin');W.querySelectorAll('.shq').forEach(e=>e.remove());let n=Math.min(10,mx);const d=document.createElement('div');d.className='shq kq';
+  d.innerHTML=`<div class="shqb" role="dialog" aria-label="كم مفتاح تستخدم"><button class="ax shqx" aria-label="إغلاق">✕</button><b class="shqn">كم مفتاح تستخدم؟</b><p class="shqp">${IC.gkey} عندك ${fmt(mx)}</p>
+  <div class="kqc">${[1,10,20].map(v=>`<button data-n="${v}" ${v>mx?'disabled':''}>${v}</button>`).join('')}<button data-n="${mx}">الكل<small>${fmt(mx)}</small></button></div>
+  <div class="slide"><button class="qm" aria-label="أقل">−</button><input type="range" class="qr" min="1" max="${mx}" value="${n}" aria-label="العدد"><button class="qp" aria-label="أكثر">+</button><output class="qo">${n}</output></div>
+  <button class="bt gold qb"></button></div>`;(W.querySelector('.chests')||W).closest('.wbox,.ain,#cwin').appendChild(d);
+  const q=x=>d.querySelector(x),up=()=>{q('.qr').value=n;q('.qo').textContent=n;q('.qb').textContent=n===1?'افتح صندوق واحد':`افتح ${n} ${n<11?'صناديق':'صندوق'}`;d.querySelectorAll('.kqc button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n))};
+  q('.qr').oninput=()=>{n=+q('.qr').value;up()};q('.qm').onclick=()=>{n=Math.max(1,n-1);up()};q('.qp').onclick=()=>{n=Math.min(mx,n+1);up()};d.querySelectorAll('.kqc button').forEach(b=>b.onclick=()=>{n=+b.dataset.n;up()});
+  const cl=()=>d.remove();q('.shqx').onclick=cl;d.onclick=e=>{if(e.target===d)cl()};q('.qb').onclick=()=>{cl();openMany(n)};up()};
+ $('cGoldK').onclick=()=>{const k=S.items.gkey|0;if(k<1)return G.toast('ما عندك مفاتيح ذهبية، تحصلها من المهام');k===1||S.tut!=='done'||!S.heroes.includes(lead0())?openMany(1):keyQty()};
  $('cGold').onclick=()=>{if(S.gems<GCH)return G.toast('ما عندك جواهر كافية');S.gems-=GCH;openGold();raGift(1,'فتح صندوق ذهبي')};
  tev('chestwin');setTimeout(()=>{cfxImg('g');cfxImg('gg')},300)
 }
@@ -940,7 +965,7 @@ function reward(t,img,list){
   const put=()=>{if(!pi||!pi.isConnected||!im.naturalWidth)return;const c=document.createElement('canvas');if(ck==='g'){c.width=360;c.height=320;c.className='rck g';pi.replaceWith(c);sheetPlay(c,im,{...CSP.g,from:CSO});return}c.width=c.height=300;{const fs=220,i=83;c.getContext('2d').drawImage(im,(i%10)*fs+30,Math.floor(i/10)*fs+42,160,160,0,0,300,300)}c.className='rck';pi.replaceWith(c)};
   if(im.complete)put();else im.addEventListener('load',put,{once:true})}
 }
-function heroCard(k,extra){
+function heroCard(k,extra,cb){
  const H=HEROES[k],C=G.CIVS.find(c=>c.id===H.civ);
  const el=document.createElement('div');el.className='hcard';el.style.setProperty('--c',C.c);el.style.setProperty('--d',C.d);
  el.innerHTML=`<div class="rays"></div><div class="hin">
@@ -949,7 +974,7 @@ function heroCard(k,extra){
    <p>${H.bio}</p><div class="rlist">${extra.map(([i,x])=>`<span><b>${i}</b>${x}</span>`).join('')}</div>
    <button class="ok" id="hOk">تم</button></div></div>`;
  root.appendChild(el);
- el.querySelector('#hOk').onclick=()=>{el.remove();tev('herook')};
+ el.querySelector('#hOk').onclick=()=>{el.remove();tev('herook');cb&&cb()};
 }
 
 /* ===== المهام: رئيسية (وحدة ورا الثانية) + يومية تتجدد كل يوم ===== */
@@ -2514,7 +2539,7 @@ function itInfo(id){
  if((m=/^sp_([gbtrh])(\d+)$/.exec(id))){const k=SPKD.find(x=>x[0]===m[1]),n=+m[2];return {cat:'sp',k:m[1],min:n,nm:`تسريع ${k[1]==='عام'?'':k[1]+' '}${durT(n)}`.replace('  ',' '),ds:k[0]==='g'?`يقلّص ${durT(n)} من أي شي شغّال: بناء، تدريب، بحث، علاج.`:`يقلّص ${durT(n)} من ${k[1]} بس.`,rar:n<=5?0:n<=15?1:n<=60?2:n<=480?3:4,img:`it_sp${m[1]}.webp`,tag:durS(n),ord:SPKD.indexOf(k)*100+SPM.indexOf(n)}}
  if((m=/^rp_(food|wood|stone|gold)(\d)$/.exec(id))){const r=m[1],i=+m[2],v=RPA[r][i];return {cat:'res',r,v,nm:`${fmt(v)} ${RNM[r]}`,ds:`يعطيك ${fmt(v)} ${RNM[r]} فورًا.`,rar:i+1,img:`it_${r}.webp`,tag:fmt(v),ord:['food','wood','stone','gold'].indexOf(r)*10+i}}
  if(BST[id]){const b=BST[id];return {cat:'bst',bk:b.k,v:b.v,h:b.h,nm:b.nm,ds:b.ds,rar:b.rar,img:b.img,tag:b.tag,ord:b.o}}
- if((m=/^gr_([a-z]+)_([crl])$/.exec(id))&&GRS[m[1]]){const T=GRT[m[2]];return {cat:'gear',sl:m[1],t:m[2],nm:grNm(m[1],m[2]),ds:`${grEf(m[1],m[2])} لكل جيوشك لما يلبسها الحاكم.${GRN[m[2]]?` كل 3 قطع مثلها تندمج وتصير ${grNm(m[1],GRN[m[2]])}.`:''}`,rar:'g'+m[2],img:id+'.webp',ord:T.o*10+GRO.indexOf(m[1])}}
+ if((m=/^gr_([a-z]+)_([crl])$/.exec(id))&&GRS[m[1]]){const T=GRT[m[2]];return {cat:'gear',sl:m[1],t:m[2],nm:grNm(m[1],m[2]),ds:`${grEf(m[1],m[2])} لكل جيوشك لما يلبسها الحاكم.${GRN[m[2]]?` كل ${GRM} قطعة مثلها تندمج وتصير ${grNm(m[1],GRN[m[2]])}.`:''}`,rar:'g'+m[2],img:id+'.webp',ord:T.o*10+GRO.indexOf(m[1])}}
  if(id==='gkey')return {cat:'oth',nm:'مفتاح ذهبي',ds:'يفتح الصندوق الذهبي في الحانة ويعطيك قائد أو شظايا قادة، ومعها موارد وتسريعات.',rar:4,img:'key_g.webp',ord:1};
  if(id==='book')return {cat:'oth',nm:'كتاب خبرة',ds:'يعطي القائد '+BOOK_XP+' خبرة ويرفع مستواه وسعة جيشه. استخدمه من صفحة القادة.',rar:2,img:'it_book.webp',ord:2};
  return null}
@@ -2526,12 +2551,12 @@ const grNm=(k,t)=>GRS[k]+' '+GRT[t].nm+(k==='helm'||k==='neck'?'ة':'');
 const GRV={c:.01,r:.02,l:.04},GRE={helm:['atk','الهجوم'],glove:['atk','الهجوم'],chest:['def','الدفاع'],boot:['def','الدفاع'],neck:['hp','صحة الجنود'],belt:['cmd','سعة الجيش']};
 const grEf=(k,t)=>`${GRE[k][1]} +${Math.round(GRV[t]*100)}٪`;
 function gearB(ef){if(!S||!S.gear)return 0;let v=0;for(const k of GRO){const t=grOn(k),e=GRE[k][0];if(t&&(e==='cmd'?ef==='cmd':ef.startsWith(e+'_')))v+=GRV[t]}return v}
-/* الدمج: ٣ قطع متشابهة من الحقيبة (نفس القطعة والفئة) = قطعة من الفئة الأعلى */
-const GRN={c:'r',r:'l'},grHas=(k,t)=>(S.items&&S.items['gr_'+k+'_'+t])|0,grCan=(k,t)=>!!GRN[t]&&grHas(k,t)>=3;
-function grMerge(k,t){if(!grCan(k,t))return '';S.items['gr_'+k+'_'+t]-=3;const n=GRN[t];itAdd('gr_'+k+'_'+n,1);save();G.toast(`اندمجت 3 قطع وصارت ${grNm(k,n)} ✨`);return n}
-/* الصندوق الذهبي (طلبه: النسب تكمل ١٠٠٪): كل فتحة تعطي قطعة أكيد — ٥٥٪ عادي، ٣٥٪ نادر، ١٠٪ أسطوري. الدب والماموث بالخريطة: أسطوري (dev/map.js) */
-const GRC=[['l',HRW['أسطوري']],['r',HRW['نادر']],['c',HRW['عادي']]];
-function grRoll(){let x=Math.random();for(const [t,p] of GRC){if(x<p||t==='c')return 'gr_'+GRO[Math.floor(Math.random()*GRO.length)]+'_'+t;x-=p}}
+/* الدمج (طلبه ٣٠ ديسمبر، كان ٣): ٢٠ قطعة متشابهة من الحقيبة (نفس القطعة والفئة) = قطعة من الفئة الأعلى */
+const GRM=20,GRN={c:'r',r:'l'},grHas=(k,t)=>(S.items&&S.items['gr_'+k+'_'+t])|0,grCan=(k,t)=>!!GRN[t]&&grHas(k,t)>=GRM;
+function grMerge(k,t){if(!grCan(k,t))return '';S.items['gr_'+k+'_'+t]-=GRM;const n=GRN[t];itAdd('gr_'+k+'_'+n,1);save();G.toast(`اندمجت ${GRM} قطعة وصارت ${grNm(k,n)} ✨`);return n}
+/* الصندوق الذهبي (طلبه: النسب تكمل ١٠٠٪): (٣٠ ديسمبر، طلبه) ٣٥٪ عادي، ٢٠٪ نادر، ١٠٪ أسطوري، والباقي ٣٥٪ بدون عتاد. الدب والماموث بالخريطة: أسطوري (dev/map.js) */
+const GRC=[['l',.10],['r',.20],['c',.35]],GR0=.35;
+function grRoll(){let x=Math.random();for(const [t,p] of GRC){if(x<p)return 'gr_'+GRO[Math.floor(Math.random()*GRO.length)]+'_'+t;x-=p}return ''}
 const grOn=k=>S&&S.gear&&GRT[S.gear[k]]?S.gear[k]:'';
 /* المطوّر ياخذ قطعة من كل نوع مرة وحدة للتجربة */
 function grDev(){S.items=S.items||{};if(!devOn())return;if(!S.items.devGear){S.items.devGear=1;for(const k of GRO)for(const t in GRT)itAdd('gr_'+k+'_'+t,1);save()}if(S.items.devGear<2){S.items.devGear=2;for(const k of GRO){itAdd('gr_'+k+'_c',3);itAdd('gr_'+k+'_r',3)}save()}}
@@ -2539,7 +2564,7 @@ function grWear(k,t){S.gear=S.gear||{};const id='gr_'+k+'_'+t,old=grOn(k);if(t){
 const grTile=(k,t,on,n)=>`<button class="bit rg${t} ${on?'on':''}" data-gt="${t}" aria-label="${grNm(k,t)}"><img src="gr_${k}_${t}.webp" alt="">${n?`<b>${n}</b>`:''}</button>`;
 function gearWin(k,sel){const W=$('cwin'),on=grOn(k),L=Object.keys(GRT).filter(t=>t===on||(S.items['gr_'+k+'_'+t]|0)>0);sel=L.includes(sel)?sel:on||L[0]||'';
  W.innerHTML=`<div class="abox gbox pfset" data-v="gear" role="dialog" aria-label="${GRS[k]}"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>${GRS[k]}</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
- ${sel?`<div class="grpv rg${sel}"><img src="gr_${k}_${sel}.webp" alt=""></div><div class="frif"><b>${grNm(k,sel)}</b><small class="gref">${grEf(k,sel)}${on===sel?' · ملبوس':''}</small><button class="abt big ${on===sel?'':'gr'}" id="grGo">${on===sel?'شيل القطعة':on?'بدّل':'البس'}</button>${GRN[sel]?`<button class="abt big grmg" id="grMg" ${grCan(k,sel)?'':'disabled'}>ادمج 3 قطع وخذ ${grNm(k,GRN[sel])} <small>${Math.min(3,grHas(k,sel))}/3</small></button>`:''}</div>
+ ${sel?`<div class="grpv rg${sel}"><img src="gr_${k}_${sel}.webp" alt=""></div><div class="frif"><b>${grNm(k,sel)}</b><small class="gref">${grEf(k,sel)}${on===sel?' · ملبوس':''}</small><button class="abt big ${on===sel?'':'gr'}" id="grGo">${on===sel?'شيل القطعة':on?'بدّل':'البس'}</button>${GRN[sel]?`<button class="abt big grmg" id="grMg" ${grCan(k,sel)?'':'disabled'}>ادمج ${GRM} قطعة وخذ ${grNm(k,GRN[sel])} <small>${Math.min(GRM,grHas(k,sel))}/${GRM}</small></button>`:''}</div>
  <div class="grls">${L.map(t=>grTile(k,t,t===sel,(S.items['gr_'+k+'_'+t]|0)+(t===on?1:0))+'').join('')}</div>`:`<p class="anote" style="text-align:center">ما عندك ${GRS[k]} الحين. العتاد يطلع من الصندوق الذهبي، والأسطوري من الدب والماموث.</p>`}</div></div>`;
  W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
  W.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>gearWin(k,b.dataset.gt));
@@ -2582,7 +2607,7 @@ function bagWin(tab){grDev();if(tab){bagTab=tab;bagSel=null;bagQ=1}const W=$('cw
  if(x){const many=x.cat==='res';
   det=`<div class="bdet"><div class="bdh">${itTile(bagSel,x,null)}<div><b>${x.nm}</b><small>مملوك: ${fmt(own)}</small></div></div><p>${x.ds}</p><i class="bsp"></i>
   ${many?`<div class="bqty"><button data-q="-1" aria-label="أقل">－</button><span>${fmt(bagQ)}</span><button data-q="1" aria-label="أكثر">＋</button><button class="mx" data-q="max">الكل</button></div>`:''}
-  <button class="abt big ${x.off?'off':''}" id="bUse" ${x.off?'disabled':''}>${x.off?'قريبًا':x.cat==='gear'?(grOn(x.sl)?'بدّل':'البس'):'استخدام'}</button>${x.cat==='gear'&&GRN[x.t]?`<button class="abt big grmg" id="bMg" ${grCan(x.sl,x.t)?'':'disabled'}>ادمج 3 <small>${Math.min(3,own)}/3</small></button>`:''}</div>`}
+  <button class="abt big ${x.off?'off':''}" id="bUse" ${x.off?'disabled':''}>${x.off?'قريبًا':x.cat==='gear'?(grOn(x.sl)?'بدّل':'البس'):'استخدام'}</button>${x.cat==='gear'&&GRN[x.t]?`<button class="abt big grmg" id="bMg" ${grCan(x.sl,x.t)?'':'disabled'}>ادمج ${GRM} <small>${Math.min(GRM,own)}/${GRM}</small></button>`:''}</div>`}
  W.innerHTML=`<div class="abox bagbox" role="dialog" aria-label="العناصر"><div class="ahead"><span class="gsp"></span><b>العناصر</b><button class="ax" aria-label="إغلاق">✕</button></div>
  <div class="btabs">${TB.map(([k,t])=>`<button class="${bagTab===k?'on':''}" data-bt="${k}">${t}<small>${itList(k).length}</small></button>`).join('')}</div>
  <div class="bbody"><div class="bgrid">${L.map(([id,i],n)=>(bagTab==='sp'&&(n===0||L[n-1][1].k!==i.k)?`<h6 class="bgh">${SPKD.find(k=>k[0]===i.k)[2]} ${i.k==='g'?'تسريع عام':'تسريع '+SPKD.find(k=>k[0]===i.k)[1]}</h6>`:'')+itTile(id,i,S.items[id],id===bagSel)).join('')||'<p class="anote">ما عندك عناصر هنا. تحصلها من الصناديق والمهام وهدايا التحالف.</p>'}</div>${det||'<div class="bdet bemp"><p>اختر عنصر عشان تشوف تفاصيله</p></div>'}</div></div>`;
