@@ -1118,13 +1118,14 @@ function terrObjs(L){const t=terr(),s=cam.s,now=Date.now();
   if(bld){const wt=o.w&&!Object.keys(o.bu||{}).length,q=wt?Math.max(0,1-(+o.rem||o.dur)/o.dur):Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-h-10,q,wt?'ينتظر جيش':'بناء');need=true}
   hits.push({o:{k:'afarm',ref:o,x:o.x,y:o.y},x:X,y:Y-h*.4,r:Math.max(18,h*.5)})}})}
  /* فخاخ الصيد والغول وقت الصيد (تصاميمه al_trap وbear) */
- (t.traps||[]).forEach((o,i)=>L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y),h=6*s*k,r=h*.45,bld=o.st!=='done',on=o.ev&&now<o.ev.e,im=img('al_trap.webp?v=3');
-  if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(bld)ctx.globalAlpha=.55;ctx.drawImage(im,X-w/2,Y-h*.6,w,h);ctx.restore()}
-  if(on){const bi=img('ghoul_sheet.webp?v=3');if(ready(bi)){const tn=performance.now(),fw=bi.naturalWidth/8,fh=bi.naturalHeight/2,bh=h*.42,ch=bh*1.25,cw=ch*fw/fh,bot=Y+bh*.22;
-   /* الغول: الصف الأول وقفة (يتنفس ويزمجر)، والصف الثاني هجوم لما جيش يقاتله أو يوصل ضرر جديد */
-   const tot=Object.values(o.ev.d||{}).reduce((a,b)=>a+b,0);if(BEARD[i]!=null&&tot>BEARD[i])BEARA[i]=tn;BEARD[i]=tot;
-   const fight=MARCHES.some(M=>M.tg&&M.tg.bear&&M.tg.i===i&&M.ph==='fight'),att=fight||tn-(BEARA[i]||-1e9)<8*110,fr=att?Math.floor(tn/110)%8:Math.floor(tn/170)%8;
-   ctx.drawImage(bi,fr*fw,(att?1:0)*fh,fw,fh,X-cw/2,bot-ch,cw,ch);need=true}}
+ (t.traps||[]).forEach((o,i)=>L.push({y:o.y,f(){const [X,Y,k]=PJ(o.x,o.y),h=6*s*k,r=h*.45,bld=o.st!=='done',on=o.ev&&now<o.ev.e,im=img('al_trap2.webp?v=1');
+  if(ready(im)){const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(bld)ctx.globalAlpha=.55;softG('trap',X,Y+h*.4,w,0);ctx.drawImage(im,X-w/2,Y-h*.6,w,h);softG('trap',X,Y+h*.4,w,1);ctx.restore()}
+  if(on){/* ٣١ ديسمبر: حركة الغول من فيديوهاته (tools/ghoul) — وقفة ٨٠ صورة، وهجوم ضربتين لما جيش يقاتله أو يوصل ضرر جديد. المقاس بوحدة طول الغول من نقطة قدمه */
+   const tn=performance.now(),GI=[80,10,242,264,-.5115,-1.0962,1.0115,1.1038],GA=[46,8,246,292,-.5923,-1.2115,1.0269,1.2192],u=h*.58,bot=Y+h*.14;
+   const tot=Object.values(o.ev.d||{}).reduce((a,b)=>a+b,0);if(BEARD[i]!=null&&tot>BEARD[i]&&!(tn-(BEARA[i]||-1e9)<GA[0]*83))BEARA[i]=tn;BEARD[i]=tot;
+   if(MARCHES.some(M=>M.tg&&M.tg.bear&&M.tg.i===i&&M.ph==='fight')&&!(tn-(BEARA[i]||-1e9)<GA[0]*83))BEARA[i]=tn;
+   const ia=img('ghoul_a.webp?v=1'),ii=img('ghoul_i.webp?v=1'),at=tn-(BEARA[i]||-1e9)<GA[0]*83&&ready(ia),G=at?GA:GI,bi=at?ia:ii,fr=at?Math.min(GA[0]-1,Math.floor((tn-BEARA[i])/83)):Math.floor(tn/125)%GI[0];
+   if(ready(bi)){ctx.save();ctx.fillStyle='rgba(20,14,10,.2)';ctx.beginPath();ctx.ellipse(X,bot-u*.05,u*.27,u*.08,0,0,7);ctx.fill();ctx.restore();ctx.drawImage(bi,fr%G[1]*G[2],Math.floor(fr/G[1])*G[3],G[2],G[3],X+G[4]*u,bot+G[5]*u,G[6]*u,G[7]*u)}need=true}
   if(bld){const q=Math.max(0,Math.min(1,1-(o.end-now)/(o.dur*1000)));gBar(X,Y-h*.6-14,q,'بناء');need=true}
   else if(on){const q=Math.max(0,(o.ev.e-now)/(30*60e3));gBar(X,Y-h*.6-14,q,'👹 صيد');need=true}
   hits.push({o:{k:'atrap',i,ref:o,x:o.x,y:o.y},x:X,y:Y-r*.3,r:Math.max(18,r)})}}))}
