@@ -10,6 +10,7 @@ try:
   g.evaluate("(()=>{const S=__ct.S();S.tut='done';S.heroes=['ar'];S.team=['ar'];S.items.gkey=92;document.querySelectorAll('.wz,.tut,#tdlg,#tblock,#tarr').forEach(e=>e.remove());S.blds.push({id:99,t:'tav',i:60,j:60,lv:5})})()")
   g.evaluate("window.__CW&&(__CW.chestWin())");g.wait_for_timeout(700)
   tap=lambda s:(g.locator(s).first.click(),g.wait_for_timeout(700))
+  tap('#cOds');g.screenshot(path='/tmp/od.png');g.evaluate('__CW.chestWin()');g.wait_for_timeout(500)
   tap('#cGoldK');g.screenshot(path='/tmp/k0.png');tap('.kqc button:nth-child(3)');g.screenshot(path='/tmp/k1.png')
   J="(()=>{const S=__ct.S();return JSON.stringify([S.items,S.heroes,S.hsh,S.res.food])})()";print(g.evaluate(J));tap('.kq .qb');print(g.evaluate(J));g.wait_for_timeout(2500);g.screenshot(path='/tmp/k2.png');n=0
   while g.locator('#hOk').count() and n<9:tap('#hOk');n+=1
