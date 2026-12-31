@@ -112,6 +112,7 @@ function updReals(){if(!WD)return;const B=WD.B,key=(x,y)=>((x/20)|0)+','+((y/20)
  if(kill.size){WD.cities=WD.cities.filter(c=>!kill.has(c));WD.bars=WD.bars.filter(c=>!kill.has(c));WD.res=WD.res.filter(c=>!kill.has(c));for(const [k,L] of B)B.set(k,L.filter(o=>!kill.has(o)))}
  try{buildMini()}catch(e){}}
 /* ---------- بناء العالم ---------- */
+const CKP=50;
 let WD=null,WFP=[];
 function build(){
  MTL=null;PCL=null;
@@ -170,6 +171,7 @@ function build(){
     if(hsh(x*9|0,y*9|0,11)<.22)rp.push({x:x+(hsh(x*9|0,y*9|0,12)-.5)*3,y:y+3.2,pil:1,z:.35+hsh(x*9|0,y*9|0,13)*.25,f:q>.5});
     if(hsh(x*9|0,y*9|0,6)<.3){const s2=hsh(x*9|0,y*9|0,7)<.5?-1:1;rp.push({x:x+(y1-y0)/d*6*s2,y:y-(x1-x0)/d*6*s2+1,bush:Math.floor(hsh(x*9|0,y*9|0,8)*3),z:.8+q*.4})}}}}
  {const ok=o=>!WFP.some(([c,hw])=>under(c,hw+.8,o));rp.splice(0,rp.length,...rp.filter(ok))}
+ if(NMAP){/* ٣١ ديسمبر (طلبه): نخفف القلاع الوهمية — نخلي CKP٪ منها */const cut=new Set(cities.filter(o=>!o.real&&(((Math.round(o.x)*83492791^Math.round(o.y)*29986577)>>>0)%100)>=CKP));if(cut.size){cities.splice(0,cities.length,...cities.filter(o=>!cut.has(o)));for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!cut.has(o)))}}
  if(NMAP){/* ٢٠ ديسمبر ٨:٣٤م: بطلبه أقل زحمة — نخلي نص البرابرة والموارد بس */const hk=o=>((Math.round(o.x)*73856093^Math.round(o.y)*19349663)>>>0)%100,cut=new Set();for(const o of bars)if(!o.m&&hk(o)>=50)cut.add(o);for(const o of res)if(hk(o)>=50)cut.add(o);if(cut.size){bars.splice(0,bars.length,...bars.filter(o=>!cut.has(o)));res.splice(0,res.length,...res.filter(o=>!cut.has(o)));for(const [kk,LL] of B)B.set(kk,LL.filter(o=>!cut.has(o)))}}
  if(NMAP){/* ٢٠ ديسمبر: كل مستوى برابرة له نصيبه بالتساوي — الأقرب لك أصغر مستوى (فيه دايم مستوى ١ قريب) */const nb=bars.filter(o=>!o.m&&!o.f).sort((a,b)=>Math.hypot(a.x-H[0],a.y-H[1])-Math.hypot(b.x-H[0],b.y-H[1]));nb.forEach((o,i)=>{o.lv=Math.max(1,Math.min(30,1+Math.floor(i*30/nb.length)));/* ٢٣ ديسمبر (طلبه): الدب والماموث بدون مستويات، وقوتهم ثابتة على الأعلى */if(o.lv>=26)o.lv=30;else if(o.lv>=21)o.lv=25})}
  if(NMAP){/* ٢١ ديسمبر: توزيع الموارد مثل رايز — الطعام والخشب أكثر شي، الحجر أقل، والذهب أندر شي. والمستوى حسب المنطقة: الأطراف ١–٣، الوسط ٣–٦، حول القصر ٦–٨ (نص قطر ٢٠٠ و٣٤٠) */
