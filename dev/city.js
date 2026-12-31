@@ -793,6 +793,8 @@ const HD={fr:{cap:350000,sk:[['cav',.12,.40]],t:l=>`قوة الفرسان +${l.c
  lagertha:{cap:280000,sk:[['inf',.12,.40],['wd',.08,.20]],t:l=>`قوة المشاة +${l.inf}٪ · الجرحى أقل ${l.wd}٪`},
  khutulun:{cap:300000,sk:[['cav',.10,.30],['arc',.08,.25]],t:l=>`قوة الفرسان +${l.cav}٪ · قوة الرماة +${l.arc}٪`},
  isabella:{cap:350000,sk:[['cav',.12,.40]],t:l=>`قوة الفرسان +${l.cav}٪`}};
+/* ٣١ ديسمبر (طلبه): سعة الجيش حسب فئة القائد [البداية ★١، الأقصى ★٥] — الأسطوري أعلى من النادر، والنادر أعلى من العادي دايم */
+const HCPR={'أسطوري':[20000,400000],'نادر':[15000,300000],'عادي':[10000,200000]};for(const k in HD)HD[k].cap=HCPR[HEROES[k].rar][1];
 /* ٢٧ ديسمبر (وافق): إذا طلع قائد من الصندوق الذهبي — عادي ٦٠٪، نادر ٣٠٪، أسطوري ١٠٪، من كل القادة اللي ما عنده (لو خلصت فئة تتوزع نسبتها على الباقي) */
 /* ٢٧ ديسمبر (قراره): فئات الصندوق كلها ٥٥ عادي / ٣٥ نادر / ١٠ أسطوري — القادة والشارات والعتاد */
 const HRW={'عادي':.55,'نادر':.35,'أسطوري':.10};
@@ -813,7 +815,7 @@ function heroStat(k){const D=HD[k];if(!D)return {cap:10000,v:{},txt:''};const l=
  for(const [n,a,b] of D.sk){v[n]=a+(b-a)*f;pct[n]=Math.round(v[n]*100)}
  const sk2=(HSK2[k]||[]).map(([nm,e],i)=>({nm,e,v:SK2V[e],on:l>=i+2,st:i+2,t:`${SK2T[e]} ${e==='wd'?'':'+'}${Math.round(SK2V[e]*100)}٪`}));
  for(const q of sk2)if(q.on)v[q.e]=(v[q.e]||0)+q.v;if(v.wd)v.wd=Math.min(.6,v.wd);
- const LL=S&&S.hxp?hLvl(k).l:1;return {lv:l,cap:Math.round((10000+(D.cap-10000)*HCAPF[l-1])*(1+(S?bon('cmd'):0))*(1+(LL-1)*.004)*(1+(v.cap||0))/1000)*1000,max:D.cap,v,txt:D.t(pct),nm:HEROES[k].nm,sk2}}
+ const LL=S&&S.hxp?hLvl(k).l:1;return {lv:l,cap:Math.round((HCPR[HEROES[k].rar][0]+(D.cap-HCPR[HEROES[k].rar][0])*HCAPF[l-1])*(1+(S?bon('cmd'):0))*(1+(LL-1)*.004)*(1+(v.cap||0))/1000)*1000,max:D.cap,v,txt:D.t(pct),nm:HEROES[k].nm,sk2}}
 function heroImg(k){return HEROES[k]?`<img src="lead_${HX(k)}.webp" alt="">`:`<div class="hsil">؟</div>`}
 /* ===== صفحة القائد (نفس رايز) ===== */
 const HMAXL=st=>10+st*10; /* أقصى مستوى حسب النجوم: ★١=٢٠ … ★٥=٦٠ */
@@ -2980,7 +2982,7 @@ function chBind(){const W=$('cwin'),re=()=>{const sc=W.querySelector('.ain').scr
   if(a==='new'){chNew=1;re();const i=$('chNm');if(i)i.focus();return}
   if(a==='no'){chNew=0;re();return}
   if(a==='ok'){if(!window.CloudSave)return;const v=($('chNm').value||'').trim().slice(0,16);if(v&&!b._ok){if(v.length<2)return G.toast('اكتب اسم من حرفين أو أكثر');nameOk('names',v).then(ok=>{if(ok){b._ok=1;b.click()}});return}try{if(v)localStorage.setItem('sahra_nm',v)}catch(e){}save();chNew=0;const m=chMeta();G.toast('جاري تجهيز الشخصية الجديدة…');CloudSave.switchTo(m.list.length,{nm:S.name,civ:civ.id,pw:power()})}})}
-window.__ct={selB:id=>{sel=id==='wall'?'wall':S.blds.find(x=>x.id==id);drawBlds()},act:a=>act(a),S:()=>S,fns:{govWin,troopWin,healWin,bagWin,heroesWin,vipWin,skinWin,allyWin,acadWin,questWin,chestWin,shieldWin,buildMenu,trainWin,upWin,gearWin,tmWin,bon,power}};
+window.__ct={selB:id=>{sel=id==='wall'?'wall':S.blds.find(x=>x.id==id);drawBlds()},act:a=>act(a),S:()=>S,fns:{govWin,troopWin,healWin,bagWin,heroesWin,vipWin,skinWin,allyWin,acadWin,questWin,chestWin,shieldWin,buildMenu,trainWin,upWin,gearWin,tmWin,bon,power,heroStat}};
 /* ===== لوحة المطوّر 👑 (تطلع لحساب المطوّر بس، والسيرفر يرفض أوامرها من أي حساب ثاني) ===== */
 const isDev=()=>!!(window.CloudSave&&CloudSave.isAdm&&CloudSave.isAdm());
 const dnm=n=>escA(n)+(isDev()&&S&&S.dvB!==0?' 👑':'');
