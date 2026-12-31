@@ -127,7 +127,7 @@ const pay=c=>{if(devOn())return;for(const r in c)S.res[r]-=c[r]};
 function syncTiers(){S.tiers=S.tiers||{};for(const u in S.troops){const a=S.tiers[u]=S.tiers[u]||[0,0,0,0,0],tot=S.troops[u]|0,sum=a.reduce((x,y)=>x+y,0);if(sum===tot)continue;
  if(!tot)continue;if(!sum){a.fill(0);a[0]=tot;continue}const k=tot/sum;let acc=0;for(let i=0;i<5;i++){a[i]=Math.floor(a[i]*k);acc+=a[i]}let r=tot-acc;for(let i=4;i>=0&&r>0;i--)if(a[i]||i===0){a[i]+=r;r=0}}}
 function tierF(u){syncTiers();const a=(S.tiers||{})[u];if(!a)return 1;const s=a.reduce((x,y)=>x+y,0);return s?a.reduce((x,c,i)=>x+c*TIER[i].f,0)/s:1}
-const power=()=>{let p=(typeof alyPow==='function'?alyPow():0);for(const b of S.blds)p+=(T[b.t].pw||0)*b.lv;for(const u in S.troops)p+=S.troops[u]*UNITS[u].pw*tierF(u);return Math.round(p)};
+const power=()=>{let p=(typeof alyPow==='function'?alyPow():0);for(const b of S.blds)p+=(T[b.t].pw||0)*b.lv;for(const u in S.troops)p+=S.troops[u]*UNITS[u].pw*tierF(u);return Math.round(p+tmPow())};
 const jobOf=key=>S.jobs.find(j=>j.key===key);
 const builders=()=>S.jobs.filter(j=>j.kind==='build').length;
 
@@ -2115,7 +2115,7 @@ const acIc=x=>{const m=x.ef==='unl'&&x.id.match(/^t(\d)_(\w+)$/);return m?`<img 
 const ACI=new Set('combined quarry irrig handsaw mason metal writing wheel plough saws chisel coin math carts cutpol tools arch disc blades bows mounted proj march1 fleet steeds axles call lead carto wootz bodkin stirrup ballist scale ashield plate hwheel medic camp'.split(' '));
 const acLv=id=>(S&&S.acad?S.acad[id]|0:0);
 function ac(ef){let s=0;if(!S||!S.acad)return 0;for(const x of ACT)if(x.ef===ef)s+=(S.acad[x.id]|0)*x.v;return s}
-function bon(ef){const v=ac(ef)+(S&&S.ally?tv(ef):0)+vipB(ef)+skinB(ef)+bstB(ef)+ttlB(ef)+mulB(ef)+gearB(ef)+frB(ef);return (ef==='build'||ef==='trs'||ef==='res'||ef==='heal')?Math.min(.9,v):v}
+function bon(ef){const v=ac(ef)+(S&&S.ally?tv(ef):0)+vipB(ef)+skinB(ef)+bstB(ef)+ttlB(ef)+mulB(ef)+gearB(ef)+tmB(ef)+frB(ef);return (ef==='build'||ef==='trs'||ef==='res'||ef==='heal')?Math.min(.9,v):v}
 const acDone=(tr,ti)=>ACT.filter(y=>y.tr===tr&&y.t===ti).every(y=>acLv(y.id)>=y.mx);
 const acOpen=x=>x.t===1||acDone(x.tr,x.t-1);
 const acaB=()=>S.blds.find(b=>b.t==='aca'&&b.lv>0);
@@ -2648,6 +2648,7 @@ function itInfo(id){
  if((m=/^rp_(food|wood|stone|gold)(\d)$/.exec(id))){const r=m[1],i=+m[2],v=RPA[r][i];return {cat:'res',r,v,nm:`${fmt(v)} ${RNM[r]}`,ds:`يعطيك ${fmt(v)} ${RNM[r]} فورًا.`,rar:i+1,img:`it_${r}.webp`,tag:fmt(v),ord:['food','wood','stone','gold'].indexOf(r)*10+i}}
  if(BST[id]){const b=BST[id];return {cat:'bst',bk:b.k,v:b.v,h:b.h,nm:b.nm,ds:b.ds,rar:b.rar,img:b.img,tag:b.tag,ord:b.o}}
  if((m=/^gr_([a-z]+)_([crl])$/.exec(id))&&GRS[m[1]]){const T=GRT[m[2]];return {cat:'gear',sl:m[1],t:m[2],nm:grNm(m[1],m[2]),ds:`${grEf(m[1],m[2])} لكل جيوشك لما يلبسها الحاكم.${GRN[m[2]]?` كل ${GRM} قطعة مثلها تندمج وتصير ${grNm(m[1],GRN[m[2]])}.`:''}`,rar:'g'+m[2],img:id+'.webp',ord:T.o*10+GRO.indexOf(m[1])}}
+ if(TMI[id])return {cat:'oth',nm:TMI[id][0],ds:TMI[id][1],rar:TMI[id][2],img:TMI[id][3],ord:TMI[id][4]};
  if(id==='gkey')return {cat:'oth',nm:'مفتاح ذهبي',ds:'يفتح الصندوق الذهبي في الحانة ويعطيك قائد أو شظايا قادة، ومعها موارد وتسريعات.',rar:4,img:'key_g.webp',ord:1};
  if(id==='book')return {cat:'oth',nm:'كتاب خبرة',ds:'يعطي القائد '+BOOK_XP+' خبرة ويرفع مستواه وسعة جيشه. استخدمه من صفحة القادة.',rar:2,img:'it_book.webp',ord:2};
  return null}
@@ -2673,11 +2674,59 @@ const grTile=(k,t,on,n)=>`<button class="bit rg${t} ${on?'on':''}" data-gt="${t}
 function gearWin(k,sel){const W=$('cwin'),on=grOn(k),L=Object.keys(GRT).filter(t=>t===on||(S.items['gr_'+k+'_'+t]|0)>0);sel=L.includes(sel)?sel:on||L[0]||'';
  W.innerHTML=`<div class="abox gbox pfset" data-v="gear" role="dialog" aria-label="${GRS[k]}"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>${GRS[k]}</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
  ${sel?`<div class="grpv rg${sel}"><img src="gr_${k}_${sel}.webp" alt=""></div><div class="frif"><b>${grNm(k,sel)}</b><small class="gref">${grEf(k,sel)}${on===sel?' · ملبوس':''}</small><button class="abt big ${on===sel?'':'gr'}" id="grGo">${on===sel?'شيل القطعة':on?'بدّل':'البس'}</button>${GRN[sel]?`<button class="abt big grmg" id="grMg" ${grCan(k,sel)?'':'disabled'}>ادمج ${GRM} قطعة وخذ ${grNm(k,GRN[sel])} <small>${Math.min(GRM,grHas(k,sel))}/${GRM}</small></button>`:''}</div>
- <div class="grls">${L.map(t=>grTile(k,t,t===sel,(S.items['gr_'+k+'_'+t]|0)+(t===on?1:0))+'').join('')}</div>`:`<p class="anote" style="text-align:center">ما عندك ${GRS[k]} الحين. العتاد يطلع من الصندوق الذهبي، والأسطوري من الدب والماموث.</p>`}</div></div>`;
+ <div class="grls">${L.map(t=>grTile(k,t,t===sel,(S.items['gr_'+k+'_'+t]|0)+(t===on?1:0))+'').join('')}</div>`:`<p class="anote" style="text-align:center">ما عندك ${GRS[k]} الحين. العتاد يطلع من الصندوق الذهبي، والأسطوري من الدب والماموث.</p>`}<div class="tmg"><b>التمايم</b>${tmMini(k)}<button class="abt big" id="tmGo">ترقيات التميمة</button></div></div></div>`;
  W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
  W.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>gearWin(k,b.dataset.gt));
+ $('tmGo').onclick=()=>tmWin(k);
  const mg=$('grMg');if(mg)mg.onclick=()=>{const n=grMerge(k,sel);if(n)gearWin(k,n)};
  const g=$('grGo');if(g)g.onclick=()=>{if(on===sel)grWear(k,'');else grWear(k,sel);G.toast(on===sel?'انشالت القطعة':`لبست ${grNm(k,sel)} ✨`);govWin()}}
+/* ===== ٣١ ديسمبر: التمايم (نظام النجاة بتصاميمه، tools/tamaim) — ٣ تمايم لكل قطعة عتاد وكل تميمة تتطور لحالها.
+   S.tmm[قطعة]=[خطوات×٣]. من مستوى ٥ كل مستوى مقسوم مراحل. التكلفة والزيادة نفس النجاة، والقوة مقسومة على ١٠٠ لأن أرقام قوتنا أصغر.
+   TMX = معامل الزيادة (١ = نفس النجاة بالضبط). الشكل يتغير كل مستويين: ch_<نوع><١-٨>.webp ===== */
+const TMX=1,TMH=25,TMK={chest:'inf',boot:'inf',helm:'cav',neck:'cav',glove:'arc',belt:'arc'},TMN={inf:'المشاة',cav:'الفرسان',arc:'الرماة'};
+/* [دليل، تصميم، سر، الزيادة٪، القوة، المراحل] */
+const TMC=[[5,5,0,9,205700,1],[40,15,0,12,288000,1],[60,40,0,16,370000,1],[80,100,0,19,452000,1],[100,200,0,25,576000,4],[120,300,0,30,700000,4],[140,400,0,35,824000,4],[200,400,0,40,948000,4],[300,400,0,45,1072000,4],[420,420,0,50,1196000,4],[560,420,0,55,1320000,4],[580,450,15,64,1536000,5],[580,450,30,73,1752000,5],[600,500,45,82,1968000,5],[600,500,70,91,2184000,5],[650,550,100,100,2400000,5]];
+/* كل خطوة: المستوى المكتمل بعدها، المرحلة، تكلفتها، والزيادة والقوة بعدها */
+const TMU=(()=>{const L=[{l:0,q:0,n:0,v:0,w:0}];TMC.forEach((c,i)=>{const a=i?TMC[i-1]:[0,0,0,0,0];for(let q=1;q<=c[5];q++){const f=q/c[5];L.push({l:q===c[5]?i+1:i,q:q===c[5]?0:q,n:c[5],g:c[0]/c[5],d:c[1]/c[5],j:c[2]/c[5],v:(a[3]+(c[3]-a[3])*f)*TMX/100,w:(a[4]+(c[4]-a[4])*f)/100})}});return L})();
+const TMI={tm_g:['دليل التميمة','يطوّر تمايم عتاد الحاكم.',4,'chm_g.webp',3],tm_d:['تصميم التميمة','يطوّر تمايم عتاد الحاكم.',4,'chm_d.webp',4],tm_j:['سر التميمة','مادة نادرة لتمايم المستويات العالية.',4,'chm_j.webp',5]};
+const tmS=(k,i)=>{const a=S&&S.tmm&&S.tmm[k];return Math.max(0,Math.min(TMU.length-1,(a&&a[i])|0))},tmHas=id=>(S.items&&S.items[id])|0;
+const tmImg=(k,s)=>`ch_${TMK[k]}${Math.max(1,Math.ceil(TMU[s].l/2))}.webp`,tmOpen=()=>th()>=TMH||devOn();
+const tmTop=()=>GRO.some(k=>[0,1,2].some(i=>TMU[tmS(k,i)].l>=11));
+function tmCan(k,i){const n=TMU[tmS(k,i)+1];return !!n&&tmOpen()&&tmHas('tm_g')>=n.g&&tmHas('tm_d')>=n.d&&tmHas('tm_j')>=n.j}
+function tmB(ef){if(!S||!S.tmm)return 0;const m=/^(atk|hp)_(inf|cav|arc)$/.exec(ef);if(!m)return 0;let v=0;for(const k in TMK)if(TMK[k]===m[2])for(let i=0;i<3;i++)v+=TMU[tmS(k,i)].v;return v}
+function tmPow(){if(!S||!S.tmm)return 0;let p=0;for(const k in TMK)for(let i=0;i<3;i++)p+=TMU[tmS(k,i)].w;return p}
+const tmMini=k=>`<em class="tme" data-tmk="${k}">${[0,1,2].map(i=>{const s=tmS(k,i);return s?`<img src="${tmImg(k,s)}" alt="">`:'<i></i>'}).join('')}</em>`;
+const pfSlot=(c,k,dot)=>`<button class="pfs ${c} ${grOn(k)?'rg'+grOn(k):''}" data-pfs="${k}" aria-label="خانة ${GRS[k]}">${grOn(k)?`<img class="pfg1" src="gr_${k}_${grOn(k)}.webp" alt="">`:'<span>+</span>'}${dot?'<u class="tmd"></u>':''}${tmMini(k)}</button>`;
+const tmPc=v=>'+'+(v*100).toFixed(2)+'%';
+/* المطوّر ياخذ مواد للتجربة مرة وحدة */
+function tmDev(){S.items=S.items||{};if(!devOn()||S.items.devTm)return;S.items.devTm=1;itAdd('tm_g',3000);itAdd('tm_d',3000);itAdd('tm_j',50);save()}
+function tmWin(k,i,fx){tmDev();const W=$('cwin'),sl=i>=0,s=sl?tmS(k,i):0,c=TMU[s],n=TMU[s+1],T=TMN[TMK[k]];
+ const any=q=>[0,1,2].some(x=>tmCan(q,x));
+ const cir=[0,1,2].map(x=>{const q=tmS(k,x),u=TMU[q];return `<button class="tmc t${x} ${x===i?'on':''} ${fx&&x===i?'fx':''}" data-tmi="${x}" aria-label="التميمة ${x+1}">${q?`<img src="${tmImg(k,q)}" alt="">`:'<i></i>'}${tmCan(k,x)?'<u class="tmu"></u>':''}${q?`<b>المستوى ${u.l}${u.q?`<small>${'●'.repeat(u.q)}${'○'.repeat(u.n-u.q)}</small>`:''}</b>`:''}</button>`}).join('');
+ const mat=(id,need)=>need?`<button class="tmm" data-tmo="${id}"><span class="bit r4"><img src="${TMI[id][3]}" alt="${TMI[id][0]}"></span><b dir="ltr"><i class="${tmHas(id)<need?'no':''}">${fmt(tmHas(id))}</i>/${need}</b></button>`:'';
+ const row=(t)=>`<div class="tmrw"><span>${t} ${T}</span><b dir="ltr">${n?`<em>${tmPc(n.v)}</em><u></u>`:''}<i>${tmPc(c.v)}</i></b></div>`;
+ W.innerHTML=`<div class="abox gbox pfset tmbox" data-v="tm" role="dialog" aria-label="ترقيات التميمة"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>ترقيات التميمة</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
+ <div class="tmst">${[['r a','helm'],['r b','chest'],['r c','glove'],['l a','neck'],['l b','belt'],['l c','boot']].map(([p,q])=>pfSlot(p+(q===k?' sel':''),q,any(q))).join('')}<div class="tmring">${cir}</div>
+ ${sl?`<div class="tmpw ${fx?'fx':''}"><img src="ic_power.webp" alt="القوة"><b>${fmt(Math.round(c.w))}</b>${n?`<em dir="ltr">+${fmt(Math.round(n.w-c.w))}</em>`:''}</div>`:''}</div>
+ <div class="tmpn">${sl?`<h6>مكافآت إحصائية</h6>${row('هجوم')}${row('صحة')}${n?`<h6>تكلفة الترقية</h6><div class="tmms">${mat('tm_g',n.g)}${mat('tm_d',n.d)}${mat('tm_j',n.j)}</div><button class="abt big" id="tmUp" ${tmOpen()?'':'disabled'}>${tmOpen()?'ترقية':'تفتح مع قاعة المدينة مستوى '+TMH}</button>`:'<p class="tmem">وصلت أعلى مستوى ✨</p>'}`:'<p class="tmem">اختر تميمة</p>'}</div></div>
+ <div class="tmtb"><button class="on">ترقيات التميمة</button><button data-tmg="1">العتاد</button></div></div>`;
+ W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
+ const on=(q,f)=>W.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
+ on('[data-pfs]',b=>tmWin(b.dataset.pfs));on('[data-tmi]',b=>tmWin(k,+b.dataset.tmi));on('[data-tmg]',()=>gearWin(k));on('[data-tmo]',b=>tmMore(b.dataset.tmo,k,i));
+ const g=$('tmUp');if(g)g.onclick=()=>{const m=tmHas('tm_g')<n.g?'tm_g':tmHas('tm_d')<n.d?'tm_d':tmHas('tm_j')<n.j?'tm_j':'';if(m)return tmMore(m,k,i);
+  for(const [id,v] of [['tm_g',n.g],['tm_d',n.d],['tm_j',n.j]])if(v)S.items[id]-=v;
+  S.tmm=S.tmm||{};const a=S.tmm[k]=[0,1,2].map(x=>tmS(k,x));a[i]++;save();hud();tmWin(k,i,1)}}
+/* الحصول على المزيد: مصادر المادة، وتبديل ٤٠ دليل أو تصميم بسر (ينفتح بعد أول تميمة مستوى ١١) */
+const TMXC=40;
+function tmMore(id,k,i){const W=$('cwin'),n=TMU[tmS(k,i)+1]||{},need={tm_g:n.g,tm_d:n.d,tm_j:n.j}[id]||0,h=tmHas(id),old=W.querySelector('.tmsh');if(old)old.remove();
+ const src=[['ic_swords.webp','حرب قلعة الظلام','map'],['ic_axe.webp','صيد الغول','map'],['key_g.webp','المهام اليومية','quest'],['it_book.webp','الفعاليات','ev'],['ic_wheat.webp','المتجر','shop']];
+ const ex=id==='tm_j'?['tm_g','tm_d'].map(m=>`<div class="tmsr"><img src="${TMI[m][3]}" alt=""><div><b>تبديل ${TMXC} ${TMI[m][0]}</b><small>عندك ${fmt(tmHas(m))}</small></div><button class="abt" data-tmx="${m}" ${tmTop()&&tmHas(m)>=TMXC?'':'disabled'}>${tmTop()?'بدّل':'مقفل'}</button></div>`).join(''):'';
+ const d=document.createElement('div');d.className='tmsh';d.innerHTML=`<div class="tmsb" role="dialog" aria-label="الحصول على المزيد"><div class="tmsh1"><b>الحصول على المزيد</b><button class="ax" aria-label="إغلاق">✕</button></div>
+ <div class="tmsh2"><span class="bit r4"><img src="${TMI[id][3]}" alt=""></span><div><b>${TMI[id][0]}</b><div class="tmbar"><i style="width:${Math.min(100,100*h/Math.max(1,need))}%"></i><span dir="ltr">${fmt(h)}/${need}</span></div></div></div>
+ <div class="tmsl">${ex}${src.map(([im,t,a])=>`<div class="tmsr"><img src="${im}" alt=""><div><b>${t}</b></div><button class="abt" data-tms="${a}">انطلق</button></div>`).join('')}</div></div>`;
+ W.querySelector('.tmbox').appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest('.ax'))d.remove()};
+ d.querySelectorAll('[data-tms]').forEach(b=>b.onclick=()=>{const a=b.dataset.tms;closeWin();a==='map'?goMap():a==='quest'?questWin():a==='ev'?evWin():shopWin()});
+ d.querySelectorAll('[data-tmx]').forEach(b=>b.onclick=()=>{const m=b.dataset.tmx;if(!tmTop()||tmHas(m)<TMXC)return;S.items[m]-=TMXC;itAdd('tm_j',1);save();tmWin(k,i);tmMore(id,k,i)})}
 /* ===== التعزيزات (مثل رايز): عناصر تعطي زيادة لوقت محدد، ونفس النوع الجديد يحل محل القديم ===== */
 const BSTK={gat:'زيادة الجمع',prod:'زيادة الإنتاج',atk:'زيادة الهجوم',trn:'زيادة سعة التدريب',mar:'زيادة سرعة المسير',sh:'درع السلام'};
 const BST={
@@ -2735,6 +2784,7 @@ function itUse(id,x,q){
   if(!cur)return go();
   const W=$('cwin');W.innerHTML=`<div class="abox bagbox" role="dialog" aria-label="تأكيد"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>عندك تعزيز شغّال</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain"><p class="anote">عندك ${BSTK[x.bk]} ${Math.round(cur.v*100)}٪ شغّال، باقي ${bttl(cur.e-now)}. لو استخدمت هذا بيحل محله.</p><button class="abt big" id="bstOk">استخدم وبدّل</button></div></div>`;
   W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>bagWin();$('bstOk').onclick=go;return}
+ if(TMI[id])return tmWin(GRO[0]);
  if(id==='gkey'){closeWin();return chestWin()}
  if(id==='book'){hTab='xp';return heroesWin(0,hSel||lead0())}
  if(x.cat==='sp'){const J=S.jobs.filter(j=>spFits(x.k,j));
@@ -2841,8 +2891,8 @@ const PFI={edit:'<path d="M4 20h16v2H4zM15.500 3.500l5 5L10 19H5v-5z"/>',copy:'<
  gear:'<path fill-rule="evenodd" d="M10 1h4l.6 3 1.900.8 2.600-1.700 2.800 2.800-1.700 2.600.8 1.900 3 .6v4l-3 .6-.8 1.900 1.700 2.600-2.800 2.800-2.600-1.700-1.900.8-.6 3h-4l-.6-3-1.900-.8-2.600 1.700-2.800-2.800 1.700-2.600-.8-1.900-3-.6v-4l3-.6.800-1.900L2.100 5.900l2.800-2.800 2.600 1.700 1.900-.8zM12 8a4 4 0 100 8 4 4 0 000-8z"/>',
  eye:'<path fill-rule="evenodd" d="M12 5c5 0 9 3.500 11 7-2 3.500-6 7-11 7S3 15.500 1 12c2-3.500 6-7 11-7zm0 2.500a4.500 4.500 0 100 9 4.500 4.500 0 000-9zm0 2.500a2 2 0 110 4 2 2 0 010-4z"/>',off:'<path d="M3 1.500L22.500 21 21 22.500 1.500 3z"/>',swap:'<path d="M8 2v4h9a4 4 0 014 4v2h-3v-2H8v4L2 8zM16 22v-4H7a4 4 0 01-4-4v-2h3v2h10v-4l6 6z"/>'};
 const pfi=k=>`<svg class="pfi" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor">${PFI[k]}</g></svg>`;
-function govWin(){grDev();S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=power(),I=window.CloudSave&&CloudSave.info?CloudSave.info():{},id=String(I.uid||''),K=skinS(),own=SKINS.filter(k=>skOwn(k)),tl=ttlAct();
- const row=(k,v)=>`<div class="gsr"><span>${k}</span><b>${v}</b></div>`,slot=(c,k)=>`<button class="pfs ${c} ${grOn(k)?'rg'+grOn(k):''}" data-pfs="${k}" aria-label="خانة ${GRS[k]}">${grOn(k)?`<img src="gr_${k}_${grOn(k)}.webp" alt="">`:'<span>+</span>'}<em><i></i><i></i><i></i></em></button>`;
+function govWin(){grDev();tmDev();S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=power(),I=window.CloudSave&&CloudSave.info?CloudSave.info():{},id=String(I.uid||''),K=skinS(),own=SKINS.filter(k=>skOwn(k)),tl=ttlAct();
+ const row=(k,v)=>`<div class="gsr"><span>${k}</span><b>${v}</b></div>`,slot=(c,k)=>pfSlot(c,k,[0,1,2].some(x=>tmCan(k,x)));
  W.innerHTML=`<div class="abox pfbox ${S.ghe?'nog':''}" data-v="gov" role="dialog" aria-label="الملف الشخصي للحاكم"><div class="pfsc">
  <div class="pfst"><div class="ahead"><button class="ax" aria-label="إغلاق">✕</button><b>الملف الشخصي للحاكم</b></div>
   <img class="pfh" src="lead_${HX(lead0())}.webp" alt="">${slot('r a','helm')+slot('r b','chest')+slot('r c','glove')+slot('l a','neck')+slot('l b','belt')+slot('l c','boot')}
@@ -2860,7 +2910,7 @@ function govWin(){grDev();S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=po
  </div><div class="pfb">${[['sk','castle','المظاهر'],['tr','list','القوات'],['rkw','cup','لوحة المتصدرين'],['set','gear','إعدادات']].map(([d,i,n])=>`<button data-${d}="1">${pfi(i)}<span>${n}</span></button>`).join('')}</div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;const on=(q,f)=>W.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
  on('[data-tr]',()=>troopWin('all'));on('[data-trw]',()=>trophyWin());on('[data-sk]',b=>skinWin(b.dataset.sk==='1'?undefined:b.dataset.sk));on('[data-rkw]',()=>rankWin());on('[data-set]',()=>setWin());
- on('[data-pfs]',b=>gearWin(b.dataset.pfs));on('[data-pfv]',()=>vipWin());on('[data-pfr]',()=>frWin(myFr()));on('[data-pfn]',()=>shopWin('spc'));on('[data-pfy]',()=>allyWin());on('[data-pfk]',()=>$('pfst').scrollIntoView({behavior:'smooth',block:'center'}));
+ on('[data-pfs]',b=>gearWin(b.dataset.pfs));W.querySelectorAll('.pfst [data-tmk]').forEach(e=>e.onclick=v=>{v.stopPropagation();tmWin(e.dataset.tmk)});on('[data-pfv]',()=>vipWin());on('[data-pfr]',()=>frWin(myFr()));on('[data-pfn]',()=>shopWin('spc'));on('[data-pfy]',()=>allyWin());on('[data-pfk]',()=>$('pfst').scrollIntoView({behavior:'smooth',block:'center'}));
  on('.pfeye',()=>{S.ghe=S.ghe?0:1;save();const y=W.querySelector('.pfsc').scrollTop;govWin();W.querySelector('.pfsc').scrollTop=y});
  on('[data-pfu]',()=>{if(!id)return G.toast('ما فيه اتصال');(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>G.toast('انتسخ معرّفك ✓')).catch(()=>{prompt('انسخ معرّفك:',id)})})}
 /* الإعدادات: كل اللي كان بصفحة الحاكم القديمة (الحساب، الكود، الشخصيات، الخروج) */
@@ -2930,7 +2980,7 @@ function chBind(){const W=$('cwin'),re=()=>{const sc=W.querySelector('.ain').scr
   if(a==='new'){chNew=1;re();const i=$('chNm');if(i)i.focus();return}
   if(a==='no'){chNew=0;re();return}
   if(a==='ok'){if(!window.CloudSave)return;const v=($('chNm').value||'').trim().slice(0,16);if(v&&!b._ok){if(v.length<2)return G.toast('اكتب اسم من حرفين أو أكثر');nameOk('names',v).then(ok=>{if(ok){b._ok=1;b.click()}});return}try{if(v)localStorage.setItem('sahra_nm',v)}catch(e){}save();chNew=0;const m=chMeta();G.toast('جاري تجهيز الشخصية الجديدة…');CloudSave.switchTo(m.list.length,{nm:S.name,civ:civ.id,pw:power()})}})}
-window.__ct={selB:id=>{sel=id==='wall'?'wall':S.blds.find(x=>x.id==id);drawBlds()},act:a=>act(a),S:()=>S,fns:{govWin,troopWin,healWin,bagWin,heroesWin,vipWin,skinWin,allyWin,acadWin,questWin,chestWin,shieldWin,buildMenu,trainWin,upWin}};
+window.__ct={selB:id=>{sel=id==='wall'?'wall':S.blds.find(x=>x.id==id);drawBlds()},act:a=>act(a),S:()=>S,fns:{govWin,troopWin,healWin,bagWin,heroesWin,vipWin,skinWin,allyWin,acadWin,questWin,chestWin,shieldWin,buildMenu,trainWin,upWin,gearWin,tmWin,bon,power}};
 /* ===== لوحة المطوّر 👑 (تطلع لحساب المطوّر بس، والسيرفر يرفض أوامرها من أي حساب ثاني) ===== */
 const isDev=()=>!!(window.CloudSave&&CloudSave.isAdm&&CloudSave.isAdm());
 const dnm=n=>escA(n)+(isDev()&&S&&S.dvB!==0?' 👑':'');
