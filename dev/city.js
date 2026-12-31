@@ -657,18 +657,23 @@ function infoWin(k){
  win(T[k].nm,`<div class="two"><div class="pic">${k==='wall'?wallPic():bigArt(k,l)}</div><div><p class="desc">${T[k].ds}</p>${T[k].deco?'':`<p class="lvl">مستوى ${l}</p>${statRows(k,l)}`}${T[k].prod?`<p class="desc">الإنتاج ينضاف لمواردك تلقائياً.</p>`:''}</div></div>`);
 }
 function wallPic(){return `<img src="at_guard.webp" alt="">`}
+/* ٣١ ديسمبر (طلبه): المباني مربوطة ببعض — القاعة ما تطلع للمستوى اللي بعده إلا لما كل المباني المفتوحة توصل مستواها (تبدأ من القاعة ٢ عشان الدرس) */
+function thLag(l){if(l<2||l>=MAXLV)return [];const L=[];for(const [k,d] of Object.entries(T)){if(k==='th'||k==='wall'||d.deco||!d.max||(d.req||1)>l)continue;
+  const B=S.blds.filter(b=>b.t===k);if(!B.length){L.push({k,lv:0});continue}/* المبنى المكرر (المزارع والمناشر): يكفي وحدة منه توصل */const top=B.reduce((a,b)=>b.lv>a.lv?b:a);if(top.lv<l)L.push({k,lv:top.lv,b:top})}return L.sort((a,b)=>a.lv-b.lv)}
 function upWin(){
  const k=sel==='wall'?'wall':sel.t,l=k==='wall'?S.wall:sel.lv,nx=l+1,c=costUp(k,l),t=Math.max(1,Math.round(timeUp(k,l)*(1-bon('build')))),g=gemsFor(t);
- const need=k!=='th'&&l>=th()?`قاعة المدينة لازم تكون مستوى ${nx} أو أعلى`:(k==='th'&&l>=MAXLV?'وصلت أعلى مستوى':'');
+ const need=k!=='th'&&l>=th()?`قاعة المدينة لازم تكون مستوى ${nx} أو أعلى`:(k==='th'&&l>=MAXLV?'وصلت أعلى مستوى':'')||(k==='th'&&thLag(l).length?`طوّر باقي المباني للمستوى ${l} أول`:'');
+ const lag=k==='th'?thLag(l):[];
  if(l>=MAXLV){win(`${T[k].nm} — أعلى مستوى`,`<div class="two"><div class="pic">${k==='wall'?wallPic():bigArt(k,l)}</div><div>
   <p class="lvl">مستوى ${l} <span style="color:#ffd54a">· أعلى مستوى</span></p>${statRows(k,l)}<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> وصلت أعلى مستوى</div></div></div>`);return}
  const busy=builders()>=2;
  win(`ترقية ${T[k].nm} إلى المستوى ${nx}`,`<div class="two"><div class="pic">${k==='wall'?wallPic():bigArt(k,l)}</div><div>
   <p class="lvl">مستوى ${l} <span class="ar">⬅</span> ${nx}</p>${statRows(k,l,nx)}
-  ${need?`<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> ${need}</div>`:''}${busy&&!need?`<div class="need">البنّاؤون مشغولين (٢ من ٢)</div>`:''}
+  ${need?`<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> ${need}</div>`:''}${lag.length?`<div class="lagl">${lag.map((x,i)=>`<button class="lagb" data-lag="${i}"><span class="im">${bigArt(x.k,Math.max(1,x.lv))}</span><b>${T[x.k].nm}</b><small>${x.lv?`مستوى ${x.lv} من ${l}`:'غير مبني'}</small></button>`).join('')}</div>`:''}${busy&&!need?`<div class="need">البنّاؤون مشغولين (٢ من ٢)</div>`:''}
   ${costHtml(c)}
   <div class="btns"><button class="bt gold" id="uNow" ${need?'disabled':''}>فوري<small>${IC.gem}${g+upMissG(c)}</small></button>
   <button class="bt blue" id="uGo" ${need||busy||!can(c)?'disabled':''}>ترقية<small>⌛ ${tfmt(t)}</small></button></div></div></div>`);
+ document.querySelectorAll('.lagb').forEach(e=>e.onclick=()=>{const x=lag[+e.dataset.lag],d=T[x.k];closeWin();if(!x.b){tabNow=d.cat;buildMenu();return}sel=x.b;focus(x.b.i+d.n/2,x.b.j+d.n/2);drawBlds()});
  $('uGo').onclick=()=>{pay(c);startBuild(sel,t);closeWin();tev('upgraded',k)};
  tev('upwin',k);
  $('uNow').onclick=()=>{const gg=g+upMissG(c);
