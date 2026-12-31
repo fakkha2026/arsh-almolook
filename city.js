@@ -117,7 +117,9 @@ const UPTOP={th:[50,5],wall:[40,4],aca:[35,4],bar:[25,3],arc:[25,3],sta:[25,3],s
 const upTop=t=>UPTOP[t]||[10,1.5],UPX=28;
 const costUp=(t,l)=>{const o={},x=Math.min(l-1,UPX),B=T[t].base,mb=Math.max(...Object.values(B)),a=(Math.log(upTop(t)[0]*1e6/mb)+.003647*UPX*UPX)/UPX,k=Math.exp(a*x-.003647*x*x);for(const r in B)o[r]=Math.round(B[r]*k/10)*10;return o};
 const timeUp=(t,l)=>{const x=Math.min(l-1,UPX),t0=t==='th'?3:2,c=(Math.log(upTop(t)[1]*86400/t0)+.011*UPX*UPX)/UPX;return Math.round(t0*Math.exp(c*x-.011*x*x))};
-const gemsFor=s=>Math.max(1,Math.ceil(s/60));
+/* ٣١ ديسمبر (قراره: نفس رايز): سعر الوقت بالجواهر [دقايق، جواهر]، وبين النقطتين يتدرج. نفسه بـ«فوري» وبتسريعات المتجر */
+const GTM=[[0,0],[1,3],[15,40],[60,120],[180,300],[480,600],[900,1000],[1440,1500],[4320,4400],[10080,10000],[43200,40000]];
+const gemsFor=s=>{const m=Math.max(0,s/60);let i=1;while(i<GTM.length-1&&m>GTM[i][0])i++;const [a,x]=GTM[i-1],[b,y]=GTM[i];return Math.max(1,Math.ceil(x+(y-x)*(m-a)/(b-a)-1e-6))};
 const can=c=>Object.entries(c).every(([r,v])=>S.res[r]>=v);
 const pay=c=>{if(devOn())return;for(const r in c)S.res[r]-=c[r]};
 /* مستويات الجنود I-V: كل مستوى يفتح بمستوى مبنى التدريب، أقوى وأغلى */
@@ -657,26 +659,31 @@ function infoWin(k){
  win(T[k].nm,`<div class="two"><div class="pic">${k==='wall'?wallPic():bigArt(k,l)}</div><div><p class="desc">${T[k].ds}</p>${T[k].deco?'':`<p class="lvl">مستوى ${l}</p>${statRows(k,l)}`}${T[k].prod?`<p class="desc">الإنتاج ينضاف لمواردك تلقائياً.</p>`:''}</div></div>`);
 }
 function wallPic(){return `<img src="at_guard.webp" alt="">`}
+/* ٣١ ديسمبر (طلبه): المباني مربوطة ببعض — القاعة ما تطلع للمستوى اللي بعده إلا لما كل المباني المفتوحة توصل مستواها (تبدأ من القاعة ٢ عشان الدرس) */
+function thLag(l){if(l<2||l>=MAXLV)return [];const L=[];for(const [k,d] of Object.entries(T)){if(k==='th'||k==='wall'||d.deco||!d.max||(d.req||1)>l)continue;
+  const B=S.blds.filter(b=>b.t===k);if(!B.length){L.push({k,lv:0});continue}/* المبنى المكرر (المزارع والمناشر): يكفي وحدة منه توصل */const top=B.reduce((a,b)=>b.lv>a.lv?b:a);if(top.lv<l)L.push({k,lv:top.lv,b:top})}return L.sort((a,b)=>a.lv-b.lv)}
 function upWin(){
  const k=sel==='wall'?'wall':sel.t,l=k==='wall'?S.wall:sel.lv,nx=l+1,c=costUp(k,l),t=Math.max(1,Math.round(timeUp(k,l)*(1-bon('build')))),g=gemsFor(t);
- const need=k!=='th'&&l>=th()?`قاعة المدينة لازم تكون مستوى ${nx} أو أعلى`:(k==='th'&&l>=MAXLV?'وصلت أعلى مستوى':'');
+ const need=k!=='th'&&l>=th()?`قاعة المدينة لازم تكون مستوى ${nx} أو أعلى`:(k==='th'&&l>=MAXLV?'وصلت أعلى مستوى':'')||(k==='th'&&thLag(l).length?`طوّر باقي المباني للمستوى ${l} أول`:'');
+ const lag=k==='th'?thLag(l):[];
  if(l>=MAXLV){win(`${T[k].nm} — أعلى مستوى`,`<div class="two"><div class="pic">${k==='wall'?wallPic():bigArt(k,l)}</div><div>
   <p class="lvl">مستوى ${l} <span style="color:#ffd54a">· أعلى مستوى</span></p>${statRows(k,l)}<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> وصلت أعلى مستوى</div></div></div>`);return}
  const busy=builders()>=2;
  win(`ترقية ${T[k].nm} إلى المستوى ${nx}`,`<div class="two"><div class="pic">${k==='wall'?wallPic():bigArt(k,l)}</div><div>
   <p class="lvl">مستوى ${l} <span class="ar">⬅</span> ${nx}</p>${statRows(k,l,nx)}
-  ${need?`<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> ${need}</div>`:''}${busy&&!need?`<div class="need">البنّاؤون مشغولين (٢ من ٢)</div>`:''}
+  ${need?`<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> ${need}</div>`:''}${lag.length?`<div class="lagl">${lag.map((x,i)=>`<button class="lagb" data-lag="${i}"><span class="im">${bigArt(x.k,Math.max(1,x.lv))}</span><b>${T[x.k].nm}</b><small>${x.lv?`مستوى ${x.lv} من ${l}`:'غير مبني'}</small></button>`).join('')}</div>`:''}${busy&&!need?`<div class="need">البنّاؤون مشغولين (٢ من ٢)</div>`:''}
   ${costHtml(c)}
-  <div class="btns"><button class="bt gold" id="uNow" ${need?'disabled':''}>فوري<small>${IC.gem}${g+upMissG(c)}</small></button>
+  <div class="btns"><button class="bt gold" id="uNow" ${need?'disabled':''}>فوري<small>${IC.gem}${fmt(g+upMissG(c))}</small></button>
   <button class="bt blue" id="uGo" ${need||busy||!can(c)?'disabled':''}>ترقية<small>⌛ ${tfmt(t)}</small></button></div></div></div>`);
+ document.querySelectorAll('.lagb').forEach(e=>e.onclick=()=>{const x=lag[+e.dataset.lag],d=T[x.k];closeWin();if(!x.b){tabNow=d.cat;buildMenu();return}sel=x.b;focus(x.b.i+d.n/2,x.b.j+d.n/2);drawBlds()});
  $('uGo').onclick=()=>{pay(c);startBuild(sel,t);closeWin();tev('upgraded',k)};
  tev('upwin',k);
  $('uNow').onclick=()=>{const gg=g+upMissG(c);
   if(S.gems<gg)return G.toast('ما عندك جواهر كافية');
   S.gems-=gg;payInst(c);const pw0=power(),ub=sel;if(sel==='wall')S.wall++;else sel.lv++;closeWin();G.toast(`${T[k].nm} صار مستوى ${nx}`);refresh();upFx(ub,Math.max(0,power()-pw0));tev('upgraded',k);tev('built',k)};
 }
-/* فوري: الجواهر تغطي الوقت + الموارد الناقصة بس (نفس السعر القديم: ٢٠٠٠ مورد = جوهرة) */
-function upMissG(c){if(devOn())return 0;let m=0;for(const r in c)m+=Math.max(0,c[r]-(S.res[r]||0));return Math.ceil(m/2000)}
+/* فوري: الجواهر تغطي الوقت + الموارد الناقصة بس (قريب من رايز: الجوهرة = ٦٠٠ طعام أو خشب، ٤٥٠ حجر، ٢٤٠ ذهب) */
+function upMissG(c){if(devOn())return 0;let m=0;for(const r in c)m+=Math.max(0,c[r]-(S.res[r]||0))/({stone:450,gold:240}[r]||600);return Math.ceil(m-1e-6)}
 /* فوري: يخصم اللي عنده من الموارد، والناقص انحسب جواهر بـ upMissG */
 function payInst(c){if(devOn())return;for(const r in c)S.res[r]=Math.max(0,(S.res[r]||0)-c[r])}
 function startBuild(b,t){const bid=b==='wall'?'wall':b.id;S.jobs.push({key:'b:'+bid,kind:'build',bid,end:Date.now()+t*1000,dur:t});refresh()}
@@ -1265,9 +1272,9 @@ function bnHtml(){const P=bnS(),now=Date.now();let h='<p class="anote">حزم ب
  return h}
 function bnBind(W){W.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{const [id,i]=b.dataset.bt.split(':');bnSel[id]=+i;shopWin()});
  W.querySelectorAll('[data-bb]').forEach(b=>b.onclick=()=>G.toast('الدفع الحقيقي يشتغل بعد إطلاق اللعبة على آبل 🍎'))}
-const SPD=[[60,300],[180,800],[480,1900],[1440,5000],[4320,14000],[10080,30000]];
+const SPD=[60,180,480,1440,4320,10080].map(m=>[m,gemsFor(m*60)]);
 const SHPO=[{h:8,g:300,nm:'درع ٨ ساعات'},{h:24,g:750,nm:'درع ٢٤ ساعة'},{h:72,g:1800,nm:'درع ٣ أيام'},{h:168,g:3600,nm:'درع ٧ أيام'}];
-const UPG=[['gkey',1000],['book',200],['rp_food3',600],['rp_wood3',600],['rp_stone3',750],['rp_gold3',900],['rp_food2',250],['rp_wood2',250],['rp_stone2',300],['rp_gold2',350]];
+const UPG=[['gkey',1000],['book',200],['rp_food3',275],['rp_wood3',275],['rp_stone3',275],['rp_gold3',275],['rp_food2',110],['rp_wood2',110],['rp_stone2',110],['rp_gold2',110]];
 const HBADGE=[10,1000];
 function shGo(it){if(it.g>S.gems){G.toast('جواهرك ما تكفي');shopWin('gem');return false}S.gems-=it.g;return true}
 /* نافذة العدد: تختار من ١ لين ١٠٠ ويطلع لك المجموع بالجواهر */
@@ -2543,7 +2550,7 @@ function vipDay(){const V=vipS(),d=today();if(V.day===d)return;const y=new Date(
 function vipN(){if(!S)return 0;vipDay();const V=vipS(),d=today();return (V.claim!==d?1:0)+(V.ch!==d?1:0)}
 const VIPB=[['prod_food','إنتاج الطعام',.025,1],['prod_wood','إنتاج الخشب',.025,1],['prod_stone','إنتاج الحجر',.025,2],['prod_gold','إنتاج الذهب',.02,3],['build','سرعة البناء',.01,2],['res','سرعة البحث',.01,3],['trs','سرعة التدريب',.01,5],['heal','سرعة العلاج',.01,6]];
 function vipB(ef){if(!S||!S.vip)return 0;const l=vipLv(),b=VIPB.find(x=>x[0]===ef);return b&&l>=b[3]?b[2]*(l-b[3]+1):0}
-const VSHOP=[['sp_g60',1,300,150,5],['rp_food2',1,400,200,5],['rp_wood2',1,400,200,5],['book',2,200,100,10],['sp_b480',3,1500,750,2],['sp_t480',4,1500,750,2],['rp_stone2',4,500,250,5],['rp_gold2',5,600,300,5],['gkey',6,1000,500,2],['sp_r480',7,1500,750,2],['sp_g1440',10,4000,2000,1]];
+const VSHOP=[['sp_g60',1,120,60,5],['rp_food2',1,110,55,5],['rp_wood2',1,110,55,5],['book',2,200,100,10],['sp_b480',3,600,300,2],['sp_t480',4,600,300,2],['rp_stone2',4,110,55,5],['rp_gold2',5,110,55,5],['gkey',6,1000,500,2],['sp_r480',7,600,300,2],['sp_g1440',10,1500,750,1]];
 const VBUY=[[100,100],[1000,900],[10000,8000]];
 function vipChestR(l){return {gems:20*l,gold:5000*l,items:[['sp_g15',l],['rp_food1',Math.ceil(l/2)],['rp_wood1',Math.ceil(l/2)]].concat(l>=5?[['gkey',1]]:[])}}
 let vipTab='main';
