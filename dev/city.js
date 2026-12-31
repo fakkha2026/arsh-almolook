@@ -417,10 +417,10 @@ function returnHome(r){
  /* قتلى قليلين + جرحى للمستشفى، والجرحى الزايدين عن سعته يموتون */
  for(const u in r.sent){const d0=Math.min(r.sent[u],(r.died&&r.died[u])||0),w=Math.min(r.sent[u]-d0,r.wounded[u]||0),ok=r.sent[u]-w-d0;syncTiers();awayBack(u,ok,true);awayBack(u,r.sent[u]-ok,false);S.troops[u]=(S.troops[u]||0)+ok;const inH=Math.min(w,room);room-=inH;S.wounded[u]=(S.wounded[u]||0)+inH;dead[u]=d0+w-inH;if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-r.sent[u])}
  for(const k in r.loot)S.res[k]=(S.res[k]||0)+r.loot[k];
- if(r.kind==='gat')qAdd('gat');else if(r.win)qAdd('atk');
- try{if(r.kind==='gat')evAdd('gat',Object.values(r.loot||{}).reduce((a,b)=>a+(b||0),0)/1000);else if(r.win&&!r.kind&&!r.def&&!r.ral)evAdd('barb',Math.max(1,r.lv|0))}catch(e){}
+ if(r.kind==='gat')qAdd('gat');else if(r.win&&!r.pal)qAdd('atk');
+ try{if(r.kind==='gat')evAdd('gat',Object.values(r.loot||{}).reduce((a,b)=>a+(b||0),0)/1000);else if(r.win&&!r.kind&&!r.def&&!r.ral&&!r.pal)evAdd('barb',Math.max(1,r.lv|0))}catch(e){}
  if(r.kind==='bld'){if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save();return dead}
- if(r.kind!=='gat'){stA(r.win?'win':'lose');if(r.kind==='city'||r.def)stA('kp',Math.round((r.kills||0)*20));/* ٢٦ ديسمبر: بطلبه — نقاط القتل من قلاع اللاعبين والقلاع الآلية بس، مو البرابرة */stA('dead',Object.values(dead).reduce((a,b)=>a+b,0))}
+ if(r.kind!=='gat'){if(!r.rein)stA(r.win?'win':'lose');if(r.kind==='city'||r.def)stA('kp',Math.round((r.kills||0)*20));/* ٢٦ ديسمبر: بطلبه — نقاط القتل من قلاع اللاعبين والقلاع الآلية بس، مو البرابرة */stA('dead',Object.values(dead).reduce((a,b)=>a+b,0))}
  if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;S.reports.unshift({...r,dead,at:Date.now(),read:false});S.reports=S.reports.slice(0,30);hud();save();
  return dead;
 }
@@ -1205,9 +1205,9 @@ function mlRep(r){if(r.kind==='dhit'){const RI={food:IC.food,wood:IC.wood,stone:
  const rs=r.res?Object.entries(r.res).map(([k,v])=>`<span class="evr">${RI[k]||''}<b>${fmt(v)}</b></span>`).join(''):'';
  return `<div class="mlr ${r.read?'':'un'} gt"><div class="mlh"><b>${t}</b><small>${mlAgo(r.at)} · X:${r.x} Y:${r.y}</small></div><div class="mlst"><span>القوة ${fmt(Math.round(r.pw||0))}</span>${r.lv&&!r.bz?`<span>المستوى ${r.lv}</span>`:''}${r.sh?'<span>🛡️ عليها درع</span>':''}</div><div class="mlst">${tr||(r.real?'<span>ما عنده جيش بالمدينة</span>':'')}${r.rf?`<span>🛡️ تعزيزات ${fmt(r.rf)}</span>`:''}</div>${rs?`<div class="evrw">${rs}</div>`:''}</div>`}
  const W=r.kind==='gat';const RI={food:IC.food,wood:IC.wood,stone:IC.stone,gold:IC.gold};
- const t=W?`تقرير جمع · ${RNM[r.t]||''} مستوى ${r.lv}`:(r.def?(r.win?'🛡️ صدّيتوا الهجوم':'💀 سقط الدفاع'):(r.ral?'🚩 حشد · ':'')+(r.win?'⚔️ انتصار':'💀 هزيمة')+' على '+(r.kind==='city'?'مدينة '+escA(r.nm||''):BZL[r.bz]||'برابرة مستوى '+r.lv));
+ const t=r.pal?(r.ral?'🚩 حشد · ':'')+(r.rein?'🛡️ تعزيز قلعة الظلام':r.win?'👑 كسر حامية قلعة الظلام':'⚔️ ضربة على حامية قلعة الظلام'):W?`تقرير جمع · ${RNM[r.t]||''} مستوى ${r.lv}`:(r.def?(r.win?'🛡️ صدّيتوا الهجوم':'💀 سقط الدفاع'):(r.ral?'🚩 حشد · ':'')+(r.win?'⚔️ انتصار':'💀 هزيمة')+' على '+(r.kind==='city'?'مدينة '+escA(r.nm||''):BZL[r.bz]||'برابرة مستوى '+r.lv));
  const lt=Object.entries(r.loot||{}).filter(([,v])=>v>0).map(([k,v])=>`<span class="evr">${RI[k]||''}<b>${fmt(v)}</b></span>`).join('')+(r.it?evRw(r.it):'');
- return `<div class="mlr ${r.read?'':'un'} ${W?'gt':r.win?'w':'l'}"><div class="mlh"><b>${t}</b><small>${mlAgo(r.at)} · X:${r.x} Y:${r.y}</small></div>${W?'':`<div class="mlst"><span>قوتك ${fmt(Math.round(r.ap||0))}</span><span>العدو ${fmt(Math.round(r.bp||0))}</span><span>جرحى ${fmt(Object.values(r.wounded||{}).reduce((a,b)=>a+b,0))}</span></div>`}${lt?`<div class="evrw">${lt}</div>`:''}</div>`}
+ return `<div class="mlr ${r.read?'':'un'} ${W?'gt':r.win?'w':'l'}"><div class="mlh"><b>${t}</b><small>${mlAgo(r.at)} · X:${r.x} Y:${r.y}</small></div>${W?'':`<div class="mlst"><span>قوتك ${fmt(Math.round(r.ap||0))}</span>${r.rein?'':`<span>${r.pal?'الحامية':'العدو'} ${fmt(Math.round(r.bp||0))}</span>`}<span>جرحى ${fmt(Object.values(r.wounded||{}).reduce((a,b)=>a+b,0))}</span></div>`}${lt?`<div class="evrw">${lt}</div>`:''}</div>`}
 function mailWin(tab){if(tab){mlTab=tab;mlOpen=null;mlCmp=0}const M=mlS(),W=$('cwin');let body='';
  const cnt=c=>c==='rep'?(S.reports||[]).filter(r=>!r.read).length:M.l.filter(m=>m.c===c&&(!m.read||(m.att&&!m.got))).length;
  if(mlTab==='rep'){const R=S.reports||[];body=R.length?R.map(mlRep).join(''):'<p class="anote">ما فيه تقارير للحين. هاجم البرابرة أو اجمع موارد من الخريطة.</p>';R.forEach(r=>r.read=true)}
