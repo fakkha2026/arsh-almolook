@@ -2695,7 +2695,7 @@ const tmTop=()=>GRO.some(k=>[0,1,2].some(i=>TMU[tmS(k,i)].l>=11));
 function tmCan(k,i){const n=TMU[tmS(k,i)+1];return !!n&&tmOpen()&&tmHas('tm_g')>=n.g&&tmHas('tm_d')>=n.d&&tmHas('tm_j')>=n.j}
 function tmB(ef){if(!S||!S.tmm)return 0;const m=/^(atk|hp)_(inf|cav|arc)$/.exec(ef);if(!m)return 0;let v=0;for(const k in TMK)if(TMK[k]===m[2])for(let i=0;i<3;i++)v+=TMU[tmS(k,i)].v;return v}
 function tmPow(){if(!S||!S.tmm)return 0;let p=0;for(const k in TMK)for(let i=0;i<3;i++)p+=TMU[tmS(k,i)].w;return p}
-const tmMini=k=>`<em class="tme" data-tmk="${k}">${[0,1,2].map(i=>{const s=tmS(k,i);return s?`<img src="${tmImg(k,s)}" alt="">`:'<i></i>'}).join('')}</em>`;
+const tmMini=k=>`<em class="tme" data-tmk="${k}">${[0,1,2].map(i=>{const s=tmS(k,i);return s?`<img src="ch_${TMK[k]}1.webp" alt="">`:'<i></i>'}).join('')}</em>`;/* تحت القطعة دايم مثلث بحجم الفراغ (طلبه)، والأشكال الثمانية بدائرة الترقية */
 const pfSlot=(c,k,dot)=>`<button class="pfs ${c} ${grOn(k)?'rg'+grOn(k):''}" data-pfs="${k}" aria-label="خانة ${GRS[k]}">${grOn(k)?`<img class="pfg1" src="gr_${k}_${grOn(k)}.webp" alt="">`:'<span>+</span>'}${dot?'<u class="tmd"></u>':''}${tmMini(k)}</button>`;
 const tmPc=v=>'+'+(v*100).toFixed(2)+'%';
 /* المطوّر ياخذ مواد للتجربة مرة وحدة */
