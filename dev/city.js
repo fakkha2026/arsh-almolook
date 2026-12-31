@@ -1096,7 +1096,7 @@ function csS(id){const E=evS();E.cs=E.cs||{};return E.cs[id]=E.cs[id]||{p:0}}
 const CST={barb:['اهزم البرابرة','كل انتصار على البرابرة يعطيك نقاط بقد مستواهم.','ic_axe.webp'],gat:['اجمع الموارد','كل ١,٠٠٠ مورد تجمعه من الخريطة = نقطة.','ic_wheat.webp'],war:['درّب وابنِ','كل ١٠ جنود = نقطة، وكل ترقية مبنى = ٥٠ نقطة.','ic_swords.webp'],login:['سجّل دخولك','كل يوم تستلم فيه جايزة الدخول = نقطة.','ic_cal.webp']};
 const csOk=e=>{const q=csS(e.id);return !q.got&&q.p>=e.g};
 const evLgOk=()=>{const L=evS().lg;return L.day!==today()};
-function evN(){const E=evS();let n=(evLgOk()?1:0)+(whFree()?1:0);for(const e of EVP)e.M.forEach(([m],i)=>{if((E.p[e.k]||0)>=m&&!(E.got[e.k]||[]).includes(i))n++});for(const e of casEv())if(csOk(e))n++;return n}
+function evN(){const E=evS();let n=(evLgOk()?1:0)+(whFree()?1:0)+lkN();for(const e of EVP)e.M.forEach(([m],i)=>{if((E.p[e.k]||0)>=m&&!(E.got[e.k]||[]).includes(i))n++});for(const e of casEv())if(csOk(e))n++;return n}
 function evBadge(){const n=evN();setBdg('ceb',n);const b=$('cevt');if(b)b.classList.toggle('glw',n>0)}
 function chOpen(i,R){const k=['w','s','g'][i]||'g',o=document.createElement('div');o.id='chov';o.innerHTML=`<div class="chbx"><i class="chray"></i><img src="ch_${k}.webp" alt=""></div><div class="chrw">${evRw(R)}</div><small class="chtap">اضغط للمتابعة</small>`;document.body.appendChild(o);const im=o.querySelector('img');let ok=0;
  setTimeout(()=>{im.src=`co_${k}.webp`;o.classList.add('op')},650);setTimeout(()=>ok=1,1200);o.onclick=()=>{if(ok)o.remove()}}
@@ -1108,6 +1108,7 @@ function evWin(tab){if(tab)evTab=tab;const E=evS(),W=$('cwin');let body='';
   body=`<p class="anote">ادخل كل يوم واستلم جايزة اليوم. اليوم السابع أكبر جايزة، وبعدها تبدأ من جديد.</p><div class="evdays">${EVL.map((R,i)=>{const done=ok?i<cur:i<=cur,now=ok&&i===cur;return `<div class="evday ${done?'dn':''} ${now?'now':''} ${i===6?'big':''}"><h6>اليوم ${i+1}</h6>${evRw(R)}${done?'<i class="evck">✓</i>':''}</div>`}).join('')}</div>
   <button class="abt big ${ok?'':'off'}" data-elg="1" ${ok?'':'disabled'}>${ok?'استلم جايزة اليوم '+(cur+1):'استلمت اليوم — ارجع بكرة'}</button>`}
  else if(evTab==='wheel')body=whBody();
+ else if(evTab==='luck')body=lkBody();
  else if(/^cs_/.test(evTab)&&casEv().find(e=>'cs_'+e.id===evTab)){const e=casEv().find(e=>'cs_'+e.id===evTab),k=SKINS.find(x=>x.id===e.sk),q=csS(e.id),t=CST[e.t]||CST.barb,ow=skOwn(k)==='p';
   body=`<div class="cse"><h4>${escA(e.nm)}</h4><img src="${skImg(k.id)}" alt="${k.nm}"><b>${k.nm}</b><small>${k.tx} · ${e.d?e.d+' يوم':'دائمة'}</small><div class="evtm">⏳ باقي ${bttl(e.until-Date.now())}</div></div>
   <div class="vsec"><h5><img class="tic" src="${t[2]}" alt=""> ${t[0]}</h5><p>${t[1]}</p><div class="spbar"><i style="width:${Math.min(100,q.p/e.g*100)}%"></i><span>${fmt(Math.min(q.p,e.g))} / ${fmt(e.g)}</span></div></div>
@@ -1116,12 +1117,13 @@ function evWin(tab){if(tab)evTab=tab;const E=evS(),W=$('cwin');let body='';
   body=`<div class="vsec evhd"><h5>${e.emo} ${e.nm}</h5><p>${e.ds}</p><div class="evtm">⏳ باقي ${evLeft()}</div><div class="spbar"><i style="width:${Math.min(100,p/mx*100)}%"></i><span>${fmt(p)} / ${fmt(mx)}</span></div></div>`+
   e.M.map(([m,R],i)=>{const g=got.includes(i),r=p>=m&&!g;return `<div class="vsec evms ${g?'dn':''}"><div class="evmh"><b><img class="evch" src="${['ch_w','ch_s','ch_g'][i]||'ch_g'}.webp" alt=""> ${fmt(m)} نقطة</b><button class="abt ${r?'gr':'off'}" data-ems="${i}" ${r?'':'disabled'}>${g?'✓':r?'استلم':'باقي '+fmt(m-p)}</button></div>${evRw(R)}</div>`}).join('')}
  const tabs=[...casEv().map(e=>['cs_'+e.id,'<img class="tic" src="'+skImg(e.sk)+'" alt=""> '+escA(e.nm),csOk(e)?1:0]),['login','<img class="tic" src="ic_cal.webp" alt=""> تسجيل الدخول',evLgOk()?1:0],['wheel','<img class="tic" src="ic_wheel.webp" alt=""> عجلة الحظ',whFree()?1:0],...EVP.map(e=>[e.k,e.emo+' '+e.nm,e.M.filter(([m],i)=>(E.p[e.k]||0)>=m&&!(E.got[e.k]||[]).includes(i)).length])];
- W.innerHTML=`<div class="abox evbox" role="dialog" aria-label="الفعاليات"><div class="ahead"><span class="gsp"></span><b>الفعاليات</b><button class="ax" aria-label="إغلاق">✕</button></div>
+ /* فعالية الحظ تحت عجلة الحظ بالضبط (التبويبات عمودين) */tabs.splice(Math.min(tabs.length,tabs.findIndex(t=>t[0]==='wheel')+2),0,['luck','<img class="tic" src="lk_icon.webp?v=1" alt=""> فعالية الحظ',lkN()]);
+ W.innerHTML=`<div class="abox evbox ${evTab==='luck'?'lkon':''}" role="dialog" aria-label="الفعاليات"><div class="ahead"><span class="gsp"></span><b>الفعاليات</b><button class="ax" aria-label="إغلاق">✕</button></div>
  <div class="btabs evtabs">${tabs.map(([k,t,n])=>`<button class="${evTab===k?'on':''}" data-et="${k}">${t}${n?`<i class="evdot">${n}</i>`:''}</button>`).join('')}</div><div class="ain">${body}</div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
- W.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>evWin(b.dataset.et));
+ W.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{if(lkBusy)return;lkWin=null;evWin(b.dataset.et)});
  const lb=W.querySelector('[data-elg]');if(lb)lb.onclick=()=>{const L=evS().lg;if(!evLgOk())return;const i=L.n%7;L.n=i+1;L.day=today();evAdd('login',1);evGive(EVL[i]);G.toast(`استلمت جايزة اليوم ${i+1} 🎁`);evBadge();evWin()};
- W.querySelectorAll('[data-wh]').forEach(b=>b.onclick=()=>whSpin(+b.dataset.wh));if(evTab==='wheel')whKick();
+ W.querySelectorAll('[data-wh]').forEach(b=>b.onclick=()=>whSpin(+b.dataset.wh));if(evTab==='wheel')whKick();if(evTab==='luck')lkBind(W);
  const cb=W.querySelector('[data-csg]');if(cb)cb.onclick=()=>{const e=casEv().find(x=>x.id===cb.dataset.csg);if(!e||!csOk(e))return;csS(e.id).got=1;skGive(e.sk,e.d|0);save();G.toast('مبروك! كسبت '+SKINS.find(k=>k.id===e.sk).nm+' 🏰');evBadge();skinWin(e.sk)};
  W.querySelectorAll('[data-ems]').forEach(b=>b.onclick=()=>{const e=EVP.find(x=>x.k===evTab),i=+b.dataset.ems,E2=evS(),g=E2.got[e.k]=E2.got[e.k]||[];if(g.includes(i)||(E2.p[e.k]||0)<e.M[i][0])return;g.push(i);evGive(e.M[i][1]);chOpen(i,e.M[i][1]);evBadge();evWin()})}
 
@@ -1170,6 +1172,61 @@ function whSpin(k){if(whBusy)return;const free=k===1&&whFree(),cost=k===1?WH1:WH
   G.toast(res.some(i=>WHL[i].big)?'🎉 فزت بالجايزة الكبرى!':'استلمت جوايز العجلة 🎡');evBadge();
   if(evTab==='wheel'&&$('cwin').classList.contains('on')){whWin={i:last,t:performance.now()};evWin();const rb=$('whres');if(rb)rb.innerHTML=`<h6>جوايزك</h6>${evRw(tot)}`}},4200)}
 
+
+/* ===== ٣١ ديسمبر (طلبه): فعالية الحظ — تصاميمه (tools/hazz)، ١٢ خانة، المؤشر يدور والعجلة ثابتة.
+   الجوايز والنسب والأسعار مقترحة وتنتظر موافقته. hs_* = شارات القائد اللي مختاره */
+const LK1=100,LKDAY=150,LKF=1;
+const LKP=[{R:{hs_x:5},w:4},{R:{food:50000},w:13},{R:'?',w:5},{R:{sp_g60:1},w:8},{R:{book:1},w:7},{R:{wood:50000},w:13},{R:{hs_x:1},w:12},{R:{stone:37500},w:9},{R:'?',w:5},{R:{sp_b60:1},w:8},{R:{sp_t60:1},w:8},{R:{gold:15000},w:8}];
+const LKQ=[[{gem:100},35],[{hs_x:3},20],[{gem:300},15],[{sp_g480:1},15],[{gkey:1},15]];
+const LKM=[[5,'c1',{sp_g60:2,food:50000}],[15,'c1',{book:3,gem:100}],[35,'c1',{hs_x:5,sp_g480:1}],[70,'c2',{gkey:1,hs_x:10}],[120,'c3',{gkey:2,hs_x:25,gem:500}]];
+const LKH=()=>Object.keys(HEROES).filter(k=>HEROES[k].rar==='أسطوري');
+function lkS(){S.lk=S.lk||{c:0};const L=S.lk;if(L.day!==today()){L.day=today();L.n=0}if(L.per!==evPer()){L.per=evPer();L.t=0;L.got=[]}if(!HEROES[L.h]){const o=LKH();L.h=o.find(k=>S.heroes.includes(k))||o[0]}return L}
+const lkN=()=>{const L=lkS();return (L.fd!==today()?1:0)+LKM.filter(([m],i)=>L.t>=m&&!L.got.includes(i)).length};
+const lkR=R=>{const h=lkS().h,o={};for(const k in R)o[k==='hs_x'?'hs_'+h:k]=R[k];return o};
+const lkW=(L,f)=>{let r=Math.random()*L.reduce((a,x)=>a+f(x),0);for(let i=0;i<L.length;i++){r-=f(L[i]);if(r<0)return i}return 0};
+let lkRot=0,lkAn=null,lkWin=null,lkRaf=0,lkBusy=0;const lkImg={};
+const lkI=u=>lkImg[u]||(lkImg[u]=Object.assign(new Image(),{src:u,onload:()=>lkKick()}));
+function lkDraw(now){const c=$('lkw');if(!c)return false;const w=c.clientWidth;if(!w)return true;const d=Math.min(3,window.devicePixelRatio||1),px=Math.round(w*d);if(c.width!==px)c.width=c.height=px;
+ const x=c.getContext('2d'),u=px/1000;x.setTransform(u,0,0,u,px/2,px/2);x.clearRect(-500,-500,1000,1000);
+ const im=(n,X,Y,W,H)=>{const i=lkI(n);if(i.complete&&i.naturalWidth){const k=Math.min(W/i.naturalWidth,H/i.naturalHeight),a=i.naturalWidth*k,b=i.naturalHeight*k;x.drawImage(i,X-a/2,Y-b/2,a,b)}};
+ im('lk_wheel.webp?v=1',0,0,1000,1000);const h=lkS().h;
+ LKP.forEach((s,i)=>{const a=i*30,fl=a>90&&a<270;x.save();x.rotate(a*Math.PI/180);
+  if(lkWin&&lkWin.i===i){const q=.55+.45*Math.sin((now-lkWin.t)/160);x.save();x.beginPath();x.arc(0,-320,57,0,7);x.lineWidth=12;x.strokeStyle=`rgba(255,226,120,${q})`;x.shadowColor='#ffd84a';x.shadowBlur=40*u;x.stroke();x.restore()}
+  const T=(y,f)=>{x.save();x.translate(0,y);if(fl)x.rotate(Math.PI);f();x.restore()};let t='';
+  if(s.R==='?'){T(-320,()=>im('lk_q.webp?v=1',0,0,100,100));t='1'}
+  else{const [k,v]=Object.entries(s.R)[0];
+   if(k==='hs_x'){T(-320,()=>{x.save();x.beginPath();x.arc(0,0,48,0,7);x.clip();im(`lf_${HX(h)}.webp`,0,0,100,100);x.restore();im('it_shard.webp',34,30,46,46)});t=v}
+   else if(/^(food|wood|stone|gold)$/.test(k)){T(-320,()=>im(`rs_${k}.webp`,0,0,82,82));t=v>=1e3?(v/1e3)+'K':v}
+   else{const o=itInfo(k)||{};T(-320,()=>{im(o.img,0,0,82,82);if(o.cat==='sp'){x.font='900 24px Cairo,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=6;x.strokeStyle='#0a1138';x.fillStyle='#fff';x.strokeText(o.tag,0,30);x.fillText(o.tag,0,30)}});t=v}}
+  T(-224,()=>{x.font='900 27px Cairo,sans-serif';x.textAlign='center';x.textBaseline='middle';x.direction='ltr';x.fillStyle=i%6?'#fff':'#ffe08a';x.fillText(t,0,2)});x.restore()});
+ let r=lkRot;if(lkAn){const t=Math.min(1,(now-lkAn.t0)/lkAn.d);r=lkAn.a+(lkAn.b-lkAn.a)*(1-Math.pow(1-t,4));if(t>=1)lkAn=null}
+ x.save();x.rotate(r*Math.PI/180);const g=lkI('lk_ptr.webp?v=1');if(g.complete&&g.naturalWidth){/* نص القرص = ٦٣٪ من العرض فوق القاعدة */const W=214,k=W/g.naturalWidth,H=g.naturalHeight*k;x.drawImage(g,-W/2,W/2-H,W,H)}x.restore();return true}
+function lkKick(){cancelAnimationFrame(lkRaf);let last=0;const f=now=>{const on=lkAn||lkWin;if(on||now-last>=500){last=now;if(!lkDraw(now))return}lkRaf=requestAnimationFrame(f)};lkDraw(performance.now());lkRaf=requestAnimationFrame(f)}
+function lkBody(){const L=lkS(),mx=120,rest=LKDAY-L.n;
+ /* المسافات بين الصناديق متساوية مثل الصورة، فالشريط ينحسب بينها */
+ const P=[0,...LKM.map(x=>x[0])],pr=(()=>{for(let i=1;i<P.length;i++)if(L.t<P[i])return (i-1+(L.t-P[i-1])/(P[i]-P[i-1]))/LKM.length*100;return 100})();
+ return `<div class="lkp"><div class="lktop"><div class="lkhd"><b>فعالية الحظ</b><span class="lktm">⏳ ${evLeft()}</span><button class="lkic" data-lk="box"><img src="lk_box.webp?v=1" alt=""><small>صندوق العملات</small>${L.fd!==today()?'<i class="lkdot"></i>':''}</button></div>
+ <img class="lkhero" src="lead_${HX(L.h)}.webp" alt="${HEROES[L.h].nm}">
+ <div class="lksd"><span class="lkcn"><img src="lk_coin.webp?v=1" alt=""><b>${fmt(L.c)}</b><button data-lk="box" aria-label="زيادة العملات">+</button></span><button class="lkic" data-lk="hero"><img src="lk_swap.webp?v=1" alt=""><small>تغيير القائد</small></button></div></div>
+ <canvas class="lkcv" id="lkw" aria-label="عجلة فعالية الحظ"></canvas>
+ <label class="lksk"><input type="checkbox" id="lkskip" ${L.sk?'checked':''}> تخطي الحركة</label>
+ <div class="lkms"><div class="lkmi"><img src="lk_icon.webp?v=1" alt=""><small>${Math.min(L.t,mx)}/${mx}</small></div><div class="lkbar"><i style="width:${pr}%"></i></div>${LKM.map(([m,c],i)=>{const g=L.got.includes(i),r=L.t>=m&&!g;return `<button class="lkm ${g?'dn':r?'rd':''}" data-lkm="${i}"><img src="lk_${c}.webp?v=1" alt=""><small>${g?'✓':'×'+m}</small></button>`}).join('')}</div>
+ <p class="lkrs">الباقي اليوم: ${rest}</p>
+ <div class="lkbt">${[[1,1],[10,9]].map(([n,c])=>`<button class="abt big" data-lks="${n}" ${rest<n?'disabled':''}><span>${n===1?'لفّة وحدة':'١٠ لفّات'}</span><span class="lkc"><img src="lk_coin.webp?v=1" alt=""><b class="${L.c<c?'no':''}">${c}</b></span></button>`).join('')}</div></div>`}
+function lkOv(h,cls){const W=$('cwin'),b=W.querySelector('.abox'),o=document.createElement('div');o.className='lkov '+(cls||'');o.innerHTML=`<div class="lkob">${h}</div>`;b.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest('.lkx'))o.remove()};return o}
+function lkShow(R,t){lkOv(`<h4>${t}</h4>${evRw(R)}<button class="abt big lkx">تمام</button>`)}
+function lkBox(){const L=lkS(),fr=L.fd!==today(),o=lkOv(`<button class="lkxx lkx" aria-label="إغلاق">✕</button><h4>صندوق العملات</h4><div class="lkbx"><button class="lkby" data-b="0" ${fr?'':'disabled'}><img src="lk_coin.webp?v=1" alt=""><b>×${LKF}</b><span>${fr?'مجاني':'✓ اليوم'}</span></button>${[1,10,50].map(n=>`<button class="lkby" data-b="${n}"><img src="lk_coin.webp?v=1" alt=""><b>×${n}</b><span>${IC.gem}${fmt(n*LK1)}</span></button>`).join('')}</div>`);
+ o.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const n=+b.dataset.b,L=lkS();if(!n){if(L.fd===today())return;L.fd=today();L.c+=LKF}else{if(S.gems<n*LK1)return G.toast('ما عندك جواهر كافية');S.gems-=n*LK1;L.c+=n}save();hud();evBadge();G.toast(`انضافت ${n||LKF} عملة حظ`);evWin();lkBox()})}
+function lkHero(){const L=lkS(),o=lkOv(`<button class="lkxx lkx" aria-label="إغلاق">✕</button><h4>اختر القائد</h4><div class="lkhs">${LKH().map(k=>`<button class="${k===L.h?'on':''}" data-h="${k}"><img src="lf_${HX(k)}.webp" alt=""><small>${HEROES[k].nm}</small></button>`).join('')}</div>`);
+ o.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{lkS().h=b.dataset.h;save();evWin()})}
+function lkSpin(n){const L=lkS(),c=n===1?1:9;if(lkBusy)return;if(LKDAY-L.n<n)return G.toast('خلصت لفّات اليوم');if(L.c<c)return lkBox();
+ L.c-=c;L.n+=n;L.t+=n;const tot={};let last=0;for(let i=0;i<n;i++){last=lkW(LKP,x=>x.w);const r=LKP[last].R,G2=lkR(r==='?'?LKQ[lkW(LKQ,x=>x[1])][0]:r);for(const k in G2)tot[k]=(tot[k]||0)+G2[k]}
+ evGive(tot);/* الجايزة تنحفظ قبل الحركة عشان ما تضيع لو سكّر اللعبة */const sk=L.sk,cur=((lkRot%360)+360)%360,from=lkRot;lkRot+=(sk?0:1800)+((last*30-cur+360)%360);lkWin=null;lkBusy=1;
+ const fin=()=>{lkBusy=0;evBadge();if(evTab==='luck'&&$('lkw')){lkWin={i:last,t:performance.now()};evWin();lkShow(tot,'جوايزك')}};
+ $('cwin').querySelectorAll('[data-lks],[data-lk],[data-lkm]').forEach(b=>b.disabled=true);if(sk)return fin();lkAn={a:from,b:lkRot,t0:performance.now(),d:3800};lkKick();setTimeout(fin,4000)}
+function lkBind(W){W.querySelectorAll('[data-lks]').forEach(b=>b.onclick=()=>lkSpin(+b.dataset.lks));W.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>b.dataset.lk==='hero'?lkHero():lkBox());
+ W.querySelectorAll('[data-lkm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lkm,L=lkS(),[m,,R0]=LKM[i],R=lkR(R0);if(L.got.includes(i))return;if(L.t<m)return lkShow(R,`صندوق ${m} لفّة`);L.got.push(i);evGive(R);evBadge();evWin();lkShow(R,'فتحت الصندوق')});
+ const k=$('lkskip');if(k)k.onchange=()=>{lkS().sk=k.checked?1:0;save()};lkKick()}
 
 /* ===== ترتيب اللاعبين (مثل رايز): القوة، نقاط القتل، مستوى القاعة، التحالفات ===== */
 let rkTab='pw',RKP=null;
