@@ -334,6 +334,7 @@ function regGround(c){const D=REG,L=[];for(let k=-MS;k<=2*MS;k+=D){for(const sgn
 /* ٢١ ديسمبر: حدود منطقة حرب الحدث على الأرض — أحمر مقفلة، ذهبي وقت الحرب */
 let ZWAR=null;
 function zoneDraw(){if(!PZH||!TL())return;const war=palWar();if(war!==ZWAR){const f=ZWAR!==null;ZWAR=war;if(f)setTimeout(()=>{try{updReals();need=true}catch(e){}},0)}/* بدأ الحدث أو خلص: القلاع تظهر أو تختفي */
+ if(war)return;/* ٣١ ديسمبر (طلبه): أول ما يبدأ الحدث يختفي الأحمر */
  /* الجزء اللي ورا الكاميرا ينقص، عشان الأحمر ما يختفي عند التقريب */
  const yl=ST>0?cam.y+PP*.75/(ST*cam.s):1e9,Q=[],n=PZP.length;for(let i=0;i<n;i+=2){const ax=PZP[i],ay=PZP[i+1],bx=PZP[(i+2)%n],by=PZP[(i+3)%n];if(ay<=yl)Q.push([ax,ay]);if((ay<=yl)!==(by<=yl)){const q=(yl-ay)/(by-ay);Q.push([ax+(bx-ax)*q,yl])}}
  if(Q.length<3)return;const C=Q.map(p=>PJ(p[0],p[1])),tx=img('zone_tex.webp?v=1'),path=()=>{ctx.beginPath();C.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath()};
@@ -579,7 +580,7 @@ function palDome(X,Y,w){if(!(w>1)||w>W*6)return;{const im=img('pal_dome.webp?v=1
  for(let j=0;j<3;j++){const a=t*.8+j*2.1,x0=X+Math.cos(a)*R*.6,y0=Y-H*.5+Math.sin(a*1.3)*H*.3;ctx.strokeStyle='rgba(200,240,255,.55)';ctx.lineWidth=Math.max(1,R*.008);ctx.beginPath();ctx.moveTo(x0,y0);let px=x0,py=y0;for(let k=0;k<6;k++){px+=(hsh(j,k,Math.floor(t*6))-.5)*R*.25;py+=(hsh(k,j,Math.floor(t*6)+3)-.3)*R*.12;ctx.lineTo(px,py)}ctx.stroke()}
  ctx.restore();need=true}
 /* لوحة القلعة مثل «النجاة»: الاسم وتحته الوقت */
-function palTag(X,Y,kk,q,Hd,col,nm){const t1=Hd?`[${Hd.tg}] ${Hd.nm}`:(nm||'قلعة الظلام'),t2=q.open?'الحرب شغالة · '+dhm(q.left):'تنفتح بعد '+dhm(q.left);
+function palTag(X,Y,kk,q,Hd,col,nm){const t1=Hd?`\u200e[${Hd.tg}]\u200e ${Hd.nm}`:(nm||'قلعة الظلام'),t2=q.open?'الحرب شغالة · '+dhm(q.left):'تنفتح بعد '+dhm(q.left);
  ctx.save();ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';const f1=Math.round(15*kk),f2=Math.round(12*kk);ctx.font=`900 ${f1}px Cairo,sans-serif`;const w1=ctx.measureText(t1).width;ctx.font=`800 ${f2}px Cairo,sans-serif`;const w2=ctx.measureText(t2).width,w=Math.max(w1,w2)+26*kk,h=44*kk;
  ctx.fillStyle='rgba(18,30,58,.85)';ctx.strokeStyle='rgba(120,170,255,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(X-w/2,Y,w,h,8*kk);ctx.fill();ctx.stroke();
  ctx.font=`900 ${f1}px Cairo,sans-serif`;ctx.fillStyle=Hd?col:'#e9d2ff';ctx.fillText(t1,X,Y+h*.3);ctx.font=`800 ${f2}px Cairo,sans-serif`;ctx.fillStyle=q.open?'#ffb4a0':'#9fd4ff';ctx.fillText(t2,X,Y+h*.72);ctx.restore()}
@@ -1181,10 +1182,9 @@ function evFrame(src,stk){const o=evVid(src,stk),v=o.v,now=performance.now();if(
 function evOff(src){const o=EVV[src];if(o&&o.on){try{o.v.pause()}catch(e){}o.on=false}}
 function evPause(){for(const k in EVV){const o=EVV[k];if(o.on){try{o.v.pause()}catch(e){}o.on=false}}}
 function palObjs(L){palSync();const s=cam.s;L.push({y:PALY,f(){const [X,Y,k]=PJ(PALX,PALY),im=img('evt_castle.webp?v=2'),w=PHW*2.15*3.0*PSC*s*k/* ١٨ ديسمبر ١١:٥٨: أكبر ×١٫٥ زيادة عشان تبين أكبر من قلاع اللاعبين بفرق واضح */,h=w*594/616;
- const q0=palSt(),war=TL()&&(q0.open||window.__palWar),fy=Y+h*.06;if(war)palRing(X,fy,w*.98,0);
+ const q0=palSt(),war=TL()&&(q0.open||window.__palWar),fy=Y+h*.06;/* ٣١ ديسمبر (طلبه): حلقة النار انشالت، تصميمها ما عجبه */
  ctx.save();ctx.globalAlpha=1-FAR;if(TL()&&FAR<1&&!(NMAP&&NMC))groundBase(X,Y+h*.1,w*1.25,3);ctx.restore();if(TL())domeDraw('back');ctx.save();ctx.globalAlpha=1-FAR;if(FAR<1&&!(NMAP&&NMC)){const vf=(X>-w&&X<W+w&&Y>-h&&Y<cv.height/dpr+h*1.5)?evFrame('evt_castle.mp4?v=2',true):(evOff('evt_castle.mp4?v=2'),null);if(vf)ctx.drawImage(vf,X-w/2,Y-h*.62,w,h);else if(ready(im))ctx.drawImage(im,X-w/2,Y-h*.62,w,h)}else evOff('evt_castle.mp4?v=2');ctx.restore();
  /* ١٨ ديسمبر: من بعيد تتحول لأيقونة قلعة الظلام (تصميمه) */if(FAR>0){const pi=img('mi_pal.webp?v=1');if(ready(pi)){const ph=MIH()*1.9,pw=ph*pi.naturalWidth/pi.naturalHeight;ctx.save();ctx.globalAlpha=FAR;ctx.drawImage(pi,X-pw/2,Y-ph*.75,pw,ph);ctx.restore()}}
- if(war)palRing(X,fy,w*.98,1);
  /* الفقاعة صارت كبيرة تغطي القلاع الصغيرة (تنرسم بعد الكل: domeObj) */
  /* عمود النور الأزرق فوق قلعة الظلام (فيديو كلينق) */
  
@@ -1197,14 +1197,12 @@ function palPop(x,y){palSync(true);const el=$('mpop'),q=palSt(),me=palMy(),H=q.h
  const row=(a,b)=>`<div class="mpr"><span>${a}</span><b>${b}</b></div>`;
  el.innerHTML=`<div class="mpt"><div><b>👑 قلعة الظلام</b><small>X:${DX(PALX)} Y:${PALY}</small></div></div>`
   +row('الحالة',q.open?'⚔️ مفتوحة — تقفل بعد '+dhm(q.left):'🔒 مقفلة — تفتح بعد '+dhm(q.left))
-  +row(q.open?'المسيطر الحين':'👑 ملك الأسبوع',H?esc(`[${H.tg}] ${H.nm}`):'ما أحد')
+  +row(q.open?'المسيطر الحين':'👑 ملك الأسبوع',H?esc(`\u200e[${H.tg}]\u200e ${H.nm}`):'ما أحد')
   +(q.open?row('🛡️ قوة الحامية',fmtN(q.g)):'')
-  +(!q.open&&q.win&&H&&q.win.aid!==H.aid?row('الأسبوع اللي قبل',esc(`[${q.win.tg}] ${q.win.nm}`)):'')
+  +(!q.open&&q.win&&H&&q.win.aid!==H.aid?row('الأسبوع اللي قبل',esc(`\u200e[${q.win.tg}]\u200e ${q.win.nm}`)):'')
   +(()=>{const D=PALS&&PALS.wk===q.ws?PALS:PALS&&PALS.last&&!q.open?PALS.last:null,L=palRank(D),me=window.CloudSave&&CloudSave.uid&&CloudSave.uid(),n=L.findIndex(x=>x.u===me)+1;
     return L.length?`<p class="mrp">ترتيب المساهمة بالحرب${q.open?'':' (آخر حرب)'}:</p>`+L.slice(0,5).map((r,i)=>row(`${i+1}. ${esc(r.nm)}`,fmtN(r.d))).join('')+(n>5?row(`ترتيبك #${n}`,fmtN(L[n-1].d)):''):''})()
   +(!q.open&&H&&palBuff()?row('⚡ بف تحالفك','+٥٪ قوة الجيش لين الحرب الجاية'):'')
-  +`<p class="mrp">الجوائز: صندوق لكل أعضاء التحالف الفائز، وتاج «ملك» لقائده، و+٥٪ قوة لين الحرب الجاية، وجوائز لكل اللي شاركوا حسب ترتيب المساهمة (الهجوم والتعزيز).</p>`
-  +`<p class="mrp">تفتح كل خميس ٧ المغرب لين الجمعة ١ الفجر. التحالف اللي يكسر الحامية يحتل القلعة، واللي ماسكها وقت القفل هو ملك الأسبوع.</p>`
   +(q.open?(me.aid?(mine?`<button class="bt blue" data-x="patt">🛡️ عزّز الحامية</button>`:`<button class="bt red" data-x="patt">⚔️ هاجم القلعة</button>${allyMem().length&&!RL?'<button class="bt gold" data-x="pral">🚩 حشد على القلعة</button>':''}`):'<p class="mrp">لازم تكون بتحالف عشان تهاجم القلعة</p>'):'');
  el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';
  const tg={k:'bar',pal:1,lv:25,x:PALX,y:PALY,nm:'قلعة الظلام'};
@@ -1273,10 +1271,9 @@ function thrPop(c,x,y){thrSync(true);const el=$('mpop'),q=thrSt(c),me=palMy(),H=
  const D=q.P&&q.P.wk===q.ws?q.P:q.P&&q.P.last&&!q.open?q.P.last:null,L=palRank(D),uid=window.CloudSave&&CloudSave.uid&&CloudSave.uid(),n=L.findIndex(r=>r.u===uid)+1;
  el.innerHTML=`<div class="mpt"><div><b>عرش الملك</b><small>X:${DX(Math.round(tx))} Y:${Math.round(ty)}</small></div></div>`
   +row('الحالة',q.open?'مفتوح — يقفل بعد '+dhm(q.left):'مقفل — يفتح بعد '+dhm(q.left))
-  +(q.open?row('ماسكه الحين',H?esc(`[${H.tg}] ${H.nm}`):'ما أحد')+row('قوة الحامية',fmtN(q.g)):'')
-  +row(q.open?'صاحب العرش (آخر مرة)':'صاحب العرش',q.open?(q.P&&q.P.wk===q.ws&&q.P.own?esc(`[${q.P.own.tg}] ${q.P.own.nm}`):'ما أحد'):(q.own?esc(`[${q.own.tg}] ${q.own.nm}`):'ما أحد'))
+  +(q.open?row('ماسكه الحين',H?esc(`\u200e[${H.tg}]\u200e ${H.nm}`):'ما أحد')+row('قوة الحامية',fmtN(q.g)):'')
+  +row(q.open?'صاحب العرش (آخر مرة)':'صاحب العرش',q.open?(q.P&&q.P.wk===q.ws&&q.P.own?esc(`\u200e[${q.P.own.tg}]\u200e ${q.P.own.nm}`):'ما أحد'):(q.own?esc(`\u200e[${q.own.tg}]\u200e ${q.own.nm}`):'ما أحد'))
   +(L.length?`<p class="mrp">ترتيب المساهمة${q.open?'':' (آخر فعالية)'}:</p>`+L.slice(0,5).map((r,i)=>row(`${i+1}. ${esc(r.nm)}`,fmtN(r.d))).join('')+(n>5?row(`ترتيبك #${n}`,fmtN(L[n-1].d)):''):'')
-  +`<p class="mrp">يفتح كل ٣ أيام ساعتين (٤–٦ العصر). ما يدخله إلا تحالفات حضارة ${civNm(c)} (حسب حضارة قائد التحالف). التحالف اللي يمسك العرش أطول وقت يصير له لين الفعالية الجاية، وكل اللي شاركوا ياخذون صناديق حسب ترتيبهم بالمساهمة (الهجوم والتعزيز).</p>`
   +(q.open?(myc!==c?'<p class="mrp">هذا العرش لحضارة ثانية</p>':me.aid?(mine?`<button class="bt blue" data-x="att">عزّز الحامية</button>`:`<button class="bt red" data-x="att">هاجم العرش</button>${allyMem().length&&!RL?'<button class="bt gold" data-x="ral">حشد على العرش</button>':''}`):'<p class="mrp">لازم تكون بتحالف عشان تهاجم العرش</p>'):'');
  el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';
  const tg={k:'bar',pal:1,thr:c,lv:20,x:tx,y:ty,nm:'عرش الملك'};
@@ -1343,9 +1340,8 @@ function twrPop(i,x,y){twrSync(true);const el=$('mpop'),q=twrSt(i),me=palMy(),H=
  const row=(a,b)=>`<div class="mpr"><span>${a}</span><b>${b}</b></div>`;
  el.innerHTML=`<div class="mpt"><div><b>${TWR_NM[i]}</b><small>X:${DX(Math.round(tx))} Y:${Math.round(ty)}</small></div></div>`
   +row('الحالة',q.open?'مفتوحة — تقفل بعد '+dhm(q.left):'مقفلة — تفتح مع حرب قلعة الظلام بعد '+dhm(q.left))
-  +(q.open?row('ماسكها الحين',H?esc(`[${H.tg}] ${H.nm}`):'ما أحد')+row('قوة الحامية',fmtN(q.g)):'')
+  +(q.open?row('ماسكها الحين',H?esc(`\u200e[${H.tg}]\u200e ${H.nm}`):'ما أحد')+row('قوة الحامية',fmtN(q.g)):'')
   +(q.open&&me.aid?row('قلاع تحالفك',`${n} من ٥ · +${n*10}٪`):'')
-  +`<p class="mrp">الميزة: كل قلعة صغيرة يمسكها تحالفك تزيد قوة هجومكم وتعزيزكم على قلعة الظلام ١٠٪ (الخمس = +٥٠٪). تفتح مع حرب قلعة الظلام وتقفل معها.</p>`
   +(q.open?(me.aid?(mine?`<button class="bt blue" data-x="att">عزّز الحامية</button>`:`<button class="bt red" data-x="att">هاجم القلعة</button>${allyMem().length&&!RL?'<button class="bt gold" data-x="ral">حشد على القلعة</button>':''}`):'<p class="mrp">لازم تكون بتحالف عشان تهاجم</p>'):'');
  el.classList.add('on');const w=el.offsetWidth,hh=el.offsetHeight;el.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';el.style.top=Math.max(60,y-hh-10)+'px';
  const tg={k:'bar',pal:1,twr:i,lv:20,x:tx,y:ty,nm:TWR_NM[i]};
