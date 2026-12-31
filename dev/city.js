@@ -2011,7 +2011,7 @@ const acIc=x=>{const m=x.ef==='unl'&&x.id.match(/^t(\d)_(\w+)$/);return m?`<img 
 const ACI=new Set('combined quarry irrig handsaw mason metal writing wheel plough saws chisel coin math carts cutpol tools arch disc blades bows mounted proj march1 fleet steeds axles call lead carto wootz bodkin stirrup ballist scale ashield plate hwheel medic camp'.split(' '));
 const acLv=id=>(S&&S.acad?S.acad[id]|0:0);
 function ac(ef){let s=0;if(!S||!S.acad)return 0;for(const x of ACT)if(x.ef===ef)s+=(S.acad[x.id]|0)*x.v;return s}
-function bon(ef){const v=ac(ef)+(S&&S.ally?tv(ef):0)+vipB(ef)+skinB(ef)+bstB(ef)+ttlB(ef)+mulB(ef)+gearB(ef);return (ef==='build'||ef==='trs'||ef==='res'||ef==='heal')?Math.min(.9,v):v}
+function bon(ef){const v=ac(ef)+(S&&S.ally?tv(ef):0)+vipB(ef)+skinB(ef)+bstB(ef)+ttlB(ef)+mulB(ef)+gearB(ef)+frB(ef);return (ef==='build'||ef==='trs'||ef==='res'||ef==='heal')?Math.min(.9,v):v}
 const acDone=(tr,ti)=>ACT.filter(y=>y.tr===tr&&y.t===ti).every(y=>acLv(y.id)>=y.mx);
 const acOpen=x=>x.t===1||acDone(x.tr,x.t-1);
 const acaB=()=>S.blds.find(b=>b.t==='aca'&&b.lv>0);
@@ -2669,20 +2669,23 @@ const TRO=[
 /* ===== ٢٧ ديسمبر: إطارات الصورة الشخصية (فيديوهاته) — كل إطار مربوط بإنجاز: لما اللاعب يكمّل الإنجاز لين الذهبي ويستلمه ينفتح له الإطار.
    إضافة إطار جديد: ملفات fr_<id>.webp (كبير) و_s (صغير) و_t (ثابت) من tools/itarat، وسطر هنا ===== */
 const FRM=[
- {id:'dragon',nm:'إطار التنين',tro:'win'},
- {id:'wolf',nm:'إطار الذئب الجليدي',tro:'kp'},
- {id:'sea',nm:'إطار ملك البحر',tro:'scout',wide:1},
+ {id:'dragon',nm:'إطار التنين',tro:'win',ef:'atk_',ev:.02,en:'هجوم الجيش'},
+ {id:'wolf',nm:'إطار الذئب الجليدي',tro:'kp',ef:'atk_cav',ev:.03,en:'هجوم الفرسان'},
+ {id:'sea',nm:'إطار ملك البحر',tro:'scout',ef:'march',ev:.03,en:'سرعة المسير',wide:1},
  /* ٢٨ ديسمبر: ثمانية من فيديوهاته (tools/itarat/fidyo2). rd:1 فتحته دائرية فتصير الصورة دائرية */
- {id:'valhalla',nm:'إطار قاعة فالهالا',tro:'pw',wide:1,rd:1},
- {id:'shadow',nm:'إطار لورد الظلال',tro:'rk'},
- {id:'volcano',nm:'إطار العرش البركاني',tro:'pal'},
- {id:'steel',nm:'إطار التنين الفولاذي',tro:'gg'},
- {id:'icelord',nm:'إطار لورد الجليد المظلم',tro:'qst'},
- {id:'bolt',nm:'إطار صاعقة البرق',tro:'res'},
- {id:'pumpkin',nm:'إطار حصاد الرعب',tro:'evn'},
- {id:'pinkc',nm:'إطار الكريستال الوردي',tro:'hlp'},
- {id:'aurora',nm:'إطار الشفق القطبي',tro:'all',wide:1}];
+ {id:'valhalla',nm:'إطار قاعة فالهالا',tro:'pw',ef:'atk_inf',ev:.03,en:'هجوم المشاة',wide:1,rd:1},
+ {id:'shadow',nm:'إطار لورد الظلال',tro:'rk',ef:'atk_arc',ev:.03,en:'هجوم الرماة'},
+ {id:'volcano',nm:'إطار العرش البركاني',tro:'pal',ef:'atk_sie',ev:.03,en:'هجوم المجانيق'},
+ {id:'steel',nm:'إطار التنين الفولاذي',tro:'gg',ef:'def_',ev:.02,en:'دفاع الجيش'},
+ {id:'icelord',nm:'إطار لورد الجليد المظلم',tro:'qst',ef:'hp_',ev:.02,en:'صحة الجيش'},
+ {id:'bolt',nm:'إطار صاعقة البرق',tro:'res',ef:'res',ev:.03,en:'سرعة الأبحاث'},
+ {id:'pumpkin',nm:'إطار حصاد الرعب',tro:'evn',ef:'frloot',ev:.05,en:'الغنائم'},
+ {id:'pinkc',nm:'إطار الكريستال الوردي',tro:'hlp',ef:'hos',ev:.05,en:'سعة المستشفى'},
+ {id:'aurora',nm:'إطار الشفق القطبي',tro:'all',ef:'all',ev:.03,en:'قوة الجيش كلها',wide:1}];
 const frGet=id=>FRM.find(f=>f.id===id),frTro=k=>FRM.find(f=>f.tro===k),frWon=f=>trGot(f.tro)>=3,frOwn=f=>frWon(f)||isDev();
+/* ٣١ ديسمبر (وافق): لكل إطار ميزة، وتشتغل للإطار الملبوس بس. ef ينتهي بـ _ = كل أنواع الجنود */
+function frB(ef){const f=S&&S.frm&&frGet(S.frm);return f&&frOwn(f)&&(f.ef.endsWith('_')?ef.startsWith(f.ef):ef===f.ef)?f.ev:0}
+const frEf=f=>`${f.en} +${Math.round(f.ev*100)}٪`;
 const myFr=()=>S&&frGet(S.frm)?S.frm:'';
 const frImg=id=>frGet(id)?`<img class="avfr ${frGet(id).rd?'rd':''}" src="fr_${id}_s.webp" alt="">`:'';
 function frApply(){const m=document.querySelector('#cme .mav');if(!m)return;const f=myFr(),o=m.querySelector('.avfr');if((m.dataset.fr||'')===f&&!!o===!!f)return;m.dataset.fr=f;m.classList.toggle('fr',!!f);if(o)o.remove();if(f)m.querySelector('.mavi').insertAdjacentHTML('afterend',frImg(f))}
@@ -2691,13 +2694,13 @@ function frWin(id){const W=$('cwin');frSel=frGet(id)?id:frGet(frSel)?frSel:(myFr
  const v=trVal(f.tro),goal=d[3][2],pc=won?100:Math.min(100,v/goal*100);
  W.innerHTML=`<div class="abox gbox pfset" data-v="frm" role="dialog" aria-label="الإطارات"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>الإطارات</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">
  <div class="frpv"><div class="frpa"><img src="${myAv()}" alt=""><img class="avfr ${f.wide?'wd':''} ${f.rd?'rd':''}" src="fr_${f.id}.webp" alt="${f.nm}"></div></div>
- <div class="frif"><b>${f.nm}</b><small>ينفتح لما تكمّل إنجاز «${d[1]}» لين الذهبي</small>
+ <div class="frif"><b>${f.nm}</b><p class="frev ${on?'on':''}">${frEf(f)}${on?' · شغّالة':''}</p><small>ينفتح لما تكمّل إنجاز «${d[1]}» لين الذهبي</small>
   <button class="frtr" data-frt="1"><img src="${trImg(TRO.indexOf(d),3)}" alt=""><span><em>${d[2]}: ${fmt(goal)}</em><i class="trbar"><i style="width:${pc}%"></i><span>${won?'مكتمل ✓':fmt(Math.min(v,goal))+' / '+fmt(goal)}</span></i></span></button>
-  ${own?`<button class="abt big ${on?'':'gr'}" data-frp="${on?'':f.id}">${on?'شيل الإطار':'البس الإطار'}</button>${won?'':'<p class="frdv">👑 مفتوح لك كمطوّر للتجربة، واللاعب يشوفه مقفول</p>'}`:t>=3?'<button class="abt big gr" data-frt="1">استلم الإنجاز وافتح الإطار</button>':'<button class="abt big" disabled>مقفول</button>'}</div>
- <div class="frgr">${FRM.map(x=>`<button class="frc ${x.id===f.id?'on':''} ${frOwn(x)?'':'lk'}" data-frs="${x.id}"><img src="fr_${x.id}_t.webp" alt="" ${x.wide?'class="wd"':''}><small>${x.nm}</small>${myFr()===x.id?'<u>✓</u>':frWon(x)?'':'<u class="l">🔒</u>'}</button>`).join('')}</div></div></div>`;
+  ${won?'<p class="frn1">الميزة تشتغل وأنت لابس الإطار بس</p>':''}${own?`<button class="abt big ${on?'':'gr'}" data-frp="${on?'':f.id}">${on?'شيل الإطار':'البس الإطار'}</button>${won?'':'<p class="frdv">👑 مفتوح لك كمطوّر للتجربة، واللاعب يشوفه مقفول</p>'}`:t>=3?'<button class="abt big gr" data-frt="1">استلم الإنجاز وافتح الإطار</button>':'<button class="abt big" disabled>مقفول</button>'}</div>
+ <div class="frgr">${FRM.map(x=>`<button class="frc ${x.id===f.id?'on':''} ${frOwn(x)?'':'lk'}" data-frs="${x.id}"><img src="fr_${x.id}_t.webp" alt="" ${x.wide?'class="wd"':''}><small>${x.nm}</small><small class="fre">${frEf(x)}</small>${myFr()===x.id?'<u>✓</u>':frWon(x)?'':'<u class="l">🔒</u>'}</button>`).join('')}</div></div></div>`;
  W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
  W.querySelectorAll('[data-frs]').forEach(b=>b.onclick=()=>frWin(b.dataset.frs));W.querySelectorAll('[data-frt]').forEach(b=>b.onclick=()=>trophyWin());
- W.querySelectorAll('[data-frp]').forEach(b=>b.onclick=()=>{const k=b.dataset.frp;if(k&&!frOwn(frGet(k)))return;if(k)S.frm=k;else delete S.frm;save();avApply();try{CloudSave.pubPush(true)}catch(e){}G.toast(k?'لبست '+frGet(k).nm+' ✨':'انشال الإطار');frWin()})}
+ W.querySelectorAll('[data-frp]').forEach(b=>b.onclick=()=>{const k=b.dataset.frp;if(k&&!frOwn(frGet(k)))return;if(k)S.frm=k;else delete S.frm;save();avApply();try{CloudSave.pubPush(true)}catch(e){}G.toast(k?`لبست ${frGet(k).nm} ✨ ${frEf(frGet(k))}`:'انشال الإطار وميزته');hud();frWin()})}
 const TROK=['','برونزي','فضي','ذهبي'],TROC=['b','s','g'];
 function trSync(){if(!S)return;S.st=S.st||{};const st=S.st;const g=Math.round(S.gems||0);if(st._gl==null)st._gl=g;if(g>st._gl)st.gg=(st.gg|0)+(g-st._gl);st._gl=g;
  const p=power();if(p>(st.hp|0))st.hp=p;
@@ -3084,7 +3087,7 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
 }
 
 function dvInfo(r){let m;if((m=/^cs_(\w+)$/.exec(r)))return {nm:DVNM(r),rar:5,img:skImg(m[1])};if((m=/^tr_(\w+)_(\d)$/.exec(r)))return {nm:DVNM(r),rar:+m[2]+1,img:'p_'+m[1]+(+m[2]?(+m[2]+1):'')+'.webp'};if((m=/^hs_(\w+)$/.exec(r)))return {nm:DVNM(r),rar:4,img:'lead_'+HX(m[1])+'.webp'};return {nm:r,rar:1,img:''}}
-try{window.__CB={lands:landsSet,unplace:()=>{if(place)cancelPlace()},pick:id=>{sel=S.blds.find(x=>x.id==id)||null;drawBlds()},act:a=>act(a),ids:()=>S.blds.map(b=>b.id+':'+b.t+':'+b.lv)}}catch(e){}try{window.__CW={acadWin,acctWin,allyWin,bagWin,chestWin,codeWin,evWin,govWin,healWin,heroesWin,infoWin,mailWin,questWin,rankWin,shieldWin,shopWin,skinWin,speedWin,tradeWin,trainWin,troopWin,trophyWin,upWin,vipWin}}catch(e){}
+try{window.__CB={lands:landsSet,unplace:()=>{if(place)cancelPlace()},pick:id=>{sel=S.blds.find(x=>x.id==id)||null;drawBlds()},act:a=>act(a),ids:()=>S.blds.map(b=>b.id+':'+b.t+':'+b.lv)}}catch(e){}try{window.__CW={frWin,acadWin,acctWin,allyWin,bagWin,chestWin,codeWin,evWin,govWin,healWin,heroesWin,infoWin,mailWin,questWin,rankWin,shieldWin,shopWin,skinWin,speedWin,tradeWin,trainWin,troopWin,trophyWin,upWin,vipWin}}catch(e){}
 window.City={raSrv,raErr,srvNow,rals:ralAll,ralDoc:id=>ralAll().find(r=>r.id===id)||null,ralPut:(id,r)=>{RA.rTmp=RA.rTmp||{};RA.rTmp[id]={at:Date.now(),r}},ralReady:()=>!!(RA.aid&&RA.meta),myUid:()=>raUid()||'',aCol,lands:landsNow,landsSync,tBuildOn,tFind,gemAdd:n=>{if(!S)return;S.gems=(S.gems|0)+n;save()},topTier:u=>{const a=S&&S.tiers&&S.tiers[u];if(!a)return 1;for(let i=4;i>=0;i--)if((a[i]|0)>0)return i+1;return 1},itAdd:(id,n)=>{if(!S)return;itAdd(id,n);save()},itNm:id=>itNm(id),resNow:()=>S?{...S.res,gems:S.gems}:null,aTag:()=>S&&S.ally?S.ally.tg||'':'',aBoss:()=>aBoss(),aLead:()=>aLead(),terrDel,aGift:(r,why)=>raGift(r,why),trade:u=>{if(S)tradeWin(u||null)},carts:()=>S&&S.trd?S.trd.filter(c=>c.t1>Date.now()):[],power:()=>S?power():0,raInfo,raJoin,raInvite,raMe:()=>({aid:RA.aid||'',r:RA.myR|0,has:!!(S&&S.ally)}),spyRep:r=>{if(!S)return;S.reports=S.reports||[];S.reports.unshift({...r,at:Date.now(),read:false});S.reports=S.reports.slice(0,30);hud();save()},thLv:()=>S?(S.blds.find(b=>b.t==='th')||{lv:1}).lv:1,__up:()=>{const b=S.blds.find(x=>x.t==='th')||S.blds[0];upFx(b,1234);return b.t},pay:n=>{const ok=shGo({g:n});if(ok){save();hud()}return ok},refund:n=>{S.gems+=n;save();hud()},busy:()=>{if(!S||!S.away)return false;const o={};for(const q of Object.values(S.rfo||{}))for(const u in q.T)o[u]=(o[u]||0)+q.T[u];return Object.entries(S.away).some(([u,v])=>v>(o[u]||0))},burn:()=>S&&S.bu||0,rfOut:u=>S&&S.rfo?S.rfo[u]||null:null,rfSend(u,nm,T){sendOut(T);S.rfo=S.rfo||{};S.rfo[u]={nm,T,at:Date.now()};hud();save()},rfBack:u=>rfBack(u),pub:dvPub,inbox:dvInbox,cfg:dvCfg,ready:()=>!!S,devWin,skinFx:(c,x,y,w,h,t)=>{const k=skinOn();if(k&&S.skin.use)skinFx(c,S.skin.use,x,y,w,h,t)},skinOn:()=>!!skinOn(),skinSrc:()=>{const k=skinOn();return k?k.src:null},skinSale:i=>{const L=SKINS.filter(k=>skMode(k)==='sale'&&SKAR[k.id]!==-1);return L.length?skImg(L[i%L.length].id):null},skinSrcOf:id=>{const k=id&&SKINS.find(x=>x.id===id);return k&&SKAR[id]!==-1?skImg(id):null},skinFxOf:(c,id,x,y,w,h,t)=>{if(id&&SKINS.find(x=>x.id===id))skinFx(c,id,x,y,w,h,t)},stat:(k,n)=>{if(S){stA(k,n);save()}},chatSys:t=>{try{chatSys(t)}catch(e){}},hasAlly:()=>!!(S&&S.ally),terr:()=>S&&S.ally?S.ally.terr||null:null,terrBuild,farmOk,NODES,bearStart,bearHit,bearRank,trapSt,palClaim,palDone:wk=>!!(S&&S.palC&&S.palC[wk]),flagInfo:()=>{const T=tAt2()||{};return {n:(T.flags||[]).length,cap:flagCap(),ar:Math.floor(T.ar||0),cost:FLAG_COST,near:flagNear}},allyMem:()=>S&&S.ally?S.ally.mem:[],rallySet(d){if(!S)return;S.rl=d;save()},rallyGet:()=>S?S.rl||null:null,cancelOut(T){for(const u in T){S.troops[u]=(S.troops[u]||0)+T[u];if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-T[u])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;hud();save()},tv:ef=>S?bon(ef):0,allyAtk:()=>{const x=S&&S.ally?alySup('atk'):null;return x?x.pw:0},shield:()=>shLeft(),breakShield,snapshot,ringPx:()=>1440*WS*cam.s,open,name:()=>S.name,troops:()=>({...S.troops}),tiersNow:()=>{syncTiers();const o={};for(const u in S.tiers)o[u]=S.tiers[u].slice();return o},prefTiers:TT=>{PREFT=TT?JSON.parse(JSON.stringify(TT)):null},heroes:()=>S?[...team()]:[],owned:()=>S?(S.heroes||[]).filter(k=>HEROES[k]):[],setTeam(a){const o=(S.heroes||[]).filter(k=>HEROES[k]);S.team=[...new Set(a)].filter(k=>o.includes(k)).slice(0,4);if(!S.team.length&&o.length)S.team=[o[0]];save()},heroStat:k=>heroStat(k),heroLvl:k=>S?hLvl(k).l:0,tierF:u=>tierF(u),sendOut,returnHome,mailMap:()=>{winOverMap();mailWin()},n9:N9I,n9ch:N9CH,n9sync:()=>{n9Sync();chatBar()},navMap:k=>{if(k==='chat'&&S.ally){winOverMap();allyWin('chat');return}const f={hero:heroesWin,bag:()=>bagWin(),shop:()=>shopWin(),ally:()=>allyWin(),chat:()=>allyWin(),quest:()=>questWin()}[k];if(f){winOverMap();f()}},buildOpen:()=>buildMenu(),reports:()=>S.reports,markRead(){S.reports.forEach(r=>r.read=true);save()},loot(r){for(const k in r)S.res[k]=(S.res[k]||0)+r[k];hud();save()},back(){if(!wkRAF){wkLast=0;wkRAF=requestAnimationFrame(wkStep)}cam.s=Math.max(minS(),Math.min(1,vp.clientWidth/1100));const b=S.blds.find(x=>x.t==='th');center(X(b.i+7.5,b.j+7.5),Y(b.i+7.5,b.j+7.5)+40);drawBlds()}};
 }
 

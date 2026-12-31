@@ -1618,3 +1618,7 @@ html.tall .rwd.many .rlist{gap:8px}html.tall .rwd.many .rlist span b img,html.ta
 .trjob{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:12px}.trjob[hidden],#tbt[hidden],#tc[hidden]{display:none!important}
 .trjob .bt{min-width:110px;min-height:52px}
 .trjob .spbar{height:52px}.trjob .spbar span{direction:rtl;font-size:15px;line-height:48px}
+
+/* ٣١ ديسمبر: ميزة الإطار */
+.frev{display:inline-block;margin:6px 0;padding:4px 14px;border-radius:999px;background:#1b2050;border:1px solid #6d74c9;color:#ffe08a;font-weight:800;font-size:16px}.frev.on{background:#1f5f36;border-color:#4fd37f;color:#fff}
+.frc .fre{color:#ffe08a;font-size:12px;font-weight:800}.frn1{margin:6px 0;font-size:12px;opacity:.8}
