@@ -750,7 +750,7 @@ function confirmPlace(){
 }
 /* لو قفل اللعبة وهو ينقل مبنى والمكان مناسب، ينحفظ النقل */
 function autoKeep(){try{if(place&&place.mv&&S&&fits(place.b,place.mv)){const m=place.mv;m.i=place.b.i;m.j=place.b.j;save();window.CloudSave&&CloudSave.push()}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoKeep()});window.addEventListener('pagehide',autoKeep);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){autoKeep();if(S)save()}});window.addEventListener('pagehide',()=>{autoKeep();if(S)save()});
 function cancelPlace(){place=null;$('placebar').classList.remove('on');root.classList.remove('placing');drawBlds()}
 
 

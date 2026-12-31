@@ -750,7 +750,7 @@ function confirmPlace(){
 }
 /* لو قفل اللعبة وهو ينقل مبنى والمكان مناسب، ينحفظ النقل */
 function autoKeep(){try{if(place&&place.mv&&S&&fits(place.b,place.mv)){const m=place.mv;m.i=place.b.i;m.j=place.b.j;save();window.CloudSave&&CloudSave.push()}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoKeep()});window.addEventListener('pagehide',autoKeep);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){autoKeep();if(S)save()}});window.addEventListener('pagehide',()=>{autoKeep();if(S)save()});
 function cancelPlace(){place=null;$('placebar').classList.remove('on');root.classList.remove('placing');drawBlds()}
 
 
@@ -2919,14 +2919,20 @@ function govWin(){grDev();tmDev();S.st=S.st||{};trSync();const st=S.st,W=$('cwin
 /* الإعدادات: كل اللي كان بصفحة الحاكم القديمة (الحساب، الكود، الشخصيات، الخروج) */
 function setWin(){const W=$('cwin');W.innerHTML=`<div class="abox gbox pfset" data-v="set" role="dialog" aria-label="الإعدادات"><div class="ahead"><button class="ax" aria-label="رجوع">✕</button><b>إعدادات</b></div><div class="ain">
  ${isDev()?'<button class="gdet dvgo" data-dvw="1">👑 لوحة المطوّر <span>‹</span></button>':''}
+ ${isDev()?'<button class="gdet" data-bak="1">🕘 نسخ التقدم <span>‹</span></button>':''}
  <button class="gdet" data-acc="1">🔐 حسابي (ربط الحساب) <span>‹</span></button>
  <button class="gdet" data-gcd="1">🎁 كود هدية <span>‹</span></button>
  <button class="gdet" data-lng="1">🌐 لغة الترجمة: ${(LNGS.find(l=>l[0]===lngMe())||LNGS[0])[1]} <span>‹</span></button>
  <div class="gsec" id="gchs"><h5>الشخصيات</h5>${chHtml()}</div>
  <button class="gdet" data-out="1" style="color:#ff8a80">🚪 تسجيل خروج <span>‹</span></button></div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=()=>govWin();
- W.querySelectorAll('[data-lng]').forEach(b=>b.onclick=()=>langWin('set'));W.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acctWin());W.querySelectorAll('[data-dvw]').forEach(b=>b.onclick=()=>devWin('home'));W.querySelectorAll('[data-gcd]').forEach(b=>b.onclick=()=>codeWin());W.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{const CS=window.CloudSave,I=CS&&CS.info?CS.info():{};if(!CS||!CS.logout)return G.toast('ما فيه اتصال');if(!confirm(I.anon?'⚠️ حسابك غير مربوط وبيضيع نهائياً! اربطه أول من 🔐 حسابي. متأكد تبي تطلع؟':'متأكد تبي تسجّل خروج؟ ترجع لحسابك بالدخول بالإيميل أو قوقل.'))return;b.disabled=true;save();G.toast('جاري الحفظ والخروج…');CS.logout()});chBind()}
+ W.querySelectorAll('[data-bak]').forEach(b=>b.onclick=bakWin);W.querySelectorAll('[data-lng]').forEach(b=>b.onclick=()=>langWin('set'));W.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acctWin());W.querySelectorAll('[data-dvw]').forEach(b=>b.onclick=()=>devWin('home'));W.querySelectorAll('[data-gcd]').forEach(b=>b.onclick=()=>codeWin());W.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{const CS=window.CloudSave,I=CS&&CS.info?CS.info():{};if(!CS||!CS.logout)return G.toast('ما فيه اتصال');if(!confirm(I.anon?'⚠️ حسابك غير مربوط وبيضيع نهائياً! اربطه أول من 🔐 حسابي. متأكد تبي تطلع؟':'متأكد تبي تسجّل خروج؟ ترجع لحسابك بالدخول بالإيميل أو قوقل.'))return;b.disabled=true;save();G.toast('جاري الحفظ والخروج…');CS.logout()});chBind()}
 
+/* نسخ التقدم الاحتياطية (للمطوّر الحين) */
+function bakWin(){const W=$('cwin'),L=window.CloudSave&&CloudSave.baks?CloudSave.baks():[];
+ W.innerHTML=`<div class="abox gbox pfset" data-v="bak" role="dialog" aria-label="نسخ التقدم"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>نسخ التقدم</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain">${L.map((b,i)=>`<div class="arow"><div class="atx"><b>${new Date(b.t).toLocaleString('ar-SA')}</b><span>القاعة ${b.th} · الجنود ${fmt(b.tr)} · الأبحاث ${b.ac} · ${b.w}</span></div><button class="abt" data-rb="${i}">رجّعها</button></div>`).join('')||'<p class="anote">ما فيه نسخ للحين</p>'}</div></div>`;
+ W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>setWin();
+ W.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.rb];if(confirm('ترجع لنسخة '+new Date(x.t).toLocaleString('ar-SA')+'؟ تقدمك الحالي ينحفظ كنسخة.'))CloudSave.restore(x.c)})}
 /* ===== حسابي: ربط الحساب بقوقل والإيميل ===== */
 let accMode='';
 /* 🎁 كود هدية: اللاعب يكتب الكود ويستلم الهدية بالبريد */
