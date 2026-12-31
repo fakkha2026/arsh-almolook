@@ -61,14 +61,17 @@ window.CloudSave=(function(){
    up[dn(k)]=v;n++}
   if(n){up._t=up._dt=Date.now();up._dev=DEV;const c=up[dn('sahra_city')];
    /* نسخة احتياطية بالسحابة كل ساعة لعب (٤ نسخ) */
-   const hr=Math.floor(up._t/36e5);if(c&&hr!==bkH)up['_b'+hr%4]={t:up._t,c,a:ACT};
+   const hr=Math.floor(up._t/36e5);if(c&&hr!==bkH){/* حد مستند السحابة ١ ميجا: كل ما كبر الحفظ نقلل النسخ */
+    const by=new Blob([c]).size,N=bkOff?0:by<110e3?4:by<190e3?2:by<300e3?1:0;for(let q=N;q<4;q++)up['_b'+q]=null;if(N)up['_b'+hr%N]={t:up._t,c,a:ACT}}
    /* قراءة قبل الكتابة: لو غيرنا كتب بعدنا ما نكتب فوقه */
    try{const s0=await ref.get({source:'server'}),t0=s0.exists?s0.data()._t||0:0;if(t0!==(syncT||0)){busy=false;if(touchSeq===flSeq)del('sahra_dirty');return reload()}
-    await ref.set(up,{merge:true});syncT=up._t;flSeq=sq;if(c)bkH=hr;for(const k of ALL){const v=get(k);if(up[dn(k)]===v)sent[k]=v}if(c)cloudCity=c;if(touchSeq===sq&&Date.now()-lastTouch>10e3)del('sahra_dirty')}catch(e){act=false}}
+    await ref.set(up,{merge:true});syncT=up._t;flSeq=sq;if(c)bkH=hr;for(const k of ALL){const v=get(k);if(up[dn(k)]===v)sent[k]=v}if(c)cloudCity=c;if(touchSeq===sq&&Date.now()-lastTouch>10e3)del('sahra_dirty')}catch(e){
+     /* انرفض لأنه كبير: نشيل النسخ ونعيد، والحفظ نفسه أهم */
+     if(!bkOff&&e&&/invalid-argument|resource-exhausted|too-large/.test(e.code||'')){bkOff=true;bkH=-1;again=true}else act=false}}
   pubPush();
   busy=false;if(again){again=false;flush()}
  }
- let bkH=-1,flSeq=-1;
+ let bkH=-1,flSeq=-1,bkOff=false;
  let firstAt=0;
  function push(now){if(!ref)return;if(!firstAt)firstAt=Date.now();clearTimeout(timer);timer=setTimeout(()=>{firstAt=0;flush()},now||Date.now()-firstAt>8000?0:3000)}
  Storage.prototype.setItem=function(k,v){const g=this===ls&&ALL.includes(k);if(g&&(frozen||!mine()))return;raw.call(this,k,v);if(g){if(k==='sahra_city')baseL=v;push(false)}};

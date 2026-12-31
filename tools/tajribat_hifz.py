@@ -64,5 +64,11 @@ try:
    A.reload();A.wait_for_timeout(4000);ok('سأل قبل ما يبدّل',bool(A.query_selector('#chsv')))
    A.evaluate("document.querySelector('#chsv [data-k=l]').click()");rdy(A,5000);ok('كمل على الأقوى',mem(A)==500,mem(A));tap(A);A.wait_for_timeout(8000);ok('السحابة',cld()==500,cld())
    c3=ctx();DB.clear();N=c3.new_page();N.goto(U+RT);rdy(N,4000);tap(N);N.wait_for_timeout(8000);ok('لاعب جديد ينحفظ',bool(DB.get('users/u1',{}).get('sahra_city')))
+  if W=='big':
+   # حفظ كبير وسيرفر يرفض فوق ١ ميجا
+   for kb in (150,250,450):
+    DB.clear();x=ctx();x.add_init_script("(()=>{const w=()=>{if(!window.firebase||!firebase.firestore)return setTimeout(w,1);const C=firebase.firestore().constructor;const f=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('8200/set')){const p=JSON.parse(o.body);window.__doc=Object.assign(window.__doc||{},p.p==='users/u1'?p.o:{});if(new Blob([JSON.stringify(window.__doc)]).size>1048576){for(const k in p.o)if(k.startsWith('_b'))delete window.__doc[k];const e=new Error('big');e.code='invalid-argument';throw e}}return f(u,o)}};w()})()")
+    A=op(x);tap(A);A.wait_for_timeout(700);A.evaluate("k=>{const s=__ct.S();s.tut='done';s.troops.inf=77;s.__fill='م'.repeat(k*512)}",kb);tap(A);A.wait_for_timeout(11000)
+    D=DB.get('users/u1',{});ok(f'حفظ {kb} كيلو وصل السحابة',cld()==77,cld(),'الحجم',len(json.dumps(D,ensure_ascii=False).encode())//1024,'نسخ',sum(1 for q in range(4) if D.get('_b'+str(q))));x.close()
   print('أخطاء',er)
 finally:sv.kill()
