@@ -1203,14 +1203,14 @@ function lkDraw(now){const c=$('lkw');if(!c)return false;const w=c.clientWidth;i
  x.save();x.rotate(r*Math.PI/180);const g=lkI('lk_ptr.webp?v=1');if(g.complete&&g.naturalWidth){/* نص القرص = ٦٣٪ من العرض فوق القاعدة */const W=214,k=W/g.naturalWidth,H=g.naturalHeight*k;x.drawImage(g,-W/2,W/2-H,W,H)}x.restore();return true}
 function lkKick(){cancelAnimationFrame(lkRaf);let last=0;const f=now=>{const on=lkAn||lkWin;if(on||now-last>=500){last=now;if(!lkDraw(now))return}lkRaf=requestAnimationFrame(f)};lkDraw(performance.now());lkRaf=requestAnimationFrame(f)}
 function lkBody(){const L=lkS(),mx=120,rest=LKDAY-L.n;
- /* المسافات بين الصناديق متساوية مثل الصورة، فالشريط ينحسب بينها */
+ /* وصلات بين الصناديق (طلبه ٨:٤٧ م): كل وصلة تبدأ بعد الصندوق وتوقف قبل اللي بعده، ما تمر فوقه */
  const P=[0,...LKM.map(x=>x[0])],pr=(()=>{for(let i=1;i<P.length;i++)if(L.t<P[i])return (i-1+(L.t-P[i-1])/(P[i]-P[i-1]))/LKM.length*100;return 100})();
  return `<div class="lkp"><div class="lktop"><div class="lkhd"><b>فعالية الحظ</b><span class="lktm">⏳ ${evLeft()}</span><button class="lkic" data-lk="box"><img src="lk_box.webp?v=1" alt=""><small>صندوق العملات</small>${L.fd!==today()?'<i class="lkdot"></i>':''}</button></div>
  <img class="lkhero" src="lead_${HX(L.h)}.webp" alt="${HEROES[L.h].nm}">
  <div class="lksd"><span class="lkcn"><img src="lk_coin.webp?v=1" alt=""><b>${fmt(L.c)}</b><button data-lk="box" aria-label="زيادة العملات">+</button></span><button class="lkic" data-lk="hero"><img src="lk_swap.webp?v=1" alt=""><small>تغيير القائد</small></button></div></div>
  <canvas class="lkcv" id="lkw" aria-label="عجلة فعالية الحظ"></canvas>
  <label class="lksk"><input type="checkbox" id="lkskip" ${L.sk?'checked':''}> تخطي الحركة</label>
- <div class="lkms"><div class="lkmi"><img src="lk_icon.webp?v=1" alt=""><small>${Math.min(L.t,mx)}/${mx}</small></div><div class="lkbar"><i style="width:${pr}%"></i></div>${LKM.map(([m,c],i)=>{const g=L.got.includes(i),r=L.t>=m&&!g;return `<button class="lkm ${g?'dn':r?'rd':''}" data-lkm="${i}"><img src="lk_${c}.webp?v=1" alt=""><small>${g?'✓':'×'+m}</small></button>`}).join('')}</div>
+ <div class="lkms"><div class="lkmi"><img src="lk_icon.webp?v=1" alt=""><small>${Math.min(L.t,mx)}/${mx}</small></div>${LKM.map((x,i)=>`<span class="lkseg" style="right:calc((100% - 8px)*${(i+.5)/6} + 29px)"><i style="width:${Math.max(0,Math.min(1,pr/20-i))*100}%"></i></span>`).join('')}${LKM.map(([m,c],i)=>{const g=L.got.includes(i),r=L.t>=m&&!g;return `<button class="lkm ${g?'dn':r?'rd':''}" data-lkm="${i}"><img src="lk_${c}.webp?v=1" alt=""><small>${g?'✓':'×'+m}</small></button>`}).join('')}</div>
  <p class="lkrs">الباقي اليوم: ${rest}</p>
  <div class="lkbt">${[[1,1],[10,9]].map(([n,c])=>`<button class="abt big" data-lks="${n}" ${rest<n?'disabled':''}><span>${n===1?'لفّة وحدة':'١٠ لفّات'}</span><span class="lkc"><img src="lk_coin.webp?v=1" alt=""><b class="${L.c<c?'no':''}">${c}</b></span></button>`).join('')}</div></div>`}
 function lkOv(h,cls){const W=$('cwin'),b=W.querySelector('.abox'),o=document.createElement('div');o.className='lkov '+(cls||'');o.innerHTML=`<div class="lkob">${h}</div>`;b.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest('.lkx'))o.remove()};return o}
