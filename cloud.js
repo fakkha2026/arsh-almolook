@@ -13,8 +13,27 @@ window.CloudSave=(function(){
  const score=s=>{try{const o=JSON.parse(s||'null');if(!o||!o.blds)return -1;const B=o.blds.filter(b=>b.t!=='palm'&&b.t!=='road'&&!/^d_/.test(b.t));return B.reduce((a,b)=>a+(b.lv||1),0)+(o.wall||0)+B.length}catch(e){return -1}};
  const lastOf=s=>{try{return (JSON.parse(s||'null')||{}).last||0}catch(e){return 0}};
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ /* ٣١ ديسمبر: صفحة وحدة بس تحفظ. آخر صفحة انفتحت (بالجهاز: sahra_own، وبين الأجهزة: _own بالسحابة) هي اللي تكتب، والقديمة ما تكتب فوقها وتعيد التحميل لما يرجع لها.
+    قبل كذا صفحة قديمة مفتوحة كانت تكتب حفظها القديم فوق التقدم الجديد (رابط التطوير واللاعبين نفس المكان) */
+ const TOK=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ let frozen=false,held=false,lost=false,hidAt=0,chkAt=Date.now();
+ try{raw.call(ls,'sahra_own',TOK)}catch(e){}
+ const last0=(()=>{try{return (JSON.parse(get('sahra_city')||'null')||{}).last||0}catch(e){return 0}})();
+ const mine=()=>{const o=get('sahra_own');return !o||o===TOK};
+ const reload=()=>{frozen=true;location.reload()};
+ function lose(cl){if(lost)return;lost=true;frozen=true;clearTimeout(timer);if(cl)try{raw.call(ls,'sahra_cl','1')}catch(e){}
+  if(document.visibilityState==='visible'){const e=overlay('ownov','<div><div style="font-size:54px">📱</div><b style="font-size:22px;color:#ffd36b">اللعبة مفتوحة بمكان ثاني</b><p>تقدمك محفوظ هناك.</p><button style="font:700 18px Tahoma;padding:10px 26px;border:0;border-radius:12px;background:#ffd36b;color:#2a1d00">كمّل هنا</button></div>');e.querySelector('button').onclick=()=>location.reload()}}
+ async function ownChk(){chkAt=Date.now();if(!ref||lost)return true;
+  for(let i=0;i<4;i++){try{const d=(await ref.get({source:'server'})).data()||{};if(d._own&&d._own!==TOK){lose(1);if(document.visibilityState==='visible'&&i<9&&held)location.reload();return false}return true}catch(e){await sleep(2000*(i+1))}}
+  return true}
+ window.addEventListener('storage',e=>{if(e.key==='sahra_own'&&!mine())lose()});
+ document.addEventListener('visibilitychange',async()=>{
+  if(document.visibilityState==='hidden'){hidAt=Date.now();return}
+  if(lost||!mine())return reload();
+  if(ref&&hidAt&&Date.now()-hidAt>20e3){held=true;const ok=await ownChk();held=false;if(ok&&!lost)push(false)}});
+ setInterval(()=>{if(document.visibilityState==='visible'&&!held&&Date.now()-chkAt>180e3)ownChk()},30e3);
  async function flush(){
-  if(!ref)return;if(busy){again=true;return}busy=true;
+  if(!ref||held||lost||frozen||!mine())return;if(busy){again=true;return}busy=true;
   const up={};let n=0;
   for(const k of ALL){const v=get(k);if(v==null||sent[k]===v)continue;
    /* حماية: لا نكتب حساب أضعف فوق حساب أقوى محفوظ بالسحابة */
@@ -26,7 +45,7 @@ window.CloudSave=(function(){
  }
  let firstAt=0;
  function push(now){if(!ref)return;if(!firstAt)firstAt=Date.now();clearTimeout(timer);timer=setTimeout(()=>{firstAt=0;flush()},now||Date.now()-firstAt>8000?0:3000)}
- Storage.prototype.setItem=function(k,v){raw.call(this,k,v);if(this===ls&&ALL.includes(k))push(false)};
+ Storage.prototype.setItem=function(k,v){if(this===ls&&ALL.includes(k)&&(frozen||lost||!mine()))return;raw.call(this,k,v);if(this===ls&&ALL.includes(k))push(false)};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push(true)});
  window.addEventListener('pagehide',()=>push(true));
  let user=null,A=null,DB=null,banInfo=null;
@@ -57,13 +76,14 @@ window.CloudSave=(function(){
    for(let tr=0;;tr++){try{const s=await r.get();d=s.exists?s.data():{};break}catch(e){await sleep(Math.min(15000,2000*(tr+1)))}}
    /* الشخصيات: لو بدّلت من جهاز ثاني */
    if(!forceLocal&&typeof d.sahra_ch==='string'){try{const cm=JSON.parse(d.sahra_ch),lm=meta();
-     if(cm&&cm.list&&(cm.t||0)>(lm.t||0)){if((cm.act|0)!==(lm.act|0)){stash(lm.act|0);unstash(cm.act|0)}raw.call(ls,'sahra_ch',d.sahra_ch);ACT=cm.act|0;if(started){location.reload();return}}
+     if(cm&&cm.list&&(cm.t||0)>(lm.t||0)){if((cm.act|0)!==(lm.act|0)){stash(lm.act|0);unstash(cm.act|0)}raw.call(ls,'sahra_ch',d.sahra_ch);ACT=cm.act|0;if(started){reload();return}}
      if(get('sahra_ch')===d.sahra_ch)sent['sahra_ch']=d.sahra_ch}catch(e){}}
    const cloud={};for(const k of KEYS)if(typeof d[dn(k)]==='string')cloud[k]=d[dn(k)];
    cloudCity=forceLocal?null:(cloud.sahra_city||null);
    const loc=get('sahra_city'),sc=score(cloud.sahra_city),sl=score(loc);
-   const cloudWins=!forceLocal&&cloud.sahra_city!=null&&(sl<0||sc>sl||(sc===sl&&lastOf(cloud.sahra_city)>lastOf(loc)));
-   if(cloudWins){for(const k of KEYS){if(cloud[k]!=null){try{raw.call(ls,k,cloud[k])}catch(e){}sent[k]=cloud[k]}}if(started){location.reload();return}}
+   const cloudWins=!forceLocal&&cloud.sahra_city!=null&&(sl<0||sc>sl||(sc===sl&&lastOf(cloud.sahra_city)>last0)||get('sahra_cl')==='1');try{ls.removeItem('sahra_cl')}catch(e){}
+   if(d.sahra_city!=null||loc!=null){try{await r.set({_own:TOK},{merge:true})}catch(e){}}
+   if(cloudWins){for(const k of KEYS){if(cloud[k]!=null){try{raw.call(ls,k,cloud[k])}catch(e){}sent[k]=cloud[k]}}if(started){reload();return}}
    else if(!forceLocal){for(const k of KEYS)if(cloud[k]!=null&&cloud[k]===get(k))sent[k]=cloud[k]}
    ref=r;
    if(d&&d.ban&&(d.ban<0||d.ban>Date.now())&&user.uid!==ADMIN){banInfo={until:d.ban,why:d.banR||''};showBan()}
@@ -75,6 +95,7 @@ window.CloudSave=(function(){
  /* تبديل الشخصية: نحفظ الحالية ونحمّل المطلوبة (أو نبدأ جديدة) ثم نعيد التحميل */
  async function switchTo(n,info){
   clearTimeout(timer);if(ref){for(let i=0;i<40&&busy;i++)await sleep(100);await flush()}
+  if(lost||!mine())return reload();frozen=true;
   const m=meta();stash(ACT);if(info)m.list[ACT]=Object.assign(m.list[ACT]||{},info);
   if(!m.list[n])m.list[n]={nm:'',civ:'',pw:0,nw:1};
   m.act=n;m.t=Date.now();ACT=n;sent={};cloudCity=null;unstash(n);raw.call(ls,'sahra_ch',JSON.stringify(m));
@@ -88,7 +109,7 @@ window.CloudSave=(function(){
  function info(){const u=A&&A.currentUser;if(!u)return {ok:false};const pr=u.providerData.map(p=>p.providerId);
   return {ok:true,uid:u.uid,anon:u.isAnonymous,google:pr.includes('google.com'),email:pr.includes('password')?(u.email||''):'',gmail:(u.providerData.find(p=>p.providerId==='google.com')||{}).email||''}}
  async function save1(){clearTimeout(timer);if(ref){for(let i=0;i<40&&busy;i++)await sleep(100);await flush()}}
- async function afterSwitch(){wipe();location.reload()}
+ async function afterSwitch(){frozen=true;wipe();location.reload()}
  async function linkGoogle(){const p=new firebase.auth.GoogleAuthProvider();await save1();
   try{await A.currentUser.linkWithPopup(p);return 'تم ربط حسابك بقوقل ✓'}
   catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){await A.currentUser.linkWithRedirect(p);return ''}
@@ -100,7 +121,7 @@ window.CloudSave=(function(){
  async function linkEmail(em,pw){await save1();try{await A.currentUser.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em.trim(),pw));return 'تم ربط حسابك بالإيميل ✓'}catch(e){throw new Error(msg(e))}}
  async function loginEmail(em,pw){try{await A.signInWithEmailAndPassword(em.trim(),pw);await afterSwitch();return ''}catch(e){throw new Error(msg(e))}}
  /* تسجيل خروج: يحفظ، يطلع، ويبدأ حساب ضيف جديد (حسابه المربوط يظل محفوظ ويرجع له بالدخول) */
- async function logout(){await save1();try{await A.signOut()}catch(e){}wipe();location.reload()}
+ async function logout(){await save1();frozen=true;try{await A.signOut()}catch(e){}wipe();location.reload()}
  async function resetPw(em){try{await A.sendPasswordResetEmail(em.trim());return 'أرسلنا رابط تغيير كلمة السر لإيميلك ✓'}catch(e){throw new Error(msg(e))}}
 
  /* ===== المطوّر + الملف العام + الأسماء الفريدة + الإعدادات العامة ===== */

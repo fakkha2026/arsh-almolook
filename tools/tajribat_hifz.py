@@ -28,7 +28,7 @@ try:
   setv=lambda g,n:g.evaluate("n=>{const s=__ct.S();s.tut='done';s.troops.inf=n;s.acad=s.acad||{};s.acad.blades=n>9?10:0}",n)
   vis=lambda g,v:g.evaluate("v=>{Object.defineProperty(document,'visibilityState',{value:v,configurable:true});Object.defineProperty(document,'hidden',{value:v==='hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))}",v)
   if 'j2' not in sys.argv:
-   print('== نفس الجهاز');x=ctx(0);A=op(x);setv(A,5);A.wait_for_timeout(4000);vis(A,'hidden');B=op(x);print('الجديدة قرت',mem(B));setv(B,32000000)
+   print('== نفس الجهاز');x=ctx(0);A=op(x);setv(A,5);A.wait_for_timeout(4000);vis(A,'hidden');B=op(x,'?night=0');print('الجديدة قرت',mem(B));setv(B,32000000)
    bad=0
    for i in range(12):
     B.wait_for_timeout(1000);v=dsk(B);bad+=(i>4 and v!=32000000)
@@ -36,7 +36,7 @@ try:
    Object="";A.evaluate("()=>{Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))}");A.wait_for_timeout(2500);A.wait_for_function(RD,timeout=60000);A.wait_for_timeout(3000)
    print('القديمة لما رجعنا لها:',mem(A),'المحفوظ',dsk(A));setv(A,40);A.wait_for_timeout(6000);print('وتحفظ عادي بعدها:',dsk(A));x.close()
   print('== جهازين');c1=ctx(1);c2=ctx(1);A=op(c1);setv(A,5);A.wait_for_timeout(12000);print('السحابة',cld());vis(A,'hidden')
-  B=op(c2);print('الجهاز الثاني قرا',mem(B));setv(B,32000000);B.wait_for_timeout(13000);print('السحابة',cld())
+  B=op(c2,'?night=0');print('الجهاز الثاني قرا',mem(B));setv(B,32000000);B.wait_for_timeout(13000);print('السحابة',cld())
   A.wait_for_timeout(9000);print('والأول مخفي وشغال، السحابة',cld())
   A.evaluate("()=>{Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true});Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}");A.wait_for_timeout(4000);A.wait_for_function(RD,timeout=60000);A.wait_for_timeout(5000)
   print('الأول لما رجع له',mem(A),'السحابة',cld());c1.close();c2.close();print(er)
