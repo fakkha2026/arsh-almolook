@@ -1622,3 +1622,10 @@ html.tall .rwd.many .rlist{gap:8px}html.tall .rwd.many .rlist span b img,html.ta
 /* ٣١ ديسمبر: ميزة الإطار */
 .frev{display:inline-block;margin:6px 0;padding:4px 14px;border-radius:999px;background:#1b2050;border:1px solid #6d74c9;color:#ffe08a;font-weight:800;font-size:16px}.frev.on{background:#1f5f36;border-color:#4fd37f;color:#fff}
 .frc .fre{color:#ffe08a;font-size:12px;font-weight:800}.frn1{margin:6px 0;font-size:12px;opacity:.8}
+
+/* ٣١ ديسمبر: تبويبات الدردشة والترجمة */
+.chtabs{flex:none;display:flex;gap:6px;padding:8px 10px 6px;background:#1b1e48}.chtabs button{position:relative;flex:1;height:36px;border-radius:10px;border:2px solid #515ab5;background:#282e6d;color:#cfe0f5;font:900 14px Cairo,sans-serif}.chtabs button.on{background:linear-gradient(#f2c94c,#c98a12);border-color:#f6d77a;color:#4a2a00}.chtabs .chlg{flex:none;padding:0 12px;font-size:12px;background:#1e2352;border-color:#c9a25a;color:#ffe9a8}.chtabs em{font-style:normal;margin-inline-start:6px;background:#e53935;color:#fff;border-radius:10px;padding:0 6px;font-size:11px}
+.chb>span{display:block}.chb .chtr{display:block;margin-top:3px;padding:5px 0 1px;border:0;background:none;color:#7a4a08;font:800 12px Cairo,sans-serif;cursor:pointer}.chb .chtr:disabled{opacity:.65}.chb .chtx{margin-top:5px;padding-top:5px;border-top:1px dashed #b8894a;color:#1f4a78}
+.chhid{align-self:flex-end;border:0;background:none;color:#9196ca;font:700 11px Cairo,sans-serif;padding:4px 8px}
+.wcbt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.wcbt .abt{min-height:40px}
+.lnl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lnb{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 14px;border-radius:12px;border:2px solid #515ab5;background:#282e6d;color:#fff;font:800 15px Cairo,sans-serif}.lnb.on{background:linear-gradient(#f2c94c,#c98a12);border-color:#f6d77a;color:#4a2a00}.lnb i{font-style:normal}
