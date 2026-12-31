@@ -1180,7 +1180,7 @@ const LKP=[{R:{hs_x:5},w:4},{R:{food:50000},w:13},{R:'?',w:5},{R:{sp_g60:1},w:8}
 const LKQ=[[{gem:100},35],[{hs_x:3},20],[{gem:300},15],[{sp_g480:1},15],[{gkey:1},15]];
 const LKM=[[5,'c1',{sp_g60:2,food:50000}],[15,'c1',{book:3,gem:100}],[35,'c1',{hs_x:5,sp_g480:1}],[70,'c2',{gkey:1,hs_x:10}],[120,'c3',{gkey:2,hs_x:25,gem:500}]];
 const LKH=()=>Object.keys(HEROES).filter(k=>HEROES[k].rar==='أسطوري');
-function lkS(){S.lk=S.lk||{c:0};const L=S.lk;if(L.day!==today()){L.day=today();L.n=0}if(L.per!==evPer()){L.per=evPer();L.t=0;L.got=[]}if(!HEROES[L.h]){const o=LKH();L.h=o.find(k=>S.heroes.includes(k))||o[0]}return L}
+function lkS(){S.lk=S.lk||{c:0};const L=S.lk;if(L.day!==today()){L.day=today();L.n=0}if(L.per!==evPer()){L.per=evPer();L.t=0;L.got=[]}/* ٣١ ديسمبر ٨:٥٥ م (طلبه): القائد يحدده هو بس (config/game.lkh) ويطلع نفسه للكل */const o=LKH();L.h=o.includes(GCFG.lkh)?GCFG.lkh:o[0];return L}
 const lkN=()=>{const L=lkS();return (L.fd!==today()?1:0)+LKM.filter(([m],i)=>L.t>=m&&!L.got.includes(i)).length};
 const lkR=R=>{const h=lkS().h,o={};for(const k in R)o[k==='hs_x'?'hs_'+h:k]=R[k];return o};
 const lkW=(L,f)=>{let r=Math.random()*L.reduce((a,x)=>a+f(x),0);for(let i=0;i<L.length;i++){r-=f(L[i]);if(r<0)return i}return 0};
@@ -1207,7 +1207,7 @@ function lkBody(){const L=lkS(),mx=120,rest=LKDAY-L.n;
  const P=[0,...LKM.map(x=>x[0])],pr=(()=>{for(let i=1;i<P.length;i++)if(L.t<P[i])return (i-1+(L.t-P[i-1])/(P[i]-P[i-1]))/LKM.length*100;return 100})();
  return `<div class="lkp"><div class="lktop"><div class="lkhd"><b>فعالية الحظ</b><span class="lktm">⏳ ${evLeft()}</span><button class="lkic" data-lk="box"><img src="lk_box.webp?v=1" alt=""><small>صندوق العملات</small>${L.fd!==today()?'<i class="lkdot"></i>':''}</button></div>
  <img class="lkhero" src="lead_${HX(L.h)}.webp" alt="${HEROES[L.h].nm}">
- <div class="lksd"><span class="lkcn"><img src="lk_coin.webp?v=1" alt=""><b>${fmt(L.c)}</b><button data-lk="box" aria-label="زيادة العملات">+</button></span><button class="lkic" data-lk="hero"><img src="lk_swap.webp?v=1" alt=""><small>تغيير القائد</small></button></div></div>
+ <div class="lksd"><span class="lkcn"><img src="lk_coin.webp?v=1" alt=""><b>${fmt(L.c)}</b><button data-lk="box" aria-label="زيادة العملات">+</button></span>${isDev()?'<button class="lkic" data-lk="hero"><img src="lk_swap.webp?v=1" alt=""><small>تغيير القائد</small></button>':''}</div></div>
  <canvas class="lkcv" id="lkw" aria-label="عجلة فعالية الحظ"></canvas>
  <label class="lksk"><input type="checkbox" id="lkskip" ${L.sk?'checked':''}> تخطي الحركة</label>
  <div class="lkms"><div class="lkmi"><img src="lk_icon.webp?v=1" alt=""><small>${Math.min(L.t,mx)}/${mx}</small></div>${LKM.map((x,i)=>`<span class="lkseg" style="right:calc((100% - 8px)*${(i+.5)/6} + 29px)"><i style="width:${Math.max(0,Math.min(1,pr/20-i))*100}%"></i></span>`).join('')}${LKM.map(([m,c],i)=>{const g=L.got.includes(i),r=L.t>=m&&!g;return `<button class="lkm ${g?'dn':r?'rd':''}" data-lkm="${i}"><img src="lk_${c}.webp?v=1" alt=""><small>${g?'✓':'×'+m}</small></button>`}).join('')}</div>
@@ -1217,8 +1217,8 @@ function lkOv(h,cls){const W=$('cwin'),b=W.querySelector('.abox'),o=document.cre
 function lkShow(R,t){lkOv(`<h4>${t}</h4>${evRw(R)}<button class="abt big lkx">تمام</button>`)}
 function lkBox(){const L=lkS(),fr=L.fd!==today(),o=lkOv(`<button class="lkxx lkx" aria-label="إغلاق">✕</button><h4>صندوق العملات</h4><div class="lkbx"><button class="lkby" data-b="0" ${fr?'':'disabled'}><img src="lk_coin.webp?v=1" alt=""><b>×${LKF}</b><span>${fr?'مجاني':'✓ اليوم'}</span></button>${[1,10,50].map(n=>`<button class="lkby" data-b="${n}"><img src="lk_coin.webp?v=1" alt=""><b>×${n}</b><span>${IC.gem}${fmt(n*LK1)}</span></button>`).join('')}</div>`);
  o.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const n=+b.dataset.b,L=lkS();if(!n){if(L.fd===today())return;L.fd=today();L.c+=LKF}else{if(S.gems<n*LK1)return G.toast('ما عندك جواهر كافية');S.gems-=n*LK1;L.c+=n}save();hud();evBadge();G.toast(`انضافت ${n||LKF} عملة حظ`);evWin();lkBox()})}
-function lkHero(){const L=lkS(),o=lkOv(`<button class="lkxx lkx" aria-label="إغلاق">✕</button><h4>اختر القائد</h4><div class="lkhs">${LKH().map(k=>`<button class="${k===L.h?'on':''}" data-h="${k}"><img src="lf_${HX(k)}.webp" alt=""><small>${HEROES[k].nm}</small></button>`).join('')}</div>`);
- o.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{lkS().h=b.dataset.h;save();evWin()})}
+function lkHero(){if(!isDev())return;const L=lkS(),o=lkOv(`<button class="lkxx lkx" aria-label="إغلاق">✕</button><h4>اختر القائد</h4><div class="lkhs">${LKH().map(k=>`<button class="${k===L.h?'on':''}" data-h="${k}"><img src="lf_${HX(k)}.webp" alt=""><small>${HEROES[k].nm}</small></button>`).join('')}</div>`);
+ o.querySelectorAll('[data-h]').forEach(b=>b.onclick=async()=>{const h=b.dataset.h;o.querySelectorAll('button').forEach(x=>x.disabled=true);try{await CloudSave.adm.cfg({lkh:h});GCFG.lkh=h;dvLog('قائد فعالية الحظ',HEROES[h].nm);G.toast(`${HEROES[h].nm} صار قائد الفعالية للكل`)}catch(e){G.toast('ما انحفظ، تأكد من الاتصال')}evWin()})}
 function lkSpin(n){const L=lkS(),c=n===1?1:9;if(lkBusy)return;if(LKDAY-L.n<n)return G.toast('خلصت لفّات اليوم');if(L.c<c)return lkBox();
  L.c-=c;L.n+=n;L.t+=n;const tot={};let last=0;for(let i=0;i<n;i++){last=lkW(LKP,x=>x.w);const r=LKP[last].R,G2=lkR(r==='?'?LKQ[lkW(LKQ,x=>x[1])][0]:r);for(const k in G2)tot[k]=(tot[k]||0)+G2[k]}
  evGive(tot);/* الجايزة تنحفظ قبل الحركة عشان ما تضيع لو سكّر اللعبة */const sk=L.sk,cur=((lkRot%360)+360)%360,from=lkRot;lkRot+=(sk?0:1800)+((last*30-cur+360)%360);lkWin=null;lkBusy=1;
@@ -2988,7 +2988,7 @@ function defBind(){const E=$('pvdef');if(!E)return;E.innerHTML=defHtml();
  E.querySelectorAll('[data-pvr]').forEach(b=>b.onclick=async()=>{b.disabled=true;await rfBack(b.dataset.pvr);defBind()});
  E.querySelectorAll('[data-pv]').forEach(b=>b.onclick=async()=>{const k=b.dataset.pv;if(k==='douse'&&S.gems<100)return G.toast('جواهرك ما تكفي');b.disabled=true;try{const r=await WMap.pvp(k);if(k==='douse'){S.gems-=100}PVS={...PVS,...r};S.bu=r.bu||0;hud();save();if(r.mv)WMap.rehome();G.toast(k==='douse'?'انطفى الحريق':'انصلح جزء من المتانة')}catch(e){G.toast(WMap.pvErr(e))}defBind()})}
 /* الإعدادات العامة: بريد للكل، شريط الإعلان، المضاعفة */
-function dvCfg(c){GCFG=c||{};if(!S)return;
+function dvCfg(c){const lk0=GCFG.lkh;GCFG=c||{};if(!S)return;if(lk0!==GCFG.lkh&&evTab==='luck'&&!lkBusy&&$('lkw')&&!document.querySelector('.lkov'))evWin();
  S.bcs=S.bcs||[];let n=0;for(const m of (GCFG.bc||[])){if(!m||S.bcs.includes(m.id)||Date.now()-m.at>14*864e5)continue;S.bcs.push(m.id);mlAdd('sys',m.t,m.b,m.att&&Object.keys(m.att).length?m.att:null,1,m.from||'المطوّر');n++}
  if(S.bcs.length>60)S.bcs=S.bcs.slice(-60);if(n){mlBadge();save()}
  tickUI()}
