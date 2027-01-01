@@ -1777,7 +1777,7 @@ const CHAV=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','sub
 const gov0=()=>S&&S.gov&&HEROES[S.gov]&&(S.heroes||[]).includes(S.gov)?S.gov:lead0();
 const myAv=()=>(S&&S.av)||`lf_${HX(gov0())}.webp`;
 function govPick(){const W=$('cwin'),c=gov0(),L=S.heroes.filter(k=>HEROES[k]);if(!L.includes(c))L.unshift(c);
- W.innerHTML=`<div class="abox gbox pfset" data-v="gvp" role="dialog" aria-label="اختر الحاكم"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>اختر الحاكم</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain"><div class="frgr gvgr">${L.map(k=>`<button class="frc ${k===c?'on':''}" data-gv="${k}"><img src="lf_${HX(k)}.webp" alt=""><small>${HEROES[k].nm}</small>${k===c?'<u>✓</u>':''}</button>`).join('')}</div></div></div>`;
+ W.innerHTML=`<div class="abox gbox pfset" data-v="gvp" role="dialog" aria-label="اختر الحاكم"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>اختر الحاكم</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain"><div class="frgr gvgr">${L.map(k=>`<button class="frc ${HRAR[HEROES[k].rar]||'lg'} ${k===c?'on':''}" data-gv="${k}"><img src="lf_${HX(k)}.webp" alt=""><small>${HEROES[k].nm}</small>${k===c?'<u>✓</u>':''}</button>`).join('')}</div></div></div>`;
  W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
  W.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{S.gov=b.dataset.gv;save();avApply();govWin();G.toast('حاكمك الحين '+HEROES[S.gov].nm)})}
 function avOfName(nm){try{for(const u in RA.mem){const d=(RA.pubC[u]||{}).d;if(d&&d.nm===nm&&d.av&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.av))return d.av}}catch(e){}return ''}

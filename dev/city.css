@@ -1686,3 +1686,10 @@ html.tall .rwd.many .rlist{gap:8px}html.tall .rwd.many .rlist span b img,html.ta
 /* ١ يناير (طلبه): سهم واحد بكل صفحة — يرجع خطوة، وإذا ما فيه وراها صفحة يطلع */
 html.tall #cwin .ahead .ax.bk,html.tall #cwin .ahead .aback,html.tall #cwin .ahead .gsp{display:none!important}
 .bqty input{width:84px;height:38px;box-sizing:border-box;text-align:center;padding:0 6px;border-radius:8px;background:#fff8e6;border:2px solid #b8894a;color:#3a2408!important;-webkit-text-fill-color:#3a2408;font:900 17px Cairo,sans-serif;direction:ltr;outline:0;user-select:text;-webkit-user-select:text;touch-action:manipulation}.bqty input:focus{border-color:#ffd54a;box-shadow:0 0 0 2px #ffd54a}
+/* ١ يناير (طلبه): ألوان الندرة موحدة بكل اللعبة — أسطوري برتقالي، نادر بنفسجي، عادي أزرق (نفس صفحة الهجوم) */
+.hgc.lg .hgf{background:linear-gradient(#ffb765,#f0782a);box-shadow:inset 0 -3px 0 #b04c0c;--f:#d9601a}
+.hgc.rr .hgf{background:linear-gradient(#c79cf5,#7f45cf);box-shadow:inset 0 -3px 0 #4f2194;--f:#6d33c0}
+.hgc.cm .hgf{background:linear-gradient(#8fd0f7,#3b86cf);box-shadow:inset 0 -3px 0 #1d5594;--f:#2c72bb}
+#cwin .hpg.rr .hstage{background:radial-gradient(ellipse at 50% 70%,#ead8ff,#b184ee 38%,#7138c2 80%,#472086)}
+#cwin .hpg.cm .hstage{background:radial-gradient(ellipse at 50% 70%,#d9f1ff,#82c3f2 38%,#3478bd 80%,#1e4f86)}
+.gvgr .frc.lg{background:linear-gradient(#ffb765,#d9601a)}.gvgr .frc.rr{background:linear-gradient(#c79cf5,#6d33c0)}.gvgr .frc.cm{background:linear-gradient(#8fd0f7,#2c72bb)}.gvgr .frc small{text-shadow:0 1px 2px #0009}
