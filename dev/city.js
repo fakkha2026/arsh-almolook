@@ -1827,7 +1827,13 @@ function chatSend(txt){txt=String(txt||'').trim().slice(0,200);if(!txt)return;if
  const A=S.ally;if(!A.mem.length)return;let rep=null;for(const [re,arr] of CH_REP)if(re.test(txt)){rep=arr[Math.floor(Math.random()*arr.length)];break}
  if(!rep&&Math.random()<.45)rep=CH_GEN[Math.floor(Math.random()*CH_GEN.length)];if(rep)setTimeout(()=>{try{chatMem(rep)}catch(e){}},2500+Math.random()*4000)}
 const CHAV=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn'];
-const myAv=()=>(S&&S.av)||`lf_${HX(lead0())}.webp`;
+/* ١ يناير (طلبه): الحاكم اللي يطلع بالملف يختاره اللاعب من قادته (الشكل بس) */
+const gov0=()=>S&&S.gov&&HEROES[S.gov]&&(S.heroes||[]).includes(S.gov)?S.gov:lead0();
+const myAv=()=>(S&&S.av)||`lf_${HX(gov0())}.webp`;
+function govPick(){const W=$('cwin'),c=gov0(),L=S.heroes.filter(k=>HEROES[k]);if(!L.includes(c))L.unshift(c);
+ W.innerHTML=`<div class="abox gbox pfset" data-v="gvp" role="dialog" aria-label="اختر الحاكم"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>اختر الحاكم</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain"><div class="frgr gvgr">${L.map(k=>`<button class="frc ${k===c?'on':''}" data-gv="${k}"><img src="lf_${HX(k)}.webp" alt=""><small>${HEROES[k].nm}</small>${k===c?'<u>✓</u>':''}</button>`).join('')}</div></div></div>`;
+ W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
+ W.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{S.gov=b.dataset.gv;save();avApply();govWin();G.toast('حاكمك الحين '+HEROES[S.gov].nm)})}
 function avOfName(nm){try{for(const u in RA.mem){const d=(RA.pubC[u]||{}).d;if(d&&d.nm===nm&&d.av&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.av))return d.av}}catch(e){}return ''}
 function avApply(){frApply();const e=$('cmeav');if(e&&e.getAttribute('src')!==myAv())e.src=myAv();document.querySelectorAll('#cwin .pfa img').forEach(i=>i.src=myAv())}
 /* ١٧ ديسمبر ١١:٤٦ م: الصورة ما كانت تطلع بالآيفون — حقل اختيار الملف كان برا الصفحة فسفاري أحياناً يرميه قبل ما يرجع بالصورة. الحين داخل الصفحة، ولو الصورة ما فتحت (HEIC) نجرب createImageBitmap */
@@ -2907,7 +2913,7 @@ function govWin(){grDev();tmDev();S.st=S.st||{};trSync();const st=S.st,W=$('cwin
  const row=(k,v)=>`<div class="gsr"><span>${k}</span><b>${v}</b></div>`,slot=(c,k)=>pfSlot(c,k,[0,1,2].some(x=>tmCan(k,x)));
  W.innerHTML=`<div class="abox pfbox ${S.ghe?'nog':''}" data-v="gov" role="dialog" aria-label="الملف الشخصي للحاكم"><div class="pfsc">
  <div class="pfst"><div class="ahead"><button class="ax" aria-label="إغلاق">✕</button><b>الملف الشخصي للحاكم</b></div>
-  <img class="pfh" src="lead_${HX(lead0())}.webp" alt="">${slot('r a','helm')+slot('r b','chest')+slot('r c','glove')+slot('l a','neck')+slot('l b','belt')+slot('l c','boot')}
+  <img class="pfh" src="lead_${HX(gov0())}.webp" alt="غيّر الحاكم" role="button">${slot('r a','helm')+slot('r b','chest')+slot('r c','glove')+slot('l a','neck')+slot('l b','belt')+slot('l c','boot')}
   <button class="pfeye" aria-label="إظهار أو إخفاء خانات العتاد">${pfi('eye')}${S.ghe?`<u>${pfi('off')}</u>`:''}</button></div>
  <div class="pfc"><div class="pfr"><div class="pfaw ${myFr()?'fr':''}"><button class="pfa" data-av="1" aria-label="غيّر صورتك"><img src="${myAv()}" alt=""><u>${pfi('swap')}</u></button>${frImg(myFr())}</div><button class="pfm" data-pfr="1">الإطارات</button>${S.av?'<button class="pfm" data-av="0">صورة الحاكم</button>':''}<button class="pfv" data-pfv="1">VIP ${vipLv()}</button></div>
   <div class="pfl"><button class="pfn" data-pfn="1" aria-label="تغيير الاسم"><b>${dnm(S.name)}</b>${pfi('edit')}</button>${tl?`<p class="pft">${TTL[tl.k].good?'👑':'⚠️'} ${TTL[tl.k].nm} · ${TTL[tl.k].ds}</p>`:''}
@@ -2923,7 +2929,7 @@ function govWin(){grDev();tmDev();S.st=S.st||{};trSync();const st=S.st,W=$('cwin
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;const on=(q,f)=>W.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
  on('[data-tr]',()=>troopWin('all'));on('[data-trw]',()=>trophyWin());on('[data-sk]',b=>skinWin(b.dataset.sk==='1'?undefined:b.dataset.sk));on('[data-rkw]',()=>rankWin());on('[data-set]',()=>setWin());
  on('[data-pfs]',b=>gearWin(b.dataset.pfs));W.querySelectorAll('.pfst [data-tmk]').forEach(e=>e.onclick=v=>{v.stopPropagation();tmWin(e.dataset.tmk)});on('[data-pfv]',()=>vipWin());on('[data-pfr]',()=>frWin(myFr()));on('[data-pfn]',()=>shopWin('spc'));on('[data-pfy]',()=>allyWin());on('[data-pfk]',()=>$('pfst').scrollIntoView({behavior:'smooth',block:'center'}));
- on('.pfeye',()=>{S.ghe=S.ghe?0:1;save();const y=W.querySelector('.pfsc').scrollTop;govWin();W.querySelector('.pfsc').scrollTop=y});
+ on('.pfh',()=>govPick());on('.pfeye',()=>{S.ghe=S.ghe?0:1;save();const y=W.querySelector('.pfsc').scrollTop;govWin();W.querySelector('.pfsc').scrollTop=y});
  on('[data-pfu]',()=>{if(!id)return G.toast('ما فيه اتصال');(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>G.toast('انتسخ معرّفك ✓')).catch(()=>{prompt('انسخ معرّفك:',id)})})}
 /* الإعدادات: كل اللي كان بصفحة الحاكم القديمة (الحساب، الكود، الشخصيات، الخروج) */
 function setWin(){const W=$('cwin');W.innerHTML=`<div class="abox gbox pfset" data-v="set" role="dialog" aria-label="الإعدادات"><div class="ahead"><button class="ax" aria-label="رجوع">✕</button><b>إعدادات</b></div><div class="ain">

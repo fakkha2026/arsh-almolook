@@ -360,10 +360,10 @@ const U4N=[['inf','المشاة'],['arc','الرماة'],['cav','الفرسان'
 const uTop=u=>{const a=(S.tiers&&S.tiers[u])||[0,0,0,0,1];let t=0;a.forEach((c,i)=>{if(c>0)t=i});return t};
 const uImg=(u,t)=>`p_${u}${t?t+1:''}.webp`;
 let HSEL=null;
-function healWin(keep){
+function healWin(keep,stay){
  const b=S.blds.find(x=>x.t==='hos');if(!b)return;const run=jobOf('h:'+b.id);
- if(run)return speedWin(run);
- const W=S.wounded||{},tot=woundTot();if(!tot)return G.toast('ما عندك جنود جرحى');
+ if(run)return speedWin(run,()=>jobOf('h:'+b.id)?closeWin():healWin(0,1));/* تبقى مفتوحة بعد العلاج (طلبه) */
+ const W=S.wounded||{},tot=woundTot();if(!tot){if(stay)return win('المستشفى','<p class="desc" style="text-align:center;padding:60px 0;font-size:17px">ما عندك جنود جرحى</p>');return G.toast('ما عندك جنود جرحى')}
  if(!keep||!HSEL){HSEL={};for(const [u] of U4N)HSEL[u]=W[u]|0}
  for(const [u] of U4N)HSEL[u]=Math.max(0,Math.min(W[u]|0,HSEL[u]|0));
  const sel=U4N.reduce((a,[u])=>a+HSEL[u],0),c={food:sel*15,wood:sel*10},t=sel*.3*(1-bon('heal')),g=gemsFor(t)+upMissG(c),cap=hosCap(),pc=Math.min(100,100*tot/Math.max(1,cap));
@@ -381,8 +381,8 @@ function healWin(keep){
  Wn.querySelectorAll('[data-hd]').forEach(x=>x.onclick=()=>{const u=x.dataset.hd,v=x.dataset.v,n=W[u]|0,st=Math.max(1,Math.round(n/20));HSEL[u]=v==='max'?n:v==='0'?0:HSEL[u]+(+v)*st;healWin(1)});
  Wn.querySelectorAll('[data-ha]').forEach(x=>x.onclick=()=>{for(const [u] of U4N)HSEL[u]=x.dataset.ha==='all'?(W[u]|0):0;healWin(1)});
  const take=()=>{const T={};for(const [u] of U4N){const n=Math.min(W[u]|0,HSEL[u]|0);if(n>0){T[u]=n;W[u]-=n}}return T};
- $('hGo').onclick=()=>{if(!sel)return;if(!can(c))return G.toast('مواردك ما تكفي');pay(c);const T=take();S.jobs.push({key:'h:'+b.id,kind:'heal',bid:b.id,T,end:Date.now()+t*1000,dur:t});HSEL=null;closeWin();refresh();G.toast(`بدأ علاج ${fmt(sel)} جندي`)};
- $('hNow').onclick=()=>{if(!sel)return;if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);const T=take();for(const u in T)S.troops[u]=(S.troops[u]||0)+T[u];stA('heal',sel);HSEL=null;closeWin();G.toast(`تعالج ${fmt(sel)} جندي ورجعوا للجيش`);refresh()};
+ $('hGo').onclick=()=>{if(!sel)return;if(!can(c))return G.toast('مواردك ما تكفي');pay(c);const T=take();S.jobs.push({key:'h:'+b.id,kind:'heal',bid:b.id,T,end:Date.now()+t*1000,dur:t});HSEL=null;refresh();G.toast(`بدأ علاج ${fmt(sel)} جندي`);healWin(0,1)};
+ $('hNow').onclick=()=>{if(!sel)return;if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);const T=take();for(const u in T)S.troops[u]=(S.troops[u]||0)+T[u];stA('heal',sel);HSEL=null;G.toast(`تعالج ${fmt(sel)} جندي ورجعوا للجيش`);refresh();healWin(0,1)};
 }
 /* ===== تفاصيل القوات ===== */
 let trTab='all';
@@ -662,25 +662,30 @@ function wallPic(){return `<img src="at_guard.webp" alt="">`}
 /* ٣١ ديسمبر (طلبه): المباني مربوطة ببعض — القاعة ما تطلع للمستوى اللي بعده إلا لما كل المباني المفتوحة توصل مستواها (تبدأ من القاعة ٢ عشان الدرس) */
 function thLag(l){if(l<2||l>=MAXLV)return [];const L=[];for(const [k,d] of Object.entries(T)){if(k==='th'||k==='wall'||d.deco||!d.max||(d.req||1)>l)continue;
   const B=S.blds.filter(b=>b.t===k);if(!B.length){L.push({k,lv:0});continue}/* المبنى المكرر (المزارع والمناشر): يكفي وحدة منه توصل */const top=B.reduce((a,b)=>b.lv>a.lv?b:a);if(top.lv<l)L.push({k,lv:top.lv,b:top})}return L.sort((a,b)=>a.lv-b.lv)}
-function upWin(){
+let upT=0;
+function upWin(){clearInterval(upT);
  const k=sel==='wall'?'wall':sel.t,l=k==='wall'?S.wall:sel.lv,nx=l+1,c=costUp(k,l),t=Math.max(1,Math.round(timeUp(k,l)*(1-bon('build')))),g=gemsFor(t);
  const need=k!=='th'&&l>=th()?`قاعة المدينة لازم تكون مستوى ${nx} أو أعلى`:(k==='th'&&l>=MAXLV?'وصلت أعلى مستوى':'')||(k==='th'&&thLag(l).length?`طوّر باقي المباني للمستوى ${l} أول`:'');
  const lag=k==='th'?thLag(l):[];
  if(l>=MAXLV){win(`${T[k].nm} — أعلى مستوى`,`<div class="two"><div class="pic">${k==='wall'?wallPic():bigArt(k,l)}</div><div>
   <p class="lvl">مستوى ${l} <span style="color:#ffd54a">· أعلى مستوى</span></p>${statRows(k,l)}<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> وصلت أعلى مستوى</div></div></div>`);return}
- const busy=builders()>=2;
+ const busy=builders()>=2,me=sel,J=jobOf('b:'+(sel==='wall'?'wall':sel.id));
  win(`ترقية ${T[k].nm} إلى المستوى ${nx}`,`<div class="two"><div class="pic">${k==='wall'?wallPic():bigArt(k,l)}</div><div>
   <p class="lvl">مستوى ${l} <span class="ar">⬅</span> ${nx}</p>${statRows(k,l,nx)}
-  ${need?`<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> ${need}</div>`:''}${lag.length?`<div class="lagl">${lag.map((x,i)=>`<button class="lagb" data-lag="${i}"><span class="im">${bigArt(x.k,Math.max(1,x.lv))}</span><b>${T[x.k].nm}</b><small>${x.lv?`مستوى ${x.lv} من ${l}`:'غير مبني'}</small></button>`).join('')}</div>`:''}${busy&&!need?`<div class="need">البنّاؤون مشغولين (٢ من ٢)</div>`:''}
-  ${costHtml(c)}
-  <div class="btns"><button class="bt gold" id="uNow" ${need?'disabled':''}>فوري<small>${IC.gem}${fmt(g+upMissG(c))}</small></button>
+  ${need?`<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> ${need}</div>`:''}${lag.length?`<div class="lagl">${lag.map((x,i)=>`<button class="lagb" data-lag="${i}"><span class="im">${bigArt(x.k,Math.max(1,x.lv))}</span><b>${T[x.k].nm}</b><small>${x.lv?`مستوى ${x.lv} من ${l}`:'غير مبني'}</small></button>`).join('')}</div>`:''}${busy&&!need&&!J?`<div class="need">البنّاؤون مشغولين (٢ من ٢)</div>`:''}
+  ${J?`<div class="trjob" id="urun"><div class="spbar"><i></i><span></span></div><button class="bt blue" id="uSp">تسريع</button></div>`:costHtml(c)}
+  <div class="btns" ${J?'hidden style="display:none"':''}><button class="bt gold" id="uNow" ${need?'disabled':''}>فوري<small>${IC.gem}${fmt(g+upMissG(c))}</small></button>
   <button class="bt blue" id="uGo" ${need||busy||!can(c)?'disabled':''}>ترقية<small>⌛ ${tfmt(t)}</small></button></div></div></div>`);
  document.querySelectorAll('.lagb').forEach(e=>e.onclick=()=>{const x=lag[+e.dataset.lag],d=T[x.k];closeWin();if(!x.b){tabNow=d.cat;buildMenu();return}sel=x.b;focus(x.b.i+d.n/2,x.b.j+d.n/2);drawBlds()});
- $('uGo').onclick=()=>{pay(c);startBuild(sel,t);closeWin();tev('upgraded',k)};
+ const stay=()=>{if(S.tut!=='done')return closeWin();sel=me;upWin()};
+ if(J){const mine=$('urun'),run=()=>{const l=Math.max(0,J.end-Date.now());mine.querySelector('i').style.width=Math.min(100,100*(1-l/1000/(J.dur||1)))+'%';mine.querySelector('span').textContent='باقي '+bttl(l)};run();
+  $('uSp').onclick=()=>speedWin(J,stay);
+  upT=setInterval(()=>{if($('urun')!==mine||!$('cwin').classList.contains('on'))return clearInterval(upT);if(!S.jobs.includes(J)){clearInterval(upT);return stay()}run()},500)}
+ $('uGo').onclick=()=>{const dn=S.tut==='done';pay(c);startBuild(me,t);if(!dn)closeWin();tev('upgraded',k);if(dn)stay()};
  tev('upwin',k);
  $('uNow').onclick=()=>{const gg=g+upMissG(c);
   if(S.gems<gg)return G.toast('ما عندك جواهر كافية');
-  S.gems-=gg;payInst(c);const pw0=power(),ub=sel;if(sel==='wall')S.wall++;else sel.lv++;closeWin();G.toast(`${T[k].nm} صار مستوى ${nx}`);refresh();upFx(ub,Math.max(0,power()-pw0));tev('upgraded',k);tev('built',k)};
+  S.gems-=gg;payInst(c);const pw0=power(),ub=sel;if(sel==='wall')S.wall++;else sel.lv++;const dn=S.tut==='done';if(!dn)closeWin();G.toast(`${T[k].nm} صار مستوى ${nx}`);refresh();upFx(ub,Math.max(0,power()-pw0));tev('upgraded',k);tev('built',k);if(dn)stay()};
 }
 /* فوري: الجواهر تغطي الوقت + الموارد الناقصة بس (قريب من رايز: الجوهرة = ٦٠٠ طعام أو خشب، ٤٥٠ حجر، ٢٤٠ ذهب) */
 function upMissG(c){if(devOn())return 0;let m=0;for(const r in c)m+=Math.max(0,c[r]-(S.res[r]||0))/({stone:450,gold:240}[r]||600);return Math.ceil(m-1e-6)}
@@ -1763,7 +1768,13 @@ function chatSend(txt){txt=String(txt||'').trim().slice(0,200);if(!txt)return;if
  const A=S.ally;if(!A.mem.length)return;let rep=null;for(const [re,arr] of CH_REP)if(re.test(txt)){rep=arr[Math.floor(Math.random()*arr.length)];break}
  if(!rep&&Math.random()<.45)rep=CH_GEN[Math.floor(Math.random()*CH_GEN.length)];if(rep)setTimeout(()=>{try{chatMem(rep)}catch(e){}},2500+Math.random()*4000)}
 const CHAV=['fr','es','mn','ar','vk','joan','roland','diego','ramon','batu','subutai','othman','bjorn'];
-const myAv=()=>(S&&S.av)||`lf_${HX(lead0())}.webp`;
+/* ١ يناير (طلبه): الحاكم اللي يطلع بالملف يختاره اللاعب من قادته (الشكل بس) */
+const gov0=()=>S&&S.gov&&HEROES[S.gov]&&(S.heroes||[]).includes(S.gov)?S.gov:lead0();
+const myAv=()=>(S&&S.av)||`lf_${HX(gov0())}.webp`;
+function govPick(){const W=$('cwin'),c=gov0(),L=S.heroes.filter(k=>HEROES[k]);if(!L.includes(c))L.unshift(c);
+ W.innerHTML=`<div class="abox gbox pfset" data-v="gvp" role="dialog" aria-label="اختر الحاكم"><div class="ahead"><button class="ax bk" aria-label="رجوع">‹</button><b>اختر الحاكم</b><button class="ax" aria-label="إغلاق">✕</button></div><div class="ain"><div class="frgr gvgr">${L.map(k=>`<button class="frc ${k===c?'on':''}" data-gv="${k}"><img src="lf_${HX(k)}.webp" alt=""><small>${HEROES[k].nm}</small>${k===c?'<u>✓</u>':''}</button>`).join('')}</div></div></div>`;
+ W.classList.add('on');W.querySelector('.ax:not(.bk)').onclick=closeWin;W.querySelector('.bk').onclick=()=>govWin();
+ W.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{S.gov=b.dataset.gv;save();avApply();govWin();G.toast('حاكمك الحين '+HEROES[S.gov].nm)})}
 function avOfName(nm){try{for(const u in RA.mem){const d=(RA.pubC[u]||{}).d;if(d&&d.nm===nm&&d.av&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.av))return d.av}}catch(e){}return ''}
 function avApply(){frApply();const e=$('cmeav');if(e&&e.getAttribute('src')!==myAv())e.src=myAv();document.querySelectorAll('#cwin .pfa img').forEach(i=>i.src=myAv())}
 /* ١٧ ديسمبر ١١:٤٦ م: الصورة ما كانت تطلع بالآيفون — حقل اختيار الملف كان برا الصفحة فسفاري أحياناً يرميه قبل ما يرجع بالصورة. الحين داخل الصفحة، ولو الصورة ما فتحت (HEIC) نجرب createImageBitmap */
@@ -2791,7 +2802,7 @@ function govWin(){grDev();S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=po
  const row=(k,v)=>`<div class="gsr"><span>${k}</span><b>${v}</b></div>`,slot=(c,k)=>`<button class="pfs ${c} ${grOn(k)?'rg'+grOn(k):''}" data-pfs="${k}" aria-label="خانة ${GRS[k]}">${grOn(k)?`<img src="gr_${k}_${grOn(k)}.webp" alt="">`:'<span>+</span>'}<em><i></i><i></i><i></i></em></button>`;
  W.innerHTML=`<div class="abox pfbox ${S.ghe?'nog':''}" data-v="gov" role="dialog" aria-label="الملف الشخصي للحاكم"><div class="pfsc">
  <div class="pfst"><div class="ahead"><button class="ax" aria-label="إغلاق">✕</button><b>الملف الشخصي للحاكم</b></div>
-  <img class="pfh" src="lead_${HX(lead0())}.webp" alt="">${slot('r a','helm')+slot('r b','chest')+slot('r c','glove')+slot('l a','neck')+slot('l b','belt')+slot('l c','boot')}
+  <img class="pfh" src="lead_${HX(gov0())}.webp" alt="غيّر الحاكم" role="button">${slot('r a','helm')+slot('r b','chest')+slot('r c','glove')+slot('l a','neck')+slot('l b','belt')+slot('l c','boot')}
   <button class="pfeye" aria-label="إظهار أو إخفاء خانات العتاد">${pfi('eye')}${S.ghe?`<u>${pfi('off')}</u>`:''}</button></div>
  <div class="pfc"><div class="pfr"><div class="pfaw ${myFr()?'fr':''}"><button class="pfa" data-av="1" aria-label="غيّر صورتك"><img src="${myAv()}" alt=""><u>${pfi('swap')}</u></button>${frImg(myFr())}</div><button class="pfm" data-pfr="1">الإطارات</button>${S.av?'<button class="pfm" data-av="0">صورة الحاكم</button>':''}<button class="pfv" data-pfv="1">VIP ${vipLv()}</button></div>
   <div class="pfl"><button class="pfn" data-pfn="1" aria-label="تغيير الاسم"><b>${dnm(S.name)}</b>${pfi('edit')}</button>${tl?`<p class="pft">${TTL[tl.k].good?'👑':'⚠️'} ${TTL[tl.k].nm} · ${TTL[tl.k].ds}</p>`:''}
@@ -2807,7 +2818,7 @@ function govWin(){grDev();S.st=S.st||{};trSync();const st=S.st,W=$('cwin'),pw=po
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;const on=(q,f)=>W.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
  on('[data-tr]',()=>troopWin('all'));on('[data-trw]',()=>trophyWin());on('[data-sk]',b=>skinWin(b.dataset.sk==='1'?undefined:b.dataset.sk));on('[data-rkw]',()=>rankWin());on('[data-set]',()=>setWin());
  on('[data-pfs]',b=>gearWin(b.dataset.pfs));on('[data-pfv]',()=>vipWin());on('[data-pfr]',()=>frWin(myFr()));on('[data-pfn]',()=>shopWin('spc'));on('[data-pfy]',()=>allyWin());on('[data-pfk]',()=>$('pfst').scrollIntoView({behavior:'smooth',block:'center'}));
- on('.pfeye',()=>{S.ghe=S.ghe?0:1;save();const y=W.querySelector('.pfsc').scrollTop;govWin();W.querySelector('.pfsc').scrollTop=y});
+ on('.pfh',()=>govPick());on('.pfeye',()=>{S.ghe=S.ghe?0:1;save();const y=W.querySelector('.pfsc').scrollTop;govWin();W.querySelector('.pfsc').scrollTop=y});
  on('[data-pfu]',()=>{if(!id)return G.toast('ما فيه اتصال');(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>G.toast('انتسخ معرّفك ✓')).catch(()=>{prompt('انسخ معرّفك:',id)})})}
 /* الإعدادات: كل اللي كان بصفحة الحاكم القديمة (الحساب، الكود، الشخصيات، الخروج) */
 function setWin(){const W=$('cwin');W.innerHTML=`<div class="abox gbox pfset" data-v="set" role="dialog" aria-label="الإعدادات"><div class="ahead"><button class="ax" aria-label="رجوع">✕</button><b>إعدادات</b></div><div class="ain">
