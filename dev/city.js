@@ -1117,7 +1117,7 @@ function chOpen(i,R){const k=['w','s','g'][i]||'g',o=document.createElement('div
 function evGive(R){dvGive(R);save();hud()}
 function evRw(R){return `<div class="evrw">${Object.entries(R).map(([r,v])=>{if(IC[r])return `<span class="evr">${IC[r]}<b>${/key/.test(r)?'×'+v:fmt(v)}</b></span>`;const x=itInfo(r)||dvInfo(r);return `<span class="evr it">${itTile(r,x,v)}</span>`}).join('')}</div>`}
 function evLeft(){const ms=(evPer()+1)*EVLEN-Date.now(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=24?`${Math.floor(h/24)} يوم ${h%24} ساعة`:`${h} ساعة ${m} دقيقة`}
-function evWin(tab){if(tab)evTab=tab;const E=evS(),W=$('cwin');let body='';
+function evWin(tab){if(tab)evTab=tab;if(evTab==='luck'&&!lkSee())evTab='login';const E=evS(),W=$('cwin');let body='';
  if(evTab==='login'){const L=E.lg,ok=evLgOk(),cur=ok?L.n%7:(L.n-1)%7;
   body=`<p class="anote">ادخل كل يوم واستلم جايزة اليوم. اليوم السابع أكبر جايزة، وبعدها تبدأ من جديد.</p><div class="evdays">${EVL.map((R,i)=>{const done=ok?i<cur:i<=cur,now=ok&&i===cur;return `<div class="evday ${done?'dn':''} ${now?'now':''} ${i===6?'big':''}"><h6>اليوم ${i+1}</h6>${evRw(R)}${done?'<i class="evck">✓</i>':''}</div>`}).join('')}</div>
   <button class="abt big ${ok?'':'off'}" data-elg="1" ${ok?'':'disabled'}>${ok?'استلم جايزة اليوم '+(cur+1):'استلمت اليوم — ارجع بكرة'}</button>`}
@@ -1131,7 +1131,7 @@ function evWin(tab){if(tab)evTab=tab;const E=evS(),W=$('cwin');let body='';
   body=`<div class="vsec evhd"><h5>${e.emo} ${e.nm}</h5><p>${e.ds}</p><div class="evtm">⏳ باقي ${evLeft()}</div><div class="spbar"><i style="width:${Math.min(100,p/mx*100)}%"></i><span>${fmt(p)} / ${fmt(mx)}</span></div></div>`+
   e.M.map(([m,R],i)=>{const g=got.includes(i),r=p>=m&&!g;return `<div class="vsec evms ${g?'dn':''}"><div class="evmh"><b><img class="evch" src="${['ch_w','ch_s','ch_g'][i]||'ch_g'}.webp" alt=""> ${fmt(m)} نقطة</b><button class="abt ${r?'gr':'off'}" data-ems="${i}" ${r?'':'disabled'}>${g?'✓':r?'استلم':'باقي '+fmt(m-p)}</button></div>${evRw(R)}</div>`}).join('')}
  const tabs=[...casEv().map(e=>['cs_'+e.id,'<img class="tic" src="'+skImg(e.sk)+'" alt=""> '+escA(e.nm),csOk(e)?1:0]),['login','<img class="tic" src="ic_cal.webp" alt=""> تسجيل الدخول',evLgOk()?1:0],['wheel','<img class="tic" src="ic_wheel.webp" alt=""> عجلة الحظ',whFree()?1:0],...EVP.map(e=>[e.k,e.emo+' '+e.nm,e.M.filter(([m],i)=>(E.p[e.k]||0)>=m&&!(E.got[e.k]||[]).includes(i)).length])];
- /* فعالية الحظ تحت عجلة الحظ بالضبط (التبويبات عمودين) */tabs.splice(Math.min(tabs.length,tabs.findIndex(t=>t[0]==='wheel')+2),0,['luck','<img class="tic" src="lk_icon.webp?v=1" alt=""> فعالية الحظ',lkN()]);
+ /* فعالية الحظ تحت عجلة الحظ بالضبط (التبويبات عمودين) */if(lkSee())tabs.splice(Math.min(tabs.length,tabs.findIndex(t=>t[0]==='wheel')+2),0,['luck','<img class="tic" src="lk_icon.webp?v=1" alt=""> فعالية الحظ'+(lkOn()?'':' 🔒'),lkN()]);
  W.innerHTML=`<div class="abox evbox ${evTab==='luck'?'lkon':''}" role="dialog" aria-label="الفعاليات"><div class="ahead"><span class="gsp"></span><b>الفعاليات</b><button class="ax" aria-label="إغلاق">✕</button></div>
  <div class="btabs evtabs">${tabs.map(([k,t,n])=>`<button class="${evTab===k?'on':''}" data-et="${k}">${t}${n?`<i class="evdot">${n}</i>`:''}</button>`).join('')}</div><div class="ain">${body}</div></div>`;
  W.classList.add('on');W.querySelector('.ax').onclick=closeWin;
@@ -1195,7 +1195,11 @@ const LKQ=[[{gem:100},35],[{hs_x:3},20],[{gem:300},15],[{sp_g480:1},15],[{gkey:1
 const LKM=[[5,'c1',{sp_g60:2,food:50000}],[15,'c1',{book:3,gem:100}],[35,'c1',{hs_x:5,sp_g480:1}],[70,'c2',{gkey:1,hs_x:10}],[120,'c3',{gkey:2,hs_x:25,gem:500}]];
 const LKH=()=>Object.keys(HEROES).filter(k=>HEROES[k].rar==='أسطوري');
 function lkS(){S.lk=S.lk||{c:0};const L=S.lk;if(L.day!==today()){L.day=today();L.n=0}if(L.per!==evPer()){L.per=evPer();L.t=0;L.got=[]}/* ٣١ ديسمبر ٨:٥٥ م (طلبه): القائد يحدده هو بس (config/game.lkh) ويطلع نفسه للكل */const o=LKH();L.h=o.includes(GCFG.lkh)?GCFG.lkh:o[0];return L}
-const lkN=()=>{const L=lkS();return (L.fd!==today()?1:0)+LKM.filter(([m],i)=>L.t>=m&&!L.got.includes(i)).length};
+/* ٢ يناير (طلبه): المطوّر يقفل الفعالية ويفتحها للكل (config/game.lkoff). وهي مقفلة ما يشوفها إلا هو */
+const lkOn=()=>!GCFG.lkoff,lkSee=()=>lkOn()||isDev();
+async function lkTog(){if(!isDev())return false;const on=lkOn();if(!confirm(on?'تقفل فعالية الحظ عن كل اللاعبين؟':'تفتح فعالية الحظ لكل اللاعبين؟'))return false;
+ try{await CloudSave.adm.cfg({lkoff:on?1:0});GCFG.lkoff=on?1:0;dvLog('فعالية الحظ',on?'قفلها':'فتحها');G.toast(on?'انقفلت فعالية الحظ 🔒':'انفتحت فعالية الحظ للكل ✅')}catch(e){G.toast('ما انحفظ، تأكد من الاتصال');return false}evBadge();return true}
+const lkN=()=>{if(!lkOn())return 0;const L=lkS();return (L.fd!==today()?1:0)+LKM.filter(([m],i)=>L.t>=m&&!L.got.includes(i)).length};
 const lkR=R=>{const h=lkS().h,o={};for(const k in R)o[k==='hs_x'?'hs_'+h:k]=R[k];return o};
 const lkW=(L,f)=>{let r=Math.random()*L.reduce((a,x)=>a+f(x),0);for(let i=0;i<L.length;i++){r-=f(L[i]);if(r<0)return i}return 0};
 let lkRot=0,lkAn=null,lkWin=null,lkRaf=0,lkBusy=0;const lkImg={};
@@ -1221,7 +1225,7 @@ function lkBody(){const L=lkS(),mx=120,rest=LKDAY-L.n;
  const P=[0,...LKM.map(x=>x[0])],pr=(()=>{for(let i=1;i<P.length;i++)if(L.t<P[i])return (i-1+(L.t-P[i-1])/(P[i]-P[i-1]))/LKM.length*100;return 100})();
  return `<div class="lkp"><div class="lktop"><div class="lkhd"><b>فعالية الحظ</b><span class="lktm">⏳ ${evLeft()}</span><button class="lkic" data-lk="box"><img src="lk_box.webp?v=1" alt=""><small>صندوق العملات</small>${L.fd!==today()?'<i class="lkdot"></i>':''}</button></div>
  <img class="lkhero" src="lead_${HX(L.h)}.webp" alt="${HEROES[L.h].nm}">
- <div class="lksd"><span class="lkcn"><img src="lk_coin.webp?v=1" alt=""><b>${fmt(L.c)}</b><button data-lk="box" aria-label="زيادة العملات">+</button></span>${isDev()?'<button class="lkic" data-lk="hero"><img src="lk_swap.webp?v=1" alt=""><small>تغيير القائد</small></button>':''}</div></div>
+ <div class="lksd"><span class="lkcn"><img src="lk_coin.webp?v=1" alt=""><b>${fmt(L.c)}</b><button data-lk="box" aria-label="زيادة العملات">+</button></span>${isDev()?'<button class="lkic" data-lk="hero"><img src="lk_swap.webp?v=1" alt=""><small>تغيير القائد</small></button>'+`<button class="lktg ${lkOn()?'on':''}" data-lk="tog">${lkOn()?'مفتوحة ✅':'مقفلة 🔒'}</button>`:''}</div></div>
  <canvas class="lkcv" id="lkw" aria-label="عجلة فعالية الحظ"></canvas>
  <label class="lksk"><input type="checkbox" id="lkskip" ${L.sk?'checked':''}> تخطي الحركة</label>
  <div class="lkms"><div class="lkmi"><img src="lk_icon.webp?v=1" alt=""><small>${Math.min(L.t,mx)}/${mx}</small></div>${LKM.map((x,i)=>`<span class="lkseg" style="right:calc((100% - 8px)*${(i+.5)/6} + 29px)"><i style="width:${Math.max(0,Math.min(1,pr/20-i))*100}%"></i></span>`).join('')}${LKM.map(([m,c],i)=>{const g=L.got.includes(i),r=L.t>=m&&!g;return `<button class="lkm ${g?'dn':r?'rd':''}" data-lkm="${i}"><img src="lk_${c}.webp?v=1" alt=""><small>${g?'✓':'×'+m}</small></button>`}).join('')}</div>
@@ -1238,7 +1242,7 @@ function lkSpin(n){const L=lkS(),c=n===1?1:9;if(lkBusy)return;if(LKDAY-L.n<n)ret
  evGive(tot);/* الجايزة تنحفظ قبل الحركة عشان ما تضيع لو سكّر اللعبة */const sk=L.sk,cur=((lkRot%360)+360)%360,from=lkRot;lkRot+=(sk?0:1800)+((last*30-cur+360)%360);lkWin=null;lkBusy=1;
  const fin=()=>{lkBusy=0;evBadge();if(evTab==='luck'&&$('lkw')){lkWin={i:last,t:performance.now()};evWin();lkShow(tot,'جوايزك')}};
  $('cwin').querySelectorAll('[data-lks],[data-lk],[data-lkm]').forEach(b=>b.disabled=true);if(sk)return fin();lkAn={a:from,b:lkRot,t0:performance.now(),d:3800};lkKick();setTimeout(fin,4000)}
-function lkBind(W){W.querySelectorAll('[data-lks]').forEach(b=>b.onclick=()=>lkSpin(+b.dataset.lks));W.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>b.dataset.lk==='hero'?lkHero():lkBox());
+function lkBind(W){W.querySelectorAll('[data-lks]').forEach(b=>b.onclick=()=>lkSpin(+b.dataset.lks));W.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>b.dataset.lk==='hero'?lkHero():b.dataset.lk==='tog'?lkTog().then(k=>k&&evWin()):lkBox());
  W.querySelectorAll('[data-lkm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lkm,L=lkS(),[m,,R0]=LKM[i],R=lkR(R0);if(L.got.includes(i))return;if(L.t<m)return lkShow(R,`صندوق ${m} لفّة`);L.got.push(i);evGive(R);evBadge();evWin();lkShow(R,'فتحت الصندوق')});
  const k=$('lkskip');if(k)k.onchange=()=>{lkS().sk=k.checked?1:0;save()};lkKick()}
 
@@ -3072,7 +3076,7 @@ function defBind(){const E=$('pvdef');if(!E)return;E.innerHTML=defHtml();
  E.querySelectorAll('[data-pvr]').forEach(b=>b.onclick=async()=>{b.disabled=true;await rfBack(b.dataset.pvr);defBind()});
  E.querySelectorAll('[data-pv]').forEach(b=>b.onclick=async()=>{const k=b.dataset.pv;if(k==='douse'&&S.gems<100)return G.toast('جواهرك ما تكفي');b.disabled=true;try{const r=await WMap.pvp(k);if(k==='douse'){S.gems-=100}PVS={...PVS,...r};S.bu=r.bu||0;hud();save();if(r.mv)WMap.rehome();G.toast(k==='douse'?'انطفى الحريق':'انصلح جزء من المتانة')}catch(e){G.toast(WMap.pvErr(e))}defBind()})}
 /* الإعدادات العامة: بريد للكل، شريط الإعلان، المضاعفة */
-function dvCfg(c){const lk0=GCFG.lkh;GCFG=c||{};if(!S)return;if(lk0!==GCFG.lkh&&evTab==='luck'&&!lkBusy&&$('lkw')&&!document.querySelector('.lkov'))evWin();
+function dvCfg(c){const lk0=GCFG.lkh,lo0=!!GCFG.lkoff;GCFG=c||{};if(!S)return;const lo=lo0!==!!GCFG.lkoff;if((lk0!==GCFG.lkh||lo)&&evTab==='luck'&&!lkBusy&&$('lkw')&&(lo||!document.querySelector('.lkov')))evWin();else if(lo&&!lkBusy&&$('cwin').querySelector('.evtabs'))evWin();if(lo)evBadge();
  S.bcs=S.bcs||[];let n=0;for(const m of (GCFG.bc||[])){if(!m||S.bcs.includes(m.id)||Date.now()-m.at>14*864e5)continue;S.bcs.push(m.id);mlAdd('sys',m.t,m.b,m.att&&Object.keys(m.att).length?m.att:null,1,m.from||'المطوّر');n++}
  if(S.bcs.length>60)S.bcs=S.bcs.slice(-60);if(n){mlBadge();save()}
  tickUI()}
@@ -3133,6 +3137,7 @@ async function devWin(tab){if(!isDev())return;if(tab){dvPg=tab;dvP=null;dvCs=nul
    <div class="dvrow"><label>كيف يكسبها اللاعب<select id="dvE3">${opt([['barb','يهزم البرابرة'],['gat','يجمع الموارد'],['war','يدرّب ويبني'],['login','يسجّل دخوله كل يوم']],'barb')}</select></label><label>كم نقطة<input id="dvE4" type="number" inputmode="numeric" value="100"></label></div><small class="anote" id="dvEh"></small>
    <div class="dvrow"><label>مدة الحدث<select id="dvE5">${opt([[1,'يوم'],[3,'٣ أيام'],[7,'أسبوع'],[14,'أسبوعين'],[30,'شهر']],7)}</select></label><label>القلعة تبقى عنده<select id="dvE6">${opt([[0,'دائمة'],[7,'أسبوع'],[30,'٣٠ يوم']],0)}</select></label></div>
    <button class="abt big gr" data-dv="emk">نزّل الحدث الحين</button></div>
+  <div class="gsec"><h5>فعالية الحظ</h5><div class="accr dvev"><img src="lk_icon.webp?v=1" alt=""><span><b>فعالية الحظ</b><small>${lkOn()?'✅ مفتوحة للاعبين':'🔒 مقفلة، ما يشوفها إلا أنت'}</small></span><button class="abt ${lkOn()?'rd':'gr'}" data-dv="lktg">${lkOn()?'اقفلها':'افتحها'}</button></div></div>
   <div class="gsec"><h5>أحداثك</h5>${L.map(e=>{const k=SKINS.find(x=>x.id===e.sk),on=!e.off&&e.until>now;return k?`<div class="accr dvev"><img src="${skImg(k.id)}" alt=""><span><b>${escA(e.nm)}</b><small>${k.nm} · ${CST[e.t][0]} · ${fmt(e.g)} نقطة</small><small>${on?'✅ شغّال · باقي '+bttl(e.until-now):'⏸️ انتهى'}</small></span>${on?`<button class="abt rd" data-dv="eoff" data-k="${e.id}">وقّف</button>`:`<button class="abt rd" data-dv="edel" data-k="${e.id}">حذف</button>`}</div>`:''}).join('')||'<p class="anote">ما فيه أحداث للحين</p>'}</div>`}
  else if(dvTab==='me'){const bl=[...new Set(S.blds.map(b=>b.t))].filter(k=>T[k]&&!/^d_/.test(k)&&k!=='road'&&k!=='palm').map(k=>[k,T[k].nm]);bl.unshift(['all','كل المباني']);
   body=`<div class="gsec"><h5>💎 موارد وجواهر</h5><div class="dvrow"><select id="dvR">${opt([['gem','جواهر'],['food','طعام'],['wood','خشب'],['stone','حجر'],['gold','ذهب'],['allr','كل الموارد']],'gem')}</select><input id="dvRn" type="number" inputmode="numeric" value="1000000"><button class="abt" data-dv="res">أضف</button></div></div>
@@ -3271,6 +3276,7 @@ async function dvAct(a,b){const A=CloudSave.adm,p=dvP,now=Date.now();const done=
   await A.send(x.uid,{t:'وصلتك قلعة هدية 🏰',b:'هدية من المطوّر: '+KK.nm,att:{['cs_'+KK.id]:1},from:'المطوّر'});return done('أرسلت '+KK.nm+' لـ '+x.nm)}
  if(a==='emk'){const sk=V('dvE1'),nm=(V('dvE2')||'').trim(),g=Math.round(+V('dvE4')),d=+V('dvE5');if(nm.length<2)return G.toast('اكتب اسم الحدث');if(!(g>0))return G.toast('اكتب عدد النقاط');if(V('dvE3')==='login'&&g>d)return G.toast('الدخول نقطة باليوم، والحدث '+d+' يوم بس');if(casEv().find(e=>e.sk===sk))return G.toast('هالقلعة نازلة بحدث الحين');
   const L=(GCFG.casev||[]).filter(e=>e.until>now-30*864e5).slice(-14);L.push({id:'v'+now,sk,nm,t:V('dvE3'),g,until:now+d*864e5,d:+V('dvE6'),at:now});await A.cfg({casev:L});re2();return done('نزّلت حدث '+nm+' 🏆',SKINS.find(k=>k.id===sk).nm)}
+ if(a==='lktg'){if(await lkTog())re2();return}
  if(a==='eoff'||a==='edel'){const L=(GCFG.casev||[]).map(e=>({...e})),e=L.find(x=>x.id===b.dataset.k);if(!e)return;if(!confirm((a==='eoff'?'توقف':'تحذف')+' حدث «'+e.nm+'»؟'))return;if(a==='eoff')e.off=1;await A.cfg({casev:a==='edel'?L.filter(x=>x!==e):L});re2();return done((a==='eoff'?'وقّفت':'حذفت')+' حدث '+e.nm)}
  /* التواصل */
  if(a==='tk'){const msg=(V('dvTk')||'').trim();if(!msg)return G.toast('اكتب الإعلان');const h=+V('dvTh');await A.cfg({tick:{msg,until:h?now+h*36e5:0}});setTimeout(()=>devWin(),600);return done('نشرت إعلان',msg)}
