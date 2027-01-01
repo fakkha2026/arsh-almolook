@@ -656,29 +656,12 @@ html.tall #rkw .u3m{width:min(calc(100*var(--vw)),calc(96*var(--vh)*2059/1404))}
 .k7pk{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw}.k7pk button{position:relative;height:30cqw;border-radius:2cqw;overflow:hidden;background:linear-gradient(#ffb765,#e86d20);color:#fff}.k7pk button.on{box-shadow:0 0 0 .7cqw #27b04c}.k7pk img{position:absolute;inset:0;width:100%;height:24cqw;object-fit:cover;object-position:50% 0}.k7pk button::after{content:'';position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#c9510f 60%)}.k7pk b,.k7pk .k7st{position:absolute;z-index:1;left:0;right:0;text-align:center}.k7pk b{bottom:4.6cqw;font-weight:800;font-size:2.6cqw;text-shadow:0 .2cqw .4cqw #5a2200}.k7pk .k7st{bottom:1cqw}.k7pk .k7st svg{width:3cqw}
 .k7rt{display:flex;align-items:center;gap:2cqw;padding:1.4cqw 0;color:#6b4a14;font-weight:700;font-size:3.6cqw}.k7rt .k7bd{width:6cqw;height:6cqw}.k7rt span{flex:1}.k7rt b{width:13cqw;text-align:center;color:#3d2a08;font-weight:800;font-size:4cqw;direction:ltr}
 .k7 .k7ok{display:block;margin:0 auto;width:44cqw;height:11cqw;border-radius:2.2cqw;background:linear-gradient(#ffd45c,#f0a51f);box-shadow:inset 0 .5cqw 0 #fff0ad,inset 0 -1cqw 0 #b8740f;color:#5a3804;font-weight:800;font-size:4.4cqw}
-/* ===== ١ يناير: صفحة الهجوم بنفس تفاصيل صورته (أزرق) ===== */
-.k7{background:linear-gradient(#16306b,#13295d 40%,#1a356f)}
-.k7hd{background:linear-gradient(#1b3a7c,#16306b)}
-.k7ps{background:linear-gradient(#2388d8,#1b76c4)}
-.k7pl button{background:#6fb9f4;box-shadow:inset 0 0 0 .35cqw #174f93;-webkit-text-stroke:.9cqw #123a78}
-.k7pl button.has{background:linear-gradient(#9bdcff,#4fa9f7)}
-.k7 .k7sv,.k7tb i,.k7 .k7pm{background:linear-gradient(#6ab8ff,#3f92ee);box-shadow:inset 0 .4cqw 0 #b9e0ff,inset 0 -.7cqw 0 #1f62b4}
-.k7in{background:#234a8c}.k7r2{background:#1b3c77}.k7in s{background:#4677bd}.k7 .k7q{background:#14295a;border-color:#8ca6d4}
+/* ===== ١ يناير: صفحة الهجوم بألوان لعبتنا، ولون بطاقة القائد حسب الندرة ===== */
 .k7c.rl,.k7pk .rl{background:linear-gradient(#ffb765,#f0782a);box-shadow:inset 0 -.5cqw 0 #b04c0c}
 .k7c.rr,.k7pk .rr{background:linear-gradient(#c79cf5,#7f45cf);box-shadow:inset 0 -.5cqw 0 #4f2194}
 .k7c.rc,.k7pk .rc{background:linear-gradient(#8fd0f7,#3b86cf);box-shadow:inset 0 -.5cqw 0 #1d5594}
+.k7pk button.on{box-shadow:0 0 0 .7cqw #27b04c}
 .k7c.rr .k7ci::after,.k7pk .rr::after{background:linear-gradient(transparent,#7237c4cc 55%,#5f2bb0)!important}.k7c.rc .k7ci::after,.k7pk .rc::after{background:linear-gradient(transparent,#2f78c2cc 55%,#2566ab)!important}
 .k7c.rr .k7ci i,.k7pk .rr b{text-shadow:0 .25cqw .4cqw #2c0f5c}.k7c.rc .k7ci i,.k7pk .rc b{text-shadow:0 .25cqw .4cqw #0f2f5c}.k7c.rr .k7st svg:not(.on){fill:#4f2194}.k7c.rc .k7st svg:not(.on){fill:#1d5594}
 .k7ci i{bottom:5.6cqw;font-size:2.8cqw}.k7ci u{font-size:3.3cqw}
-.k7c.emp,.k7 button.k7c.emp{background:#1b3c77;box-shadow:inset 0 0 0 .45cqw #4677bd;color:#8fd0ff}
-.k7r{background:linear-gradient(100deg,#d8eaff 78%,#aed0f8 78.2%);box-shadow:inset 0 -.5cqw 0 #5aa7ee}
-.k7nm{color:#33568f}.k7ct b{color:#3c6ea9}
-.k7ct input{background:#a9c6e4;box-shadow:inset 0 .35cqw 0 #7f9fc2;-webkit-text-stroke:.8cqw #17305c}
-.k7pm::before{box-shadow:0 .3cqw 0 #1c5299}
-.k7t::before{box-shadow:0 0 0 .25cqw #52759c;background:linear-gradient(to left,#27e052 calc(5% + var(--q,0)*90%),#8eabca 0)}
-.k7t i{background:linear-gradient(90deg,transparent 27%,#fff 27% 42%,transparent 42% 58%,#fff 58% 73%,transparent 73%) center/100% 48% no-repeat,linear-gradient(#6ab8ff,#3f92ee);box-shadow:inset 0 .4cqw 0 #b9e0ff,inset 0 -.7cqw 0 #1f62b4,0 0 0 .25cqw #1b4f93}
-.k7pc{background:#0f2250}.k7pc span+span{border-color:#2f5796}
-.k7ft{background:linear-gradient(#37609f,#2c5290);border-top-color:#8fc6f7}.k7tb i{border-color:#a9d6ff}
-.k7 .k7go,.k7 .k7ok{background:linear-gradient(#62b3ff,#3b8fee);box-shadow:inset 0 .5cqw 0 #b9e0ff,inset 0 -1cqw 0 #1f62b4,0 .4cqw 0 #12285a;color:#fff}.k7go b,.k7go small{-webkit-text-stroke-color:#153f7d}.k7 .k7ok{text-shadow:0 .3cqw 0 #153f7d}
-.k7sb{background:#e3f0ff;box-shadow:0 0 0 .6cqw #5aa7ee,0 2cqw 5cqw #000a}.k7sth{background:linear-gradient(#2f6bb5,#1f4c8c)}.k7 .k7sx{color:#dff4ff}.k7ln{border-color:#b8d3f0;color:#33568f}.k7ln b,.k7sk b,.k7rt b{color:#17305c}.k7no,.k7sk,.k7rt{color:#33568f}
-.k7bs{display:flex;align-items:center;gap:2.4cqw;padding:1.6cqw 0;border-bottom:.2cqw solid #b8d3f0;color:#33568f}.k7bs img{width:11cqw;height:11cqw;object-fit:contain}.k7bs span{flex:1;min-width:0}.k7bs b{display:block;color:#17305c;font-weight:800;font-size:3.3cqw}.k7bs small{font-weight:700;font-size:3cqw}.k7 .k7bs .k7ok{margin:0;width:19cqw;height:8.4cqw;font-size:3.5cqw}.k7ok:disabled{filter:grayscale(1);opacity:.55}
+.k7bs{display:flex;align-items:center;gap:2.4cqw;padding:1.6cqw 0;border-bottom:.2cqw solid #e2cb93;color:#7a5a20}.k7bs img{width:11cqw;height:11cqw;object-fit:contain}.k7bs span{flex:1;min-width:0}.k7bs b{display:block;color:#3d2a08;font-weight:800;font-size:3.3cqw}.k7bs small{font-weight:700;font-size:3cqw}.k7 .k7bs .k7ok{margin:0;width:19cqw;height:8.4cqw;font-size:3.5cqw}.k7ok:disabled{filter:grayscale(1);opacity:.55}

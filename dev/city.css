@@ -1683,3 +1683,5 @@ html.tall .rwd.many .rlist{gap:8px}html.tall .rwd.many .rlist span b img,html.ta
 /* اختيار الحاكم */
 #cwin .pfst .pfh{cursor:pointer;pointer-events:auto!important}
 .gvgr .frc img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}
+/* ١ يناير (طلبه): سهم واحد بكل صفحة — يرجع خطوة، وإذا ما فيه وراها صفحة يطلع */
+html.tall #cwin .ahead .ax.bk,html.tall #cwin .ahead .aback,html.tall #cwin .ahead .gsp{display:none!important}

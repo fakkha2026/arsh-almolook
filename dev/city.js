@@ -1841,6 +1841,8 @@ function avPick(){let inp=document.getElementById('avInp');if(inp)inp.remove();i
  const bmp=()=>{if(window.createImageBitmap)createImageBitmap(f).then(b=>draw(b,b.width,b.height)).catch(()=>G.toast('ما قدرت أفتح الصورة — جرّب صورة ثانية'));else G.toast('ما قدرت أفتح الصورة')};
  const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{draw(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);bmp()};im.src=u};inp.addEventListener('change',go);inp.addEventListener('input',go);inp.click()}
 function avReset(){if(!S.av)return;delete S.av;save();avApply();try{if($('cwin').querySelector('.pfa'))govWin()}catch(e){}try{CloudSave.pubPush(true)}catch(e){}G.toast('رجعت صورة الحاكم')}
+/* ١ يناير (طلبه): سهم واحد بكل صفحة بدل سهمين */
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#cwin .ahead .ax:not(.bk)');if(!x||!document.documentElement.classList.contains('tall'))return;const k=x.parentNode.querySelector('.ax.bk,.aback');if(!k||k.dataset.v==='castle')return;e.stopPropagation();e.preventDefault();k.click()},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-av]');if(!b)return;e.stopPropagation();if(b.dataset.av==='0')avReset();else avPick()},true);
 function chAv(nm,cv){let h=0;for(const ch of String(nm))h=(h*31+ch.charCodeAt(0))|0;return 'lf_'+HX(CHAV[Math.abs(h)%CHAV.length])+'.webp'}
 /* ===== ٣١ ديسمبر (طلبه): الشات العالمي + زر «ترجمة» تحت كلام غيرك يترجم للغتك ===== */
