@@ -930,10 +930,12 @@ const K7S={back:'<svg viewBox="0 0 24 20"><path d="M2 6.5h10.5V2.2c0-.9 1-1.3 1.
 /* نوع القائد: أكثر نوع يقويه */
 const hTyp=k=>{const m=(HSK[k]||{}).m||{};let b='all',v=1.0001,n=0;for(const u of ['inf','arc','cav','sie']){const x=m[u]||1;if(x>v+1e-6){v=x;b=u;n=1}else if(n&&Math.abs(x-v)<1e-6)n++}return n>1?'all':b};
 const k7star=n=>'<span class="k7st">'+[0,1,2,3,4].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 1.800l3.1 6.5 7.1.9-5.2 4.9 1.3 7.100L12 17.800l-6.3 3.400L7 14.1 1.8 9.200l7.1-.9z"/></svg>`).join('')+'</span>';
+const k7rar=k=>({'نادر':'rr','عادي':'rc'})[window.City&&City.heroRar?City.heroRar(k):'']||'rl';
 function rkAtk(o,kind){const ral=kind==='ral',jid=ral?JN:null,isC=o.k==='city',ap50=!ral&&o.k==='bar'&&!o.f&&!o.m;
- if(MARCHES.length>=HMAX){G.toast(`عندك ${HMAX} جيوش طالعة، انتظر واحد يرجع`);return}if(!freeH().length&&myHeroes().some(k=>k)){G.toast('كل قادتك طالعين بمهمات، انتظر واحد يرجع');return}
- const T=window.City&&City.troops?City.troops():{inf:0,arc:0,cav:0,sie:0},FH=freeH().filter(k=>k),NS=ral?HMAX:3,ROM=['I','II','III','IV','V'],f=v=>Math.round(v).toLocaleString('en');
- let hs=FH[0]?[FH[0]]:[],svM=0;const sel={},TT={},keys=[],TN=window.City&&City.tiersNow?City.tiersNow():{};
+ if(MARCHES.length>=HMAX){G.toast(`عندك ${HMAX} جيوش طالعة، انتظر واحد يرجع`);return}const BH=new Set(busyH()),OW=window.City&&City.owned?City.owned():[],FH=[...new Set([...freeH(),...OW.filter(k=>!BH.has(k)&&HSK[k]).sort((a,b)=>hCap(b)-hCap(a))])].filter(k=>k);/* قادة الحرب أول، وبعدهم باقي قادتك الفاضيين */
+ if(!FH.length&&myHeroes().some(k=>k)){G.toast('كل قادتك طالعين بمهمات، انتظر واحد يرجع');return}
+ const T=window.City&&City.troops?City.troops():{inf:0,arc:0,cav:0,sie:0},NS=ral?HMAX:3,ROM=['I','II','III','IV','V'],f=v=>Math.round(v).toLocaleString('en');
+ let hs=FH.slice(0,ral?1:Math.max(1,Math.min(3,P.hn||3))),svM=0;/* ١ يناير: الأبطال الثلاثة يتعبون من حالهم مثل صورته، ويتذكر لو شلت واحد */const sel={},TT={},keys=[],TN=window.City&&City.tiersNow?City.tiersNow():{};
  for(let t=4;t>=0;t--)for(const [u] of RKU){const a=TN[u]||[0,0,0,0,T[u]|0],n=Math.min(a[t]|0,T[u]|0);if(n>0){const k=u+t;keys.push(k);TT[k]={u,t,n}}}
  const US=RKU.map(r=>r[0]).filter(u=>keys.some(k=>TT[k].u===u)),uN=u=>keys.reduce((a,k)=>a+(TT[k].u===u?TT[k].n:0),0);
  let w=$('rkw');if(!w){w=document.createElement('div');w.id='rkw';$('mside').parentNode.appendChild(w)}
@@ -953,12 +955,13 @@ function rkAtk(o,kind){const ral=kind==='ral',jid=ral?JN:null,isC=o.k==='city',a
  const TV=k=>window.City&&City.tv?City.tv(k):0,pc=v=>'+'+(+(v*100).toFixed(1))+'%';
  const bons=()=>{const L=[];if(TV('all'))L.push(['قوة كل القوات',TV('all')]);for(const [u,nm] of RKU){for(const [e,x] of [['atk_','هجوم'],['def_','دفاع'],['hp_','صحة']])if(TV(e+u))L.push([x+' '+nm,TV(e+u)])}
   if(inTerr(o.x,o.y))L.push(['القتال في أرض تحالفك',.05+TV('tatk')]);if(palBuff())L.push(['بف القلعة لتحالفك',palBuff()]);return L};
+ const bonT=()=>(L=>L.length?L.map(([a,b])=>`${a} <u>${pc(b)}</u>`).join('، '):'لا توجد مكافآت للمعركة لإظهارها')(bons());
  const close=()=>{w.className='';w.innerHTML='';if(ral)JN=null};
  const sheet=(t,h)=>{const e=w.querySelector('.k7sh');if(e)e.remove();const d=document.createElement('div');d.className='k7sh';d.innerHTML=`<div class="k7sb"><div class="k7sth"><b>${t}</b><button class="k7sx" aria-label="إغلاق">✕</button></div><div class="k7sc">${h}</div></div>`;w.querySelector('.k7').appendChild(d);d.addEventListener('click',e=>{e.stopPropagation();if(e.target===d||e.target.closest('.k7sx'))d.remove()});return d};
  const ln=(a,b)=>`<p class="k7ln"><span>${a}</span><b>${b}</b></p>`;
  const frm=()=>(P.frm=P.frm||{});
  const cards=()=>{w.querySelector('.k7h').innerHTML=Array.from({length:NS},(_,i)=>{const k=hs[i],H=k&&HSK[k];if(!H)return i>hs.length?`<div class="k7c emp off"><span>+</span></div>`:`<button class="k7c emp" data-hs="${i}" aria-label="أضف قائد"><span>+</span></button>`;
-   const L=window.City&&City.heroLvl?City.heroLvl(k):0;return `<div class="k7c"><button class="k7ci" data-hs="${i}" aria-label="تغيير ${H.nm}"><img src="hc_${HX(k)}.webp" alt="" onerror="this.onerror=null;this.src='lead_${HX(k)}.webp'"><b>${H.nm}</b><i>${L?`المستوى <u>${L}</u>`:''}</i>${k7star(H.lv)}</button>${k7b(hTyp(k),'tl')}${i===0?`<span class="k7fl">${K7S.flag}</span>`:''}<button class="k7mn" data-hr="${i}" aria-label="شيل ${H.nm}"></button></div>`}).join('')};
+   const L=window.City&&City.heroLvl?City.heroLvl(k):0;return `<div class="k7c ${k7rar(k)}"><button class="k7ci" data-hs="${i}" aria-label="تغيير ${H.nm}"><img src="hc_${HX(k)}.webp" alt="" onerror="this.onerror=null;this.src='lead_${HX(k)}.webp'"><i>${L?`المستوى <u>${L}</u>`:''}</i>${k7star(H.lv)}</button>${k7b(hTyp(k),'tl')}${i===0?`<span class="k7fl">${K7S.flag}</span>`:''}<button class="k7mn" data-hr="${i}" aria-label="شيل ${H.nm}"></button></div>`}).join('')};
  const upd=skip=>{const S=tot(),C=cap(),pw=pow(),U=selU();
   w.querySelector('[data-o=n]').innerHTML=`<bdi>${f(C)}/${f(S)}</bdi>`;w.querySelector('[data-o=p]').textContent=f(pw);
   const pr=w.querySelector('.k7pr'),v=pw>=bp*1.5?['من المحتمل جداً انتصارك','#35e56b']:pw>=bp?['انتصارك محتمل','#ffd76a']:['من المحتمل خسارتك','#ff8272'];
@@ -969,7 +972,7 @@ function rkAtk(o,kind){const ral=kind==='ral',jid=ral?JN:null,isC=o.k==='city',a
   w.querySelector('[data-o=t]').textContent=hms(ttime());const g=w.querySelector('.k7go');g.classList.toggle('dim',!S);
   const c=w.querySelector('[data-w=clr]');c.querySelector('i').innerHTML=S?K7S.clr:K7S.fill;c.querySelector('em').textContent=S?'انسحاب الكل':'تعبئة الكل'};
  const nums=()=>{const F=frm();w.querySelector('.k7ps').classList.toggle('sv',!!svM);w.querySelector('.k7pl').innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<button data-f="${i}" class="${F[i]?'has':''}" aria-label="تشكيلة ${i}">${i}</button>`).join('')};
- const pick=i=>{const L=FH.filter(k=>!hs.includes(k)||hs[i]===k);const d=sheet(i?(ral?'أضف قائد للحشد':'اختر قائد مساعد'):'اختر القائد الأساسي',L.length?`<div class="k7pk">${L.map(k=>{const H=HSK[k];return `<button data-k="${k}" class="${hs[i]===k?'on':''}"><img src="hc_${HX(k)}.webp" alt="" onerror="this.onerror=null;this.src='lead_${HX(k)}.webp'"><b>${H.nm}</b>${k7star(H.lv)}</button>`}).join('')}</div>`:'<p class="k7no">ما فيه قادة فاضيين غيرهم</p>');
+ const pick=i=>{const L=FH.filter(k=>!hs.includes(k)||hs[i]===k);const d=sheet(i?(ral?'أضف قائد للحشد':'اختر قائد مساعد'):'اختر القائد الأساسي',L.length?`<div class="k7pk">${L.map(k=>{const H=HSK[k];return `<button data-k="${k}" class="${k7rar(k)} ${hs[i]===k?'on':''}"><img src="hc_${HX(k)}.webp" alt="" onerror="this.onerror=null;this.src='lead_${HX(k)}.webp'"><b>${H.nm}</b>${k7star(H.lv)}</button>`}).join('')}</div>`:'<p class="k7no">ما فيه قادة فاضيين غيرهم</p>');
   d.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;hs[i]=b.dataset.k;hs=hs.filter(Boolean);d.remove();ch()})};
  /* بعد تغيير القادة: لو العدد فوق السعة ينقص بنفس النسبة */
  const ch=()=>{const S=tot(),C=cap();if(S>C)keys.forEach(k=>sel[k]=Math.floor(sel[k]*C/S));cards();upd()};
@@ -980,7 +983,7 @@ function rkAtk(o,kind){const ral=kind==='ral',jid=ral?JN:null,isC=o.k==='city',a
  w.innerHTML=`<div class="k7" role="dialog" aria-label="صفحة الهجوم"><div class="k7hd"><button class="k7bk" data-w="x" aria-label="رجوع">${K7S.back}</button><b>الهدف: ${tgNm(o)}</b><button class="k7q" data-w="inf" aria-label="معلومات الهدف">!</button></div>
   <div class="k7ps"><div class="k7pl"></div><button class="k7sv" data-w="sv" aria-label="حفظ التشكيلة">${K7S.save}</button></div>
   <div class="k7in"><div class="k7r1"><span class="a"><i>${K7S.men}</i><b data-o="n"></b><button class="k7q" data-w="cap" aria-label="السعة">!</button></span><s></s><span class="b"><i><img src="ic_power.webp" alt=""></i><b data-o="p"></b></span></div>
-  <div class="k7r2"><b>مكافأة المعركة</b><s></s><span>${(L=>L.length?L.map(([a,b])=>`${a} <u>${pc(b)}</u>`).join('، '):'لا توجد مكافآت للمعركة لإظهارها')(bons())}</span><button class="k7ad" data-w="bon" aria-label="تفاصيل المكافآت"></button></div></div>
+  <div class="k7r2"><b>مكافأة المعركة</b><s></s><span data-o="bn">${bonT()}</span><button class="k7ad" data-w="bon" aria-label="تفاصيل المكافآت"></button></div></div>
   <div class="k7h n${NS}"></div><div class="k7pr"></div>
   <div class="k7l">${keys.map(k=>{const {u,t,n}=TT[k],nm=RKU.find(r=>r[0]===u)[1];return `<div class="k7r" data-r="${k}"><div class="k7hx"><span><img src="p_${u}${t?t+1:''}.webp" class="${u}" alt=""></span>${k7b(u)}<em>${ROM[t]}</em></div><div class="k7nm">${nm} ${ROM[t]}</div><div class="k7ct"><input inputmode="numeric" data-i="${k}" aria-label="عدد ${nm} ${ROM[t]}"><b>${f(n)}/</b></div><button class="k7pm m" data-s="${k}" data-d="-1" aria-label="نقص"></button><div class="k7t" data-t="${k}"><i></i></div><button class="k7pm p" data-s="${k}" data-d="1" aria-label="زيد"></button></div>`}).join('')||'<p class="k7e">ما عندك جيش — درّب جنود من الثكنات</p>'}</div>
   <div class="k7pc"><b>نسبة القوات:</b>${RKU.map(([u])=>`<span>${k7b(u)}<b data-pu="${u}"></b></span>`).join('')}</div>
@@ -994,7 +997,7 @@ function rkAtk(o,kind){const ral=kind==='ral',jid=ral?JN:null,isC=o.k==='city',a
  const go=()=>{if(!tot())return G.toast('اختر جنودك أول');if(!hs.length&&FH.length)return G.toast('اختر قائد للجيش أول');
   if(ap50&&apNow()<AP_COST)return G.toast(`نقاط الحرب ما تكفي (عندك ${apNow()} من ${AP_MAX}) — ترجع نقطة كل ${AP_REG/1000} ثواني`);
   const S2=selU(),PT={},ps=ral?parts():null;keys.forEach(k=>{const v=sel[k]||0;if(v){const {u,t}=TT[k];(PT[u]=PT[u]||[0,0,0,0,0])[t]+=v}});close();const pf=x=>window.City&&City.prefTiers&&City.prefTiers(x);pf(PT);
-  if(ral){JN=jid;Promise.resolve(startRally(o,ps)).finally(()=>pf(null))}else{send(o,S2,hs[0]||'',null,0,0,hs.slice(1));pf(null)}};
+  if(ral){JN=jid;Promise.resolve(startRally(o,ps)).finally(()=>pf(null))}else{if(hs.length){P.hn=hs.length;saveMap()}send(o,S2,hs[0]||'',null,0,0,hs.slice(1));pf(null)}};
  w.oninput=e=>{const k=e.target.dataset.i;if(!k)return;const v=+String(e.target.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'')||0;set(k,v);upd(k)};
  w.onfocusin=null;w.onchange=e=>{if(e.target.dataset.i)upd()};w.querySelectorAll('.k7ct input').forEach(i=>{i.onfocus=()=>i.select();i.onkeydown=e=>{if(e.key==='Enter')i.blur()}});
  w.onclick=e=>{let b;
@@ -1008,7 +1011,9 @@ function rkAtk(o,kind){const ral=kind==='ral',jid=ral?JN:null,isC=o.k==='city',a
   else if(v==='sv'){svM=svM?0:1;nums();if(svM)G.toast('اختر رقم تحفظ فيه هالتشكيلة')}
   else if(v==='inf')sheet(tgNm(o),ln('قوة الهدف',o.real&&!(o.spd&&Date.now()-o.spt<36e5)?'غير معروفة':f(bp))+ln('قوة جيشك',f(pow()))+ln('المكان',`<bdi>X:${DX(o.x)} Y:${o.y}</bdi>`)+(ap50?ln('نقاط الحرب عندك',`<bdi>${apNow()}/${AP_MAX}</bdi>`):''));
   else if(v==='cap')sheet('سعة الجيش',(ral?hs:hs.slice(0,1)).map(k=>ln((HSK[k]||{}).nm||'',f(hCap(k)))).join('')+ln('السعة كاملة',f(cap()))+`<p class="k7no">${ral?'في الحشد كل قائد ياخذ جيشه معه':'السعة على القائد الأساسي، والمساعدين يزيدون القوة بمهاراتهم'}</p>`);
-  else if(v==='bon'){const L=bons();sheet('مكافأة المعركة',(L.map(([a,x])=>ln(a,`<bdi>${pc(x)}</bdi>`)).join('')||'<p class="k7no">لا توجد مكافآت للمعركة لإظهارها</p>')+hs.map(k=>`<p class="k7sk"><b>مهارة ${HSK[k].nm}</b>${HSK[k].sk}</p>`).join(''))}}}
+  else if(v==='bon')bonW()};
+ function bonW(){const L=bons(),B=window.City&&City.bstL?City.bstL():[];const d=sheet('مكافأة المعركة',B.map(x=>`<div class="k7bs"><img src="${x.img}" alt=""><span><b>${x.nm}</b><small>${x.act?'شغّال · باقي '+x.act:'عندك '+x.n}</small></span><button class="k7ok" data-bs="${x.id}" ${x.n?'':'disabled'}>استخدم</button></div>`).join('')+(L.map(([a,x])=>ln(a,`<bdi>${pc(x)}</bdi>`)).join('')||'<p class="k7no">لا توجد مكافآت للمعركة لإظهارها</p>')+hs.map(k=>`<p class="k7sk"><b>مهارة ${HSK[k].nm}</b>${HSK[k].sk}</p>`).join(''));
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-bs]');if(!b||b.disabled)return;if(City.bstUse(b.dataset.bs)){d.remove();w.querySelector('[data-o=bn]').innerHTML=bonT();upd();bonW()}})}}
 /* نافذة «قوات جديدة» */
 function rkWin(o,kind){const atk=kind!=='gat',isC=o.k==='city',T=window.City&&City.troops?City.troops():{inf:0,arc:0,cav:0,sie:0};
  const FH=freeH().filter(k=>k);let hs=[FH[0]||'',null,null];const sel={};
@@ -2184,7 +2189,7 @@ function ui(){
   ${[['ally','تحالف'],['exp','اكتشاف'],['res','موارد'],['mark','علامات'],['bar','معقل بربري'],...(TL()?[['elite','النخبة']]:[])].map(([k,n])=>`<label class="mfc"><input type="checkbox" data-f="${k}" ${filt[k]?'checked':''}><i></i>${n}</label>`).join('')}
   <div class="mleg"><span><em style="--c:#c34bd6"></em>القائد</span><span><em style="--c:#2f86e8"></em>حليف</span><span><em style="--c:#28c25a"></em>قلعتي</span></div></div></div>
  <button class="n9r f" id="mhome" aria-label="بحث">${N9I.find}</button>
- <nav class="cnav" id="mnav">${[["build","البناء","nbb"],["hero","الأبطال","nhb"],["bag","العناصر","ngb"],["shop","المتجر",""],["ally","التحالف","nab"]].map(([k,n,b])=>`<button class="fab" data-n="${k}" aria-label="${n}">${N9I[k]}<small>${n}</small>${b?`<i class="bdg" id="${b}"></i>`:""}</button>`).join("")}<button class="fab mapb" id="mcity" aria-label="المدينة"><img class="bti" src="bt_city.webp" alt="">${N9I.city}<small>المدينة</small></button></nav><button class="n9c" id="mchat" aria-label="دردشة التحالف">${City.n9ch||""}</button><button class="n9q" id="mqst" aria-label="المهام"><img src="bt_quest.webp" alt=""><i class="bdg" id="nqb"></i></button>
+ <nav class="cnav" id="mnav">${[["hero","الأبطال","nhb"],["bag","العناصر","ngb"],["shop","المتجر",""],["ally","التحالف","nab"]].map(([k,n,b])=>`<button class="fab" data-n="${k}" aria-label="${n}">${N9I[k]}<small>${n}</small>${b?`<i class="bdg" id="${b}"></i>`:""}</button>`).join("")}<button class="fab mapb" id="mcity" aria-label="المدينة"><img class="bti" src="bt_city.webp" alt="">${N9I.city}<small>المدينة</small></button></nav><button class="n9c" id="mchat" aria-label="دردشة التحالف">${City.n9ch||""}</button><button class="n9q" id="mqst" aria-label="المهام"><img src="bt_quest.webp" alt=""><i class="bdg" id="nqb"></i></button>
  <div class="n9l"><button class="n9s" id="mfr" aria-label="بحث عن صديق">${N9I.pal}</button><button class="n9s mail" id="mmail" aria-label="الرسائل">${N9I.mail}<i class="bdg" id="mmb"></i></button></div>
  <button class="mral" id="mral"></button>${TL()?'<div class="mkban" id="mkban"></div><button class="mback" id="mback"><span>↩</span> مدينتي</button>':''}
  <div class="mpop" id="mpop"></div><div id="mside"></div>
