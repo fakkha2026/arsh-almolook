@@ -1685,3 +1685,4 @@ html.tall .rwd.many .rlist{gap:8px}html.tall .rwd.many .rlist span b img,html.ta
 .gvgr .frc img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}
 /* ١ يناير (طلبه): سهم واحد بكل صفحة — يرجع خطوة، وإذا ما فيه وراها صفحة يطلع */
 html.tall #cwin .ahead .ax.bk,html.tall #cwin .ahead .aback,html.tall #cwin .ahead .gsp{display:none!important}
+.bqty input{width:84px;height:38px;box-sizing:border-box;text-align:center;padding:0 6px;border-radius:8px;background:#fff8e6;border:2px solid #b8894a;color:#3a2408!important;-webkit-text-fill-color:#3a2408;font:900 17px Cairo,sans-serif;direction:ltr;outline:0;user-select:text;-webkit-user-select:text;touch-action:manipulation}.bqty input:focus{border-color:#ffd54a;box-shadow:0 0 0 2px #ffd54a}

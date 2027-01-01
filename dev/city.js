@@ -677,7 +677,7 @@ function upWin(){clearInterval(upT);
   ${J?`<div class="trjob" id="urun"><div class="spbar"><i></i><span></span></div><button class="bt blue" id="uSp">تسريع</button></div>`:costHtml(c)}
   <div class="btns" ${J?'hidden style="display:none"':''}><button class="bt gold" id="uNow" ${need?'disabled':''}>فوري<small>${IC.gem}${fmt(g+upMissG(c))}</small></button>
   <button class="bt blue" id="uGo" ${need||busy||!can(c)?'disabled':''}>ترقية<small>⌛ ${tfmt(t)}</small></button></div></div></div>`);
- document.querySelectorAll('.lagb').forEach(e=>e.onclick=()=>{const x=lag[+e.dataset.lag],d=T[x.k];closeWin();if(!x.b){tabNow=d.cat;buildMenu();return}sel=x.b;focus(x.b.i+d.n/2,x.b.j+d.n/2);drawBlds()});
+ document.querySelectorAll('.lagb').forEach(e=>e.onclick=()=>{const x=lag[+e.dataset.lag],d=T[x.k];closeWin();if(!x.b){goSlot(x.k);return}sel=x.b;focus(x.b.i+d.n/2,x.b.j+d.n/2);drawBlds()});
  const stay=()=>{if(S.tut!=='done')return closeWin();sel=me;upWin()};
  if(J){const mine=$('urun'),run=()=>{const l=Math.max(0,J.end-Date.now());mine.querySelector('i').style.width=Math.min(100,100*(1-l/1000/(J.dur||1)))+'%';mine.querySelector('span').textContent='باقي '+bttl(l)};run();
   $('uSp').onclick=()=>speedWin(J,stay);
@@ -717,6 +717,10 @@ function trainWin(b0,ti0,n0){
 
 /* ===== قائمة البناء ===== */
 let tabNow='eco';
+/* ١ يناير (طلبه): أيقونة «البناء» انشالت — المباني بأماكن ثابتة، واللي ما انبنى له لوحة بمكانه. هذي تودّي الكاميرا لها */
+function goSlot(k){const t=th(),op=q=>sltFree(q).filter((f,x)=>sltReq(q,S.blds.filter(b=>b.t===q).length+x)<=t),ks=k?[k]:Object.keys(SLT).sort((a,b)=>(T[a].deco?1:0)-(T[b].deco?1:0));
+ for(const q of ks){const f=(k?sltFree(q):op(q))[0];if(f){sel=null;focus(f[0]+T[q].n/2,f[1]+T[q].n/2,450);drawBlds();return q}}
+ G.toast('كل مبانيك مبنية — طوّرها من مكانها');return null}
 function buildMenu(){
  const m=$('bmenu');m.classList.add('on');sel=null;drawBlds();
  const list=Object.entries(T).filter(([k,d])=>d.cat===tabNow&&(!d.deco||SLT[k]));
@@ -1052,7 +1056,7 @@ function sqDraw(){const P=$('csq');if(!P||!P.classList.contains('on'))return;let
  P.querySelectorAll('.tqtab').forEach(t=>t.classList.toggle('on',t.dataset.t===SQT))}
 function sqAct(r){const P=$('csq');P.classList.remove('on');clearInterval(SQI);const a=r.act;
  if(a==='spd'&&r.j)return speedWin(r.j);
- if(a==='build')return buildMenu();
+ if(a==='build'){closeWin();return goSlot()}
  if(a==='aca')return acadWin();
  if(a==='quest')return questWin();
  if(a==='map')return goMap();
@@ -1535,7 +1539,7 @@ if(!S.stB9){for(const b of S.blds)if(b.t==='statue'){b.i=Math.max(1,b.i-1);b.j=M
  root=$('city');
  root.innerHTML=`<div class="vp" id="cvp"><div class="world" id="cworld" style="width:${WW}px;height:${WH}px"></div></div>
  <div class="hud"><div class="me" id="cme" role="button" aria-label="الملف الشخصي"><div class="mav"><div class="mavi"><img id="cmeav" src="${myAv()}" alt=""></div><button class="vipb ${VIPIC?'img':''}" id="cvip" aria-label="VIP">${VIPIC?`<img src="${VIPIC}" alt="">`:''}<span>VIP</span><b><small>VIP</small><span id="cviplv">1</span></b><i class="bdg" id="cvb"></i></button></div><div><div class="pw"><span id="cpw"></span></div><div class="shd" id="cshd"></div><div class="bsts" id="cbst" role="button" aria-label="التعزيزات الشغّالة" style="display:none"></div></div></div><div class="res" id="cres"></div></div>
- <nav class="cnav" id="cnav"><button class="fab b" id="cbuild" aria-label="البناء">${N9I.build}<small>البناء</small><i class="bdg" id="cbb"></i></button><button class="fab sm hro" id="chro" aria-label="الأبطال">${N9I.hero}<small>الأبطال</small><i class="bdg" id="chb"></i></button><button class="fab sm bag" id="cbag" aria-label="العناصر">${N9I.bag}<small>العناصر</small><i class="bdg" id="cgb"></i></button><button class="fab sm shp" id="cshop" aria-label="المتجر">${N9I.shop}<small>المتجر</small></button><button class="fab sm aly" id="caly" aria-label="التحالف">${N9I.ally}<small>التحالف</small><i class="bdg" id="cab"></i></button><button class="fab mapb" id="cmap" aria-label="الخريطة"><img class="bti" src="bt_map.webp" alt="">${N9I.map}<small>الخريطة</small><i class="bdg" id="cmb"></i></button></nav>
+ <nav class="cnav" id="cnav"><button class="fab sm hro" id="chro" aria-label="الأبطال">${N9I.hero}<small>الأبطال</small><i class="bdg" id="chb"></i></button><button class="fab sm bag" id="cbag" aria-label="العناصر">${N9I.bag}<small>العناصر</small><i class="bdg" id="cgb"></i></button><button class="fab sm shp" id="cshop" aria-label="المتجر">${N9I.shop}<small>المتجر</small></button><button class="fab sm aly" id="caly" aria-label="التحالف">${N9I.ally}<small>التحالف</small><i class="bdg" id="cab"></i></button><button class="fab mapb" id="cmap" aria-label="الخريطة"><img class="bti" src="bt_map.webp" alt="">${N9I.map}<small>الخريطة</small><i class="bdg" id="cmb"></i></button></nav>
  <div class="cside" id="cside"><button class="fab sm evb" id="cevt" aria-label="الفعاليات"><img class="bti" src="bt_event.webp" alt=""><small>الفعاليات</small><i class="bdg" id="ceb"></i></button></div><div class="n9l"><button class="n9s" id="cmail" aria-label="البريد">${N9I.mail}<i class="bdg" id="cmlb"></i></button></div>
  <button class="n9c" id="cchat" aria-label="دردشة التحالف">${N9CH}</button>
  <div class="qpan" id="cqpan"><button class="qph" id="cqph" aria-label="طي المهام"><b>المهام</b><em id="cqpn"></em><i>▲</i></button><div class="qpl" id="cqpl"></div></div>
@@ -1551,7 +1555,7 @@ if(!S.stB9){for(const b of S.blds)if(b.t==='statue'){b.i=Math.max(1,b.i-1);b.j=M
  const cam0=()=>{const w=vp.clientWidth||innerWidth,h=vp.clientHeight||innerHeight;cam.s=h>w?Math.max(minS(),Math.min(1,h*.93/(SQ.bot-SQ.top))):Math.min(1,Math.max(minS(),w/1100));
   if(h>w)center(X(N/2,N/2),Y(N/2,N/2)+(SQ.top+SQ.bot)/2);else center(X(thb.i+14,thb.j+14),Y(thb.i+14,thb.j+14)-200)};
  cam0();{let tch=0;vp.addEventListener('pointerdown',()=>tch=1,{once:true});for(const d of [60,400,1200])setTimeout(()=>{if(!tch)cam0()},d)}
- $('cbuild').onclick=buildMenu;$('cshd').onclick=e=>{e.stopPropagation();shieldWin()};$('cbst').onclick=e=>{e.stopPropagation();bagWin('bst')};$('cme').onclick=()=>govWin();$('cvip').onclick=e=>{e.stopPropagation();vipWin()};
+ $('cshd').onclick=e=>{e.stopPropagation();shieldWin()};$('cbst').onclick=e=>{e.stopPropagation();bagWin('bst')};$('cme').onclick=()=>govWin();$('cvip').onclick=e=>{e.stopPropagation();vipWin()};
  $('cmap').onclick=goMap;$('cqst').onclick=()=>questWin();$('cqpl').onclick=()=>questWin();$('cqph').onclick=()=>{S.qpc=S.qpc?0:1;save();qPan()};$('cevt').onclick=()=>evWin();$('cmail').onclick=()=>mailWin();$('cshop').onclick=()=>shopWin();$('cres').onclick=e=>{if(e.target.closest('.gm'))shopWin('gem');else bagWin('res')/* ٢١ ديسمبر: الضغط على الموارد يفتح موارد الحقيبة */};$('chro').onclick=()=>heroesWin();$('cbag').onclick=()=>bagWin();$('caly').onclick=()=>allyWin();$('cchat').onclick=()=>allyWin('chat');$('bdim').onclick=()=>$('bmenu').classList.remove('on');
  $('btabs').onclick=e=>{const t=e.target.closest('.tab');if(t){tabNow=t.dataset.tab;buildMenu()}};
  $('bcards').onclick=e=>{const c=e.target.closest('.cardb');if(c)pick(c.dataset.k)};
@@ -1588,8 +1592,8 @@ function card(){const t=th();for(const k of ['farm','saw']){const d=T[k];if(S.bl
 const STEPS=[
  {say:['v','مرحباً بك يا حاكم! أنا الوزير، وبكون عونك في بناء إمبراطوريتك من أول حجر.']},
  {say:['v','مدينتنا صغيرة وتحتاج طعام عشان تكبر. خلنا نبني مزرعة جديدة.'],pre:()=>{tabNow='eco';focus(N/2,N/2)}},
- {point:ptE('#cbuild'),wait:'menu'},
- {point:ptE(()=>document.querySelector(`.cardb[data-k="${card()}"]`)),wait:'pick'},
+ {skip:1,pre:()=>goSlot(card())},
+ {point:ptE(()=>document.querySelector(`[data-sl="${card()}"]:not(.lk)`)),wait:'pick'},
  {point:ptE('#pyes'),wait:'placed'},
  {wait:'built'},
  {say:['p','النجدة! النجدة يا حاكم! البرابرة ظهروا برا المدينة!']},
@@ -1606,8 +1610,8 @@ const STEPS=[
  {wait:'built:th'},
  {say:['v','القاعة صارت أقوى، ودفاع المدينة زاد معها!'],pre:()=>{sel=null;drawBlds()}},
  {say:['v','الحانة يجتمع فيها القادة الشجعان اللي يبحثون عن حاكم يخدمونه. خلنا نبنيها.'],pre:()=>{tabNow='mil';focus(13,13)}},
- {point:ptE('#cbuild'),wait:'menu'},
- {point:ptE('.cardb[data-k="tav"]'),wait:'pick'},
+ {skip:1,pre:()=>goSlot('tav')},
+ {point:ptE('[data-sl="tav"]'),wait:'pick'},
  {point:ptE('#pyes'),wait:'placed'},
  {wait:'built:tav'},
  {say:['v','هذا مفتاح ذهبي هدية مني. افتح فيه الصندوق الذهبي، وبيطلع لك قائد.'],pre:()=>{if(!S.items.gift){S.items.gift=1;S.items.gkey=(S.items.gkey||0)+1;save()}const b=bldOf('tav');if(b)focus(b.i+T[b.t].n/2,b.j+T[b.t].n/2)}},
@@ -1636,7 +1640,7 @@ function next(){
  const st=STEPS[ti];
  $('tdlg').classList.remove('on');$('tblock').classList.remove('on');arrow(null);tWait=null;
  if(!st){S.tut='done';delete S.tutI;save();tst=null;return}
- if(st.pre)st.pre();
+ if(st.pre)st.pre();if(st.skip)return next();
  if(st.say){
   const [k,tx]=st.say,P=k==='h'?{nm:S.hero0?HEROES[lead0()].nm:civ.fd,img:`lead_${HX(lead0())}.webp`}:SPK[k];tst='say';
   $('tport').src=P.img;$('tport').className='tport'+(P.enemy?' en':'')+(k==='h'?' hero':'');$('tnm').textContent=P.nm;$('tnm').className='tnm'+(P.enemy?' en':'');$('ttx').textContent=tx;
@@ -1658,9 +1662,10 @@ function arrow(fn){
  up();tArrowT=setInterval(up,120);
 }
 function focus(i,j,ms=700){return focusXY(X(i,j),Y(i,j),ms)}
+let FXN=0;/* آخر حركة كاميرا بس هي اللي تكمل */
 function focusXY(wx,wy,ms=700){
- const r=vp.getBoundingClientRect(),tx=r.width/2-wx*cam.s,ty=r.height/2-wy*cam.s,sx=cam.x,sy=cam.y,t0=performance.now();
- return new Promise(res=>{const f=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;cam.x=sx+(tx-sx)*e;cam.y=sy+(ty-sy)*e;apply();overlay();k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+ const fn=++FXN,r=vp.getBoundingClientRect(),tx=r.width/2-wx*cam.s,ty=r.height/2-wy*cam.s,sx=cam.x,sy=cam.y,t0=performance.now();
+ return new Promise(res=>{const f=t=>{if(fn!==FXN)return res();const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;cam.x=sx+(tx-sx)*e;cam.y=sy+(ty-sy)*e;apply();overlay();k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function showBoss(){
@@ -2783,7 +2788,7 @@ function bagWin(tab){grDev();if(tab){bagTab=tab;bagSel=null;bagQ=1}const W=$('cw
  let det='';
  if(x){const many=x.cat==='res';
   det=`<div class="bdet"><div class="bdh">${itTile(bagSel,x,null)}<div><b>${x.nm}</b><small>مملوك: ${fmt(own)}</small></div></div><p>${x.ds}</p><i class="bsp"></i>
-  ${many?`<div class="bqty"><button data-q="-1" aria-label="أقل">－</button><span>${fmt(bagQ)}</span><button data-q="1" aria-label="أكثر">＋</button><button class="mx" data-q="max">الكل</button></div>`:''}
+  ${many?`<div class="bqty"><button data-q="-1" aria-label="أقل">－</button><input id="bQn" inputmode="numeric" autocomplete="off" value="${bagQ}" aria-label="الكمية"><button data-q="1" aria-label="أكثر">＋</button><button class="mx" data-q="max">الكل</button></div>`:''}
   <button class="abt big ${x.off?'off':''}" id="bUse" ${x.off?'disabled':''}>${x.off?'قريبًا':x.cat==='gear'?(grOn(x.sl)?'بدّل':'البس'):'استخدام'}</button>${x.cat==='gear'&&GRN[x.t]?`<button class="abt big grmg" id="bMg" ${grCan(x.sl,x.t)?'':'disabled'}>ادمج ${GRM} <small>${Math.min(GRM,own)}/${GRM}</small></button>`:''}</div>`}
  W.innerHTML=`<div class="abox bagbox" role="dialog" aria-label="العناصر"><div class="ahead"><span class="gsp"></span><b>العناصر</b><button class="ax" aria-label="إغلاق">✕</button></div>
  <div class="btabs">${TB.map(([k,t])=>`<button class="${bagTab===k?'on':''}" data-bt="${k}">${t}<small>${itList(k).length}</small></button>`).join('')}</div>
@@ -2793,6 +2798,8 @@ function bagWin(tab){grDev();if(tab){bagTab=tab;bagSel=null;bagQ=1}const W=$('cw
  W.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>bagWin(b.dataset.bt));
  W.querySelectorAll('.bgrid [data-it]').forEach(b=>b.onclick=()=>{const r=keep();bagSel=b.dataset.it;bagQ=1;bagWin();r()});
  W.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const r=keep(),q=b.dataset.q;bagQ=q==='max'?own:Math.min(own,Math.max(1,bagQ+(+q)));bagWin();r()});
+ const qn=$('bQn');if(qn){qn.onfocus=()=>setTimeout(()=>{try{qn.setSelectionRange(0,99)}catch(e){}},0);qn.onkeydown=e=>{if(e.key==='Enter')qn.blur()};
+  qn.oninput=()=>{const v=qn.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');const n=Math.min(own,+v||0);qn.value=v===''?'':n;bagQ=Math.max(1,n)};qn.onblur=()=>{qn.value=bagQ}}
  const mg=$('bMg');if(mg)mg.onclick=()=>{const r=keep(),n=grMerge(x.sl,x.t);if(n){if(!grHas(x.sl,x.t))bagSel='gr_'+x.sl+'_'+n;bagWin();r()}};
  const u=$('bUse');if(u&&x&&!x.off)u.onclick=()=>{const r=keep();itUse(bagSel,x,bagQ);r()}}
 function itUse(id,x,q){
