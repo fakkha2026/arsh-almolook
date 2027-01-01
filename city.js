@@ -359,6 +359,12 @@ const hosCap=()=>{const h=S.blds.find(b=>b.t==='hos');return h?Math.round(4000*h
 const U4N=[['inf','المشاة'],['arc','الرماة'],['cav','الفرسان'],['sie','المجانيق']],RMN=['I','II','III','IV','V'];
 const uTop=u=>{const a=(S.tiers&&S.tiers[u])||[0,0,0,0,1];let t=0;a.forEach((c,i)=>{if(c>0)t=i});return t};
 const uImg=(u,t)=>`p_${u}${t?t+1:''}.webp`;
+/* ٢ يناير (قراره: مثل رايز): وقت علاج الجندي بالثواني حسب مستواه (I فوري)، والتكلفة ٤٠٪ من تكلفة تدريبه. مستويات الجرحى تنحفظ بـS.woundT وترجع نفسها */
+const HLT=[0,1,2,3,4],HLC=.4;
+function wSpl(a,n){const s=(a||[]).reduce((x,y)=>x+(y||0),0),o=[0,0,0,0,0];if(!(n>0))return o;if(!s){o[0]=n;return o}let c=0;for(let i=0;i<5;i++){o[i]=Math.floor((a[i]||0)*n/s);c+=o[i]}for(let i=4;i>=0&&c<n;i--)if(a[i]>0){o[i]+=n-c;c=n}return o}
+function wTr(u){S.woundT=S.woundT||{};const n=(S.wounded||{})[u]|0,a=S.woundT[u],s=a?a.reduce((x,y)=>x+y,0):0;if(a&&s===n)return a;const b=(S.tiers||{})[u]||[],w=(S.awayT||{})[u]||[];return S.woundT[u]=wSpl(s?a:[0,1,2,3,4].map(i=>(b[i]||0)+(w[i]||0)),n)}
+function wAdd(u,n,a){if(!(n>0))return;const w=wTr(u),p=wSpl(a,n);for(let i=0;i<5;i++)w[i]+=p[i];S.wounded[u]=(S.wounded[u]||0)+n}
+function hRet(T,TT){syncTiers();S.tiers=S.tiers||{};for(const u in T){const a=S.tiers[u]=S.tiers[u]||[0,0,0,0,0];if(!S.troops[u])a.fill(0);S.troops[u]=(S.troops[u]||0)+T[u];const p=TT&&TT[u];if(p)for(let i=0;i<5;i++)a[i]+=p[i]}syncTiers()}
 let HSEL=null;
 function healWin(keep,stay){
  const b=S.blds.find(x=>x.t==='hos');if(!b)return;const run=jobOf('h:'+b.id);
@@ -366,11 +372,11 @@ function healWin(keep,stay){
  const W=S.wounded||{},tot=woundTot();if(!tot){if(stay)return win('المستشفى','<p class="desc" style="text-align:center;padding:60px 0;font-size:17px">ما عندك جنود جرحى</p>');return G.toast('ما عندك جنود جرحى')}
  if(!keep||!HSEL){HSEL={};for(const [u] of U4N)HSEL[u]=W[u]|0}
  for(const [u] of U4N)HSEL[u]=Math.max(0,Math.min(W[u]|0,HSEL[u]|0));
- const sel=U4N.reduce((a,[u])=>a+HSEL[u],0),c={food:sel*15,wood:sel*10},t=sel*.3*(1-bon('heal')),g=gemsFor(t)+upMissG(c),cap=hosCap(),pc=Math.min(100,100*tot/Math.max(1,cap));
+ const sel=U4N.reduce((a,[u])=>a+HSEL[u],0),HM=U4N.map(([u])=>[u,wSpl(wTr(u),HSEL[u])]),hS=f=>HM.reduce((a,[u,m])=>a+m.reduce((x,n,i)=>x+n*f(u,i),0),0),c={food:Math.round(hS((u,i)=>UNITS[u].cost.food*TIER[i].f*HLC)),wood:Math.round(hS((u,i)=>UNITS[u].cost.wood*TIER[i].f*HLC))},t=sel?Math.max(3,hS((u,i)=>HLT[i])*(1-bon('heal'))):0,g=gemsFor(t)+upMissG(c),cap=hosCap(),pc=Math.min(100,100*tot/Math.max(1,cap));
  const Wn=$('cwin'),sc=keep&&Wn.querySelector('.ain')?Wn.querySelector('.ain').scrollTop:0;
  Wn.innerHTML=`<div class="abox hosbox" role="dialog" aria-label="المستشفى"><div class="ahead"><span class="gsp"></span><b>المستشفى</b><button class="ax" aria-label="إغلاق">✕</button></div>
  <div class="hoshd"><div class="hosic">⛑️</div><div class="hosc"><span>سعة المستشفى</span><div class="spbar hcap"><i style="width:${pc}%"></i><span>${fmt(tot)} / ${fmt(cap)}</span></div><small>${tot>=cap?'⚠️ المستشفى ممتلئ — الجرحى الزايدين يموتون':'عالج جرحاك قبل المعركة الجاية'}</small></div></div>
- <div class="ain">${U4N.filter(([u])=>W[u]>0).map(([u,nm])=>{const tt=uTop(u),n=W[u],v=HSEL[u];return `<div class="hrw"><div class="gui"><img src="${uImg(u,tt)}" alt="${nm}"><em>${RMN[tt]}</em></div>
+ <div class="ain">${U4N.filter(([u])=>W[u]>0).map(([u,nm])=>{const tt=wTr(u).reduce((m,c,i)=>c>0?i:m,0),n=W[u],v=HSEL[u];return `<div class="hrw"><div class="gui"><img src="${uImg(u,tt)}" alt="${nm}"><em>${RMN[tt]}</em></div>
   <div class="hrm"><div class="hrt"><b>${nm}</b><span>${fmt(v)} / ${fmt(n)}</span></div><input type="range" min="0" max="${n}" value="${v}" data-hr="${u}" aria-label="عدد ${nm}">
   <div class="hrb"><button data-hd="${u}" data-v="-1" aria-label="أقل">－</button><button data-hd="${u}" data-v="0">0</button><button data-hd="${u}" data-v="1" aria-label="أكثر">＋</button><button data-hd="${u}" data-v="max">الكل</button></div></div></div>`}).join('')}</div>
  <div class="hosft"><div class="hsel"><button class="abt gr2" data-ha="all">اختيار الكل</button><button class="abt gr2" data-ha="none">مسح</button><span>المختار: <b>${fmt(sel)}</b></span></div>
@@ -380,9 +386,9 @@ function healWin(keep,stay){
  Wn.querySelectorAll('[data-hr]').forEach(r=>{r.oninput=()=>{HSEL[r.dataset.hr]=+r.value;const row=r.closest('.hrw');row.querySelector('.hrt span').textContent=fmt(+r.value)+' / '+fmt(W[r.dataset.hr])};r.onchange=()=>healWin(1)});
  Wn.querySelectorAll('[data-hd]').forEach(x=>x.onclick=()=>{const u=x.dataset.hd,v=x.dataset.v,n=W[u]|0,st=Math.max(1,Math.round(n/20));HSEL[u]=v==='max'?n:v==='0'?0:HSEL[u]+(+v)*st;healWin(1)});
  Wn.querySelectorAll('[data-ha]').forEach(x=>x.onclick=()=>{for(const [u] of U4N)HSEL[u]=x.dataset.ha==='all'?(W[u]|0):0;healWin(1)});
- const take=()=>{const T={};for(const [u] of U4N){const n=Math.min(W[u]|0,HSEL[u]|0);if(n>0){T[u]=n;W[u]-=n}}return T};
- $('hGo').onclick=()=>{if(!sel)return;if(!can(c))return G.toast('مواردك ما تكفي');pay(c);const T=take();S.jobs.push({key:'h:'+b.id,kind:'heal',bid:b.id,T,end:Date.now()+t*1000,dur:t});HSEL=null;refresh();G.toast(`بدأ علاج ${fmt(sel)} جندي`);healWin(0,1)};
- $('hNow').onclick=()=>{if(!sel)return;if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);const T=take();for(const u in T)S.troops[u]=(S.troops[u]||0)+T[u];stA('heal',sel);HSEL=null;G.toast(`تعالج ${fmt(sel)} جندي ورجعوا للجيش`);refresh();healWin(0,1)};
+ const TT={},take=()=>{const T={};for(const [u] of U4N){const n=Math.min(W[u]|0,HSEL[u]|0);if(n>0){const a=wTr(u),p=TT[u]=wSpl(a,n);for(let i=0;i<5;i++)a[i]-=p[i];T[u]=n;W[u]-=n}}return T};
+ $('hGo').onclick=()=>{if(!sel)return;if(!can(c))return G.toast('مواردك ما تكفي');pay(c);const T=take();S.jobs.push({key:'h:'+b.id,kind:'heal',bid:b.id,T,TT,end:Date.now()+t*1000,dur:t});HSEL=null;refresh();G.toast(`بدأ علاج ${fmt(sel)} جندي`);healWin(0,1)};
+ $('hNow').onclick=()=>{if(!sel)return;if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);hRet(take(),TT);stA('heal',sel);HSEL=null;G.toast(`تعالج ${fmt(sel)} جندي ورجعوا للجيش`);refresh();healWin(0,1)};
 }
 /* ===== تفاصيل القوات ===== */
 let trTab='all';
@@ -417,7 +423,7 @@ function stA(k,n){S.st=S.st||{};S.st[k]=(S.st[k]||0)+(n==null?1:n)}
 function returnHome(r){
  const cap=hosCap();let room=Math.max(0,cap-woundTot());const dead={};
  /* قتلى قليلين + جرحى للمستشفى، والجرحى الزايدين عن سعته يموتون */
- for(const u in r.sent){const d0=Math.min(r.sent[u],(r.died&&r.died[u])||0),w=Math.min(r.sent[u]-d0,r.wounded[u]||0),ok=r.sent[u]-w-d0;syncTiers();awayBack(u,ok,true);awayBack(u,r.sent[u]-ok,false);S.troops[u]=(S.troops[u]||0)+ok;const inH=Math.min(w,room);room-=inH;S.wounded[u]=(S.wounded[u]||0)+inH;dead[u]=d0+w-inH;if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-r.sent[u])}
+ for(const u in r.sent){const d0=Math.min(r.sent[u],(r.died&&r.died[u])||0),w=Math.min(r.sent[u]-d0,r.wounded[u]||0),ok=r.sent[u]-w-d0;syncTiers();const aw0=((S.awayT||{})[u]||(S.tiers||{})[u]||[]).slice();awayBack(u,ok,true);awayBack(u,r.sent[u]-ok,false);S.troops[u]=(S.troops[u]||0)+ok;const inH=Math.min(w,room);room-=inH;wAdd(u,inH,aw0);dead[u]=d0+w-inH;if(S.away&&S.away[u])S.away[u]=Math.max(0,S.away[u]-r.sent[u])}
  for(const k in r.loot)S.res[k]=(S.res[k]||0)+r.loot[k];
  if(r.kind==='gat')qAdd('gat');else if(r.win&&!r.pal)qAdd('atk');
  try{if(r.kind==='gat')evAdd('gat',Object.values(r.loot||{}).reduce((a,b)=>a+(b||0),0)/1000);else if(r.win&&!r.kind&&!r.def&&!r.ral&&!r.pal)evAdd('barb',Math.max(1,r.lv|0))}catch(e){}
@@ -1425,7 +1431,7 @@ function tick(){shUI();if(S&&S.inc&&S.inc.length)incTick();
  let ch=false;const upd=[],pw0=power();
  for(const j of [...S.jobs]){if(j.end<=now){
   S.jobs.splice(S.jobs.indexOf(j),1);ch=true;
-  if(j.kind==='heal'){for(const u in j.T)S.troops[u]=(S.troops[u]||0)+j.T[u];stA('heal',Object.values(j.T).reduce((a,b)=>a+b,0));G.toast(`تعالج ${Object.values(j.T).reduce((a,b)=>a+b,0)} جندي ورجعوا للجيش`)}
+  if(j.kind==='heal'){hRet(j.T,j.TT);stA('heal',Object.values(j.T).reduce((a,b)=>a+b,0));G.toast(`تعالج ${Object.values(j.T).reduce((a,b)=>a+b,0)} جندي ورجعوا للجيش`)}
   else if(j.kind==='res'){S.acad=S.acad||{};S.acad[j.rid]=(S.acad[j.rid]|0)+1;const x=AK[j.rid];G.toast(x.mx===1?`انفتح ${x.nm} ⚔️`:`خلص بحث ${x.nm} — مستوى ${S.acad[j.rid]} 📜`);acadRe()}
   else if(j.kind==='train'){syncTiers();S.troops[j.u]+=j.n;S.tiers[j.u][j.ti||0]+=j.n;try{evAdd('war',j.n/10)}catch(e){}G.toast(`خلص تدريب ${j.n} من ${UNITS[j.u].nm}`)}
   else if(j.bid==='wall'){S.wall++;G.toast(`سور المدينة صار مستوى ${S.wall}`);tev('built','wall');upd.push('wall')}
@@ -2934,7 +2940,7 @@ function dvInbox(d){if(!S||!d)return false;
  if(d.cmd==='ban')return true;
  mlAdd(d.c||'sys',String(d.t||'رسالة').slice(0,60),String(d.b||'').slice(0,600),d.att&&Object.keys(d.att).length?d.att:null,0,d.from||'المطوّر');return true}
 /* ===== ٣٠ ديسمبر: لاعب ثاني هاجم مدينتي — النتيجة محسوبة بالسيرفر وتوصل هنا ===== */
-function pvHurt(T,f){/* f من الجنود ينجرحون: المستشفى أول، والزايد عن سعته يموت */const w={},dead={};let room=Math.max(0,hosCap()-woundTot());S.wounded=S.wounded||{};for(const u in T){const n=Math.min(T[u],Math.round(T[u]*f));if(!n)continue;const h=Math.min(n,room);room-=h;S.wounded[u]=(S.wounded[u]||0)+h;w[u]=h;dead[u]=n-h}return {w,dead}}
+function pvHurt(T,f,away){/* f من الجنود ينجرحون: المستشفى أول، والزايد عن سعته يموت */const w={},dead={};let room=Math.max(0,hosCap()-woundTot());S.wounded=S.wounded||{};for(const u in T){const n=Math.min(T[u],Math.round(T[u]*f));if(!n)continue;const h=Math.min(n,room);room-=h;wAdd(u,h,((away?S.awayT:S.tiers)||{})[u]);w[u]=h;dead[u]=n-h}return {w,dead}}
 function pvHit(d){if((+d.t||0)<=(+S.hitAt||0))return;S.hitAt=+d.t;syncTiers();const f=Math.max(0,Math.min(.1,+d.f||0)),T={...S.troops},H=pvHurt(T,f),lost={};
  for(const u in T){const n=(H.w[u]||0)+(H.dead[u]||0);if(!n)continue;S.troops[u]-=n;const a=S.tiers[u];let left=n;const sum=a.reduce((x,y)=>x+y,0)||1;for(let i=0;i<5;i++){const q=Math.min(a[i],Math.floor(n*a[i]/sum));a[i]-=q;left-=q}for(let i=0;i<5&&left>0;i++){const q=Math.min(a[i],left);a[i]-=q;left-=q}}
  for(const r of ['food','wood','stone','gold']){const v=Math.min(S.res[r]||0,Math.max(0,Math.floor(+((d.r||{})[r])||0)));if(v){S.res[r]-=v;lost[r]=v}}
@@ -2943,7 +2949,7 @@ function pvHit(d){if((+d.t||0)<=(+S.hitAt||0))return;S.hitAt=+d.t;syncTiers();co
  G.toast(d.win?`💀 ${d.by} هاجم مدينتك وفاز، التقرير بالبريد`:`🛡️ مدينتك صدّت هجوم ${d.by}`);if(window.WMap&&WMap.nd)WMap.nd();if(d.win)setTimeout(()=>pvState(),1500)}
 let PVS=null;
 async function pvState(){try{PVS=await WMap.pvp('st');PVS.at=Date.now();S.bu=PVS.bu;if(PVS.mv){S.bu=0;G.toast('🔥 احترقت متانة مدينتك وانتقلت لمكان ثاني بالخريطة');mlAdd('sys','🔥 انتقلت مدينتك','متانة المدينة وصلت صفر من الحريق، فانتقلت لمكان عشوائي. الحريق انطفى والمتانة رجعت كاملة.',null,0,'النظام');WMap.rehome()}save()}catch(e){PVS=PVS||{err:1}}return PVS}
-async function rfBack(u){const q=S.rfo&&S.rfo[u];if(!q)return;try{const r=await WMap.pvp('rback',{to:u}),H=pvHurt(q.T,Math.max(0,Math.min(1,1-(+r.k||0))));syncTiers();for(const t in q.T){const back=q.T[t]-(H.w[t]||0)-(H.dead[t]||0);awayBack(t,back,true);awayBack(t,q.T[t]-back,false);S.troops[t]=(S.troops[t]||0)+back;if(S.away)S.away[t]=Math.max(0,(S.away[t]||0)-q.T[t])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;delete S.rfo[u];hud();save();G.toast('رجع تعزيزك من '+q.nm)}catch(e){G.toast(WMap.pvErr(e))}}
+async function rfBack(u){const q=S.rfo&&S.rfo[u];if(!q)return;try{const r=await WMap.pvp('rback',{to:u}),H=pvHurt(q.T,Math.max(0,Math.min(1,1-(+r.k||0))),1);syncTiers();for(const t in q.T){const back=q.T[t]-(H.w[t]||0)-(H.dead[t]||0);awayBack(t,back,true);awayBack(t,q.T[t]-back,false);S.troops[t]=(S.troops[t]||0)+back;if(S.away)S.away[t]=Math.max(0,(S.away[t]||0)-q.T[t])}if(S.away&&!Object.values(S.away).some(v=>v>0))S.away=null;delete S.rfo[u];hud();save();G.toast('رجع تعزيزك من '+q.nm)}catch(e){G.toast(WMap.pvErr(e))}}
 /* قسم «حالة الدفاع» بنافذة درع السلام */
 function defHtml(){const s=PVS,sto=(S.blds.find(b=>b.t==='sto')||{lv:0}).lv,B=(S.bu||0)>Date.now(),O=Object.entries(S.rfo||{}),row=(a,b)=>`<div class="mrow" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0"><span>${a}</span><b>${b}</b></div>`;
  return `<h5 style="margin:14px 0 4px">حالة الدفاع</h5>`+row('زيادة الدفاع من القاعة',th()+'٪')+row('المستودع يحمي من كل مورد',fmt(10000*sto*sto))
