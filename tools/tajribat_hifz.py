@@ -53,16 +53,29 @@ try:
    c1=ctx();c2=ctx();A=op(c1);play(A,500);B=op(c2);play(B,600)
    # الأول يلعب بدون نت، والثاني يلعب بنت
    A.evaluate("()=>{const f=window.fetch;window.__f=f;window.fetch=(u,o)=>String(u).includes('8200')?Promise.reject(1):f(u,o)}");tap(A);A.wait_for_timeout(500);A.evaluate("()=>{__ct.S().troops.inf=9000}");tap(A);A.wait_for_timeout(5000)
-   A.reload();A.wait_for_timeout(4000);q=A.query_selector('#chsv');ok('طلع اختيار بين الحفظين',bool(q));A.screenshot(path='/tmp/sh/chs.png')
-   if q:A.evaluate("document.querySelector('#chsv [data-k=l]').click()");rdy(A,5000);ok('اختار حق الجهاز',mem(A)==9000,mem(A));tap(A);A.wait_for_timeout(9000);ok('وصار بالسحابة',cld()==9000,cld())
+   A.reload();A.wait_for_timeout(4000);ok('ما سأل اللاعب',not A.query_selector('#chsv'))
+   rdy(A,3000);ok('أخذ الأحدث لعباً من حاله',mem(A)==9000,mem(A));tap(A);A.wait_for_timeout(9000);ok('وصار بالسحابة',cld()==9000,cld())
    L=A.evaluate("CloudSave.baks().map(b=>[b.w,b.tr])");print('النسخ',L);i=[k for k,v in enumerate(L) if v[1]>=600 and v[1]<700]
    if i:
     A.evaluate("i=>{CloudSave.restore(CloudSave.baks()[i].c)}",i[0]);rdy(A,5000);ok('رجع للنسخة',mem(A)==600 and cld()==600,mem(A),cld())
+  if W=='conf2':
+   # الأول لعب بدون نت قبل، والثاني لعب بعده: ياخذ الثاني
+   c1=ctx();c2=ctx();A=op(c1);play(A,500);B=op(c2);play(B,600)
+   A.evaluate("()=>{const f=window.fetch;window.fetch=(u,o)=>String(u).includes('8200')?Promise.reject(1):f(u,o)}");tap(A);A.wait_for_timeout(500);A.evaluate("()=>{__ct.S().troops.inf=9000}");tap(A);A.wait_for_timeout(5000)
+   play(B,700);A.reload();A.wait_for_timeout(4000);ok('ما سأل',not A.query_selector('#chsv'));rdy(A,3000);ok('أخذ الأحدث لعباً',mem(A)==700 and cld()==700,mem(A),cld());ok('والثاني انحفظ نسخة',any(v==9000 or 9000<=v<9100 for v in A.evaluate("CloudSave.baks().map(b=>b.tr)")),A.evaluate("CloudSave.baks().map(b=>b.tr)"))
+  if W=='out':
+   # يطور ويطلع بنفس اللحظة، ويفتح من مكان ثاني
+   c1=ctx();c2=ctx();A=op(c1);play(A,500);B=op(c2)
+   for i,how in enumerate(('hide','close')):
+    n=3000+i;tap(A);A.wait_for_timeout(900);A.evaluate("n=>{__ct.S().troops.inf=n}",n)
+    A.evaluate("()=>{Object.defineProperty(document,'visibilityState',{get:()=>'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))}")
+    B.wait_for_timeout(250);ok('طلع بسرعة ووصل حسابه '+how,cld()==n,cld())
+    A.evaluate("()=>{delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))}");rdy(A,1500);ok('ورجع للعبة',mem(A)==n,mem(A))
+   B.reload();rdy(B);ok('المكان الثاني فيه نفس التقدم',mem(B)==3001,mem(B));tap(B);rdy(B);play(B,4000);tap(A);rdy(A);ok('ورجع للأول',mem(A)==4000,mem(A))
   if W=='old':
    # نسخة قديمة: سحابة قديمة بدون علامات وجهاز فيه تقدم أكثر
    c1=ctx();A=op(c1);play(A,500);D=DB['users/u1'];S0=json.loads(D['sahra_city']);S0['troops']['inf']=7;S0['last']=int(time.time()*1000)+5000;DB['users/u1']={'sahra_civ':D['sahra_civ'],'sahra_city':json.dumps(S0),'_t':5}
-   A.reload();A.wait_for_timeout(4000);ok('سأل قبل ما يبدّل',bool(A.query_selector('#chsv')))
-   A.evaluate("document.querySelector('#chsv [data-k=l]').click()");rdy(A,5000);ok('كمل على الأقوى',mem(A)==500,mem(A));tap(A);A.wait_for_timeout(8000);ok('السحابة',cld()==500,cld())
+   A.reload();A.wait_for_timeout(4000);ok('ما سأل',not A.query_selector('#chsv'));rdy(A,5000);ok('كمل على الأقوى',mem(A)==500,mem(A));tap(A);A.wait_for_timeout(8000);ok('السحابة',cld()==500,cld())
    c3=ctx();DB.clear();N=c3.new_page();N.goto(U+RT);rdy(N,4000);tap(N);N.wait_for_timeout(8000);ok('لاعب جديد ينحفظ',bool(DB.get('users/u1',{}).get('sahra_city')))
   if W=='big':
    # حفظ كبير وسيرفر يرفض فوق ١ ميجا

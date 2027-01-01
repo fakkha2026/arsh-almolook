@@ -34,7 +34,7 @@ window.CloudSave=(function(){
  async function arm(){if(arming||!ref||frozen)return;arming=true;
   for(let i=0;!frozen;i++){try{const s=await ref.get({source:'server'}),d=s.exists?s.data():{};
     if((d._t||0)!==(syncT||0)){if(touchSeq-1<=flSeq)del('sahra_dirty');reload();return}
-    act=true;put('sahra_dirty','1');break}catch(e){put('sahra_dirty','1');await sleep(Math.min(20000,2000*(i+1)))}}
+    act=true;chkT=Date.now();put('sahra_dirty','1');break}catch(e){put('sahra_dirty','1');await sleep(Math.min(20000,2000*(i+1)))}}
   arming=false;push(false)}
  for(const e of ['pointerdown','touchstart','keydown'])window.addEventListener(e,touch,{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||frozen)return;
@@ -47,10 +47,15 @@ window.CloudSave=(function(){
  function bakPut(city,why){if(!city||score(city)<0)return;let L=bakL().filter(b=>b.c!==city);L.unshift({t:Date.now(),c:city,why});L=L.slice(0,4);while(L.length){try{raw.call(ls,BK,JSON.stringify(L));return}catch(e){L.pop()}}}
  const sum=s=>{try{const o=JSON.parse(s),n=x=>Object.values(x||{}).reduce((a,b)=>a+(+b||0),0);return {last:o.last||0,th:Math.max(0,...(o.blds||[]).filter(b=>b.t==='th').map(b=>b.lv)),tr:n(o.troops)+n(o.away),ac:n(o.acad),hx:n(o.hxp)+n(o.hlv)}}catch(e){return null}};
  const differ=(a,b)=>{const x=sum(a),y=sum(b);if(!x||!y)return false;const d=(p,q)=>Math.abs(p-q)>Math.max(1,Math.max(p,q)*.01);return x.th!==y.th||d(x.tr,y.tr)||d(x.ac,y.ac)||d(x.hx,y.hx)};
- /* حفظين مختلفين والاثنين فيهم لعب: اللاعب يختار */
- function choose(cl,lo){return new Promise(res=>{const card=(k,t,s)=>{const o=sum(s)||{};return `<button data-k="${k}" style="display:block;width:100%;margin:10px 0;padding:12px;border:2px solid #ffd36b;border-radius:14px;background:#2b3170;color:#fff;font:700 16px/1.8 Tahoma"><b style="color:#ffd36b">${t}</b><br>القاعة ${o.th} · الجنود ${(o.tr||0).toLocaleString('en')} · الأبحاث ${o.ac||0}<br><small>${new Date(o.last||0).toLocaleString('ar-SA')}</small></button>`};
-  const e=overlay('chsv',`<div style="max-width:360px;width:100%"><b style="font-size:21px;color:#ffd36b">أي تقدم تكمل عليه؟</b>${card('l','الحفظ اللي بهذا الجهاز',lo)}${card('c','الحفظ اللي بالسحابة',cl)}</div>`);
-  e.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{e.remove();res(b.dataset.k)})})}
+ /* حفظين مختلفين والاثنين فيهم لعب: اللعبة تختار من حالها بدون سؤال (طلبه)، والثاني ينحفظ نسخة احتياطية.
+    الأحدث لعباً (sahra_tt = آخر تقدم سواه بيده)، إلا لو الثاني متقدم عليه بكل شي */
+ const dims=c=>{const o=sum(c)||{};let t=0;try{const w=v=>{if(typeof v==='number')t+=v;else if(v&&typeof v==='object')Object.values(v).forEach(w)};w(JSON.parse(c).tmm)}catch(e){}return [score(c),o.ac||0,o.hx||0,t,o.tr||0]};
+ function cloudBest(cl,lo,tc,tl){const C=dims(cl),L=dims(lo),know=tc&&tl;
+  const over=(a,b)=>a.every((v,i)=>v>=b[i])&&a.some((v,i)=>v>b[i]&&(i<4||!know));
+  if(over(C,L))return true;if(over(L,C))return false;
+  return (know?tc:lastOf(cl))>(know?tl:lastOf(lo))}
+ const sig=c=>{try{const o=JSON.parse(c);return dims(c).join()+'|'+(o.jobs||[]).length+'|'+Math.round(o.gems||0)}catch(e){return ''}};
+ let sg=null,chkT=0,flT=0,hidAt=0;
  async function flush(){
   if(!ref||!act||arming||frozen||!mine())return;if(busy){again=true;return}
   if(get('sahra_dirty')!=='1')return;/* ما فيه لمسة جديدة = ما نكتب */busy=true;const sq=touchSeq;
@@ -59,13 +64,13 @@ window.CloudSave=(function(){
    /* حماية: لا نكتب حساب أضعف فوق حساب أقوى محفوظ بالسحابة */
    if(k==='sahra_city'&&cloudCity&&score(cloudCity)>score(v)+5)continue;
    up[dn(k)]=v;n++}
-  if(n){up._t=up._dt=Date.now();up._dev=DEV;const c=up[dn('sahra_city')];
+  if(n){up._t=up._dt=Date.now();up._dev=DEV;up._tt=+get('sahra_tt')||0;flT=Date.now();const c=up[dn('sahra_city')];
    /* نسخة احتياطية بالسحابة كل ساعة لعب (٤ نسخ) */
    const hr=Math.floor(up._t/36e5);if(c&&hr!==bkH){/* حد مستند السحابة ١ ميجا: كل ما كبر الحفظ نقلل النسخ */
     const by=new Blob([c]).size,N=bkOff?0:by<110e3?4:by<190e3?2:by<300e3?1:0;for(let q=N;q<4;q++)up['_b'+q]=null;if(N)up['_b'+hr%N]={t:up._t,c,a:ACT}}
    /* قراءة قبل الكتابة: لو غيرنا كتب بعدنا ما نكتب فوقه */
-   try{const s0=await ref.get({source:'server'}),t0=s0.exists?s0.data()._t||0:0;if(t0!==(syncT||0)){busy=false;if(touchSeq===flSeq)del('sahra_dirty');return reload()}
-    await ref.set(up,{merge:true});syncT=up._t;flSeq=sq;if(c)bkH=hr;for(const k of ALL){const v=get(k);if(up[dn(k)]===v)sent[k]=v}if(c)cloudCity=c;if(touchSeq===sq&&Date.now()-lastTouch>10e3)del('sahra_dirty')}catch(e){
+   try{/* وهو طالع من اللعبة وتوّنا متأكدين: نكتب على طول عشان يلحق */const fast=document.visibilityState==='hidden'&&Date.now()-chkT<30e3;let t0=syncT||0;if(!fast){const s0=await ref.get({source:'server'});t0=s0.exists?s0.data()._t||0:0}if(t0!==(syncT||0)){busy=false;if(touchSeq===flSeq)del('sahra_dirty');return reload()}
+    await ref.set(up,{merge:true});syncT=up._t;chkT=Date.now();flSeq=sq;if(c)bkH=hr;for(const k of ALL){const v=get(k);if(up[dn(k)]===v)sent[k]=v}if(c)cloudCity=c;if(touchSeq===sq&&Date.now()-lastTouch>10e3)del('sahra_dirty')}catch(e){
      /* انرفض لأنه كبير: نشيل النسخ ونعيد، والحفظ نفسه أهم */
      if(!bkOff&&e&&/invalid-argument|resource-exhausted|too-large/.test(e.code||'')){bkOff=true;bkH=-1;again=true}else act=false}}
   pubPush();
@@ -73,13 +78,16 @@ window.CloudSave=(function(){
  }
  let bkH=-1,flSeq=-1,bkOff=false;
  let firstAt=0;
- function push(now){if(!ref)return;if(!firstAt)firstAt=Date.now();clearTimeout(timer);timer=setTimeout(()=>{firstAt=0;flush()},now||Date.now()-firstAt>8000?0:3000)}
- Storage.prototype.setItem=function(k,v){const g=this===ls&&ALL.includes(k);if(g&&(frozen||!mine()))return;raw.call(this,k,v);if(g){if(k==='sahra_city')baseL=v;push(false)}};
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push(true)});
- window.addEventListener('pagehide',()=>push(true));
+ function push(now){if(!ref)return;if(!firstAt)firstAt=Date.now();clearTimeout(timer);timer=setTimeout(()=>{firstAt=0;flush()},now||Date.now()-firstAt>8000?0:Math.max(1200,4000-(Date.now()-flT)))}
+ Storage.prototype.setItem=function(k,v){const g=this===ls&&ALL.includes(k);if(g&&(frozen||!mine()))return;raw.call(this,k,v);if(g){if(k==='sahra_city'){baseL=v;if(started&&Date.now()-lastTouch<10e3){const g2=sig(v);if(sg!==null&&g2!==sg)put('sahra_tt',String(Date.now()));sg=g2}}if(Date.now()-hidAt<1500)flush();else push(false)}};
+ /* الطلوع من اللعبة: نرفع بنفس اللحظة بدون مؤقت (الآيفون يوقف المؤقتات) */
+ const out=()=>{hidAt=Date.now();clearTimeout(timer);firstAt=0;flush()};
+ document.addEventListener('visibilitychange',()=>{hidAt=document.visibilityState==='hidden'?Date.now():0},true);
+ window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')out()});
+ window.addEventListener('pagehide',out);
  let user=null,A=null,DB=null,banInfo=null,cloudBk=[];
  const ADMIN='o5js8T8pWJPMcrik4ny4H00LjZK2';
- const wipe=()=>{try{for(const k of Object.keys(ls))if(/^sahra_(civ|city|map|ch|x\d|dirty|bak)/.test(k))ls.removeItem(k)}catch(e){}};
+ const wipe=()=>{try{for(const k of Object.keys(ls))if(/^sahra_(civ|city|map|ch|x\d|dirty|bak|tt)/.test(k))ls.removeItem(k)}catch(e){}};
  const ready=(async()=>{
   try{
    if(!window.firebase||!window.FB_CONFIG)return;
@@ -114,11 +122,11 @@ window.CloudSave=(function(){
    if(!forceLocal&&cc!=null&&cc!==loc){
     if(sl<0)cloudWins=true;
     else if(neu&&d._dev===DEV)cloudWins=sc>sl+5;/* آخر من كتب هالجهاز: اللي بالجهاز أحدث أو مثله */
-    else if((neu?get('sahra_dirty')==='1':true)&&differ(cc,loc)){cloudWins=(await choose(cc,loc))==='c';pick=!cloudWins}
+    else if((neu?get('sahra_dirty')==='1':true)&&differ(cc,loc)){cloudWins=cloudBest(cc,loc,+d._tt||0,+get('sahra_tt')||0);pick=!cloudWins}
     else cloudWins=neu||sc>sl||(sc===sl&&lastOf(cc)>last0);
     bakPut(cloudWins?loc:cc,cloudWins?'l':'c')}
    syncT=d._t||0;for(const n of [0,1,2,3])if(d['_b'+n]&&Math.floor(d['_b'+n].t/36e5)>bkH)bkH=Math.floor(d['_b'+n].t/36e5);cloudBk=[0,1,2,3].map(n=>d['_b'+n]).filter(b=>b&&b.c&&(b.a|0)===(ACT|0));
-   if(cloudWins){del('sahra_dirty');for(const k of KEYS){if(cloud[k]!=null){put(k,cloud[k]);sent[k]=cloud[k]}}baseL=get('sahra_city');if(started){reload();return}}
+   if(cloudWins){del('sahra_dirty');for(const k of KEYS){if(cloud[k]!=null){put(k,cloud[k]);sent[k]=cloud[k]}}put('sahra_tt',String(+d._tt||0));baseL=get('sahra_city');if(started){reload();return}}
    else{if(!forceLocal)for(const k of KEYS)if(cloud[k]!=null&&cloud[k]===get(k))sent[k]=cloud[k];if(loc&&loc!==cc&&!(neu&&d._dev===DEV))put('sahra_dirty','1')}
    if(pick)try{const s1=await r.get({source:'server'});syncT=(s1.exists&&s1.data()._t)||0}catch(e){}/* اختار حفظ جهازه: يمشي فوق السحابة */
    if(!pick&&cc&&get('sahra_city')&&!differ(cc,get('sahra_city')))del('sahra_dirty');if(get('sahra_dirty')!=='1')flSeq=touchSeq;/* متطابقين = ما فيه شي معلق */
@@ -128,7 +136,7 @@ window.CloudSave=(function(){
    if(forceLocal){act=true;put('sahra_own',TOK);put('sahra_dirty','1');await flush();if(started)reload()}else if(pick)flush();else if(started&&lastTouch&&Date.now()-lastTouch<60e3)arm();
   }catch(e){}
  })();
- function wait(ms){return Promise.race([ready,new Promise(r=>setTimeout(r,ms||8000))]).then(()=>{started=true;baseL=get('sahra_city')})}
+ function wait(ms){return Promise.race([ready,new Promise(r=>setTimeout(r,ms||8000))]).then(()=>{started=true;baseL=get('sahra_city');sg=sig(baseL)})}
  /* تبديل الشخصية: نحفظ الحالية ونحمّل المطلوبة (أو نبدأ جديدة) ثم نعيد التحميل */
  async function switchTo(n,info){
   clearTimeout(timer);if(ref){for(let i=0;i<40&&busy;i++)await sleep(100);await flush()}
