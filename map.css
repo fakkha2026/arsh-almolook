@@ -368,7 +368,7 @@ html.tall #map .mres span{flex:1 1 0;min-width:0;justify-content:center;text-ali
 
 /* ===== ١٧ ديسمبر: صور جيمني لقوالب المطوّر (ui3_*.webp) — الصورة خلفية ثابتة وكل شي فوقها بمكانه ===== */
 .u3w{position:relative;container-type:inline-size;background:center/100% 100% no-repeat;font-family:Cairo,sans-serif;direction:rtl;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
-.u3b{aspect-ratio:1952/1768;background-image:url(ui3_bar.webp?v=1)}
+.u3b{aspect-ratio:1952/1768;background-image:url(ui3_bar2.webp?v=1)}
 .u3l{aspect-ratio:1393/1539;background-image:url(ui3_lock.webp?v=1)}
 .u3s{aspect-ratio:1838/1357;background-image:url(ui3_search.webp?v=1)}
 .u3m{aspect-ratio:2059/1404;background-image:url(ui3_march.webp?v=1);width:min(96vw,700px,calc(92vh*2059/1404));margin:auto}
