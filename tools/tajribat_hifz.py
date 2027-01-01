@@ -40,6 +40,7 @@ try:
    B.wait_for_timeout(12000);ok('القديمة شغالة وما كتبت فوقه',dsk(B)==cld()==32000000,dsk(B),cld())
    tap(A);rdy(A);ok('لمس القديمة: خذت الجديد',mem(A)==32000000,mem(A));play(A,40);ok('وتكمل تحفظ',dsk(A)==cld()==40,dsk(A),cld())
    tap(B);rdy(B);ok('ورجع للثانية',mem(B)==40,mem(B))
+   ok('اللاعب العادي ما أخذ أبحاث',not A.evaluate('Object.keys(__ct.S().acad||{}).length'))
   if W=='upd':
    c1=ctx();c2=ctx();A=op(c1);play(A,500);B=op(c2);print('المكان الثاني عنده',mem(B));n0=SETS[0];bad=0
    for i in range(9):
@@ -84,6 +85,7 @@ try:
    c1=ctx();A=op(c1);play(A,500);D=DB['users/'+UIDX];S0=json.loads(D['sahra_city']);S0['hlv']={'fr':5,'ar':5};S0['troops']['arc']=150000;S0['hxp']={'fr':777};S0['heroes']=list(set(S0['heroes']+['fr']))
    D['_b1']={'t':int(time.time()*1000) if time.time()>1798750800 else 1798760000000,'c':json.dumps(S0),'a':0};c2=ctx();B=op(c2);rdy(B,6000);ok('رجعوا القادة',B.evaluate("(__ct.S().hlv||{}).fr")==5 and 'fr' in B.evaluate("__ct.S().heroes") and B.evaluate('__ct.S().troops.arc')==150000,B.evaluate("JSON.stringify(__ct.S().hlv)"));tap(B);B.wait_for_timeout(8000);ok('وانحفظوا',json.loads(DB['users/'+UIDX]['sahra_city'])['hlv'].get('fr')==5)
    B.reload();rdy(B);ok('وباقين بعد التحديث',B.evaluate("__ct.S().hlv.fr")==5)
+   if 'pl' not in sys.argv:o=json.loads(B.evaluate('JSON.stringify(__ct.S().acad)'));ok('الأبحاث كلها ماكس وبالسحابة',o.get('blades')==10 and o.get('t5_inf')==1 and o.get('carto')==5 and o.get('quarry')==10 and json.loads(DB['users/'+UIDX]['sahra_city'])['acad']==o,len(o))
   if W=='old':
    # نسخة قديمة: سحابة قديمة بدون علامات وجهاز فيه تقدم أكثر
    c1=ctx();A=op(c1);play(A,500);D=DB['users/'+UIDX];S0=json.loads(D['sahra_city']);S0['troops']['inf']=7;S0['last']=int(time.time()*1000)+5000;DB['users/'+UIDX]={'sahra_civ':D['sahra_civ'],'sahra_city':json.dumps(S0),'_t':5}

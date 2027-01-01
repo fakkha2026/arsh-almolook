@@ -1485,6 +1485,7 @@ function tick(){shUI();if(S&&S.inc&&S.inc.length)incTick();
   else{const b=S.blds.find(x=>x.id===j.bid);if(b){b.lv++;G.toast(j.isNew?`تم بناء ${T[b.t].nm}`:`${T[b.t].nm} صار مستوى ${b.lv}`);tev('built',b.t);upd.push(b)}}
  }}
  const bk=bubKey();if(ch)drawBlds();if(upd.length){const dp=Math.max(0,power()-pw0);upd.forEach((b,i)=>upFx(b,i?0:dp))}else if((S.jobs.length||bk!==S._bk)&&cityVis()){scafSync();overlay()}/* ٢٠ ديسمبر: ما نحدّث رسم المدينة وهي مخفية (الخريطة مفتوحة) */S._bk=bk;
+ if(!S.items||!S.items.devAc)acDev();
  hud();if(++S._n%8===0)save();
 }
 function refresh(){drawBlds();hud();save()}
@@ -2708,6 +2709,8 @@ const tmMini=k=>`<em class="tme" data-tmk="${k}">${[0,1,2].map(i=>{const s=tmS(k
 const pfSlot=(c,k,dot)=>`<button class="pfs ${c} ${grOn(k)?'rg'+grOn(k):''}" data-pfs="${k}" aria-label="خانة ${GRS[k]}">${grOn(k)?`<img class="pfg1" src="gr_${k}_${grOn(k)}.webp" alt="">`:'<span>+</span>'}${dot?'<u class="tmd"></u>':''}${tmMini(k)}</button>`;
 const tmPc=v=>'+'+(v*100).toFixed(2)+'%';
 /* المطوّر ياخذ مواد للتجربة مرة وحدة */
+/* ١ يناير (طلبه): كل الأبحاث ماكس لحساب المطوّر بس — مرة وحدة */
+function acDev(){S.items=S.items||{};if(S.items.devAc||!isDev())return;S.items.devAc=1;S.acad=S.acad||{};S.jobs=S.jobs.filter(j=>j.kind!=='res');for(const x of ACT)S.acad[x.id]=x.mx;refresh();try{acadRe()}catch(e){}}
 function tmDev(){S.items=S.items||{};if(!devOn()||S.items.devTm)return;S.items.devTm=1;itAdd('tm_g',3000);itAdd('tm_d',3000);itAdd('tm_j',50);save()}
 function tmWin(k,i,fx){tmDev();const W=$('cwin'),sl=i>=0,s=sl?tmS(k,i):0,c=TMU[s],n=TMU[s+1],T=TMN[TMK[k]];
  const any=q=>[0,1,2].some(x=>tmCan(q,x));
