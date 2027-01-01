@@ -45,16 +45,23 @@ window.CloudSave=(function(){
  /* نسخ احتياطية بالجهاز: أي حفظ ينشال ينحفظ هنا */
  const BK='sahra_bak',bakL=()=>{try{return JSON.parse(get(BK)||'[]')||[]}catch(e){return []}};
  function bakPut(city,why){if(!city||score(city)<0)return;let L=bakL().filter(b=>b.c!==city);L.unshift({t:Date.now(),c:city,why});L=L.slice(0,4);while(L.length){try{raw.call(ls,BK,JSON.stringify(L));return}catch(e){L.pop()}}}
- const sum=s=>{try{const o=JSON.parse(s),n=x=>Object.values(x||{}).reduce((a,b)=>a+(+b||0),0);return {last:o.last||0,th:Math.max(0,...(o.blds||[]).filter(b=>b.t==='th').map(b=>b.lv)),tr:n(o.troops)+n(o.away),ac:n(o.acad),hx:n(o.hxp)+n(o.hlv)}}catch(e){return null}};
+ const sum=s=>{try{const o=JSON.parse(s),n=x=>Object.values(x||{}).reduce((a,b)=>a+(+b||0),0);return {last:o.last||0,th:Math.max(0,...(o.blds||[]).filter(b=>b.t==='th').map(b=>b.lv)),tr:n(o.troops)+n(o.away),ac:n(o.acad),hx:n(o.hxp)+n(o.hlv),st:n(o.hlv)+(o.heroes||[]).length}}catch(e){return null}};
  const differ=(a,b)=>{const x=sum(a),y=sum(b);if(!x||!y)return false;const d=(p,q)=>Math.abs(p-q)>Math.max(1,Math.max(p,q)*.01);return x.th!==y.th||d(x.tr,y.tr)||d(x.ac,y.ac)||d(x.hx,y.hx)};
  /* حفظين مختلفين والاثنين فيهم لعب: اللعبة تختار من حالها بدون سؤال (طلبه)، والثاني ينحفظ نسخة احتياطية.
     الأحدث لعباً (sahra_tt = آخر تقدم سواه بيده)، إلا لو الثاني متقدم عليه بكل شي */
- const dims=c=>{const o=sum(c)||{};let t=0;try{const w=v=>{if(typeof v==='number')t+=v;else if(v&&typeof v==='object')Object.values(v).forEach(w)};w(JSON.parse(c).tmm)}catch(e){}return [score(c),o.ac||0,o.hx||0,t,o.tr||0]};
+ const dims=c=>{const o=sum(c)||{};let t=0;try{const w=v=>{if(typeof v==='number')t+=v;else if(v&&typeof v==='object')Object.values(v).forEach(w)};w(JSON.parse(c).tmm)}catch(e){}return [score(c),o.ac||0,o.st||0,(o.hx||0)-(o.st||0),t,o.tr||0]};
  function cloudBest(cl,lo,tc,tl){const C=dims(cl),L=dims(lo),know=tc&&tl;
-  const over=(a,b)=>a.every((v,i)=>v>=b[i])&&a.some((v,i)=>v>b[i]&&(i<4||!know));
+  const over=(a,b)=>a.every((v,i)=>v>=b[i])&&a.some((v,i)=>v>b[i]&&(i<5||!know));
   if(over(C,L))return true;if(over(L,C))return false;
   return (know?tc:lastOf(cl))>(know?tl:lastOf(lo))}
- const sig=c=>{try{const o=JSON.parse(c);return dims(c).join()+'|'+(o.jobs||[]).length+'|'+Math.round(o.gems||0)}catch(e){return ''}};
+ const sig=c=>{try{const o=JSON.parse(c);return dims(c).join()+'|'+(o.jobs||[]).length+'|'+Math.round(o.gems||0)+JSON.stringify([o.items,o.hsh,o.gear,o.tmm,o.skin,o.team,o.name])}catch(e){return ''}};
+ /* ما يضيع تطوير: لو صار حفظين مختلفين، الفايز ياخذ من الثاني أعلى نجوم ومستوى لكل قائد والأبحاث والمباني */
+ const mxo=(a,b)=>{a=a||{};for(const k in b||{}){const v=b[k];if(typeof v==='number'){if(!((+a[k]||0)>=v))a[k]=v}else if(v&&typeof v==='object'&&!Array.isArray(v))a[k]=mxo(a[k],v)}return a};
+ function blend(w,l,only){try{const a=JSON.parse(w),b=JSON.parse(l);if(!a.blds||!b.blds||a.civ!==b.civ)return w;const q=JSON.stringify([a.hlv,a.hxp,a.heroes,a.acad,a.blds,a.wall]);
+   if(!only&&(sum(w).th<sum(l).th-2))return w;/* بداية جديدة: ما نخلط */
+   a.hlv=mxo(a.hlv,b.hlv);a.hxp=mxo(a.hxp,b.hxp);a.acad=mxo(a.acad,b.acad);a.heroes=[...new Set([...(a.heroes||[]),...(b.heroes||[])])];
+   if(!only){for(const x of a.blds){const y=b.blds.find(z=>z.id===x.id&&z.t===x.t);if(y&&y.lv>x.lv)x.lv=y.lv}if((b.wall||0)>(a.wall||0))a.wall=b.wall}
+   return q===JSON.stringify([a.hlv,a.hxp,a.heroes,a.acad,a.blds,a.wall])?w:JSON.stringify(a)}catch(e){return w}}
  let sg=null,chkT=0,flT=0,hidAt=0;
  async function flush(){
   if(!ref||!act||arming||frozen||!mine())return;if(busy){again=true;return}
@@ -79,7 +86,7 @@ window.CloudSave=(function(){
  let bkH=-1,flSeq=-1,bkOff=false;
  let firstAt=0;
  function push(now){if(!ref)return;if(!firstAt)firstAt=Date.now();clearTimeout(timer);timer=setTimeout(()=>{firstAt=0;flush()},now||Date.now()-firstAt>8000?0:Math.max(1200,4000-(Date.now()-flT)))}
- Storage.prototype.setItem=function(k,v){const g=this===ls&&ALL.includes(k);if(g&&(frozen||!mine()))return;raw.call(this,k,v);if(g){if(k==='sahra_city'){baseL=v;if(started&&Date.now()-lastTouch<10e3){const g2=sig(v);if(sg!==null&&g2!==sg)put('sahra_tt',String(Date.now()));sg=g2}}if(Date.now()-hidAt<1500)flush();else push(false)}};
+ Storage.prototype.setItem=function(k,v){const g=this===ls&&ALL.includes(k);if(g&&(frozen||!mine()))return;try{raw.call(this,k,v)}catch(e){if(!g)throw e;ls.removeItem(BK);raw.call(this,k,v)}if(g){if(k==='sahra_city'){baseL=v;if(started&&Date.now()-lastTouch<10e3){const g2=sig(v);if(sg!==null&&g2!==sg)put('sahra_tt',String(Date.now()));sg=g2}}if(Date.now()-hidAt<1500)flush();else push(false)}};
  /* الطلوع من اللعبة: نرفع بنفس اللحظة بدون مؤقت (الآيفون يوقف المؤقتات) */
  const out=()=>{hidAt=Date.now();clearTimeout(timer);firstAt=0;flush()};
  document.addEventListener('visibilitychange',()=>{hidAt=document.visibilityState==='hidden'?Date.now():0},true);
@@ -118,18 +125,21 @@ window.CloudSave=(function(){
    const cloud={};for(const k of KEYS)if(typeof d[dn(k)]==='string')cloud[k]=d[dn(k)];
    cloudCity=forceLocal?null:(cloud.sahra_city||null);
    const loc=get('sahra_city'),sc=score(cloud.sahra_city),sl=score(loc),cc=cloud.sahra_city,neu=d._dev&&d._dt===d._t;
-   let cloudWins=false,pick=false;
+   let cloudWins=false,pick=false,mix=null;
    if(!forceLocal&&cc!=null&&cc!==loc){
     if(sl<0)cloudWins=true;
     else if(neu&&d._dev===DEV)cloudWins=sc>sl+5;/* آخر من كتب هالجهاز: اللي بالجهاز أحدث أو مثله */
-    else if((neu?get('sahra_dirty')==='1':true)&&differ(cc,loc)){cloudWins=cloudBest(cc,loc,+d._tt||0,+get('sahra_tt')||0);pick=!cloudWins}
+    else if((neu?get('sahra_dirty')==='1':true)&&sig(cc)!==sig(loc)){cloudWins=cloudBest(cc,loc,+d._tt||0,+get('sahra_tt')||0);pick=!cloudWins;const w=cloudWins?cc:loc,m=blend(w,cloudWins?loc:cc);if(m!==w)mix=m}
     else cloudWins=neu||sc>sl||(sc===sl&&lastOf(cc)>last0);
     bakPut(cloudWins?loc:cc,cloudWins?'l':'c')}
    syncT=d._t||0;for(const n of [0,1,2,3])if(d['_b'+n]&&Math.floor(d['_b'+n].t/36e5)>bkH)bkH=Math.floor(d['_b'+n].t/36e5);cloudBk=[0,1,2,3].map(n=>d['_b'+n]).filter(b=>b&&b.c&&(b.a|0)===(ACT|0));
+   /* ١ يناير: ترجيع قادة المطوّر وأبحاثه اللي ضاعت الفجر من النسخ الاحتياطية — مرة وحدة */
+   if(user.uid===ADMIN&&Date.now()<1799010000000&&!forceLocal&&get('sahra_fixh')!=='1'&&!ACT){const w=mix||(cloudWins?cc:loc);if(w&&score(w)>=0){let m=w;for(const b of [...bakL(),...cloudBk])if(b.t>1798750800000)m=blend(m,b.c,1);try{/* والجيش من أقوى نسخة */const B=[...bakL(),...cloudBk].filter(b=>b.t>1798750800000&&sum(b.c)).sort((x,y)=>sum(y.c).tr-sum(x.c).tr)[0];if(B&&sum(B.c).tr>sum(m).tr){const o=JSON.parse(m),z=JSON.parse(B.c);o.troops=z.troops;o.tiers=z.tiers;o.away=z.away||null;m=JSON.stringify(o)}}catch(e){}if(m!==w)mix=m;put('sahra_fixh','1')}}
+   if(mix){bakPut(cloudWins?cc:loc,'m');if(cloudWins)for(const k of KEYS)if(k!=='sahra_city'&&cloud[k]!=null)put(k,cloud[k]);put('sahra_city',mix);put('sahra_tt',String(Date.now()));put('sahra_dirty','1');put('sahra_own',TOK);baseL=mix;cloudCity=null;cloudWins=false;pick=true;if(started){/* اللعبة مفتوحة: نرفع ثم نعيد التحميل عشان يشوفها */try{const t=Date.now();await r.set({[dn('sahra_city')]:mix,_t:t,_dt:t,_dev:DEV,_tt:t},{merge:true})}catch(e){}reload();return}}
    if(cloudWins){del('sahra_dirty');for(const k of KEYS){if(cloud[k]!=null){put(k,cloud[k]);sent[k]=cloud[k]}}put('sahra_tt',String(+d._tt||0));baseL=get('sahra_city');if(started){reload();return}}
    else{if(!forceLocal)for(const k of KEYS)if(cloud[k]!=null&&cloud[k]===get(k))sent[k]=cloud[k];if(loc&&loc!==cc&&!(neu&&d._dev===DEV))put('sahra_dirty','1')}
    if(pick)try{const s1=await r.get({source:'server'});syncT=(s1.exists&&s1.data()._t)||0}catch(e){}/* اختار حفظ جهازه: يمشي فوق السحابة */
-   if(!pick&&cc&&get('sahra_city')&&!differ(cc,get('sahra_city')))del('sahra_dirty');if(get('sahra_dirty')!=='1')flSeq=touchSeq;/* متطابقين = ما فيه شي معلق */
+   if(!pick&&cc&&get('sahra_city')&&sig(cc)===sig(get('sahra_city')))del('sahra_dirty');if(get('sahra_dirty')!=='1')flSeq=touchSeq;/* متطابقين = ما فيه شي معلق */
    ref=r;if(pick){act=true;put('sahra_own',TOK);touchSeq++;lastTouch=Date.now()}
    if(d&&d.ban&&(d.ban<0||d.ban>Date.now())&&user.uid!==ADMIN){banInfo={until:d.ban,why:d.banR||''};showBan()}
    startLive();

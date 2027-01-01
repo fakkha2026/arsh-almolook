@@ -1,13 +1,13 @@
 # فحص الحفظ (١ يناير): تبويبات، جهازين، تحديث وهو يلعب، مكان ثاني محد يلمسه، حفظين مختلفين، ورجوع لنسخة
 import subprocess,time,json,sys,urllib.parse
 from playwright.sync_api import sync_playwright
-W=sys.argv[1] if len(sys.argv)>1 else 'tab';RT='?night=0' if 'pl' in sys.argv else 'dev/?night=0'
+W=sys.argv[1] if len(sys.argv)>1 else 'tab';UIDX='o5js8T8pWJPMcrik4ny4H00LjZK2' if W=='fix' else 'u1';RT='?night=0' if 'pl' in sys.argv else 'dev/?night=0'
 sv=subprocess.Popen(['python3','-m','http.server','8123','-d','/tmp/srv'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 U='http://127.0.0.1:8123/arsh-almolook/';DB={};FB=open('/tmp/sh/fb.js').read();er=[];SETS=[0]
 def db(r):
  u=r.request.url;H={'Access-Control-Allow-Origin':'*','Content-Type':'application/json'}
  if '/set' in u:
-  o=json.loads(r.request.post_data);DB.setdefault(o['p'],{}).update(o['o'] or {});SETS[0]+=o['p']=='users/u1';return r.fulfill(status=200,body='{}',headers=H)
+  o=json.loads(r.request.post_data);DB.setdefault(o['p'],{}).update(o['o'] or {});SETS[0]+=o['p']=='users/'+UIDX;return r.fulfill(status=200,body='{}',headers=H)
  p=urllib.parse.unquote(u.split('?',1)[1]);v=DB.get(p) if p.count('/')%2 else [];r.fulfill(status=200,body=json.dumps(v),headers=H)
 RD="window.__ct&&__ct.S()"
 try:
@@ -18,7 +18,7 @@ try:
    def rt(r):
     u=r.request.url
     if ':8200' in u:return db(r)
-    if fire and u.split('?')[0].endswith('/fb.js'):return r.fulfill(status=200,body='window.__UID="u1";'+FB,headers={'Content-Type':'text/javascript'})
+    if fire and u.split('?')[0].endswith('/fb.js'):return r.fulfill(status=200,body='window.__UID="'+UIDX+'";'+FB,headers={'Content-Type':'text/javascript'})
     return r.continue_() if '127.0.0.1' in u or u.startswith(('data:','blob:')) else r.abort()
    x.route('**/*',rt);x.add_init_script("setInterval(()=>{const b=document.querySelector('#load.done #fskip');if(b)b.click()},300);if(!localStorage.getItem('sahra_civ'))localStorage.setItem('sahra_civ','ar');localStorage.setItem('tallUI','1')");return x
   def rdy(g,w=2500):
@@ -29,7 +29,7 @@ try:
    g=x.new_page();g.on('pageerror',lambda e:er.append(str(e)[:200]));g.goto(U+u);return rdy(g,4000)
   mem=lambda g:g.evaluate("__ct.S().troops.inf|0")
   dsk=lambda g:g.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('sahra_city')||'null');return s?s.troops.inf|0:null})()")
-  cld=lambda:(json.loads(DB.get('users/u1',{}).get('sahra_city','null')) or {'troops':{}})['troops'].get('inf')
+  cld=lambda:(json.loads(DB.get('users/'+UIDX,{}).get('sahra_city','null')) or {'troops':{}})['troops'].get('inf')
   def tap(g):
    g.bring_to_front();g.mouse.move(3,300);g.mouse.down();g.mouse.up()
   def play(g,n,w=9000):
@@ -72,16 +72,28 @@ try:
     B.wait_for_timeout(250);ok('طلع بسرعة ووصل حسابه '+how,cld()==n,cld())
     A.evaluate("()=>{delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))}");rdy(A,1500);ok('ورجع للعبة',mem(A)==n,mem(A))
    B.reload();rdy(B);ok('المكان الثاني فيه نفس التقدم',mem(B)==3001,mem(B));tap(B);rdy(B);play(B,4000);tap(A);rdy(A);ok('ورجع للأول',mem(A)==4000,mem(A))
+  if W=='hero':
+   # نجوم القادة بس: طوّرها بمكان وما وصلت، والمكان الثاني لعب بعدها
+   c1=ctx();c2=ctx();A=op(c1);play(A,500);B=op(c2);HS="JSON.stringify(__ct.S().hlv)+(__ct.S().heroes.length)"
+   A.evaluate("()=>{const f=window.fetch;window.fetch=(u,o)=>String(u).includes('8200')?Promise.reject(1):f(u,o)}");tap(A);A.wait_for_timeout(500)
+   A.evaluate("()=>{const s=__ct.S();s.heroes=[...new Set([...s.heroes,'fr','vk'])];s.hlv={...(s.hlv||{}),fr:5,vk:5};s.hxp={...(s.hxp||{}),fr:900000}}");tap(A);A.wait_for_timeout(5000);h=A.evaluate(HS)
+   play(B,800);A.reload();A.wait_for_timeout(4000);rdy(A,3000);ok('القادة ما ضاعوا والجيش الأحدث موجود',A.evaluate(HS)==h and mem(A)==800,A.evaluate(HS),mem(A));tap(A);A.wait_for_timeout(8000)
+   B.reload();rdy(B);ok('والمكان الثاني فيه نفسهم',B.evaluate(HS)==h,B.evaluate(HS))
+  if W=='fix':
+   # حساب المطوّر: القادة بالنسخة الاحتياطية بس
+   c1=ctx();A=op(c1);play(A,500);D=DB['users/'+UIDX];S0=json.loads(D['sahra_city']);S0['hlv']={'fr':5,'ar':5};S0['troops']['arc']=150000;S0['hxp']={'fr':777};S0['heroes']=list(set(S0['heroes']+['fr']))
+   D['_b1']={'t':int(time.time()*1000) if time.time()>1798750800 else 1798760000000,'c':json.dumps(S0),'a':0};c2=ctx();B=op(c2);rdy(B,6000);ok('رجعوا القادة',B.evaluate("(__ct.S().hlv||{}).fr")==5 and 'fr' in B.evaluate("__ct.S().heroes") and B.evaluate('__ct.S().troops.arc')==150000,B.evaluate("JSON.stringify(__ct.S().hlv)"));tap(B);B.wait_for_timeout(8000);ok('وانحفظوا',json.loads(DB['users/'+UIDX]['sahra_city'])['hlv'].get('fr')==5)
+   B.reload();rdy(B);ok('وباقين بعد التحديث',B.evaluate("__ct.S().hlv.fr")==5)
   if W=='old':
    # نسخة قديمة: سحابة قديمة بدون علامات وجهاز فيه تقدم أكثر
-   c1=ctx();A=op(c1);play(A,500);D=DB['users/u1'];S0=json.loads(D['sahra_city']);S0['troops']['inf']=7;S0['last']=int(time.time()*1000)+5000;DB['users/u1']={'sahra_civ':D['sahra_civ'],'sahra_city':json.dumps(S0),'_t':5}
+   c1=ctx();A=op(c1);play(A,500);D=DB['users/'+UIDX];S0=json.loads(D['sahra_city']);S0['troops']['inf']=7;S0['last']=int(time.time()*1000)+5000;DB['users/'+UIDX]={'sahra_civ':D['sahra_civ'],'sahra_city':json.dumps(S0),'_t':5}
    A.reload();A.wait_for_timeout(4000);ok('ما سأل',not A.query_selector('#chsv'));rdy(A,5000);ok('كمل على الأقوى',mem(A)==500,mem(A));tap(A);A.wait_for_timeout(8000);ok('السحابة',cld()==500,cld())
-   c3=ctx();DB.clear();N=c3.new_page();N.goto(U+RT);rdy(N,4000);tap(N);N.wait_for_timeout(8000);ok('لاعب جديد ينحفظ',bool(DB.get('users/u1',{}).get('sahra_city')))
+   c3=ctx();DB.clear();N=c3.new_page();N.goto(U+RT);rdy(N,4000);tap(N);N.wait_for_timeout(8000);ok('لاعب جديد ينحفظ',bool(DB.get('users/'+UIDX,{}).get('sahra_city')))
   if W=='big':
    # حفظ كبير وسيرفر يرفض فوق ١ ميجا
    for kb in (150,250,450):
     DB.clear();x=ctx();x.add_init_script("(()=>{const w=()=>{if(!window.firebase||!firebase.firestore)return setTimeout(w,1);const C=firebase.firestore().constructor;const f=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('8200/set')){const p=JSON.parse(o.body);window.__doc=Object.assign(window.__doc||{},p.p==='users/u1'?p.o:{});if(new Blob([JSON.stringify(window.__doc)]).size>1048576){for(const k in p.o)if(k.startsWith('_b'))delete window.__doc[k];const e=new Error('big');e.code='invalid-argument';throw e}}return f(u,o)}};w()})()")
     A=op(x);tap(A);A.wait_for_timeout(700);A.evaluate("k=>{const s=__ct.S();s.tut='done';s.troops.inf=77;s.__fill='م'.repeat(k*512)}",kb);tap(A);A.wait_for_timeout(11000)
-    D=DB.get('users/u1',{});ok(f'حفظ {kb} كيلو وصل السحابة',cld()==77,cld(),'الحجم',len(json.dumps(D,ensure_ascii=False).encode())//1024,'نسخ',sum(1 for q in range(4) if D.get('_b'+str(q))));x.close()
+    D=DB.get('users/'+UIDX,{});ok(f'حفظ {kb} كيلو وصل السحابة',cld()==77,cld(),'الحجم',len(json.dumps(D,ensure_ascii=False).encode())//1024,'نسخ',sum(1 for q in range(4) if D.get('_b'+str(q))));x.close()
   print('أخطاء',er)
 finally:sv.kill()
