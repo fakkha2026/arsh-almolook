@@ -123,7 +123,7 @@ const gemsFor=s=>{const m=Math.max(0,s/60);let i=1;while(i<GTM.length-1&&m>GTM[i
 const can=c=>Object.entries(c).every(([r,v])=>S.res[r]>=v);
 const pay=c=>{if(devOn())return;for(const r in c)S.res[r]-=c[r]};
 /* مستويات الجنود I-V: كل مستوى يفتح بمستوى مبنى التدريب، أقوى وأغلى */
-/* ٢٠ ديسمبر: عدد الدفعة حسب مستوى القوات (بطلبه): I ١٠ آلاف، II ٨٠٠٠، III ٦٠٠٠، IV ٤٠٠٠، V ٢٠٠٠ — وتزيد مع أبحاث سعة التدريب والتعزيز *//* ٢ يناير (قراره: نفس رايز): وقت تدريب الجندي الواحد بالثواني حسب مستواه، لكل الأنواع */const TRT=[15,30,60,80,120];const TCAP=[10000,8000,6000,4000,2000];const TIER=[{r:'I',lv:1,f:1},{r:'II',lv:5,f:1.5},{r:'III',lv:10,f:2.2},{r:'IV',lv:17,f:3.2},{r:'V',lv:25,f:4.5}];
+/* ٢٠ ديسمبر: عدد الدفعة حسب مستوى القوات (بطلبه): I ١٠ آلاف، II ٨٠٠٠، III ٦٠٠٠، IV ٤٠٠٠، V ٢٠٠٠ — وتزيد مع أبحاث سعة التدريب والتعزيز *//* ٢ يناير (قراره: نفس رايز بساعات أقل شوي): وقت تدريب ٢٠٠٠ جندي بمبنى مستوى ٣٠ بدون أبحاث، بالدقايق: ساعتين ونص، ٥، ١٠، ١٣، ٢٠ ساعة — ينقسم على الجندي الواحد، لكل الأنواع */const TRT=[150,300,600,780,1200].map(m=>m*60/(2000*.42));const TCAP=[10000,8000,6000,4000,2000];const TIER=[{r:'I',lv:1,f:1},{r:'II',lv:5,f:1.5},{r:'III',lv:10,f:2.2},{r:'IV',lv:17,f:3.2},{r:'V',lv:25,f:4.5}];
 function syncTiers(){S.tiers=S.tiers||{};for(const u in S.troops){const a=S.tiers[u]=S.tiers[u]||[0,0,0,0,0],tot=S.troops[u]|0,sum=a.reduce((x,y)=>x+y,0);if(sum===tot)continue;
  if(!tot)continue;if(!sum){a.fill(0);a[0]=tot;continue}const k=tot/sum;let acc=0;for(let i=0;i<5;i++){a[i]=Math.floor(a[i]*k);acc+=a[i]}let r=tot-acc;for(let i=4;i>=0&&r>0;i--)if(a[i]||i===0){a[i]+=r;r=0}}}
 function tierF(u){syncTiers();const a=(S.tiers||{})[u];if(!a)return 1;const s=a.reduce((x,y)=>x+y,0);return s?a.reduce((x,c,i)=>x+c*TIER[i].f,0)/s:1}
