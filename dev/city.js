@@ -360,10 +360,10 @@ const U4N=[['inf','المشاة'],['arc','الرماة'],['cav','الفرسان'
 const uTop=u=>{const a=(S.tiers&&S.tiers[u])||[0,0,0,0,1];let t=0;a.forEach((c,i)=>{if(c>0)t=i});return t};
 const uImg=(u,t)=>`p_${u}${t?t+1:''}.webp`;
 let HSEL=null;
-function healWin(keep){
+function healWin(keep,stay){
  const b=S.blds.find(x=>x.t==='hos');if(!b)return;const run=jobOf('h:'+b.id);
- if(run)return speedWin(run);
- const W=S.wounded||{},tot=woundTot();if(!tot)return G.toast('ما عندك جنود جرحى');
+ if(run)return speedWin(run,()=>jobOf('h:'+b.id)?closeWin():healWin(0,1));/* تبقى مفتوحة بعد العلاج (طلبه) */
+ const W=S.wounded||{},tot=woundTot();if(!tot){if(stay)return win('المستشفى','<p class="desc" style="text-align:center;padding:60px 0;font-size:17px">ما عندك جنود جرحى</p>');return G.toast('ما عندك جنود جرحى')}
  if(!keep||!HSEL){HSEL={};for(const [u] of U4N)HSEL[u]=W[u]|0}
  for(const [u] of U4N)HSEL[u]=Math.max(0,Math.min(W[u]|0,HSEL[u]|0));
  const sel=U4N.reduce((a,[u])=>a+HSEL[u],0),c={food:sel*15,wood:sel*10},t=sel*.3*(1-bon('heal')),g=gemsFor(t)+upMissG(c),cap=hosCap(),pc=Math.min(100,100*tot/Math.max(1,cap));
@@ -381,8 +381,8 @@ function healWin(keep){
  Wn.querySelectorAll('[data-hd]').forEach(x=>x.onclick=()=>{const u=x.dataset.hd,v=x.dataset.v,n=W[u]|0,st=Math.max(1,Math.round(n/20));HSEL[u]=v==='max'?n:v==='0'?0:HSEL[u]+(+v)*st;healWin(1)});
  Wn.querySelectorAll('[data-ha]').forEach(x=>x.onclick=()=>{for(const [u] of U4N)HSEL[u]=x.dataset.ha==='all'?(W[u]|0):0;healWin(1)});
  const take=()=>{const T={};for(const [u] of U4N){const n=Math.min(W[u]|0,HSEL[u]|0);if(n>0){T[u]=n;W[u]-=n}}return T};
- $('hGo').onclick=()=>{if(!sel)return;if(!can(c))return G.toast('مواردك ما تكفي');pay(c);const T=take();S.jobs.push({key:'h:'+b.id,kind:'heal',bid:b.id,T,end:Date.now()+t*1000,dur:t});HSEL=null;closeWin();refresh();G.toast(`بدأ علاج ${fmt(sel)} جندي`)};
- $('hNow').onclick=()=>{if(!sel)return;if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);const T=take();for(const u in T)S.troops[u]=(S.troops[u]||0)+T[u];stA('heal',sel);HSEL=null;closeWin();G.toast(`تعالج ${fmt(sel)} جندي ورجعوا للجيش`);refresh()};
+ $('hGo').onclick=()=>{if(!sel)return;if(!can(c))return G.toast('مواردك ما تكفي');pay(c);const T=take();S.jobs.push({key:'h:'+b.id,kind:'heal',bid:b.id,T,end:Date.now()+t*1000,dur:t});HSEL=null;refresh();G.toast(`بدأ علاج ${fmt(sel)} جندي`);healWin(0,1)};
+ $('hNow').onclick=()=>{if(!sel)return;if(S.gems<g)return G.toast('ما عندك جواهر كافية');S.gems-=g;payInst(c);const T=take();for(const u in T)S.troops[u]=(S.troops[u]||0)+T[u];stA('heal',sel);HSEL=null;G.toast(`تعالج ${fmt(sel)} جندي ورجعوا للجيش`);refresh();healWin(0,1)};
 }
 /* ===== تفاصيل القوات ===== */
 let trTab='all';
@@ -662,25 +662,31 @@ function wallPic(){return `<img src="at_guard.webp" alt="">`}
 /* ٣١ ديسمبر (طلبه): المباني مربوطة ببعض — القاعة ما تطلع للمستوى اللي بعده إلا لما كل المباني المفتوحة توصل مستواها (تبدأ من القاعة ٢ عشان الدرس) */
 function thLag(l){if(l<2||l>=MAXLV)return [];const L=[];for(const [k,d] of Object.entries(T)){if(k==='th'||k==='wall'||d.deco||!d.max||(d.req||1)>l)continue;
   const B=S.blds.filter(b=>b.t===k);if(!B.length){L.push({k,lv:0});continue}/* المبنى المكرر (المزارع والمناشر): يكفي وحدة منه توصل */const top=B.reduce((a,b)=>b.lv>a.lv?b:a);if(top.lv<l)L.push({k,lv:top.lv,b:top})}return L.sort((a,b)=>a.lv-b.lv)}
-function upWin(){
+/* ١ يناير (طلبه): صفحة الترقية تبقى مفتوحة بعد «فوري» و«ترقية» لين اللاعب يرجع بنفسه (بالدرس تقفل مثل قبل) */
+let upT=0;
+function upWin(){clearInterval(upT);
  const k=sel==='wall'?'wall':sel.t,l=k==='wall'?S.wall:sel.lv,nx=l+1,c=costUp(k,l),t=Math.max(1,Math.round(timeUp(k,l)*(1-bon('build')))),g=gemsFor(t);
  const need=k!=='th'&&l>=th()?`قاعة المدينة لازم تكون مستوى ${nx} أو أعلى`:(k==='th'&&l>=MAXLV?'وصلت أعلى مستوى':'')||(k==='th'&&thLag(l).length?`طوّر باقي المباني للمستوى ${l} أول`:'');
  const lag=k==='th'?thLag(l):[];
  if(l>=MAXLV){win(`${T[k].nm} — أعلى مستوى`,`<div class="two"><div class="pic">${k==='wall'?wallPic():bigArt(k,l)}</div><div>
   <p class="lvl">مستوى ${l} <span style="color:#ffd54a">· أعلى مستوى</span></p>${statRows(k,l)}<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> وصلت أعلى مستوى</div></div></div>`);return}
- const busy=builders()>=2;
+ const busy=builders()>=2,me=sel,J=jobOf('b:'+(sel==='wall'?'wall':sel.id));
  win(`ترقية ${T[k].nm} إلى المستوى ${nx}`,`<div class="two"><div class="pic">${k==='wall'?wallPic():bigArt(k,l)}</div><div>
   <p class="lvl">مستوى ${l} <span class="ar">⬅</span> ${nx}</p>${statRows(k,l,nx)}
-  ${need?`<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> ${need}</div>`:''}${lag.length?`<div class="lagl">${lag.map((x,i)=>`<button class="lagb" data-lag="${i}"><span class="im">${bigArt(x.k,Math.max(1,x.lv))}</span><b>${T[x.k].nm}</b><small>${x.lv?`مستوى ${x.lv} من ${l}`:'غير مبني'}</small></button>`).join('')}</div>`:''}${busy&&!need?`<div class="need">البنّاؤون مشغولين (٢ من ٢)</div>`:''}
-  ${costHtml(c)}
-  <div class="btns"><button class="bt gold" id="uNow" ${need?'disabled':''}>فوري<small>${IC.gem}${fmt(g+upMissG(c))}</small></button>
+  ${need?`<div class="need"><img class="tic lk" src="ic_lock.webp" alt=""> ${need}</div>`:''}${lag.length?`<div class="lagl">${lag.map((x,i)=>`<button class="lagb" data-lag="${i}"><span class="im">${bigArt(x.k,Math.max(1,x.lv))}</span><b>${T[x.k].nm}</b><small>${x.lv?`مستوى ${x.lv} من ${l}`:'غير مبني'}</small></button>`).join('')}</div>`:''}${busy&&!need&&!J?`<div class="need">البنّاؤون مشغولين (٢ من ٢)</div>`:''}
+  ${J?`<div class="trjob" id="urun"><div class="spbar"><i></i><span></span></div><button class="bt blue" id="uSp">تسريع</button></div>`:costHtml(c)}
+  <div class="btns" ${J?'hidden style="display:none"':''}><button class="bt gold" id="uNow" ${need?'disabled':''}>فوري<small>${IC.gem}${fmt(g+upMissG(c))}</small></button>
   <button class="bt blue" id="uGo" ${need||busy||!can(c)?'disabled':''}>ترقية<small>⌛ ${tfmt(t)}</small></button></div></div></div>`);
  document.querySelectorAll('.lagb').forEach(e=>e.onclick=()=>{const x=lag[+e.dataset.lag],d=T[x.k];closeWin();if(!x.b){tabNow=d.cat;buildMenu();return}sel=x.b;focus(x.b.i+d.n/2,x.b.j+d.n/2);drawBlds()});
- $('uGo').onclick=()=>{pay(c);startBuild(sel,t);closeWin();tev('upgraded',k)};
+ const stay=()=>{if(S.tut!=='done')return closeWin();sel=me;upWin()};
+ if(J){const mine=$('urun'),run=()=>{const l=Math.max(0,J.end-Date.now());mine.querySelector('i').style.width=Math.min(100,100*(1-l/1000/(J.dur||1)))+'%';mine.querySelector('span').textContent='باقي '+bttl(l)};run();
+  $('uSp').onclick=()=>speedWin(J,stay);
+  upT=setInterval(()=>{if($('urun')!==mine||!$('cwin').classList.contains('on'))return clearInterval(upT);if(!S.jobs.includes(J)){clearInterval(upT);return stay()}run()},500)}
+ $('uGo').onclick=()=>{const dn=S.tut==='done';pay(c);startBuild(me,t);if(!dn)closeWin();tev('upgraded',k);if(dn)stay()};
  tev('upwin',k);
  $('uNow').onclick=()=>{const gg=g+upMissG(c);
   if(S.gems<gg)return G.toast('ما عندك جواهر كافية');
-  S.gems-=gg;payInst(c);const pw0=power(),ub=sel;if(sel==='wall')S.wall++;else sel.lv++;closeWin();G.toast(`${T[k].nm} صار مستوى ${nx}`);refresh();upFx(ub,Math.max(0,power()-pw0));tev('upgraded',k);tev('built',k)};
+  S.gems-=gg;payInst(c);const pw0=power(),ub=sel;if(sel==='wall')S.wall++;else sel.lv++;const dn=S.tut==='done';if(!dn)closeWin();G.toast(`${T[k].nm} صار مستوى ${nx}`);refresh();upFx(ub,Math.max(0,power()-pw0));tev('upgraded',k);tev('built',k);if(dn)stay()};
 }
 /* فوري: الجواهر تغطي الوقت + الموارد الناقصة بس (قريب من رايز: الجوهرة = ٦٠٠ طعام أو خشب، ٤٥٠ حجر، ٢٤٠ ذهب) */
 function upMissG(c){if(devOn())return 0;let m=0;for(const r in c)m+=Math.max(0,c[r]-(S.res[r]||0))/({stone:450,gold:240}[r]||600);return Math.ceil(m-1e-6)}
